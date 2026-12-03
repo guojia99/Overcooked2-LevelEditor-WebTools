@@ -63,6 +63,7 @@ class PseudoPrefabSO : ScriptableObject { public string bundleName,assetPath,pre
 class PseudoPrefabSORecipe : PseudoPrefabSO { }
 class CustomRecipeSO : ScriptableObject {
     public PseudoPrefabSO cookingStepSO,platingStepSO,modelSO;
+    public PseudoPrefabSO cookingStepIconSO,mixingIconSO;
     public ScriptableObject[] compositionSOs, optionalSOs;
     public string recipeName; public int score;
     public enum RecipeType { Composite, Cooked, Mixed }
@@ -125,6 +126,12 @@ static class LayoutEditorSaladSauceFactory {
     public static LevelInfoSO Passed;
     public static void SyncOptionals(LevelInfoSO info) { Passed=info; }
     public static void AddDependencies(LevelInfoSO info,List<string> deps) { }
+}
+static class LayoutEditorRecipeGuiRepair {
+    public static int Calls;
+    // Icon hydration is a separate regression suite; retain the production
+    // dependency boundary without replacing the menu/utensil code under test.
+    public static void SyncLevel(LevelInfoSO info) { Calls++; }
 }
 static class NativeDependencies {
     const string Common03BundleName="common03",CommonW1BundleName="commonW1",CommonW2BundleName="commonW2",

@@ -1702,11 +1702,112 @@ export interface HordeWave {
   recipeGuids: string[];
   enemyGuids: string[];
   spawnTimes: number[];
+  /** Missing/null/0 inherits periodic rules; -1 disables; positive overrides each bound door. */
+  superEnemyCount?: number | null;
+  /** Nonempty queues replace random events/periodic rules; null/[]/missing means random mode. */
+  doorQueues?: HordeDoorQueue[] | null;
+  /** Explicit queues only. Start the schedule after the wave title; preserve actual opening gaps. */
+  spawnAfterIntro?: boolean;
+}
+
+export interface HordeSmartWaveOverride {
+  waveId: string;
+  difficultyOffset: number;
+  overrideTiming: boolean;
+  firstSpawnDelaySeconds: number;
+  staggerMinSeconds: number;
+  staggerMaxSeconds: number;
+  authoringHash: string;
+  sourceHash: string;
+}
+
+export interface HordeSmartPlayer {
+  difficulty: number;
+  waves: HordeSmartWaveOverride[];
+}
+
+/** Authoring settings only; applied with waves, persisted by the existing mode save. */
+export interface HordeSmartConfig {
+  version: number;
+  waveCount: 3 | 6 | 9;
+  firstSpawnDelaySeconds: number;
+  staggerMinSeconds: number;
+  staggerMaxSeconds: number;
+  players: HordeSmartPlayer[];
+}
+
+export type HordeSmartScope = "all" | "player" | "wave";
+export interface HordeSmartPreviewRequest {
+  config: LevelModeConfig;
+  settings: HordeSmartConfig;
+  scope: HordeSmartScope | "inspect";
+  playerIndex: number;
+  waveId?: string;
+  recipeGuids?: string[];
+  expectedSourceHash?: string;
+}
+
+export interface HordeSmartWaveStats {
+  playerIndex: number;
+  waveId: string;
+  waveNumber: number;
+  difficulty: number;
+  normalCount: number;
+  level2Count: number;
+  superCount: number;
+  totalCount: number;
+  totalDeliveries: number;
+  doorCount: number;
+  firstSpawnSeconds: number;
+  lastSpawnSeconds: number;
+  intervalSeconds: number;
+  minSpawnIntervalSeconds: number;
+  estimatedSeconds: number;
+  authoringHash: string;
+  sourceHash: string;
+  manualAdjusted: boolean;
+  sourceChanged: boolean;
+}
+
+export interface HordeSmartPreviewResponse {
+  config: LevelModeConfig;
+  stats: HordeSmartWaveStats[];
+  warnings: string[];
+  sourceHash: string;
+  generatorVersion: number;
+}
+
+export interface HordeDoorQueue {
+  doorPath: string;
+  normalCount: number;
+  level2Count: number;
+  superCount: number;
+  intervalSeconds: number;
+  startTimeSeconds: number;
+}
+
+export interface HordeSuperConfig {
+  targetHealth: number;
+  repairCost: number;
+  recipeCount: number;
+  scale: number;
+  targetDamage: number;
+  kitchenDamage: number;
+}
+
+export interface HordeSuperDoorRule {
+  doorPath: string;
+  firstWave: number;
+  everyNWaves: number;
+  count: number;
+  intervalSeconds: number;
 }
 
 export interface HordePlayerConfig {
   targetRepairCostMax: number;
   waves: HordeWave[];
+  /** Missing/null/[] means no bindings. Preserved even while hordeSuper is disabled. */
+  superDoorRules?: HordeSuperDoorRule[] | null;
 }
 
 export interface LevelModeConfig {
@@ -1720,6 +1821,10 @@ export interface LevelModeConfig {
   maxOrderCount: number;
   phases: LevelModeRecipePhase[];
   hordeConfigs: HordePlayerConfig[];
+  /** Missing/null opts legacy levels out; enabling requires an explicit object. */
+  hordeSuper?: HordeSuperConfig | null;
+  /** Missing/null means this level has not applied a smart plan. */
+  hordeSmartConfig?: HordeSmartConfig | null;
   /** Read-only common04 enemy catalog; spawn events live in each wave. */
   enemies: IngredientEntry[];
 }

@@ -2101,6 +2101,77 @@ public class HordeWaveDto
     public string[] recipeGuids;
     public string[] enemyGuids;
     public int[] spawnTimes;
+    /** Explicit opt-in: count spawn times after the wave-title intro and preserve actual door-head spacing. */
+    public bool spawnAfterIntro;
+    /** 0: periodic rules; -1: disable this wave; positive: per-bound-door override. */
+    public int superEnemyCount;
+    /** Optional exclusive per-door schedule; null/empty retains the legacy wave schedule.
+     * Each door emits normal (1 recipe), level2 (native 2 recipes), then super (5 recipes).
+     * start + index * interval is a lower bound; runtime also spaces actual spawns. */
+    public HordeDoorQueueDto[] doorQueues;
+}
+
+[Serializable]
+public class HordeDoorQueueDto
+{
+    public string doorPath;
+    public int normalCount;
+    public int level2Count;
+    public int superCount;
+    public int intervalSeconds;
+    public int startTimeSeconds;
+}
+
+[Serializable]
+public class HordeSuperConfigDto
+{
+    public int targetHealth = 300;
+    public int repairCost = 450;
+    public int recipeCount = 5;
+    public float scale = 2f;
+    public float targetDamage = 90f;
+    public float kitchenDamage = 14f;
+}
+
+[Serializable]
+public class HordeSuperDoorRuleDto
+{
+    public string doorPath;
+    public int firstWave;
+    public int everyNWaves;
+    public int count;
+    public int intervalSeconds;
+}
+
+[Serializable]
+public class HordeSmartWaveOverrideDto
+{
+    public string waveId;
+    public int difficultyOffset;
+    public bool overrideTiming;
+    public int firstSpawnDelaySeconds;
+    public int staggerMinSeconds;
+    public int staggerMaxSeconds;
+    public string authoringHash;
+    public string sourceHash;
+}
+
+[Serializable]
+public class HordeSmartPlayerDto
+{
+    public int difficulty;
+    public HordeSmartWaveOverrideDto[] waves;
+}
+
+[Serializable]
+public class HordeSmartConfigDto
+{
+    public int version = 1;
+    public int waveCount = 9;
+    public int firstSpawnDelaySeconds = 5;
+    public int staggerMinSeconds = 2;
+    public int staggerMaxSeconds = 5;
+    public HordeSmartPlayerDto[] players;
 }
 
 [Serializable]
@@ -2108,6 +2179,7 @@ public class HordePlayerConfigDto
 {
     public int targetRepairCostMax;
     public HordeWaveDto[] waves;
+    public HordeSuperDoorRuleDto[] superDoorRules;
 }
 
 [Serializable]
@@ -2129,6 +2201,10 @@ public class LevelModeConfigDto
     public LevelModeRecipePhaseDto[] phases;
     /** Horde only: exactly four entries, ordered 1P through 4P, with distinct native graphs. */
     public HordePlayerConfigDto[] hordeConfigs;
+    /** Null preserves legacy levels. Enhancement also applies to super doors without rules. */
+    public HordeSuperConfigDto hordeSuper;
+    /** Authoring-only last-applied smart parameters and compact per-wave provenance. Missing/null stays legacy. */
+    public HordeSmartConfigDto hordeSmartConfig;
     public int targetHealth;
     public float targetRepairSpeed;
     public float targetRepairThreshold;

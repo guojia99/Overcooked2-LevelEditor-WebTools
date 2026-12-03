@@ -25,14 +25,33 @@ export type LevelModeChangeDto = {
   /** Explicit user opt-in; omitted means false. Does not convert coin gates. */
   convertHordeObjects?: boolean;
 };
+export type HordeDoorQueue = {
+  doorPath: string;
+  normalCount: number;
+  level2Count: number;
+  superCount: number;
+  intervalSeconds: number;
+  startTimeSeconds: number;
+};
+export type HordeSmartConfig = {
+  version: number; waveCount: 3 | 6 | 9;
+  firstSpawnDelaySeconds: number; staggerMinSeconds: number; staggerMaxSeconds: number;
+  players: { difficulty: number; waves: { waveId: string; difficultyOffset?: number; overrideTiming?: boolean;
+    firstSpawnDelaySeconds?: number; staggerMinSeconds?: number; staggerMaxSeconds?: number;
+    authoringHash?: string | null; sourceHash?: string | null }[] }[];
+};
 export type LevelModeConfig = {
   assetPath: string;
   gameMode: GameMode;
   phases?: { id: string; durationSeconds: number; recipeGuids: string[] }[] | null;
   hordeConfigs?: {
     targetRepairCostMax: number;
-    waves: { id: string; intervalSeconds: number; recipeGuids: string[]; enemyGuids: string[]; spawnTimes: number[] }[];
+    superDoorRules?: { doorPath: string; firstWave: number; everyNWaves: number; count: number; intervalSeconds: number }[] | null;
+    waves: { id: string; intervalSeconds: number; recipeGuids: string[]; enemyGuids: string[]; spawnTimes: number[]; superEnemyCount?: number; spawnAfterIntro?: boolean; doorQueues?: HordeDoorQueue[] | null }[];
   }[] | null;
+  /** Missing/null keeps legacy behavior. Only explicit settings enable enhancement. */
+  hordeSuper?: { targetHealth: number; repairCost: number; recipeCount: number; scale: number; targetDamage: number; kitchenDamage: number } | null;
+  hordeSmartConfig?: HordeSmartConfig | null;
   targetHealth: number;
   targetRepairSpeed: number;
   targetRepairThreshold: number;

@@ -1116,9 +1116,6 @@ public static class LayoutEditorLevelAdminApi
             || (!string.IsNullOrEmpty(dataImporter.assetBundleName) && dataImporter.assetBundleName != infoBundle)
             || !string.IsNullOrEmpty(dataImporter.assetBundleVariant))
             return "关卡集根目录 bundle 归属无效，请先修复为 " + infoBundle + "。";
-        for (int s = 0; s < UnityEngine.SceneManagement.SceneManager.sceneCount; s++)
-            if (UnityEngine.SceneManagement.SceneManager.GetSceneAt(s).isDirty)
-                return "请先保存已打开的场景，再创建关卡。";
         var infoPath = levelDataDir + "/LevelInfo_" + levelId + ".asset";
         LayoutEditorLevelTemplate template;
         try { template = LayoutEditorLevelTemplate.Read(gameMode, levelDataDir, scenePath, infoPath); }
@@ -1131,7 +1128,7 @@ public static class LayoutEditorLevelAdminApi
             preview.config_3p = template.configs[2]; preview.config_4p = template.configs[3];
             if (gameMode != "Campaign")
             {
-                var initialMode = LayoutEditorLevelModeStore.LoadFromAssets(infoPath, preview);
+                var initialMode = LayoutEditorLevelModeStore.NewLevelDefaults(infoPath, preview);
                 var validationError = LayoutEditorLevelModeStore.Validate(initialMode);
                 if (validationError != null) return "原生模式模板校验失败：" + validationError;
             }
@@ -1141,11 +1138,16 @@ public static class LayoutEditorLevelAdminApi
         UnityEditor.SceneManagement.SceneSetup[] previousSetup = null;
         var completed = false;
         var restoreSceneSetup = false;
+        var restoreSavedPreview = false;
         LevelSetInfoSO setInfoBackup = null;
         string createError = null;
         try
         {
             previousSetup = EditorSceneManager.GetSceneManagerSetup();
+            SaveOpenScenesBeforeCreate(ref restoreSavedPreview);
+            // Saving/prepare callbacks can reload imported assets. Resolve persistent assets again.
+            setInfo = FindSetInfo(setName);
+            if (setInfo == null) throw new IOException("自动保存后无法读取关卡集配置。");
             setInfoBackup = UnityEngine.Object.Instantiate(setInfo);
             if (string.IsNullOrEmpty(AssetDatabase.CreateFolder(setDir + "/data", levelId)))
                 throw new IOException("无法创建关卡数据目录。");
@@ -1167,7 +1169,7 @@ public static class LayoutEditorLevelAdminApi
             if (gameMode != "Campaign")
             {
                 var modeError = LayoutEditorLevelModeStore.Save(infoPath, info,
-                    LayoutEditorLevelModeStore.LoadFromAssets(infoPath, info));
+                    LayoutEditorLevelModeStore.NewLevelDefaults(infoPath, info));
                 if (modeError != null)
                     throw new InvalidDataException("初始化模式配置失败：" + modeError);
             }
@@ -1186,6 +1188,9 @@ public static class LayoutEditorLevelAdminApi
                 restoreSceneSetup = true;
                 var newScene = EditorSceneManager.OpenScene(scenePath);
                 LayoutEditorLog.Log("[LevelMode/Create] OpenScene complete: " + scenePath);
+                // OpenScene runs host teardown/initialization and may invalidate an earlier SO handle.
+                info = AssetDatabase.LoadAssetAtPath<LevelInfoSO>(infoPath);
+                if (info == null) throw new IOException("打开新场景后无法重新读取 LevelInfoSO：" + infoPath);
                 PseudoPrefabManagerStub stub = null;
                 foreach (var root in newScene.GetRootGameObjects())
                     foreach (var candidate in root.GetComponentsInChildren<PseudoPrefabManagerStub>(true))
@@ -1194,10 +1199,16 @@ public static class LayoutEditorLevelAdminApi
                         stub = candidate;
                     }
                 if (stub == null) throw new InvalidOperationException("模式模板缺少 PseudoPrefabManagerStub。");
-                if (stub.levelInfo != info) throw new InvalidOperationException("新建场景 LevelInfoSO 绑定不一致。");
+                if (stub.levelInfo == null || stub.levelInfo != info)
+                    throw new InvalidOperationException("新建场景 LevelInfoSO 绑定缺失或不一致：" + infoPath);
                 LayoutEditorLog.Log("[LevelMode/Create] ValidateScene begin: " + scenePath);
                 var sceneError = LayoutEditorNativeModeValidation.ValidateScene(newScene, info);
                 if (sceneError != null) throw new InvalidOperationException(sceneError);
+                if (gameMode == "Horde")
+                {
+                    var bakeError = LayoutEditorHordeSuperBake.BakeSavedScene(newScene);
+                    if (bakeError != null) throw new InvalidDataException(bakeError);
+                }
                 LayoutEditorLog.Log("[LevelMode/Create] SaveScene begin: " + scenePath);
                 LayoutEditorPseudoReload.SaveScenePrepared(newScene, false);
                 LayoutEditorLog.Log("[LevelMode/Create] SaveScene complete: " + scenePath);
@@ -1257,8 +1268,38 @@ public static class LayoutEditorLevelAdminApi
             }
             if (failures.Count > 0) createError += "；" + string.Join("；", failures.ToArray());
             if (setInfoBackup != null) UnityEngine.Object.DestroyImmediate(setInfoBackup);
+            if (!completed && restoreSavedPreview && UnityEngine.SceneManagement.SceneManager.sceneCount == 1)
+                LayoutEditorPseudoReload.TryRestoreWritePreview();
         }
         return createError;
+    }
+
+    private static void SaveOpenScenesBeforeCreate(ref bool restorePreview)
+    {
+        var scenes = new List<UnityEngine.SceneManagement.Scene>();
+        for (int s = 0; s < UnityEngine.SceneManagement.SceneManager.sceneCount; s++)
+        {
+            var scene = UnityEngine.SceneManagement.SceneManager.GetSceneAt(s);
+            if (!scene.isDirty) continue;
+            if (!scene.IsValid() || !scene.isLoaded || string.IsNullOrEmpty(scene.path))
+                throw new IOException("当前有尚未指定文件路径的场景，无法自动保存；请先在 Unity 为该场景选择保存位置。");
+            // Validate all candidates before the first write; never save preview children directly.
+            foreach (var root in scene.GetRootGameObjects())
+                foreach (var manager in root.GetComponentsInChildren<PseudoPrefabManagerStub>(true))
+                {
+                    var error = LayoutEditorNativeModeValidation.ValidateScene(scene, manager.levelInfo);
+                    if (error != null) throw new InvalidDataException("自动保存场景失败：" + scene.path + "：" + error);
+                }
+            scenes.Add(scene);
+        }
+        foreach (var scene in scenes)
+        {
+            LayoutEditorLog.Log("[LevelMode/Create] AutoSave begin: " + scene.path);
+            restorePreview = true;
+            LayoutEditorPseudoReload.SaveScenePrepared(scene, false);
+            LayoutEditorLog.Log("[LevelMode/Create] AutoSave complete: " + scene.path);
+        }
+        AssetDatabase.SaveAssets();
     }
 
     private static string NormalizeLevelMode(string mode)
@@ -1380,16 +1421,19 @@ public static class LayoutEditorLevelAdminApi
             return "未找到 LevelInfoSO。";
         var pathError = LayoutEditorLevelModeStore.ValidateLevelPath(dto.assetPath, so);
         if (pathError != null) return pathError;
-        // Never let the legacy timing/score endpoint edit a shared template player config.
         var configs = new[] { so.config_1p, so.config_2p, so.config_3p, so.config_4p };
         var requests = new[] { dto.config_1p, dto.config_2p, dto.config_3p, dto.config_4p };
+        var campaignScores = so.levelType == LevelInfoSO.LevelType.Campaign;
+        foreach (var request in requests)
+            if (request != null && request.scriptedRecipes != null) campaignScores = false;
         var scripted = new ScriptableObject[4][];
         var root = DirectoryName(dto.assetPath) + "/";
         var seen = new HashSet<LevelConfigSetupPerPlayerCountSO>();
         foreach (var config in configs)
-            if (config != null && !seen.Add(config)) return "多个人数共享配置，拒绝修改；请先建立本关独立配置。";
+            if (config != null && !seen.Add(config) && !campaignScores) return "多个人数共享配置，拒绝修改；请先建立本关独立配置。";
         for (int p = 0; p < configs.Length; p++)
         {
+            if (campaignScores) continue; // Missing/shared score assets are repaired inside the transaction.
             if (configs[p] == null)
             {
                 if (requests[p] != null) return "缺少 " + (p + 1) + "P 人数配置。";
@@ -1410,12 +1454,14 @@ public static class LayoutEditorLevelAdminApi
                 return "Horde 修复费用请通过模式配置 API 保存，人数配置 API 仅修改时长和分数。";
         }
 
-        // All four players and the effective final sequence state pass before any Undo/dirty/write.
-        OrderSequenceConfigDto webSequence;
-        try { webSequence = LoadLevelOrderSequence(dto.assetPath); }
-        catch (Exception ex) { return "订单顺序配置读取失败：" + ex.Message; }
-        var sequenceError = LayoutEditorOrderSequencePolicy.Validate(so, webSequence, scripted);
-        if (sequenceError != null) return sequenceError;
+        if (!campaignScores)
+        {
+            OrderSequenceConfigDto webSequence;
+            try { webSequence = LoadLevelOrderSequence(dto.assetPath); }
+            catch (Exception ex) { return "订单顺序配置读取失败：" + ex.Message; }
+            var sequenceError = LayoutEditorOrderSequencePolicy.Validate(so, webSequence, scripted);
+            if (sequenceError != null) return sequenceError;
+        }
 
         LayoutEditorConfigTransaction transaction;
         try { transaction = new LayoutEditorConfigTransaction(so); }
@@ -1424,6 +1470,37 @@ public static class LayoutEditorLevelAdminApi
         {
             try
             {
+                if (campaignScores)
+                {
+                    var shared = new HashSet<LevelConfigSetupPerPlayerCountSO>();
+                    foreach (var guid in AssetDatabase.FindAssets("t:LevelInfoSO", new[] { LevelSetsRoot }))
+                    {
+                        var other = AssetDatabase.LoadAssetAtPath<LevelInfoSO>(AssetDatabase.GUIDToAssetPath(guid));
+                        if (other == null || other == so) continue;
+                        foreach (var config in LayoutEditorOrderSequencePolicy.Configs(other))
+                            if (config != null) shared.Add(config);
+                    }
+                    for (int p = 0; p < configs.Length; p++)
+                    {
+                        if (requests[p] == null) continue;
+                        var config = configs[p];
+                        var needsCopy = config == null || shared.Contains(config)
+                            || !AssetDatabase.GetAssetPath(config).StartsWith(root, StringComparison.Ordinal);
+                        for (int q = 0; q < configs.Length; q++)
+                            if (q != p && config != null && configs[q] == config) needsCopy = true;
+                        if (!needsCopy) continue;
+                        var copy = config == null ? ScriptableObject.CreateInstance<LevelConfigSetupPerPlayerCountSO>()
+                            : UnityEngine.Object.Instantiate(config);
+                        var copyPath = AssetDatabase.GenerateUniqueAssetPath(root + "config_" + (p + 1) + "p.asset");
+                        AssetDatabase.CreateAsset(copy, copyPath);
+                        if (AssetDatabase.GetAssetPath(copy) != copyPath) throw new IOException("创建本关人数配置失败：" + copyPath);
+                        configs[p] = copy;
+                    }
+                    Undo.RecordObject(so, "Bind player score configurations");
+                    so.config_1p = configs[0]; so.config_2p = configs[1];
+                    so.config_3p = configs[2]; so.config_4p = configs[3];
+                    EditorUtility.SetDirty(so);
+                }
                 ApplyConfig(dto.config_1p, so.config_1p, "1P");
                 ApplyConfig(dto.config_2p, so.config_2p, "2P");
                 ApplyConfig(dto.config_3p, so.config_3p, "3P");
@@ -1483,17 +1560,16 @@ public static class LayoutEditorLevelAdminApi
             string nameEn;
             var id = Path.GetFileNameWithoutExtension(asset.assetPath);
             LayoutEditorManualLookup.TryGet(id, out nameZh, out nameEn);
-            if (string.IsNullOrEmpty(nameZh) || nameZh == id)
+            // Native enemy IDs are shared by the catalog and runtime; use explicit labels
+            // here even when an older manual dictionary still calls fruit enemies "unbread".
+            switch (id)
             {
-                switch (id)
-                {
-                    case "horde_biscuit_a": nameZh = "饼干敌人 A"; break;
-                    case "horde_candy_b": nameZh = "糖果敌人 B"; break;
-                    case "horde_puddin_c": nameZh = "布丁敌人 C"; break;
-                    case "unbread_a": nameZh = "未眠面包 A"; break;
-                    case "unbread_b": nameZh = "未眠面包 B"; break;
-                    case "unbread_c": nameZh = "未眠面包 C"; break;
-                }
+                case "horde_biscuit_a": nameZh = "饼干敌人"; break;
+                case "horde_candy_b": nameZh = "糖果敌人"; break;
+                case "horde_puddin_c": nameZh = "布丁敌人"; break;
+                case "unbread_a": nameZh = "面包敌人"; break;
+                case "unbread_b": nameZh = "辣椒敌人"; break;
+                case "unbread_c": nameZh = "苹果敌人"; break;
             }
             entries.Add(new IngredientEntryDto
             {
@@ -1513,7 +1589,7 @@ public static class LayoutEditorLevelAdminApi
         if (string.IsNullOrEmpty(assetPath) || dto == null) return "缺少模式配置。";
         var info = AssetDatabase.LoadAssetAtPath<LevelInfoSO>(assetPath);
         if (info == null) return "未找到 LevelInfoSO。";
-        var error = LayoutEditorLevelModeStore.Save(assetPath, info, dto);
+        var error = LayoutEditorLevelModeStore.Save(assetPath, info, dto, dto.gameMode == "Horde");
         if (error != null) return error;
         var active = EditorSceneManager.GetActiveScene();
         var activeInfo = active.IsValid() ? LayoutEditorLevelInfoResolver.ResolveForScene(active.path) : null;
@@ -3641,11 +3717,20 @@ public static class LayoutEditorLevelAdminApi
     /// <summary>扫描目录下所有自定义菜谱资产（含 Optional 子类），按 guid 去重。</summary>
     public static List<AssetRef> ScanCustomRecipeAssets(string dirAssetPath)
     {
+        return ScanCustomRecipeAssets(dirAssetPath, false);
+    }
+
+    /// <summary>可在同一轮扫描中包含原版菜谱；按自定义类型、原版的顺序合并去重。</summary>
+    internal static List<AssetRef> ScanCustomRecipeAssets(string dirAssetPath, bool includeOriginal)
+    {
         var list = new List<AssetRef>();
         var seen = new HashSet<string>();
-        foreach (var g in CustomRecipeScriptGuids)
+        var scripts = new List<string>(CustomRecipeScriptGuids);
+        if (includeOriginal)
+            scripts.Add(OriginalRecipeScriptGuid);
+        foreach (var bucket in ScanAssetsByScripts(dirAssetPath, scripts.ToArray()))
         {
-            foreach (var a in ScanAssetsByScript(dirAssetPath, g))
+            foreach (var a in bucket)
             {
                 if (seen.Add(a.guid))
                     list.Add(a);
@@ -3676,48 +3761,61 @@ public static class LayoutEditorLevelAdminApi
         return null;
     }
 
-    private static bool FileContainsGuid(string file, string guid)
+    /// <summary>每个文件只打开一次，按传入 guid 顺序分桶，保留各桶内文件枚举顺序。</summary>
+    private static List<AssetRef>[] ScanAssetsByScripts(string dirAssetPath, string[] scriptGuids)
     {
-        try
+        var buckets = new List<AssetRef>[scriptGuids.Length];
+        for (int i = 0; i < buckets.Length; i++)
+            buckets[i] = new List<AssetRef>();
+        var abs = AbsPath(dirAssetPath);
+        if (!Directory.Exists(abs))
+            return buckets;
+        foreach (var file in Directory.GetFiles(abs, "*.asset", SearchOption.AllDirectories))
         {
-            using (var reader = new StreamReader(file))
+            var matched = new bool[scriptGuids.Length];
+            int remaining = scriptGuids.Length;
+            try
             {
-                string line;
-                while ((line = reader.ReadLine()) != null)
+                using (var reader = new StreamReader(file))
                 {
-                    if (line.IndexOf(guid, StringComparison.Ordinal) >= 0)
-                        return true;
+                    string line;
+                    while (remaining > 0 && (line = reader.ReadLine()) != null)
+                    {
+                        for (int i = 0; i < scriptGuids.Length; i++)
+                        {
+                            if (!matched[i] && line.IndexOf(scriptGuids[i], StringComparison.Ordinal) >= 0)
+                            {
+                                matched[i] = true;
+                                remaining--;
+                            }
+                        }
+                    }
                 }
             }
+            catch { }
+            if (remaining == scriptGuids.Length)
+                continue;
+            var guid = ReadAssetGuid(file + ".meta");
+            if (string.IsNullOrEmpty(guid))
+                continue;
+            var rel = file.Substring(abs.Length).Replace('\\', '/').TrimStart('/');
+            var asset = new AssetRef
+            {
+                guid = guid,
+                assetPath = (dirAssetPath + "/" + rel).Replace("//", "/")
+            };
+            for (int i = 0; i < matched.Length; i++)
+                if (matched[i])
+                    buckets[i].Add(asset);
         }
-        catch { }
-        return false;
+        return buckets;
     }
 
     /// <summary>按脚本 guid 递归扫描目录下的 .asset（meta guid + m_Script 校验）。
     ///  不依赖 AssetDatabase 索引 —— 索引过期或跨机器拷贝 Library 时 FindAssets 可能失效。</summary>
     public static List<AssetRef> ScanAssetsByScript(string dirAssetPath, string scriptGuid)
     {
-        var list = new List<AssetRef>();
-        var abs = AbsPath(dirAssetPath);
-        if (!Directory.Exists(abs))
-            return list;
-        foreach (var file in Directory.GetFiles(abs, "*.asset", SearchOption.AllDirectories))
-        {
-            if (!FileContainsGuid(file, scriptGuid))
-                continue;
-            var metaPath = file + ".meta";
-            var guid = ReadAssetGuid(metaPath);
-            if (string.IsNullOrEmpty(guid))
-                continue;
-            var rel = file.Substring(abs.Length).Replace('\\', '/').TrimStart('/');
-            list.Add(new AssetRef
-            {
-                guid = guid,
-                assetPath = (dirAssetPath + "/" + rel).Replace("//", "/")
-            });
-        }
-        return list;
+        return ScanAssetsByScripts(dirAssetPath, new[] { scriptGuid })[0];
     }
 
     public static CustomRecipeConfigDto GetOrCreateCustomRecipeConfig(string setName)
@@ -3841,16 +3939,15 @@ public static class LayoutEditorLevelAdminApi
 
     private static bool IsUidPrefixConflicting(int prefix)
     {
-        var assets = new List<AssetRef>();
-        assets.AddRange(ScanCustomRecipeAssets(LevelSetsRoot));
-        if (AssetFolderExists(CommonCustomRecipesDir))
-            assets.AddRange(ScanCustomRecipeAssets(CommonCustomRecipesDir));
-        if (AssetFolderExists(CommonW2RecipesDir))
-            assets.AddRange(ScanCustomRecipeAssets(CommonW2RecipesDir));
-        foreach (var asset in assets)
+        foreach (var guid in AssetDatabase.FindAssets("t:CustomRecipeConfigSO", new[] { LevelSetsRoot }))
         {
-            var so = AssetDatabase.LoadAssetAtPath<CustomRecipeSO>(asset.assetPath);
-            if (so != null && so.uID / 1000 == prefix)
+            var config = AssetDatabase.LoadAssetAtPath<CustomRecipeConfigSO>(AssetDatabase.GUIDToAssetPath(guid));
+            if (config != null && config.uidPrefix == prefix)
+                return true;
+        }
+        foreach (var recipe in FindImportedRecipesForUidCheck())
+        {
+            if (recipe.uID / 1000 == prefix)
                 return true;
         }
         return false;
@@ -5157,6 +5254,7 @@ public static class LayoutEditorLevelAdminApi
         else
             so.optionalSOs = new ScriptableObject[0];
 
+        LayoutEditorRecipeGuiRepair.FillMissingIcons(so);
         var assetPath = categoryDir + "/" + recipeName + ".asset";
         AssetDatabase.CreateAsset(so, assetPath);
         EditorUtility.SetDirty(so);
@@ -5269,6 +5367,7 @@ public static class LayoutEditorLevelAdminApi
         if (sandwichSo != null)
             ApplySandwichFields(sandwichSo, dto);
 
+        LayoutEditorRecipeGuiRepair.FillMissingIcons(so);
         EditorUtility.SetDirty(so);
 
         var setName = SetNameFromPath(dto.assetPath);
@@ -6356,24 +6455,35 @@ public static class LayoutEditorLevelAdminApi
 
     internal static bool IsUidConflicting(int uid)
     {
-        var assets = new List<AssetRef>();
-        assets.AddRange(ScanCustomRecipeAssets(LevelSetsRoot));
-        if (AssetFolderExists(CommonCustomRecipesDir))
-            assets.AddRange(ScanCustomRecipeAssets(CommonCustomRecipesDir));
-        if (AssetFolderExists(CommonW2RecipesDir))
-            assets.AddRange(ScanCustomRecipeAssets(CommonW2RecipesDir));
-        // 共享库 uid 全域冲突检查（此前遗漏 commonW3；commonW5 新增后同段检查）。
-        if (AssetFolderExists(CommonW3RecipesDir))
-            assets.AddRange(ScanCustomRecipeAssets(CommonW3RecipesDir));
-        if (AssetFolderExists(CommonW5RecipesDir))
-            assets.AddRange(ScanCustomRecipeAssets(CommonW5RecipesDir));
-        foreach (var asset in assets)
-        {
-            var so = AssetDatabase.LoadAssetAtPath<CustomRecipeSO>(asset.assetPath);
-            if (so != null && so.uID == uid)
+        foreach (var recipe in FindImportedRecipesForUidCheck())
+            if (recipe.uID == uid)
                 return true;
-        }
         return false;
+    }
+
+    // Collision checks only compare loadable Unity assets. Use the imported
+    // type index so saving a new Optional does not open every level asset.
+    private static IEnumerable<CustomRecipeSO> FindImportedRecipesForUidCheck()
+    {
+        var folders = new List<string>();
+        foreach (var folder in new[] { LevelSetsRoot, CommonCustomRecipesDir, CommonW2RecipesDir,
+            CommonW3RecipesDir, CommonW5RecipesDir })
+            if (AssetDatabase.IsValidFolder(folder))
+                folders.Add(folder);
+        if (folders.Count == 0)
+            yield break;
+        var roots = folders.ToArray();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var type in new[] { "CustomRecipeSO", "CustomRecipeOptionalBurgerSO",
+            "CustomRecipeOptionalPizzaSO", "CustomRecipeOptionalSandwichSO" })
+            foreach (var guid in AssetDatabase.FindAssets("t:" + type, roots))
+            {
+                if (!seen.Add(guid))
+                    continue;
+                var recipe = AssetDatabase.LoadAssetAtPath<CustomRecipeSO>(AssetDatabase.GUIDToAssetPath(guid));
+                if (recipe != null)
+                    yield return recipe;
+            }
     }
 
     /// <summary>PseudoPrefabSO 的查找目录（食材/烹饪步骤/装盘容器）。
@@ -6675,12 +6785,13 @@ public static class LayoutEditorLevelAdminApi
             return;
         var abs = AbsPath(namesPath);
         CustomNamesDoc doc;
+        string originalText = null;
         try
         {
             if (File.Exists(abs))
             {
-                var text = File.ReadAllText(abs);
-                doc = JsonUtility.FromJson<CustomNamesDoc>(text) ?? new CustomNamesDoc { schemaVersion = 1, names = new CustomNamesEntry[0] };
+                originalText = File.ReadAllText(abs);
+                doc = JsonUtility.FromJson<CustomNamesDoc>(originalText) ?? new CustomNamesDoc { schemaVersion = 1, names = new CustomNamesEntry[0] };
             }
             else
             {
@@ -6699,6 +6810,8 @@ public static class LayoutEditorLevelAdminApi
 
         doc.names = list.ToArray();
         var json = JsonUtility.ToJson(doc, true);
+        if (string.Equals(originalText, json, StringComparison.Ordinal))
+            return;
         File.WriteAllText(abs, json, System.Text.Encoding.UTF8);
         AssetDatabase.Refresh();
     }
@@ -6724,7 +6837,8 @@ public static class LayoutEditorLevelAdminApi
                 return;
 
             var list = new List<CustomNamesEntry>(doc.names);
-            list.RemoveAll(e => e.id == id);
+            if (list.RemoveAll(e => e.id == id) == 0)
+                return;
             doc.names = list.ToArray();
 
             var json = JsonUtility.ToJson(doc, true);

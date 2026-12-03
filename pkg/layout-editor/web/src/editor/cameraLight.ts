@@ -4,8 +4,11 @@ import { escHtml } from "./coords";
 import { pushHistory } from "./historyOps";
 import { draw } from "./render";
 import { openModal, closeModal } from "../modals";
+import { repairSceneCamera } from "../api";
+import { withBusy } from "../busy";
 import { setStatus } from "./status";
 import { dom } from "./dom";
+import { scheduleUnityPreviewAutoRefresh } from "./ui/unityPreview";
 import type { CameraIntroSetting, SplitScreenCameraSetting } from "../types";
 
 /** 相机弹窗顶层 tab：主视野 / 进场动画 / 多镜头分屏。 */
@@ -17,13 +20,49 @@ const CAMERA_TAB_LABELS: Record<CameraModalTab, string> = {
   split: "🔲 多镜头分屏",
 };
 
+function confirmCameraRepair(button: HTMLButtonElement, scenePath: string): void {
+  openModal(
+    "修复相机",
+    `<p>将用模板相机替换当前关卡的相机并立即保存到 Unity，当前相机设置（含位置、视野、进场动画和分屏）将被覆盖。</p>`,
+    `${cancelBtnHtml()}${modalBtnHtml("替换并保存", "modal-btn danger", { "data-ok": "" })}`,
+    { id: "camera-repair" }
+  );
+  document.querySelector("#modal-root [data-cancel]")?.addEventListener("click", closeModal);
+  document.querySelector("#modal-root [data-ok]")?.addEventListener("click", async () => {
+    closeModal();
+    if (S.scenePath !== scenePath) return;
+
+    button.disabled = true;
+    try {
+      const cameraInfo = await withBusy("正在用模板修复相机…", () => repairSceneCamera(scenePath));
+      if (S.scenePath !== scenePath) return;
+
+      S.cameraInfo = cameraInfo;
+      S.cameraPosOrigin = { ...cameraInfo.position };
+      // 修复已经保存到 Unity。撤销其他编辑时也使用修复后的相机快照。
+      S.history.mapSnapshots((snapshot) => ({ ...snapshot, cameraInfo: structuredClone(cameraInfo) }));
+      draw();
+      if (button.isConnected) openCameraLightModal();
+      scheduleUnityPreviewAutoRefresh();
+      setStatus("相机已替换并保存到 Unity");
+    } catch (e) {
+      if (S.scenePath === scenePath) {
+        setStatus(`修复相机失败：${(e as Error).message}`, false);
+      }
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
 /**
  * 打开「相机」编辑弹窗（三个 tab：相机视野 / 进场动画 / 多镜头分屏）。
  * 灯光请在「💡 灯光层」编辑。initialTab：初始打开的 tab（画布选点返回时回
  * 「进场动画」tab）。
  */
 export function openCameraLightModal(initialTab: CameraModalTab = "view"): void {
-  if (!S.scenePath) {
+  const scenePath = S.scenePath;
+  if (!scenePath) {
     setStatus("请先加载场景", false);
     return;
   }
@@ -91,9 +130,8 @@ export function openCameraLightModal(initialTab: CameraModalTab = "view"): void 
       </button>`
     )
     .join("");
-  const splitPanels = [0, 1, 2, 3]
-    .map((i) => {
-      const c = splitCameras[i];
+  const splitPanels = splitCameras.slice(0, 4)
+    .map((c, i) => {
       const off = c.offset ?? { x: 0, y: 0, z: 0 };
       const size = Number.isFinite(c.size) && c.size > 0 ? c.size : 1;
       return `
@@ -276,7 +314,7 @@ export function openCameraLightModal(initialTab: CameraModalTab = "view"): void 
       <div data-cl-panel="view" class="cl-top-panel${initialTab === "view" ? "" : " cl-panel-hidden"}">${viewPanelHtml()}</div>
       <div data-cl-panel="intro" class="cl-top-panel${initialTab === "intro" ? "" : " cl-panel-hidden"}">${introPanelHtml()}</div>
       <div data-cl-panel="split" class="cl-top-panel${initialTab === "split" ? "" : " cl-panel-hidden"}">${splitPanelHtml()}</div>`
-    : `<p class="modal-hint">当前场景未导出相机信息（场景中找不到相机），相机设置不可用。</p>`;
+    : `<p class="modal-hint">当前场景未找到相机，可用「修复相机」从模板恢复。</p>`;
 
   const body = `
     <h3 class="cl-section-title">🎥 相机</h3>
@@ -285,11 +323,17 @@ export function openCameraLightModal(initialTab: CameraModalTab = "view"): void 
 
   // 大面板（camera-wide）只用于进场动画 / 多镜头分屏 tab；「相机视野」tab 保持
   // 原始小宽度（控制项少，宽面板空旷）。随顶层 tab 切换动态增删类。
-  openModal("相机", body, `${cancelBtnHtml("关闭")}`, {
-    panelClass: initialTab === "view" ? "" : "camera-wide",
+  const repairButton = modalBtnHtml("修复相机", "modal-btn", {
+    id: "cl-cam-repair",
+    title: "用模板相机替换当前关卡的相机",
+  });
+  openModal("相机", body, `${repairButton}${cancelBtnHtml("关闭")}`, {
+    panelClass: cam && initialTab !== "view" ? "camera-wide" : "",
     id: "camera",
   });
   document.querySelector("#modal-root [data-cancel]")?.addEventListener("click", closeModal);
+  const repair = document.querySelector<HTMLButtonElement>("#cl-cam-repair");
+  repair?.addEventListener("click", () => confirmCameraRepair(repair, scenePath));
 
   // ---- 顶层 tab 切换（相机视野 / 进场动画 / 多镜头分屏）+ 面板尺寸联动
   document.querySelectorAll<HTMLButtonElement>("#modal-root [data-cl-tab]").forEach((btn) => {

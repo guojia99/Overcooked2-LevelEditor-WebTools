@@ -14,6 +14,7 @@ import type {
   BurgerCreateResult,
   BurgerDefinitionList,
   BurgerDefinitionUpdate,
+  CameraInfo,
   CookingStepCatalog,
   CookingStepEntry,
   CounterAppearanceCatalog,
@@ -60,6 +61,8 @@ import type {
   PerPlayerConfig,
   LevelGameMode,
   LevelModeConfig,
+  HordeSmartPreviewRequest,
+  HordeSmartPreviewResponse,
   RecipeEntry,
   SetExportStatus,
   SetStubStatus,
@@ -69,6 +72,7 @@ import type {
   WriteBackHistoryItem,
   WriteBackHistoryList,
 } from "./types";
+import { inspectHordeSmartProfile } from "./hordeModeLogic";
 
 const STALE_BRIDGE_MSG =
   "API 返回了网页而非 JSON。请在 Unity 中确认 Editor 脚本已编译无报错，停止并重新启动 Layout Editor Bridge。";
@@ -92,10 +96,41 @@ async function readApiJson<T>(r: Response): Promise<T> {
   return data;
 }
 
+const RECIPE_CATALOG_TTL_MS = 30_000;
+const RECIPE_CATALOG_CACHE_LIMIT = 6;
+const recipeCatalogCache = new Map<string, {
+  promise: Promise<RecipeEntry[]>;
+  expiresAt: number;
+}>();
+
+function invalidateRecipeCatalog(): void {
+  recipeCatalogCache.clear();
+}
+
+async function readRecipeMutation<T>(response: Promise<Response>): Promise<T> {
+  invalidateRecipeCatalog();
+  try {
+    return await readApiJson<T>(await response);
+  } finally {
+    invalidateRecipeCatalog();
+  }
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("focus", invalidateRecipeCatalog);
+  window.addEventListener("pageshow", invalidateRecipeCatalog);
+}
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") invalidateRecipeCatalog();
+  });
+}
+
 export type HealthInfo = {
   ok: boolean;
   recipeApi?: boolean;
   schemaVersion?: number;
+  hordeSmartConfigVersion?: number;
   knowledgeLoaded?: boolean;
   dictionaryLoaded?: boolean;
 };
@@ -127,6 +162,25 @@ export async function fetchLayout(assetPath: string): Promise<LayoutDocument> {
   return r.json();
 }
 
+/** Replace the scene camera with the template camera and read back the saved camera. */
+export async function repairSceneCamera(sceneAssetPath: string): Promise<CameraInfo> {
+  const unconfirmed = "相机修复结果未确认，请先在 Unity 核对当前场景后再重试。";
+  let response: Response;
+  try {
+    response = await fetch("/api/scene/camera/repair", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sceneAssetPath }),
+      signal: AbortSignal.timeout(120_000),
+    });
+  } catch {
+    throw new Error(unconfirmed);
+  }
+  const data = await readApiJson<{ cameraInfo?: CameraInfo }>(response);
+  if (!data.cameraInfo?.position) throw new Error(unconfirmed);
+  return data.cameraInfo;
+}
+
 /** 移除当前场景中源预制件缺失（pseudoPrefabSO 为空）的损坏实例，返回移除数量。 */
 export async function repairBrokenPrefabs(assetPath?: string): Promise<number> {
   const q = new URLSearchParams();
@@ -143,16 +197,11 @@ export async function saveLayout(doc: LayoutDocument, snap: number, syncWalkable
   const q = new URLSearchParams({ snap: String(snap) });
   if (syncWalkable) q.set("syncWalkable", "1");
   if (only) q.set("only", only);
-  const r = await fetch(`/api/scene/layout?${q}`, {
+  const data = await readRecipeMutation<{ warnings?: unknown }>(fetch(`/api/scene/layout?${q}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(doc),
-  });
-  if (!r.ok) {
-    const err = await r.json().catch(() => ({}));
-    throw new Error(err.error ?? "写回失败");
-  }
-  const data = await r.json().catch(() => ({}));
+  }));
   const warnings = Array.isArray((data as { warnings?: unknown }).warnings)
     ? (data as { warnings: unknown[] }).warnings
     : [];
@@ -316,15 +365,45 @@ async function fetchStaticRecipes(): Promise<RecipeEntry[]> {
 }
 
 export async function fetchRecipeCatalog(levelSet: string): Promise<RecipeEntry[]> {
+  let entry = recipeCatalogCache.get(levelSet);
+  if (entry && Date.now() >= entry.expiresAt) {
+    recipeCatalogCache.delete(levelSet);
+    entry = undefined;
+  }
+  if (!entry) {
+    const next = { promise: Promise.resolve<RecipeEntry[]>([]), expiresAt: Infinity };
+    next.promise = loadRecipeCatalog(levelSet).then(({ recipes, cacheable }) => {
+      // A mutation or eviction may have replaced this pending entry.
+      if (recipeCatalogCache.get(levelSet) === next) {
+        if (cacheable) next.expiresAt = Date.now() + RECIPE_CATALOG_TTL_MS;
+        else recipeCatalogCache.delete(levelSet);
+      }
+      return recipes;
+    }, error => {
+      if (recipeCatalogCache.get(levelSet) === next) recipeCatalogCache.delete(levelSet);
+      throw error;
+    });
+    recipeCatalogCache.set(levelSet, next);
+    if (recipeCatalogCache.size > RECIPE_CATALOG_CACHE_LIMIT) {
+      recipeCatalogCache.delete(recipeCatalogCache.keys().next().value!);
+    }
+    entry = next;
+  }
+  return structuredClone(await entry.promise);
+}
+
+async function loadRecipeCatalog(levelSet: string): Promise<{ recipes: RecipeEntry[]; cacheable: boolean }> {
   // 通用内容（common03）菜谱：后端动态接口直接下发（含 common01/02/common03），
   // 失败时回退静态 recipes.json（索引 + 分组文件）。
   let recipes: RecipeEntry[];
+  let cacheable = true;
   try {
     const q = new URLSearchParams({ levelSet });
     const r = await fetch(`/api/recipes?${q}`);
     const data = await readApiJson<{ recipes?: RecipeEntry[] }>(r);
     recipes = data.recipes ?? [];
   } catch {
+    cacheable = false;
     console.debug("[catalog] /api/recipes 不可用，回退静态 recipes.json");
     recipes = await fetchStaticRecipes().catch(() => []);
     recipes = dropLevelSetCopies(recipes, "recipes.json");
@@ -337,12 +416,8 @@ export async function fetchRecipeCatalog(levelSet: string): Promise<RecipeEntry[
     if (r.type === "sushi" && r.cookingStep === "Steamer") {
       r.cookingStep = "Pot";
     }
-    if (r.type === "pizza" && r.id !== "Pizza_Olives" && r.ingredients) {
-      const idx = r.ingredients.indexOf("DLC05_Dough");
-      if (idx >= 0) r.ingredients[idx] = "DoughSO";
-    }
   }
-  return recipes;
+  return { recipes, cacheable };
 }
 
 export async function fetchCookingSteps(): Promise<CookingStepEntry[]> {
@@ -380,12 +455,11 @@ export async function computeBurgerOptionals(
   levelInfoAssetPath: string,
   recipeGuids: string[]
 ): Promise<{ guids: string[]; items: LevelOptionalItem[] }> {
-  const r = await fetch("/api/recipes/compute-burger-optionals", {
+  const data = await readRecipeMutation<{ guids?: string[]; items?: LevelOptionalItem[] }>(fetch("/api/recipes/compute-burger-optionals", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ levelInfoAssetPath, recipeGuids }),
-  });
-  const data = await readApiJson<{ guids?: string[]; items?: LevelOptionalItem[] }>(r);
+  }));
   return { guids: data.guids ?? [], items: data.items ?? [] };
 }
 
@@ -395,12 +469,11 @@ export async function computePizzaOptionals(
   levelInfoAssetPath: string,
   recipeGuids: string[]
 ): Promise<{ guids: string[]; items: LevelOptionalItem[] }> {
-  const r = await fetch("/api/recipes/compute-pizza-optionals", {
+  const data = await readRecipeMutation<{ guids?: string[]; items?: LevelOptionalItem[] }>(fetch("/api/recipes/compute-pizza-optionals", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ levelInfoAssetPath, recipeGuids }),
-  });
-  const data = await readApiJson<{ guids?: string[]; items?: LevelOptionalItem[] }>(r);
+  }));
   return { guids: data.guids ?? [], items: data.items ?? [] };
 }
 
@@ -440,12 +513,11 @@ export async function saveLevelRecipes(
   levelInfoAssetPath: string,
   recipeGuids: string[]
 ): Promise<string | null> {
-  const r = await fetch("/api/level-recipes", {
+  const data = await readRecipeMutation<{ ok?: boolean; message?: string }>(fetch("/api/level-recipes", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ levelInfoAssetPath, recipeGuids }),
-  });
-  const data = await readApiJson<{ ok?: boolean; message?: string }>(r);
+  }));
   return data.message ?? null;
 }
 
@@ -881,18 +953,37 @@ export interface LevelInfoUpdateBody {
 }
 
 export async function fetchLevelModeConfig(assetPath: string): Promise<LevelModeConfig> {
-  const r = await fetch(`/api/level/mode-config?assetPath=${encodeURIComponent(assetPath)}`, { cache: "no-store" });
+  const r = await fetch(`/api/level/mode-config?assetPath=${encodeURIComponent(assetPath)}`, {
+    cache: "no-store", signal: AbortSignal.timeout(30_000),
+  });
   return readApiJson<LevelModeConfig>(r);
 }
 
+/** Read-only computation. Safe to repeat; it never saves mode or scene assets. */
+export async function previewHordeSmartConfig(body: HordeSmartPreviewRequest): Promise<HordeSmartPreviewResponse> {
+  const config = inspectHordeSmartProfile(body.config.hordeSmartConfig).kind === "empty"
+    ? { ...body.config, hordeSmartConfig: null } : body.config;
+  const r = await fetch("/api/level/horde-smart-preview", {
+    method: "POST", cache: "no-store",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, config }),
+  });
+  return readApiJson<HordeSmartPreviewResponse>(r);
+}
+
 export async function updateLevelModeConfig(body: LevelModeConfig): Promise<void> {
+  const profile = inspectHordeSmartProfile(body.hordeSmartConfig);
+  if (profile.kind === "invalid" || profile.kind === "future") throw new Error(profile.error);
+  // Compatibility for an older Bridge that returns Unity's empty inline object.
+  // Normalize only the serialized request; leave the caller's authoring data intact.
+  const request = profile.kind === "empty" ? { ...body, hordeSmartConfig: null } : body;
   const r = await fetch("/api/level/mode-config", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    body: JSON.stringify(request),
+    signal: AbortSignal.timeout(120_000),
   });
   const result = await readApiJson<{ ok?: boolean; error?: string }>(r);
-  if (result.error || result.ok === false) throw new Error(result.error || "保存模式配置失败。");
+  if (result.error || result.ok !== true) throw new Error(result.error || "后端未确认保存。");
 }
 
 /** Changing controllers is separate from saving phase/wave data. Always verify the resulting mode. */
@@ -1392,12 +1483,14 @@ export async function replaceBun(body: {
   assetPaths: string[];
   dryRun?: boolean;
 }): Promise<BunReplaceResult> {
-  const r = await fetch("/api/custom-recipes/replace-bun", {
+  const response = fetch("/api/custom-recipes/replace-bun", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  const data = await readApiJson<Partial<BunReplaceResult>>(r);
+  const data = body.dryRun
+    ? await readApiJson<Partial<BunReplaceResult>>(await response)
+    : await readRecipeMutation<Partial<BunReplaceResult>>(response);
   return {
     changed: data.changed ?? 0,
     layers: data.layers ?? 0,
@@ -1432,12 +1525,14 @@ export async function optimizeCustomRecipeAssets(body: {
   meshCompression: string;
   dryRun?: boolean;
 }): Promise<AssetOptimizeResult> {
-  const r = await fetch("/api/custom-recipes/optimize", {
+  const response = fetch("/api/custom-recipes/optimize", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  const data = await readApiJson<Partial<AssetOptimizeResult>>(r);
+  const data = body.dryRun
+    ? await readApiJson<Partial<AssetOptimizeResult>>(await response)
+    : await readRecipeMutation<Partial<AssetOptimizeResult>>(response);
   return {
     texturesChanged: data.texturesChanged ?? 0,
     modelsChanged: data.modelsChanged ?? 0,
@@ -1463,48 +1558,43 @@ export async function fetchBurgerDefinitions(
 }
 
 export async function createBurger(body: BurgerCreateRequest): Promise<BurgerCreateResult> {
-  const r = await fetch("/api/burger/create", {
+  return readRecipeMutation<BurgerCreateResult>(fetch("/api/burger/create", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
-  });
-  return readApiJson<BurgerCreateResult>(r);
+  }));
 }
 
 export async function updateBurgerDefinition(body: BurgerDefinitionUpdate): Promise<void> {
-  const r = await fetch("/api/burger/definition/update", {
+  await readRecipeMutation<{ ok?: boolean }>(fetch("/api/burger/definition/update", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
-  });
-  await readApiJson<{ ok?: boolean }>(r);
+  }));
 }
 
 export async function createCustomRecipe(body: CustomRecipeEdit): Promise<void> {
-  const r = await fetch("/api/custom-recipes/create", {
+  await readRecipeMutation<{ ok?: boolean }>(fetch("/api/custom-recipes/create", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
-  });
-  await readApiJson<{ ok?: boolean }>(r);
+  }));
 }
 
 export async function updateCustomRecipe(body: CustomRecipeEdit): Promise<void> {
-  const r = await fetch("/api/custom-recipes/update", {
+  await readRecipeMutation<{ ok?: boolean }>(fetch("/api/custom-recipes/update", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
-  });
-  await readApiJson<{ ok?: boolean }>(r);
+  }));
 }
 
 export async function deleteCustomRecipe(assetPath: string): Promise<void> {
-  const r = await fetch("/api/custom-recipes/delete", {
+  await readRecipeMutation<{ ok?: boolean }>(fetch("/api/custom-recipes/delete", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ assetPath }),
-  });
-  await readApiJson<{ ok?: boolean }>(r);
+  }));
 }
 
 export async function uploadCustomRecipeIcon(
@@ -1513,12 +1603,11 @@ export async function uploadCustomRecipeIcon(
   fileName: string,
   base64: string
 ): Promise<string> {
-  const r = await fetch("/api/custom-recipes/upload-icon", {
+  const data = await readRecipeMutation<{ texturePath?: string; error?: string }>(fetch("/api/custom-recipes/upload-icon", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ setName, recipeAssetPath, fileName, base64 }),
-  });
-  const data = await readApiJson<{ texturePath?: string; error?: string }>(r);
+  }));
   return data.texturePath ?? "";
 }
 
@@ -1553,12 +1642,11 @@ export async function uploadCustomRecipeModelFiles(
   recipeAssetPath: string,
   files: CustomRecipeUploadFile[]
 ): Promise<CustomRecipeUploadResult> {
-  const r = await fetch("/api/custom-recipes/upload-model", {
+  return readRecipeMutation<CustomRecipeUploadResult>(fetch("/api/custom-recipes/upload-model", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ setName, recipeAssetPath, files }),
-  });
-  return readApiJson<CustomRecipeUploadResult>(r);
+  }));
 }
 
 export interface CustomRecipeModelTemplate {
@@ -1583,7 +1671,7 @@ export async function uploadCustomRecipeTemplateModel(
   templateMeshId: string,
   files: CustomRecipeUploadFile[]
 ): Promise<CustomRecipeUploadResult> {
-  const r = await fetch("/api/custom-recipes/upload-model", {
+  return readRecipeMutation<CustomRecipeUploadResult>(fetch("/api/custom-recipes/upload-model", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -1593,8 +1681,7 @@ export async function uploadCustomRecipeTemplateModel(
       useTemplateMesh: true,
       templateMeshId,
     }),
-  });
-  return readApiJson<CustomRecipeUploadResult>(r);
+  }));
 }
 
 /** 列出菜谱 models 目录内的模型/贴图文件（供 3D 在线预览）。 */
@@ -1680,30 +1767,27 @@ export async function fetchCustomRecipeScanDiag(setName: string): Promise<Custom
 }
 
 export async function addCustomRecipeCategory(setName: string, id: string, zh: string, en: string): Promise<void> {
-  const r = await fetch("/api/custom-recipes/category/add", {
+  await readRecipeMutation<{ ok?: boolean }>(fetch("/api/custom-recipes/category/add", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ setName, id, zh, en }),
-  });
-  await readApiJson<{ ok?: boolean }>(r);
+  }));
 }
 
 export async function renameCustomRecipeCategory(setName: string, oldId: string, newId: string, newZh: string, newEn: string): Promise<void> {
-  const r = await fetch("/api/custom-recipes/category/rename", {
+  await readRecipeMutation<{ ok?: boolean }>(fetch("/api/custom-recipes/category/rename", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ setName, oldId, newId, newZh, newEn }),
-  });
-  await readApiJson<{ ok?: boolean }>(r);
+  }));
 }
 
 export async function deleteCustomRecipeCategory(setName: string, category: string): Promise<void> {
-  const r = await fetch("/api/custom-recipes/category/delete", {
+  await readRecipeMutation<{ ok?: boolean }>(fetch("/api/custom-recipes/category/delete", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ setName, category }),
-  });
-  await readApiJson<{ ok?: boolean }>(r);
+  }));
 }
 
 export async function fetchCounterAppearances(): Promise<CounterAppearanceCatalog> {
@@ -1825,21 +1909,19 @@ export async function fetchCustomContentCatalog(setName: string): Promise<Custom
 }
 
 export async function createCustomContent(body: CustomContentEdit): Promise<void> {
-  const r = await fetch("/api/custom-content/create", {
+  await readRecipeMutation<{ ok?: boolean; error?: string }>(fetch("/api/custom-content/create", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
-  });
-  await readApiJson<{ ok?: boolean; error?: string }>(r);
+  }));
 }
 
 export async function updateCustomContent(body: CustomContentEdit): Promise<void> {
-  const r = await fetch("/api/custom-content/update", {
+  await readRecipeMutation<{ ok?: boolean; error?: string }>(fetch("/api/custom-content/update", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
-  });
-  await readApiJson<{ ok?: boolean; error?: string }>(r);
+  }));
 }
 
 export async function fetchCustomContentOptions(setName: string): Promise<CustomContentOptions> {
@@ -1865,12 +1947,11 @@ export function customContentModelFileUrl(assetPath: string, file: string): stri
 }
 
 export async function deleteCustomContent(setName: string, kind: string, id: string): Promise<void> {
-  const r = await fetch("/api/custom-content/delete", {
+  await readRecipeMutation<{ ok?: boolean; error?: string }>(fetch("/api/custom-content/delete", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ setName, kind, id }),
-  });
-  await readApiJson<{ ok?: boolean; error?: string }>(r);
+  }));
 }
 
 export function customContentIconUrl(item: { assetPath: string; updatedAt?: string }, version?: string | number): string {

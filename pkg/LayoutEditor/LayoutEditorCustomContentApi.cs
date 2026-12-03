@@ -122,20 +122,21 @@ public static class LayoutEditorCustomContentApi
         for (int i = 0; i < config.entries.Length; i++)
         {
             var e = config.entries[i];
-            if (e == null || string.IsNullOrEmpty(e.prefabPath))
+            if (e == null || string.IsNullOrEmpty(e.id))
                 continue;
             if (!string.IsNullOrEmpty(kind) && e.kind != kind)
                 continue;
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(e.prefabPath);
-            if (prefab == null)
-                continue;
+            var prefab = string.IsNullOrEmpty(e.prefabPath) ? null
+                : AssetDatabase.LoadAssetAtPath<GameObject>(e.prefabPath);
             var warnings = new List<string>();
+            if (prefab == null)
+                warnings.Add("Prefab 缺失，可删除以清理 Config 条目");
             if (e.kind == "ingredient" || e.kind == "prep")
             {
                 if (string.IsNullOrEmpty(e.nodePath) || AssetDatabase.LoadAssetAtPath<ScriptableObject>(e.nodePath) == null)
                     warnings.Add("OrderNode 缺失");
             }
-            if (FindStandaloneSo(e.prefabPath) == null)
+            if (string.IsNullOrEmpty(e.prefabPath) || FindStandaloneSo(e.prefabPath) == null)
                 warnings.Add("PseudoPrefabSO 缺失");
             if (!string.IsNullOrEmpty(e.iconPath) && !File.Exists(AbsPath(e.iconPath)))
                 warnings.Add("图标文件缺失");
@@ -147,15 +148,17 @@ public static class LayoutEditorCustomContentApi
                 nameZh = e.nameZh,
                 nameEn = e.nameEn,
                 templateId = e.templateId,
-                assetPath = e.prefabPath,
-                guid = AssetDatabase.AssetPathToGUID(e.prefabPath),
+                assetPath = e.prefabPath ?? "",
+                guid = string.IsNullOrEmpty(e.prefabPath) ? "" : AssetDatabase.AssetPathToGUID(e.prefabPath),
                 nodePath = e.nodePath,
-                iconUrl = string.IsNullOrEmpty(e.iconPath) ? "" : "/api/custom-content/icon?assetPath=" + Uri.EscapeDataString(e.prefabPath),
+                iconUrl = prefab == null || string.IsNullOrEmpty(e.iconPath) ? ""
+                    : "/api/custom-content/icon?assetPath=" + Uri.EscapeDataString(e.prefabPath),
                 updatedAt = e.updatedAt,
                 bundleName = setName + "/info_" + setName,
                 warnings = warnings.ToArray()
             };
-            FillItemSettings(itemDto, e);
+            if (prefab != null)
+                FillItemSettings(itemDto, e);
             items.Add(itemDto);
         }
         dto.items = items.ToArray();
@@ -1456,30 +1459,30 @@ public static class LayoutEditorCustomContentApi
             return "缺少 setName / kind / id。";
         var safeKind = Sanitize(kind);
         var safeId = Sanitize(id);
-        if (string.IsNullOrEmpty(safeKind) || string.IsNullOrEmpty(safeId))
+        if (string.IsNullOrEmpty(safeKind) || string.IsNullOrEmpty(safeId)
+            || safeKind != kind || safeId != id || Sanitize(setName) != setName)
             return "标识非法。";
         var itemDir = Root(setName) + "/" + safeKind + "/" + safeId;
-        if (!AssetDatabase.IsValidFolder(itemDir))
-            return "自定义内容不存在。";
-        // 先删资产目录，成功后再移除 Config 条目：避免目录删除失败而条目已被持久化移除，
-        // 导致资产存在但列表不可见的孤儿状态。
-        if (!AssetDatabase.DeleteAsset(itemDir))
-            return "删除目录失败。";
         var config = LoadConfig(setName);
-        var prefabPath = itemDir + "/" + safeId + ".prefab";
+        // 目录可能已被上次请求删除。保留 Config 的清理入口，使保存失败、断线重试及
+        // 历史残留条目都能完成删除；目录仍在且删除失败时保留索引，供用户重试。
+        if (AssetDatabase.IsValidFolder(itemDir) && !AssetDatabase.DeleteAsset(itemDir))
+            return "删除目录失败。";
         if (config != null && config.entries != null)
         {
-            for (int i = 0; i < config.entries.Length; i++)
+            var entries = new List<CustomContentConfigSO.Entry>(config.entries);
+            for (int i = entries.Count - 1; i >= 0; i--)
             {
-                var e = config.entries[i];
-                if (e != null && e.prefabPath == prefabPath)
-                {
-                    var list = new List<CustomContentConfigSO.Entry>(config.entries);
-                    list.RemoveAt(i);
-                    config.entries = list.ToArray();
-                    EditorUtility.SetDirty(config);
-                    break;
-                }
+                var e = entries[i];
+                if (e != null && ((e.id == safeId && e.kind == safeKind)
+                    || (!string.IsNullOrEmpty(e.prefabPath)
+                        && e.prefabPath.Replace('\\', '/').StartsWith(itemDir + "/", StringComparison.Ordinal))))
+                    entries.RemoveAt(i);
+            }
+            if (entries.Count != config.entries.Length)
+            {
+                config.entries = entries.ToArray();
+                EditorUtility.SetDirty(config);
             }
         }
         LayoutEditorLevelAdminApi.InvalidatePseudoPrefabSearchFolders();

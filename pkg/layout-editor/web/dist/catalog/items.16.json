@@ -4,6 +4,26 @@
   "itemCount": 200,
   "items": [
     {
+      "id": "throne_gamesconsole_01",
+      "guid": "5808c7a0ce7b7dacfb13e87b6e1e8b81",
+      "assetPath": "Assets/commonW1/prefabs/core/art/throne/throne_gamesconsole_01.prefab",
+      "category": "art",
+      "theme": "throne",
+      "defaultParent": "Art",
+      "footprint": {
+        "cellsX": 1,
+        "cellsZ": 1,
+        "sizeY": 1.0076818466186523
+      },
+      "height": 1.008,
+      "layoutTier": "decor",
+      "nameZh": "王座游戏机 1",
+      "nameEn": "throne gamesconsole 1",
+      "typeKind": "other",
+      "usage": "landmark",
+      "icon": false
+    },
+    {
       "id": "throne_kevinschair_01",
       "guid": "e67f9dae8d04fbf4ca8586b3e1425165",
       "assetPath": "Assets/common01/prefabs/art/throne/throne_kevinschair_01.prefab",
@@ -837,11 +857,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "unbread_c",
-      "nameEn": "unbread_c",
+      "nameZh": "未眠面包 C",
+      "nameEn": "Unbread C",
       "typeKind": "other",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 4.64,
+      "baseY": 0.011
     },
     {
       "id": "underground crypt lights",
@@ -1330,7 +1352,9 @@
       "nameEn": "wall 90 1",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 2.497,
+      "baseY": -0.28
     },
     {
       "id": "wall_brick_01a",
@@ -1752,7 +1776,9 @@
       "nameEn": "wall broken 1",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 1.992,
+      "baseY": -0.026
     },
     {
       "id": "wall_detail_01",
@@ -2183,11 +2209,12 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "wall1m",
-      "nameEn": "wall1m",
+      "nameZh": "墙体（1米）",
+      "nameEn": "Wall (1 m)",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 2
     },
     {
       "id": "wallblock",
@@ -2241,8 +2268,8 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "water edge_d46ada10",
-      "nameEn": "water edge_d46ada10",
+      "nameZh": "水面边缘",
+      "nameEn": "Water Edge",
       "typeKind": "water",
       "usage": "waterscape",
       "icon": false
@@ -2327,8 +2354,8 @@
       "layoutTier": "floor",
       "surfaceTier": "background",
       "surfaceKind": "background",
-      "nameZh": "Water_Bottom_614504b7",
-      "nameEn": "Water_Bottom_614504b7",
+      "nameZh": "水底",
+      "nameEn": "Water Bottom",
       "typeKind": "water",
       "usage": "waterscape",
       "icon": false
@@ -3023,7 +3050,9 @@
       "nameEn": "wizard stonewall 1",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 200.833,
+      "baseY": 0.34
     },
     {
       "id": "wizard_table_01",
@@ -3971,22 +4000,6 @@
       "layoutTier": "core",
       "nameZh": "洗托盘水槽",
       "nameEn": "Tray Sink",
-      "icon": false
-    },
-    {
-      "id": "web_sink_teacup",
-      "guid": "a3317be9863ceee026507136dfcce9e2",
-      "assetPath": "Assets/commonW5/prefabs/counters/web_sink_teacup.prefab",
-      "category": "counters/sinks",
-      "theme": null,
-      "defaultParent": "Design/Counters",
-      "footprint": {
-        "cellsX": 2,
-        "cellsZ": 1
-      },
-      "layoutTier": "core",
-      "nameZh": "洗茶杯水槽",
-      "nameEn": "Teacup Sink",
       "icon": false
     }
   ]

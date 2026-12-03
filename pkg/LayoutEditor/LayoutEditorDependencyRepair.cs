@@ -23,7 +23,24 @@ static class LayoutEditorDependencyRepair
                 prefix: new HarmonyMethod(typeof(LayoutEditorDependencyRepair).GetMethod("ResetChildPrefix", flags)));
             harmony.Patch(typeof(PseudoPrefabReplaceMaterial).GetMethod("ResetChild"),
                 prefix: new HarmonyMethod(typeof(LayoutEditorDependencyRepair).GetMethod("ResetChildPrefix", flags)));
-            Debug.Log("[preview-init] Installed Init and ResetChild guards (OnEnable/Start)");
+            // Guard each override: skipping only base.Setup does not stop the
+            // derived method from loading its UI/effect bundles afterwards.
+            foreach (var type in typeof(SetupCustomPrefab).Assembly.GetTypes())
+            {
+                if (type == typeof(SetupCustomPrefab) || !typeof(SetupCustomPrefab).IsAssignableFrom(type)) continue;
+                var setup = type.GetMethod("Setup", BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly,
+                    null, Type.EmptyTypes, null);
+                if (setup != null && !setup.IsAbstract)
+                    harmony.Patch(setup, prefix: new HarmonyMethod(
+                        typeof(LayoutEditorDependencyRepair).GetMethod("CustomSetupPrefix", flags)),
+                        finalizer: new HarmonyMethod(typeof(LayoutEditorDependencyRepair).GetMethod("CustomSetupFinalizer", flags)));
+                var late = type.GetMethod("LateSetup", BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly,
+                    null, Type.EmptyTypes, null);
+                if (late != null && !late.IsAbstract)
+                    harmony.Patch(late, prefix: new HarmonyMethod(
+                        typeof(LayoutEditorDependencyRepair).GetMethod("CustomLateSetupPrefix", flags)));
+            }
+            Debug.Log("[preview-init] Installed Init, ResetChild and custom Setup guards (OnEnable/Start)");
         }
         catch (Exception ex)
         {
@@ -68,5 +85,22 @@ static class LayoutEditorDependencyRepair
         if (!LayoutEditorAssetBundleLifetime.CanResetChild(__instance))
             return false;
         return !LayoutEditorPseudoReload.TryResetCustomModelPreview(__instance);
+    }
+
+    private static bool CustomSetupPrefix(SetupCustomPrefab __instance)
+    {
+        return LayoutEditorAssetBundleLifetime.CanSetupCustomPrefab(__instance);
+    }
+
+    private static bool CustomLateSetupPrefix(SetupCustomPrefab __instance)
+    {
+        return LayoutEditorAssetBundleLifetime.CanLateSetupCustomPrefab(__instance);
+    }
+
+    private static Exception CustomSetupFinalizer(SetupCustomPrefab __instance, Exception __exception)
+    {
+        if (__exception != null)
+            LayoutEditorAssetBundleLifetime.QueueFailedCustomSetup(__instance);
+        return __exception; // Preserve the original error and its normal diagnostics.
     }
 }

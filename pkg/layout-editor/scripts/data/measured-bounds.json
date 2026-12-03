@@ -1,5 +1,5 @@
 {
-    "generatedAt": "2026-10-02 00:52:36",
+    "generatedAt": "2026-11-20T09:25:33.039Z",
     "items": [
         {
             "id": "1_5_hazardspawner_01",
@@ -18036,6 +18036,942 @@
             "guid": "49354d3fd6a94884fba5706962e22816",
             "sizeY": 1.3515076637268067,
             "minY": -0.07575380802154541
+        },
+        {
+            "id": "1_2_Float_Eggplant_16b70cc5_722821b3",
+            "guid": "722821b327972a8cd61200e88891df78",
+            "sizeY": 5.5982590000000005,
+            "minY": -2.328242
+        },
+        {
+            "id": "Building_01_rooftiles_642b45c1_543f56b6",
+            "guid": "543f56b6bd59aaf81e084f0f5111d118",
+            "sizeY": 0.954737,
+            "minY": -0.404991
+        },
+        {
+            "id": "Building_01_walls_6d4c4bf5_f4479fd6",
+            "guid": "f4479fd6d7d8559f3c0376d004940660",
+            "sizeY": 3.546734,
+            "minY": -1.682156
+        },
+        {
+            "id": "Building_02_roof_25d48e48_6f0ad3a4",
+            "guid": "6f0ad3a4f9868c73a828f8d6bf56d2fb",
+            "sizeY": 0.954737,
+            "minY": -0.404991
+        },
+        {
+            "id": "Building_02_walls_3c80a169_9c3f278d",
+            "guid": "9c3f278dd4cfc6d6f4cea38e5c06dfe6",
+            "sizeY": 3.546734,
+            "minY": -1.682156
+        },
+        {
+            "id": "Building_03_rooftiles_8e8b52b3_1afccae6",
+            "guid": "1afccae6f14ea73c0b35ac22837449b8",
+            "sizeY": 0.954737,
+            "minY": -0.404991
+        },
+        {
+            "id": "Building_03_walls_45576b94_46cec46e",
+            "guid": "46cec46e3ba72e98f0f1e80d00d7c334",
+            "sizeY": 3.546734,
+            "minY": -1.682156
+        },
+        {
+            "id": "Building_04_walls_e7ef1aaa_d33d656e",
+            "guid": "d33d656e84d3298fdaac0a539ccdc7de",
+            "sizeY": 3.546734,
+            "minY": -1.682156
+        },
+        {
+            "id": "Building_05_walls_fc90b3f0_c25c41bf",
+            "guid": "c25c41bff4d8f276314f79f35cadbfb1",
+            "sizeY": 3.546734,
+            "minY": -1.682156
+        },
+        {
+            "id": "Building_07_Walls_d19af510_d4a15520",
+            "guid": "d4a1552054b7623d7717405f0147225d",
+            "sizeY": 3.546734,
+            "minY": -1.682156
+        },
+        {
+            "id": "Building_07_roof_1351c657_907dd317",
+            "guid": "907dd3175d1b44c7c92765eb8e33ffd0",
+            "sizeY": 0.954737,
+            "minY": -0.404991
+        },
+        {
+            "id": "Building_08_rooftiles_a0426137_2588546c",
+            "guid": "2588546ce199537fda880070d003674c",
+            "sizeY": 0.954737,
+            "minY": -0.404991
+        },
+        {
+            "id": "Building_08_walls_9aa112f5_fbde8719",
+            "guid": "fbde87196d6a53f39565dcf305bb6dc6",
+            "sizeY": 3.546734,
+            "minY": -1.682156
+        },
+        {
+            "id": "Building_09_roof_c7eb142d_52d70fd4",
+            "guid": "52d70fd42c05865866da34149b4c4b25",
+            "sizeY": 0.954737,
+            "minY": -0.404991
+        },
+        {
+            "id": "Building_09_walls_078b6685_4eaa509d",
+            "guid": "4eaa509db5212ae5914963548664e9bb",
+            "sizeY": 3.546734,
+            "minY": -1.682156
+        },
+        {
+            "id": "Building_11_roof_1aaa996b_bde9421f",
+            "guid": "bde9421f7934106cff7934f0f5350f8c",
+            "sizeY": 0.954737,
+            "minY": -0.404991
+        },
+        {
+            "id": "Building_11_walls_a0d1462c_e5e248a0",
+            "guid": "e5e248a01fc19f8171e439255b3a4af6",
+            "sizeY": 3.546734,
+            "minY": -1.682156
+        },
+        {
+            "id": "Building_12_roof_dc150870_5b80bf86",
+            "guid": "5b80bf860a422697be5655575374da5c",
+            "sizeY": 0.954737,
+            "minY": -0.404991
+        },
+        {
+            "id": "Building_12_walls_0cca0093_be8f7db7",
+            "guid": "be8f7db722922ce308a867c635fe8763",
+            "sizeY": 3.546734,
+            "minY": -1.682156
+        },
+        {
+            "id": "Buildint_05_Rooftiles_aa7911d7_b7b54eda",
+            "guid": "b7b54eda465d78c222d292fb163bdc5e",
+            "sizeY": 0.954737,
+            "minY": -0.404991
+        },
+        {
+            "id": "Carrot_4ec80af2_e67c2d4d",
+            "guid": "e67c2d4d89cd3f7cf97988dd9c95e148",
+            "sizeY": 0.37467500000000004,
+            "minY": -0.00718
+        },
+        {
+            "id": "NB1_Road_receive_noCast_Building_ef17d00a_bb494f6b",
+            "guid": "bb494f6bcbbfa222064a95a64b566afe",
+            "sizeY": 9.0603,
+            "minY": -0.157544
+        },
+        {
+            "id": "NB4_Road_receive_noCast_Building_1b4552e1_a5c77b1f",
+            "guid": "a5c77b1f998872910e74d2695aa74999",
+            "sizeY": 9.0603,
+            "minY": -0.157544
+        },
+        {
+            "id": "SB2_Road_receive_noCast_Building_a40e5198_0835f60a",
+            "guid": "0835f60a1d6dc9a4154b04b291365ccd",
+            "sizeY": 9.0603,
+            "minY": -0.157544
+        },
+        {
+            "id": "SB3_Road_receive_noCast_Building_01_7ccb217c_eda19eca",
+            "guid": "eda19eca20da12e03a92e7a20a6b241e",
+            "sizeY": 9.0603,
+            "minY": -0.157544
+        },
+        {
+            "id": "SB3_Road_receive_noCast_Building_02_e77fac53_dc3eccfa",
+            "guid": "dc3eccfa74fbad6afbed8f26199a2f34",
+            "sizeY": 9.0603,
+            "minY": -0.157544
+        },
+        {
+            "id": "a_tent_roof_placeholder_9ae8f152_a1c9098a",
+            "guid": "a1c9098a7155a456e79b5e7e98506b1c",
+            "sizeY": 4.115757,
+            "minY": -1.281273
+        },
+        {
+            "id": "appleidle",
+            "guid": "521e63c60ce6f8ccd56e7e014fcd1050",
+            "sizeY": 2.209664,
+            "minY": 0.005084
+        },
+        {
+            "id": "breadidle",
+            "guid": "8bfcff1bcb7c2ec3c375d76f6b13c45b",
+            "sizeY": 2.243299,
+            "minY": 0.037176
+        },
+        {
+            "id": "chilliidle",
+            "guid": "b55044b489832c673bd6de9ec078a054",
+            "sizeY": 3.368524,
+            "minY": 0.007626
+        },
+        {
+            "id": "close water edge_abb2a10f",
+            "guid": "abb2a10f28d18d4927a195f03b82f0a9",
+            "sizeY": 0.5518130000000001,
+            "minY": -0.03036
+        },
+        {
+            "id": "countertop_03_standard_medieval_corner",
+            "guid": "3612e92437244b0f8ef5349cf84c7595",
+            "sizeY": 0.6202110000000001,
+            "minY": -0.048
+        },
+        {
+            "id": "dlc08_ground",
+            "guid": "6785fe74377d4ef45b54a1fa725c09b7",
+            "sizeY": 1,
+            "minY": -0.5
+        },
+        {
+            "id": "dlc09_workstation_01_sink_circus",
+            "guid": "b3f663c3ee7bc3a6b63bc6a8c946e6b7",
+            "sizeY": 1.356056,
+            "minY": -0.043582
+        },
+        {
+            "id": "dlc09_workstation_mixer_04",
+            "guid": "4d05298af919920dc170f603426b8d8d",
+            "sizeY": 1.58805,
+            "minY": 0
+        },
+        {
+            "id": "dlc09_workstation_mixer_camping",
+            "guid": "fcc4857c9b48f4d9686a9cb477382453",
+            "sizeY": 1.6290499999999999,
+            "minY": -0.041
+        },
+        {
+            "id": "dlc09_workstation_mixer_circus",
+            "guid": "50ffadd494259301f7f0c864e5c281fc",
+            "sizeY": 1.6290499999999999,
+            "minY": -0.041
+        },
+        {
+            "id": "exterior_grass_01_25d45532",
+            "guid": "25d455329bd95c73a519a71c63bdbf71",
+            "sizeY": 0.427836,
+            "minY": -0.213918
+        },
+        {
+            "id": "far water edge_99bbe28d",
+            "guid": "99bbe28dc881137ec2bfbd8d497449e8",
+            "sizeY": 0.5518130000000001,
+            "minY": -0.03036
+        },
+        {
+            "id": "fence_pillar_01_3872901c",
+            "guid": "3872901c83aeda8bfaec95d354dd7b8d",
+            "sizeY": 3.60779,
+            "minY": 0
+        },
+        {
+            "id": "fence_straight_01_37bad5ba",
+            "guid": "37bad5ba01ddf4139c2e0b99967124e9",
+            "sizeY": 1.917112,
+            "minY": -0.001016
+        },
+        {
+            "id": "grave_brokentiles_02_06fd630d",
+            "guid": "06fd630d1d6076bbbe2173b974819736",
+            "sizeY": 0.1249,
+            "minY": -0.06245
+        },
+        {
+            "id": "grave_fence_pillar_01_dcf5c7b5",
+            "guid": "dcf5c7b554d08ec008705c5273f17153",
+            "sizeY": 2.934143,
+            "minY": 0
+        },
+        {
+            "id": "m_city_grass_01_64c37d34",
+            "guid": "64c37d34fd38a878bbdbaae49b843206",
+            "sizeY": 0.427836,
+            "minY": -0.213918
+        },
+        {
+            "id": "m_city_wall_right_angle_top_570c28e6",
+            "guid": "570c28e65e51ac14c425671eff809f66",
+            "sizeY": 0.207466,
+            "minY": -0.103733
+        },
+        {
+            "id": "m_city_wall_window_02_glass_d415a7c9",
+            "guid": "d415a7c96b2f60026e7186ecb8f684a3",
+            "sizeY": 1.323025,
+            "minY": -0.530562
+        },
+        {
+            "id": "m_city_wall_window_02_inside1_6415b02a",
+            "guid": "6415b02a2341c9f19de7160710a3b219",
+            "sizeY": 1.792534,
+            "minY": 0
+        },
+        {
+            "id": "m_dlc07_1_3_water 1_afdb9d45_e7502095",
+            "guid": "e7502095b402c6428f67f12151a72e27",
+            "sizeY": 0.040696,
+            "minY": -0.000002
+        },
+        {
+            "id": "m_dlc07_battlement_wall_02_m_dlc07_stone_half_block_02_a1_07be2652_6d7475ba",
+            "guid": "6d7475bac8d89406b4271e47283acb5e",
+            "sizeY": 2.028661,
+            "minY": -0.499069
+        },
+        {
+            "id": "m_dlc07_sewer_stones_01_04d0e65d_2cbc10f0",
+            "guid": "2cbc10f00f213c8f992025ed40acf622",
+            "sizeY": 2.462872,
+            "minY": -2.399258
+        },
+        {
+            "id": "m_dlc07_stone_broken_block_02_8018a2b3_6010f4e5",
+            "guid": "6010f4e583c1eef45609dcf97a3fd0d8",
+            "sizeY": 1.687829,
+            "minY": -0.914459
+        },
+        {
+            "id": "m_dlc07_stone_broken_block_03_3f148a25",
+            "guid": "3f148a254c2bd06c5486baf3a9f0fe44",
+            "sizeY": 0.59568,
+            "minY": -0.292434
+        },
+        {
+            "id": "m_dlc07_stone_broken_block_04_e7cfcc70",
+            "guid": "e7cfcc70a5a705f762df94d3b14de2fd",
+            "sizeY": 0.496522,
+            "minY": -0.24755
+        },
+        {
+            "id": "m_dlc07_stone_broken_block_05_d86396a6",
+            "guid": "d86396a6e755d91c6cb0a21d78877bb7",
+            "sizeY": 0.383877,
+            "minY": -0.182548
+        },
+        {
+            "id": "m_dlc07_stone_broken_block_06_2c549359",
+            "guid": "2c549359c245bcd874df2d6286ae39d4",
+            "sizeY": 0.537678,
+            "minY": -0.268839
+        },
+        {
+            "id": "m_dlc07_wood_ladde_large_01",
+            "guid": "1fe82e104ba55edb8e17b70d3edca6b9",
+            "sizeY": 7.797716,
+            "minY": -3.898858
+        },
+        {
+            "id": "m_dlc11_Banana_01_ac688c2a_4a45e660",
+            "guid": "4a45e6605086ab7b72f9d21a5392288e",
+            "sizeY": 3.218082,
+            "minY": -1.627041
+        },
+        {
+            "id": "m_dlc11_pinata_bush_02_e22438b8",
+            "guid": "e22438b88a2e075ebfaa1e23c17f7246",
+            "sizeY": 2.255635,
+            "minY": 0.008731
+        },
+        {
+            "id": "m_dlc2_palmtree_canopy_02_ee7cb906_62018bd8",
+            "guid": "62018bd88311518dbf6a73b39a6ba6d7",
+            "sizeY": 3.12448,
+            "minY": -1.56224
+        },
+        {
+            "id": "m_dlc5_cliff_2_3_9975bf89_f7311a2a",
+            "guid": "f7311a2afdd116ddb15983aaaf794bfe",
+            "sizeY": 2.462872,
+            "minY": -2.399258
+        },
+        {
+            "id": "m_dlc5_cliffs_1_4_f6949f38_72237423",
+            "guid": "72237423f834a4e8bafd4a30003199fa",
+            "sizeY": 2.462872,
+            "minY": -2.399258
+        },
+        {
+            "id": "m_dlc5_small_rock_01_c2be8619",
+            "guid": "c2be86193db97864528833cbb3d6de6d",
+            "sizeY": 0.223941,
+            "minY": -0.015454
+        },
+        {
+            "id": "m_dlc5_small_rock_02_4b4076dc",
+            "guid": "4b4076dcd19beccf5724e24d83aa90f4",
+            "sizeY": 0.129653,
+            "minY": 0.000608
+        },
+        {
+            "id": "m_dlc5_small_rock_03_023ae601",
+            "guid": "023ae601b40f9d2905fbc42a30af2dd1",
+            "sizeY": 0.050449999999999995,
+            "minY": 0.000141
+        },
+        {
+            "id": "m_dlc5_small_rock_04_e256e09e",
+            "guid": "e256e09e30e7b1876cb2eaef175196bb",
+            "sizeY": 0.15784800000000002,
+            "minY": 0.002319
+        },
+        {
+            "id": "m_dlc5_small_rock_05_c0cdcc4a",
+            "guid": "c0cdcc4a4d2b7cdd1efc13cb945002e9",
+            "sizeY": 0.19106099999999998,
+            "minY": 0.000177
+        },
+        {
+            "id": "m_dlc5_small_rock_06_6d4d1daf",
+            "guid": "6d4d1dafb9ddd36958cf0d94640af892",
+            "sizeY": 0.108608,
+            "minY": 0.0002
+        },
+        {
+            "id": "m_dlc5_small_rock_07_5ad7a658",
+            "guid": "5ad7a658bc27d53858507c685b5c59e4",
+            "sizeY": 0.07137399999999999,
+            "minY": 0.0001
+        },
+        {
+            "id": "m_dlc5_small_rock_08_324cc535",
+            "guid": "324cc53538f8a14b286ab9bdfb76bcfc",
+            "sizeY": 0.158504,
+            "minY": 0.00019
+        },
+        {
+            "id": "m_dlc5_small_rock_09_b516c187",
+            "guid": "b516c18741f12e9517edf414932c552b",
+            "sizeY": 0.062588,
+            "minY": 0.014691
+        },
+        {
+            "id": "m_dlc5_small_rock_10_767d0227",
+            "guid": "767d0227c5c0464a348dd7b47b9c0ffe",
+            "sizeY": 0.23936700000000002,
+            "minY": 0.006456
+        },
+        {
+            "id": "m_grave_tree_02_7e701293_c48de446",
+            "guid": "c48de446f327b477889cebcaeb60766b",
+            "sizeY": 7.420528,
+            "minY": -3.710264
+        },
+        {
+            "id": "m_mine_sign_01_65a5e922",
+            "guid": "65a5e92271ea4dd15eb836b765b81f17",
+            "sizeY": 0.15552,
+            "minY": -0.07776
+        },
+        {
+            "id": "m_sp_wall_straight_panel_01_ae1a9b76",
+            "guid": "ae1a9b768861e034e35bce921b44dbd4",
+            "sizeY": 0.874454,
+            "minY": -0.437227
+        },
+        {
+            "id": "m_streetlamp_01_13d5006c_391b1f39",
+            "guid": "391b1f39a9dbffb45423b76b3894f0ad",
+            "sizeY": 3.334373,
+            "minY": 0
+        },
+        {
+            "id": "mi_brokentiles_01_a68cbda4",
+            "guid": "a68cbda434b5dc8d6f7b453ef456124e",
+            "sizeY": 0.153072,
+            "minY": -0.076536
+        },
+        {
+            "id": "mi_brokentiles_02_fd424497",
+            "guid": "fd4244978f796b6cc935775dcb9a68c7",
+            "sizeY": 0.059256,
+            "minY": -0.029628
+        },
+        {
+            "id": "mi_brokentiles_03_e14da620",
+            "guid": "e14da620c8ae4e1a7fae26690c096087",
+            "sizeY": 0.059328,
+            "minY": -0.029664
+        },
+        {
+            "id": "mi_brokentiles_04_7f0abc93",
+            "guid": "7f0abc93d7b3a9a8f13ad444e1ebb1be",
+            "sizeY": 0.1249,
+            "minY": -0.06245
+        },
+        {
+            "id": "mi_brokentiles_05_ec78676f",
+            "guid": "ec78676f2176b3984d0c6bea4032d406",
+            "sizeY": 0.159688,
+            "minY": -0.079844
+        },
+        {
+            "id": "mi_cliff_corner_in_01_ccfecdce",
+            "guid": "ccfecdce3fe671d5a35a56cef157772f",
+            "sizeY": 200,
+            "minY": -200
+        },
+        {
+            "id": "mi_cliff_corner_in_01_outside_f3acd925",
+            "guid": "f3acd9255371a4b0fb2365137e3073e8",
+            "sizeY": 200,
+            "minY": -200
+        },
+        {
+            "id": "mi_cliff_corner_in_02_a4b4909b",
+            "guid": "a4b4909bc2233f52093ce0411ad42668",
+            "sizeY": 2.399339,
+            "minY": -2.399339
+        },
+        {
+            "id": "mi_cliff_corner_out_01_6df05dc7",
+            "guid": "6df05dc7be8b47042fc88f3d67b4df21",
+            "sizeY": 200,
+            "minY": -200
+        },
+        {
+            "id": "mi_cliff_corner_out_01_outside_NewName_02_e6486da4",
+            "guid": "e6486da409305dabb6021f583e510389",
+            "sizeY": 200,
+            "minY": -200
+        },
+        {
+            "id": "mi_cliff_corner_out_01_outside_NewName_03_3fc21f6a",
+            "guid": "3fc21f6a476350f13758e70760b9a8b7",
+            "sizeY": 200,
+            "minY": -200
+        },
+        {
+            "id": "mi_cliff_edge_01_bbed9c83",
+            "guid": "bbed9c83e013c328abd72396074252fa",
+            "sizeY": 199.999998,
+            "minY": -200
+        },
+        {
+            "id": "mi_cliff_edge_01_outside renamed1_d34935a8",
+            "guid": "d34935a8026f7dfef1edb42d23b88770",
+            "sizeY": 199.999998,
+            "minY": -200
+        },
+        {
+            "id": "mi_cliff_edge_01_outside_NewName_04_68d32493",
+            "guid": "68d3249382a4d44fbf31545416ff4934",
+            "sizeY": 199.999998,
+            "minY": -200
+        },
+        {
+            "id": "mi_cliff_edge_01_outside_NewName_05_c49da36c",
+            "guid": "c49da36ca0be4ffef864198a1380768a",
+            "sizeY": 199.999998,
+            "minY": -200
+        },
+        {
+            "id": "mi_cliff_edge_01_outsiderenamed2_142d3421",
+            "guid": "142d342124a6d5e60c36e124d993127a",
+            "sizeY": 199.999998,
+            "minY": -200
+        },
+        {
+            "id": "mi_cliff_edge_02_fe7855b9",
+            "guid": "fe7855b95c10a946c4247768049d54e3",
+            "sizeY": 200,
+            "minY": -200
+        },
+        {
+            "id": "mi_cliff_edge_02_outside_81_39cf2756",
+            "guid": "39cf2756342a47a4a4d4c91eee9e4e4c",
+            "sizeY": 200,
+            "minY": -200
+        },
+        {
+            "id": "mi_cliff_edge_02_outside_NewName_01_4caeaef1",
+            "guid": "4caeaef1e9190f63292388f86ec373db",
+            "sizeY": 200,
+            "minY": -200
+        },
+        {
+            "id": "mi_cliff_edge_02_outside_renamed_68c51025",
+            "guid": "68c51025f31a3d76c816901fa8a80694",
+            "sizeY": 200,
+            "minY": -200
+        },
+        {
+            "id": "mi_stone_wall_02_13x8_c2d6dffe",
+            "guid": "c2d6dffee34833313a416f5d7f923d23",
+            "sizeY": 2.462872,
+            "minY": -2.399258
+        },
+        {
+            "id": "mi_table_01_c716e3e6",
+            "guid": "c716e3e62639953798863ad8a5c48fd1",
+            "sizeY": 0.6103930000000001,
+            "minY": -0.00387
+        },
+        {
+            "id": "mine_rock_01_42054ba8",
+            "guid": "42054ba866823d2706aea673ef9dbc75",
+            "sizeY": 106.31182,
+            "minY": -53.15591
+        },
+        {
+            "id": "mine_rock_02_104d37a5",
+            "guid": "104d37a5181594c2bc697a7f1c268e82",
+            "sizeY": 20.05658,
+            "minY": -10.02829
+        },
+        {
+            "id": "mine_rock_03_ba58d67e",
+            "guid": "ba58d67eb089ab619f31e7603b13e25d",
+            "sizeY": 20.95868,
+            "minY": -10.47934
+        },
+        {
+            "id": "p_dlc07_battlements_stone_block_01_c 1",
+            "guid": "dee5abc67d15a7b19cee865c931f3a5a",
+            "sizeY": 0.878613,
+            "minY": 0
+        },
+        {
+            "id": "p_dlc07_battlements_stone_block_01_d 1",
+            "guid": "ca29ccce4d47806b85b7e13dee153a31",
+            "sizeY": 0.878613,
+            "minY": 0
+        },
+        {
+            "id": "p_dlc07_battlements_stone_block_02_b 1",
+            "guid": "0f7d3b1c06d062a4d96478a2860ec422",
+            "sizeY": 0.885169,
+            "minY": 0
+        },
+        {
+            "id": "p_dlc07_battlements_stone_block_02_c 1",
+            "guid": "e7943fa4c17f60007eed122a19b3ca16",
+            "sizeY": 0.885169,
+            "minY": 0
+        },
+        {
+            "id": "p_dlc07_battlements_stone_block_03_b 1",
+            "guid": "7bca25e74e78a367ce60d8cecd7aff83",
+            "sizeY": 0.893892,
+            "minY": -0.00122
+        },
+        {
+            "id": "p_dlc07_battlements_stone_block_04_b 1",
+            "guid": "a1b126fb4cb9c9ce6f9a2f98f6e600ff",
+            "sizeY": 0.880329,
+            "minY": -0.002336
+        },
+        {
+            "id": "p_dlc07_battlements_stone_block_05_c 1",
+            "guid": "af2fb6df29b98d829c3bd2a73473d6c0",
+            "sizeY": 0.889977,
+            "minY": 0
+        },
+        {
+            "id": "p_dlc07_battlements_stone_block_06_b 1",
+            "guid": "2f581933cd7e368726f7b019f1b1daa9",
+            "sizeY": 0.877713,
+            "minY": -0.001259
+        },
+        {
+            "id": "p_dlc07_battlements_stone_block_06_d 1",
+            "guid": "25734361ef647d6d53d53dcf16b9fb10",
+            "sizeY": 0.877713,
+            "minY": -0.001259
+        },
+        {
+            "id": "p_dlc07_battlements_stone_block_07_b 1",
+            "guid": "20d0b9e4f5be86794de168d5dd49fafc",
+            "sizeY": 0.8842,
+            "minY": -0.007746
+        },
+        {
+            "id": "p_dlc07_battlements_stone_block_07_c 1",
+            "guid": "06abf3aa9f895ca2f41f2bf57c1b9b54",
+            "sizeY": 0.8842,
+            "minY": -0.007746
+        },
+        {
+            "id": "p_dlc07_battlements_stone_block_07_d 1",
+            "guid": "83110477f57e02e7cf1c4f62ae3a3218",
+            "sizeY": 0.8842,
+            "minY": -0.007746
+        },
+        {
+            "id": "p_dlc07_battlements_stone_half_block_01_b 1",
+            "guid": "55109ac348d859ad2e5698dfbd7ac4cd",
+            "sizeY": 0.878483,
+            "minY": 0
+        },
+        {
+            "id": "p_dlc07_battlements_stone_half_block_01_d 1",
+            "guid": "d2a8707b01a083eaf601ec7f12cd1b45",
+            "sizeY": 0.878483,
+            "minY": 0
+        },
+        {
+            "id": "p_dlc07_battlements_stone_half_block_02_b 1",
+            "guid": "5d12177d70e196d86df9122c7d1f2717",
+            "sizeY": 0.882289,
+            "minY": 0
+        },
+        {
+            "id": "p_dlc07_battlements_stone_half_block_02_c 1",
+            "guid": "b98e618a763011ba1ec7f1ab36a8fc46",
+            "sizeY": 0.882289,
+            "minY": 0
+        },
+        {
+            "id": "p_dlc07_courtyard_prefab_01",
+            "guid": "bedd529777324fa1be105f2c09985865",
+            "sizeY": 3.8352120000000003,
+            "minY": 9.507118
+        },
+        {
+            "id": "p_dlc07_courtyard_prefab_02",
+            "guid": "573c52c5dae149ba9daef76d1f97cda8",
+            "sizeY": 12.855903999999999,
+            "minY": 7.646666
+        },
+        {
+            "id": "p_dlc07_path_corner_in_01_faba82cd",
+            "guid": "faba82cd6f6d8761f70cbe9aa4c17cc8",
+            "sizeY": 0.110487,
+            "minY": -0.094054
+        },
+        {
+            "id": "p_dlc07_path_side_01_e11376e4",
+            "guid": "e11376e4b6a394c382e4810ed6f8e0c5",
+            "sizeY": 0.110487,
+            "minY": -0.094054
+        },
+        {
+            "id": "p_dlc07_stone_block_02_d",
+            "guid": "bf5351934d3468d63bcbc83c81da214f",
+            "sizeY": 0.885169,
+            "minY": 0
+        },
+        {
+            "id": "p_dlc07_stone_block_04_b",
+            "guid": "e4044636a5530b8b6732ffd2ed8e46be",
+            "sizeY": 0.880329,
+            "minY": -0.002336
+        },
+        {
+            "id": "p_dlc07_stone_kerb_01_38aa461d",
+            "guid": "38aa461d1532e807a551e2bf355a35d9",
+            "sizeY": 1.122956,
+            "minY": -0.745676
+        },
+        {
+            "id": "p_dlc08_city_bench_01_351b7911_eeb26fb8",
+            "guid": "eeb26fb8eff3032a604fdf4d1996eb3d",
+            "sizeY": 0.8716389999999999,
+            "minY": -0.03477
+        },
+        {
+            "id": "p_dlc09_streetlamp_01_8a155b02_18f7d88e",
+            "guid": "18f7d88e12d06100fbaa89475f4c8053",
+            "sizeY": 3.334373,
+            "minY": 0
+        },
+        {
+            "id": "p_dlc4_crazypaving_01",
+            "guid": "52c4aed8b87973e4c8a74f4083327818",
+            "sizeY": 1,
+            "minY": -0.5
+        },
+        {
+            "id": "p_dlc4_grass_01",
+            "guid": "0b8c3f0d0e3fb13c2083a3fd992d9199",
+            "sizeY": 1,
+            "minY": -0.5
+        },
+        {
+            "id": "p_dlc4_mud_01",
+            "guid": "18e02d6924c7f4508eed0ec21b5685a1",
+            "sizeY": 1,
+            "minY": -0.5
+        },
+        {
+            "id": "p_dlc5_rock_01_1fefb9c7",
+            "guid": "1fefb9c75d3bf8304fbbb2f0d1146df0",
+            "sizeY": 4.108904,
+            "minY": -1.442972
+        },
+        {
+            "id": "p_dlc5_rock_03_433d58cd_ed80cc97",
+            "guid": "ed80cc97d2df01ef3568c1436ad1836f",
+            "sizeY": 0.607876,
+            "minY": -0.138702
+        },
+        {
+            "id": "p_dlc5_small_rock_01_d3f638e1_119eea81",
+            "guid": "119eea81ebf40c575ff3faa5f1c9a5bd",
+            "sizeY": 0.223941,
+            "minY": -0.015454
+        },
+        {
+            "id": "p_dlc5_small_rock_02_69c428eb",
+            "guid": "69c428ebda024d4beccc6e15ed5b4e62",
+            "sizeY": 0.129653,
+            "minY": 0.000608
+        },
+        {
+            "id": "p_dlc5_small_rock_03_d13b134e",
+            "guid": "d13b134e5102d647cecc241c5bb26c9f",
+            "sizeY": 0.050449999999999995,
+            "minY": 0.000141
+        },
+        {
+            "id": "p_dlc7_city_bench_01_1efd1be4_31faaf2d",
+            "guid": "31faaf2d01116d139d6bbdbe6544b7e5",
+            "sizeY": 0.8716389999999999,
+            "minY": -0.03477
+        },
+        {
+            "id": "plants_02_1f292600",
+            "guid": "1f29260010ffe2cd6935095e4075124e",
+            "sizeY": 3.730049,
+            "minY": -0.171329
+        },
+        {
+            "id": "service_window",
+            "guid": "8769930ec0b97133fa347ed4e56fd3e9",
+            "sizeY": 3.731225,
+            "minY": -0.194225
+        },
+        {
+            "id": "sp_cliff_corner_out_01_b1a08e78",
+            "guid": "b1a08e78b69773cd322ba0daeff18a7c",
+            "sizeY": 2.399339,
+            "minY": -2.399339
+        },
+        {
+            "id": "sp_cliff_edge_03_acfd3096",
+            "guid": "acfd3096442af04d63779d05f1975fe0",
+            "sizeY": 2.399339,
+            "minY": -2.399339
+        },
+        {
+            "id": "sp_rock_02_162ad25a",
+            "guid": "162ad25abd2a5a0b0334dab39a7da764",
+            "sizeY": 2.226334,
+            "minY": -0.131319
+        },
+        {
+            "id": "space_chair_01_e4979441",
+            "guid": "e4979441548f3b87506992b71c2c698a",
+            "sizeY": 1.408832,
+            "minY": -0.704416
+        },
+        {
+            "id": "street_bench_1d763d55",
+            "guid": "1d763d55b5cfbec6ecd38e5f7c583df4",
+            "sizeY": 3.12448,
+            "minY": -1.56224
+        },
+        {
+            "id": "tent_roof_placeholder_b_7a1d8c48_1b94f2f3",
+            "guid": "1b94f2f336eef30cfa6c53631a2282f3",
+            "sizeY": 4.115757,
+            "minY": -1.281273
+        },
+        {
+            "id": "unbread_c",
+            "guid": "64cfc529b6f2112d683f5f636a0b43ba",
+            "sizeY": 4.640294,
+            "minY": 0.010676
+        },
+        {
+            "id": "wall1m",
+            "guid": "21b93094339f4cae5cbf054960cef059",
+            "sizeY": 2,
+            "minY": 0
+        },
+        {
+            "id": "wall_90_01_af32a851",
+            "guid": "af32a8517c606299616687ee80505376",
+            "sizeY": 2.4967119999999996,
+            "minY": -0.2802
+        },
+        {
+            "id": "wall_broken_01_7f902bf6",
+            "guid": "7f902bf6f69a504af4957d52ed2a8a72",
+            "sizeY": 1.99155,
+            "minY": -0.025718
+        },
+        {
+            "id": "wizard_stonewall_01_639d8f50",
+            "guid": "639d8f50acb0163e1f4af9e7103b461a",
+            "sizeY": 200.83316,
+            "minY": 0.34034
+        },
+        {
+            "id": "Ice_StraightB 15_45f1ee5d",
+            "guid": "45f1ee5d886dfd3565deceb59d4cd852",
+            "sizeY": 240.048835,
+            "minY": -240
+        },
+        {
+            "id": "ChoppedBunSO",
+            "guid": "f0645a8a5e2c8a44dbe6f1228997e060",
+            "sizeY": 0.36402,
+            "minY": -0.008314
+        },
+        {
+            "id": "DLC02_ChoppedBun",
+            "guid": "7b6230f9fed18dd429cc7b346a0732d3",
+            "sizeY": 0.36402,
+            "minY": -0.008314
+        },
+        {
+            "id": "DLC05_Crackers",
+            "guid": "0f721f5c3b9490844929d814ecf5b080",
+            "sizeY": 0.094112,
+            "minY": 0.002944
+        },
+        {
+            "id": "dlc08_choppedbun",
+            "guid": "c87615895e724dd45af72757b8b18d35",
+            "sizeY": 0.36402,
+            "minY": -0.008314
+        },
+        {
+            "id": "TortillaSO",
+            "guid": "1b9c3d2fefa8acf41a510f449e5b599a",
+            "sizeY": 0.344284,
+            "minY": 0.001523
+        },
+        {
+            "id": "dlc09_hotchocolate",
+            "guid": "84f4262c5368ed2bb9ed75be26d2f072",
+            "sizeY": 0.420875,
+            "minY": 0.611382
+        },
+        {
+            "id": "Fry_All_SO",
+            "guid": "d9ac0fca383a6b42a595017d311ed290",
+            "sizeY": 0.457357,
+            "minY": -0.067488
+        },
+        {
+            "id": "hotchocolate",
+            "guid": "f0e0fa9d78e2a09e22caf0c3acf68955",
+            "sizeY": 0.420875,
+            "minY": 0.611382
         }
     ]
 }

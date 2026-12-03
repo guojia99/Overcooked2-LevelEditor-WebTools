@@ -59,7 +59,8 @@ public static class LayoutEditorManualLookup
     {
         EnsureLoaded();
         NameRow row;
-        if (!string.IsNullOrEmpty(id) && _byId.TryGetValue(id, out row))
+        if (!string.IsNullOrEmpty(id) && (_byId.TryGetValue(id, out row)
+            || _byId.TryGetValue(Regex.Replace(id, @"\s+", "_"), out row)))
         {
             nameZh = row.Zh;
             nameEn = row.En;

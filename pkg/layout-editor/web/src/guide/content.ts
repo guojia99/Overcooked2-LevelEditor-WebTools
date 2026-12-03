@@ -1519,7 +1519,7 @@ export const GUIDE_TREE: GuideNode[] = [
     leaf("changelog-timeline", "版本记录", [
       {
         type: "paragraph",
-        text: `以下为工具发布版本的完整变更记录。当前最新为 <b>${APP_VERSION}</b>（commonW4、分 P 关卡与 Web 背包、AI MCP、灯光层、厨师头灯与鬼魂、装饰分组与部分导出等）。最新版本带高亮徽标；小节按类型自动配图标（✨ 新增 / ⚡ 优化 / 🛠️ 修复 / 📌 说明），支持条目嵌套子项。`,
+        text: `当前 Web 版本为 <b>${APP_VERSION}</b>。各版本配套的 Loader 与变更记录见下方。`,
       },
       { type: "dynamic", kind: "changelog" },
     ]),

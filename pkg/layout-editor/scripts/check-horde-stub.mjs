@@ -29,7 +29,9 @@ function catalogSnapshot(dir) {
   return { manifest, chunks, items: chunks.flatMap((chunk) => chunk.items), hashes };
 }
 const nativeRoot = "Assets/common04/game_environment/horde/prefabs";
-const nativeGuids = new Set(["23525467a89357149ac283bdbeb11d1e", "9082ea11251999449830958b76c907cd"]);
+const superRoot = "Assets/commonW6/prefabs/horde";
+const superGuid = "f61688d8194ca56e88ab50cf69868bce";
+const nativeGuids = new Set(["23525467a89357149ac283bdbeb11d1e", "9082ea11251999449830958b76c907cd", superGuid]);
 const affectedCategories = new Set(["counters/service", "mechanisms/doors", "horde"]);
 const generatorText = read("layout-editor/scripts/build-catalog.mjs");
 const generatorSource = ts.createSourceFile("build-catalog.mjs", generatorText, ts.ScriptTarget.Latest, true);
@@ -43,8 +45,9 @@ for (const duplicateId of [false, true]) {
   const native = [
     { id: "Service_Window", guid: "23525467a89357149ac283bdbeb11d1e", layoutTier: "core", category: "horde" },
     { id: "gate", guid: "9082ea11251999449830958b76c907cd", layoutTier: "core", category: "horde" },
+    { id: "Service_Window_Super", guid: superGuid, layoutTier: "core", category: "horde", needsStub: true },
   ];
-  const oldItems = native.map((item, i) => ({ ...item, category: i ? "mechanisms/doors" : "counters/service", icon: false }));
+  const oldItems = native.slice(0, 2).map((item, i) => ({ ...item, category: i ? "mechanisms/doors" : "counters/service", icon: false }));
   if (duplicateId) oldItems.push({ id: "gate", guid: "unrelated", category: "mechanisms/doors", icon: false });
   const files = new Map([
     ["/public/catalog.json", JSON.stringify({ schemaVersion: 12, itemCount: oldItems.length, itemChunks: ["catalog/items.0.json"], paletteGroups: [
@@ -56,16 +59,40 @@ for (const duplicateId of [false, true]) {
   let writes = 0;
   vm.runInNewContext(`${generatorConstants}\n${hordeUpdater}\nupdateHordeOnly();`, {
     path, repoRoot: "/", HORDE_PREFAB_ROOT: nativeRoot, OUT_DIR: "/public", DIST_DIR: "/dist", SCHEMA_VERSION: 12, DRY_RUN: false,
-    walkPrefabs: (_dir, _base, out) => out.push(...native.map((item) => ({ ...item }))),
+    walkPrefabs: (_dir, base, out) => out.push(...native.filter(item => (item.guid === superGuid ? superRoot : nativeRoot) === base).map((item) => ({ ...item }))),
     console: { log() {} },
     fs: { existsSync: (name) => files.has(name), readFileSync: (name) => { assert(files.has(name), name); return files.get(name); },
       writeFileSync: (name, text) => { files.set(name, text); writes++; } },
   });
   const groups = JSON.parse(files.get("/public/catalog.json")).paletteGroups;
-  assert.deepEqual(groups.map(({ key, itemCount }) => [key, itemCount]), duplicateId ? [["mechanisms/doors", 1], ["horde", 2]] : [["horde", 2]]);
-  assert.equal(writes, 2);
+  assert.deepEqual(groups.map(({ key, itemCount }) => [key, itemCount]), duplicateId ? [["mechanisms/doors", 1], ["horde", 3]] : [["horde", 3]]);
+  const manifest = JSON.parse(files.get("/public/catalog.json"));
+  const updatedItems = manifest.itemChunks.flatMap(name => JSON.parse(files.get(`/public/${name}`)).items);
+  assert.equal(updatedItems.filter(item => item.guid === superGuid).length, 1);
+  assert.equal(updatedItems.find(item => item.guid === superGuid).needsStub, true);
+  assert.equal(writes, 3);
 }
 console.log("PASS catalog delta fixtures: emptied groups removed, duplicate groups collapsed, shared IDs counted once.");
+// Exercise the real scanner without calling main or generating public/dist catalogs.
+const scanner = { fs, path, process, console, __dirname: path.join(root, "layout-editor/scripts") };
+vm.createContext(scanner);
+vm.runInContext(generatorSource.statements.filter(node => ts.isFunctionDeclaration(node) || ts.isVariableStatement(node))
+  .filter(node => !ts.isVariableStatement(node) || !node.declarationList.declarations.some(decl => decl.name.getText(generatorSource) === "__dirname"))
+  .map(node => node.getText(generatorSource)).join("\n") + `
+  globalThis.hordeItems = [];
+  for (const root of new Set(Object.values(HORDE_PREFABS).map(spec => spec.root || HORDE_PREFAB_ROOT))) {
+    walkPrefabs(path.join(repoRoot, root), root, hordeItems, new Map(), new Set(Object.keys(HORDE_PREFABS)));
+  }
+`, scanner);
+assert.equal(scanner.hordeItems.length, 3);
+for (const scanned of scanner.hordeItems) {
+  assert.equal(scanned.layoutTier, "core");
+  assert.equal(scanned.category, "horde");
+  assert.equal(scanned.defaultParent, "Design/Counters");
+  assert.equal(JSON.stringify(scanned.footprint), JSON.stringify(scanned.guid === superGuid ? { cellsX: 4, cellsZ: 2 } : { cellsX: 2, cellsZ: 1 }));
+  assert.equal(!!scanned.needsStub, scanned.guid === superGuid);
+}
+console.log("PASS catalog source scanner: three core Horde entries, super 4x2/runtime, native 2x1; no generated files.");
 const beforeCatalogs = process.argv.includes("--update-catalog") ? catalogDirs.map(catalogSnapshot) : null;
 if (beforeCatalogs) {
   const result = spawnSync(process.execPath, [path.join(root, "layout-editor/scripts/build-catalog.mjs"), "--horde-only"], { encoding: "utf8" });
@@ -73,15 +100,15 @@ if (beforeCatalogs) {
   process.stderr.write(result.stderr ?? "");
   assert.equal(result.status, 0, "Horde incremental catalog generation failed");
 }
-const catalogs = catalogDirs.map(catalogSnapshot);
+// Source-only checks run before the coordinating agent regenerates public/dist.
+const catalogs = process.argv.includes("--source-only") ? [] : catalogDirs.map(catalogSnapshot);
 for (const [index, { manifest, chunks, items, hashes }] of catalogs.entries()) {
   assert.equal(manifest.schemaVersion, 12);
-  assert.equal(manifest.itemCount, 3708);
-  assert.equal(items.length, 3708);
+  assert.equal(manifest.itemCount, items.length);
   assert.equal(new Set(manifest.paletteGroups.map((group) => group.key)).size, manifest.paletteGroups.length);
   assert(manifest.paletteGroups.every((group) => group.itemCount > 0));
   assert.deepEqual(manifest.paletteGroups.find((group) => group.key === "horde"), {
-    key: "horde", labelZh: "核心 · 敌群", labelEn: "Horde", layoutTier: "core", itemCount: 2,
+    key: "horde", labelZh: "核心 · 敌群", labelEn: "Horde", layoutTier: "core", itemCount: 3,
   });
   for (const [id, guid, kind] of [["Service_Window", "23525467a89357149ac283bdbeb11d1e", "ServingStation"], ["gate", "9082ea11251999449830958b76c907cd", "Lockable"]]) {
     const matches = items.filter((item) => item.guid === guid);
@@ -96,7 +123,19 @@ for (const [index, { manifest, chunks, items, hashes }] of catalogs.entries()) {
     assert.deepEqual(item.footprint, { cellsX: 2, cellsZ: 1 });
     assert(!item.needsStub);
   }
-  assert.equal(items.filter((item) => item.category === "horde").length, 2);
+  const superItems = items.filter(item => item.guid === superGuid);
+  assert.equal(superItems.length, 1);
+  const superItem = superItems[0];
+  assert.equal(superItem.id, "Service_Window_Super");
+  assert.equal(superItem.assetPath, `${superRoot}/Service_Window_Super.prefab`);
+  assert.equal(superItem.nameZh, "超级服务窗门");
+  assert.equal(superItem.category, "horde");
+  assert.equal(superItem.layoutTier, "core");
+  assert.equal(superItem.defaultParent, "Design/Counters");
+  assert.equal(superItem.customStubKind, "ServingStation");
+  assert.equal(superItem.needsStub, true);
+  assert.deepEqual(superItem.footprint, { cellsX: 4, cellsZ: 2 });
+  assert.equal(items.filter((item) => item.category === "horde").length, 3);
   chunks.forEach((chunk, chunkIndex) => {
     assert.equal(chunk.schemaVersion, 12);
     assert.equal(chunk.index, chunkIndex);
@@ -104,9 +143,9 @@ for (const [index, { manifest, chunks, items, hashes }] of catalogs.entries()) {
   });
   const before = beforeCatalogs?.[index];
   if (before) {
-    assert.equal(before.items.filter((item) => !nativeGuids.has(item.guid)).length, 3706);
-    assert.deepEqual(items, before.items.map((item) => nativeGuids.has(item.guid) ? { ...item, category: "horde" } : item));
-    assert.deepEqual({ ...manifest, paletteGroups: undefined }, { ...before.manifest, paletteGroups: undefined });
+    assert.deepEqual(items.filter(item => !nativeGuids.has(item.guid)), before.items.filter(item => !nativeGuids.has(item.guid)));
+    assert.deepEqual({ ...manifest, paletteGroups: undefined, itemCount: undefined, itemChunks: undefined },
+      { ...before.manifest, paletteGroups: undefined, itemCount: undefined, itemChunks: undefined });
     assert.deepEqual(manifest.paletteGroups.filter((group) => !affectedCategories.has(group.key)), before.manifest.paletteGroups.filter((group) => !affectedCategories.has(group.key)));
     for (const category of affectedCategories) {
       const count = (list) => new Set(list.filter((item) => item.category === category).map((item) => item.id)).size;
@@ -115,15 +154,16 @@ for (const [index, { manifest, chunks, items, hashes }] of catalogs.entries()) {
       assert.equal(nextCount, oldCount + count(items) - count(before.items));
       console.log(`PASS ${catalogDirs[index]}: ${category} ${oldCount} -> ${nextCount}`);
     }
-    assert.deepEqual(Object.keys(hashes), Object.keys(before.hashes));
-    const allowedFiles = new Set(["catalog.json", ...before.manifest.itemChunks.filter((_, i) => before.chunks[i].items.some((item) => nativeGuids.has(item.guid)))]);
-    for (const name of Object.keys(hashes)) if (!allowedFiles.has(name)) assert.equal(hashes[name], before.hashes[name], `Unrelated JSON changed: ${name}`);
-    chunks.forEach((chunk, i) => assert.deepEqual({ ...chunk, items: undefined }, { ...before.chunks[i], items: undefined }));
-    console.log(`PASS ${catalogDirs[index]}: 3706 unrelated entries unchanged; native entries changed only category; unrelated JSON unchanged.`);
+    const allowedFiles = new Set(["catalog.json", ...manifest.itemChunks, ...before.manifest.itemChunks]);
+    for (const name of new Set([...Object.keys(hashes), ...Object.keys(before.hashes)]))
+      if (!allowedFiles.has(name)) assert.equal(hashes[name], before.hashes[name], `Unrelated JSON changed: ${name}`);
+    console.log(`PASS ${catalogDirs[index]}: unrelated entries and non-catalog JSON unchanged.`);
   }
 }
-for (const name of ["catalog.json", ...catalogs[0].manifest.itemChunks]) assert.equal(catalogs[0].hashes[name], catalogs[1].hashes[name], `public/dist mismatch: ${name}`);
-console.log("PASS catalogs: schema 12, 3708 entries, standalone Horde group, unique nonempty groups, public/dist byte-identical.");
+if (catalogs.length) {
+  for (const name of ["catalog.json", ...catalogs[0].manifest.itemChunks]) assert.equal(catalogs[0].hashes[name], catalogs[1].hashes[name], `public/dist mismatch: ${name}`);
+  console.log("PASS catalogs: schema 12, three Horde entries, unique nonempty groups, public/dist byte-identical.");
+}
 if (process.argv.includes("--catalog-only")) process.exit(0);
 
 const ctx = { exports: {}, Number, Math };
@@ -156,6 +196,17 @@ assert.equal(defaults.lockable.unlockCost, 100);
 const empty = { prefabGuid: "23525467a89357149ac283bdbeb11d1e", prefabAssetPath: "", servingStation: { orderUIOffset: null } };
 normalizeHordeStub(empty);
 assert.equal(JSON.stringify(empty.servingStation.orderUIOffset), '{"x":0,"y":0,"z":0}');
+for (const prefabAssetPath of ["", `${superRoot}/Service_Window_Super.prefab`]) {
+  const superDoor = { prefabGuid: superGuid, prefabAssetPath, servingStation: JSON.parse(expected), localScale: { x: 1, y: 1, z: 1 } };
+  for (let i = 0; i < 20; i++) {
+    normalizeHordeStub(superDoor);
+    Object.assign(superDoor, JSON.parse(JSON.stringify(superDoor)));
+  }
+  assert.equal(superDoor.prefabGuid, superGuid);
+  assert.equal(superDoor.prefabAssetPath, `${superRoot}/Service_Window_Super.prefab`);
+  assert.equal(JSON.stringify(superDoor.servingStation), expected);
+  assert.deepEqual(superDoor.localScale, { x: 1, y: 1, z: 1 });
+}
 
 function functionsFrom(file, names) {
   const text = read(file);
@@ -234,7 +285,7 @@ function blockAt(text, start) {
   }
   throw Error("Unbalanced block");
 }
-const methods = ["EnsureServingStationStub", "PromoteDerivedStub", "GetDerivedStubs", "EnsureDerivedStubData", "ResolvePrefabBasePseudoPrefabSO", "FindRuntimeType", "EnsureDerivedRuntimeForStubs", "FindExactBaseStub", "FindExactBaseRuntime"];
+const methods = ["RestoreHordeSuperDoorIdentity", "HasCustomStubTag", "SetCustomStubTag", "EnsureServingStationStub", "PromoteDerivedStub", "GetDerivedStubs", "EnsureDerivedStubData", "ResolvePrefabBasePseudoPrefabSO", "FindRuntimeType", "EnsureDerivedRuntimeForStubs", "FindExactBaseStub", "FindExactBaseRuntime"];
 const extracted = methods.map((name) => {
   const m = new RegExp("    (?:private|internal) static [^\\n]+ " + name + "\\(").exec(src);
   assert(m, name);
@@ -243,7 +294,8 @@ const extracted = methods.map((name) => {
 const apply = ["ServingStation", "Lockable"].map((kind) => blockAt(src, src.indexOf('        if (item.stubKind == "' + kind + '")', src.indexOf("public static void ApplyStub")))).join("\n");
 const exportStart = src.indexOf("        var hordeServing =", src.indexOf("public static void ExportStub"));
 const exportEnd = src.indexOf("        if (ExportWebBackpackIfPresent", exportStart);
-const harness = read("layout-editor/scripts/horde-stub-harness.txt").replace("__METHODS__", extracted).replace("__APPLY__", apply).replace("__EXPORT__", src.slice(exportStart, exportEnd));
+const constants = [...src.matchAll(/    private const string HordeSuperDoor[^\n]+/g)].map(m => m[0]).join("\n");
+const harness = read("layout-editor/scripts/horde-stub-harness.txt").replace("__METHODS__", constants + "\n" + extracted).replace("__APPLY__", apply).replace("__EXPORT__", src.slice(exportStart, exportEnd));
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "horde-stub-check-"));
 try {
   fs.writeFileSync(path.join(dir, "Program.cs"), harness);

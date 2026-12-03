@@ -4,6 +4,27 @@
   "itemCount": 200,
   "items": [
     {
+      "id": "p_dlc09_rope_bunting_10",
+      "guid": "a83110b37ac0321d0760aeed06b81d8e",
+      "assetPath": "Assets/common03/prefabs/art/dlc09_festivemashup/dlc09_circus/p_dlc09_rope_bunting_10.prefab",
+      "category": "art",
+      "theme": "dlc09_festivemashup",
+      "defaultParent": "Art",
+      "footprint": {
+        "cellsX": 1,
+        "cellsZ": 4,
+        "sizeY": 1.2992134094238281
+      },
+      "height": 1.299,
+      "baseY": -1.259,
+      "layoutTier": "decor",
+      "nameZh": "DLC9 绳彩旗 10",
+      "nameEn": "dlc09 rope bunting 10",
+      "typeKind": "other",
+      "usage": "dressing",
+      "icon": false
+    },
+    {
       "id": "p_dlc09_rope_bunting_11",
       "guid": "c0bceee92afba2f6a49cbf698a145977",
       "assetPath": "Assets/common03/prefabs/art/dlc09_festivemashup/dlc09_circus/p_dlc09_rope_bunting_11.prefab",
@@ -950,7 +971,8 @@
       "nameEn": "dlc09 streetlamp 1",
       "typeKind": "vegetation",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 3.334
     },
     {
       "id": "p_dlc09_string_lights_01",
@@ -4093,27 +4115,6 @@
       "nameEn": "dlc13 flooredge corner 2",
       "typeKind": "ground",
       "usage": "flooring",
-      "icon": false
-    },
-    {
-      "id": "p_dlc13_flyinglanternsgroup_1",
-      "guid": "8874b07991c4976ed88312d63df3aed2",
-      "assetPath": "Assets/common03/prefabs/art/dlc13_moonfestival/p_dlc13_flyinglanternsgroup_1.prefab",
-      "category": "art",
-      "theme": "dlc13",
-      "defaultParent": "Art",
-      "footprint": {
-        "cellsX": 21,
-        "cellsZ": 9,
-        "sizeY": 1.0235280990600586
-      },
-      "height": 1.024,
-      "baseY": 7.089,
-      "layoutTier": "decor",
-      "nameZh": "DLC13 飞天灯笼组 1",
-      "nameEn": "dlc13 flyinglanternsgroup 1",
-      "typeKind": "lighting",
-      "usage": "ambience",
       "icon": false
     }
   ]

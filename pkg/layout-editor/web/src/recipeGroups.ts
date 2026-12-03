@@ -99,9 +99,7 @@ export const STEP_UTENSILS: Record<string, string[]> = {
  *  - DLC10 火锅/拼盘食材 → DLC04 版（uID 718144~718150 一一相等，换皮复用）：
  *    dlc10_* 建箱统一映射到无前缀/dlc04 版（bundle226），少一个 bundle 依赖；
  *    混选两套换皮菜谱时也只建一套箱（uID 等价，一箱即匹配两套订单）。
- *  注意：汉堡面皮**不在**本表内——它是「带菜谱上下文」的条件归一，见
- *  crateIngredientId / BUN_EQUIVALENT_IDS。本表是无上下文的全局替换，下游
- *  （crateIngId / fillMissingDispensers）会二次套用，把面皮放进来会覆盖上下文选择。 */
+ *  汉堡面包皮和披萨面团按菜谱实际引用的 id 处理，不做跨来源替换。 */
 export const NODE_INGREDIENT_SOURCES: Record<string, string> = {
   dlc11onion_salad: "dlc11_onion_salad",
   dlc10_bokchoy: "bokchoy",
@@ -122,31 +120,14 @@ export const BUN_DLC8_ID = "DLC08_ChoppedBun";
 /** DLC2 汉堡面皮（common02，bundle167）——官方 core 汉堡知识表里用的就是它。
  *  刻意**不在** BUN_EQUIVALENT_IDS 内，见下方注释。 */
 export const BUN_DLC2_ID = "DLC02_ChoppedBun";
-/** commonW2「🍔 Burger大全」菜谱组 id（LayoutEditorCatalogApi.FoodGroupOf）。 */
-export const BURGER_COMPENDIUM_GROUP = "burger";
-
-/** 面皮等价组：DLC8 面皮与核心汉堡面包携带的 IngredientOrderNode uID 同为 16088
- *  （bundle 实测），任一食材箱都能满足另一方的订单匹配 —— 场景里已有其中一种时
- *  不再重复建箱、也不误报缺失。
- *  DLC02 面皮（DLC02_ChoppedBun）未经 uID 实测，不纳入等价组，沿用「同时补齐
- *  主线面包皮」的显式 opt-in。 */
-export const BUN_EQUIVALENT_IDS: readonly string[] = [BUN_CORE_ID, BUN_DLC8_ID];
-
-/** 建箱 id 归一（**带菜谱上下文**）。
- *  汉堡大全（commonW2，group="burger"）成品的面皮外观就是 DLC8，推荐食材箱也给
- *  DLC8 面皮（代价：关卡多一个 bundle359 依赖，由 EnsureAllWebBundleDependencies
- *  自动注册）；其余菜谱（官方 core/dlc02 汉堡、DLC8 套餐）仍归一到核心面包
- *  ChoppedBunSO，避免仅为建箱引入 bundle359。 */
-export function crateIngredientId(ing: string, recipe?: { group?: string }): string {
-  if (ing === BUN_DLC8_ID)
-    return recipe?.group === BURGER_COMPENDIUM_GROUP ? BUN_DLC8_ID : BUN_CORE_ID;
+/** 建箱 id 归一：只转换需用实体食材生成的节点型食材。 */
+export function crateIngredientId(ing: string): string {
   return NODE_INGREDIENT_SOURCES[ing] ?? ing;
 }
 
 /** 与 id 订单匹配等价的全部食材箱 id（含自身）。 */
 export function equivalentCrateIds(id: string): string[] {
   const out = new Set<string>([id]);
-  if (BUN_EQUIVALENT_IDS.includes(id)) for (const b of BUN_EQUIVALENT_IDS) out.add(b);
   const equiv = NODE_INGREDIENT_SOURCES[id];
   if (equiv) out.add(equiv);
   for (const [from, to] of Object.entries(NODE_INGREDIENT_SOURCES)) if (to === id) out.add(from);
@@ -602,17 +583,13 @@ export function mergeFinalMarkers(groups: CookingGroup[]): CookingGroup[] {
   return out;
 }
 
-/** Backend-computed cookingGroups ride along fetchRecipeCatalog, but the entry-level id
- *  normalizations of api.ts (sushi Steamer→Pot, pizza DLC05_Dough→DoughSO) are not applied
- *  to them — apply the same tweaks here and merge groups that collapse to one step.
+/** Backend-computed cookingGroups ride along fetchRecipeCatalog. Apply the sushi step
+ *  normalization and merge groups that collapse to one step.
  *  后端 ingredientSteps 是 pair 数组（JsonUtility 不支持 Dictionary）→ 归一化为 Record。 */
 export function normalizeCookingGroups(r: RecipeLike, groups: CookingGroup[]): CookingGroup[] {
   if (!groups || groups.length === 0) return groups ?? [];
   const stepMap = new Map<string, string>();
   if (r.type === "sushi") stepMap.set("Steamer", "Pot");
-  const ingMap = new Map<string, string>();
-  if (r.type === "pizza" && r.id !== "Pizza_Olives") ingMap.set("DLC05_Dough", "DoughSO");
-  const mapIng = (i: string): string => ingMap.get(i) ?? i;
   const mapSteps = (raw: unknown): Record<string, string[]> | undefined => {
     if (raw == null) return undefined;
     const out: Record<string, string[]> = {};
@@ -620,17 +597,17 @@ export function normalizeCookingGroups(r: RecipeLike, groups: CookingGroup[]): C
       // pair 数组：[{ ingredient, steps: [] }]
       for (const pair of raw as { ingredient?: string; steps?: string[] }[]) {
         if (!pair || pair.ingredient == null) continue;
-        out[mapIng(pair.ingredient)] = (pair.steps ?? []).map((s) => stepMap.get(s) ?? s);
+        out[pair.ingredient] = (pair.steps ?? []).map((s) => stepMap.get(s) ?? s);
       }
     } else {
       // Record<ingredient, step[]>
       for (const [k, v] of Object.entries(raw as Record<string, string[]>)) {
-        out[mapIng(k)] = (v ?? []).map((s) => stepMap.get(s) ?? s);
+        out[k] = (v ?? []).map((s) => stepMap.get(s) ?? s);
       }
     }
     return Object.keys(out).length ? out : undefined;
   };
-  if (stepMap.size === 0 && ingMap.size === 0) {
+  if (stepMap.size === 0) {
     // 无 id 归一化时也需把后端 pair 数组 ingredientSteps 转成 Record
     return groups.map((g) => (g.ingredientSteps ? { ...g, ingredientSteps: mapSteps(g.ingredientSteps) } : g));
   }
@@ -638,7 +615,7 @@ export function normalizeCookingGroups(r: RecipeLike, groups: CookingGroup[]): C
   const out: CookingGroup[] = [];
   for (const g of groups) {
     const step = stepMap.get(g.step) ?? g.step;
-    const ings = g.ingredients.map(mapIng);
+    const ings = g.ingredients;
     const prev = out.find((x) => x.step === step);
     if (prev) prev.ingredients = prev.ingredients.concat(ings);
     else out.push({ step, utensils: g.utensils, ingredients: ings, ingredientSteps: mapSteps(g.ingredientSteps) });

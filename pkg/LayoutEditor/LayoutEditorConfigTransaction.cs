@@ -38,10 +38,23 @@ public sealed class LayoutEditorConfigTransaction : IDisposable
             CaptureAsset("Assets/LevelSets/" + parts[2] + "/custom_recipes/CustomRecipeConfig.asset");
             CaptureFile("Assets/LevelSets/" + parts[2] + "/custom_recipes/names.json");
             CaptureFile("Assets/LevelSets/" + parts[2] + "/custom_recipes/names.json.meta");
+            // GUI repair can fill icons on set-owned nested recipes during SyncRecipeData.
+            // Capture the set's recipes too: a new menu may reference recipes absent
+            // from the old menu, and a later failure must restore their dirty state.
+            var recipeRoot = "Assets/LevelSets/" + parts[2] + "/custom_recipes";
+            if (AssetDatabase.IsValidFolder(recipeRoot))
+                foreach (var recipeId in AssetDatabase.FindAssets("t:CustomRecipeSO", new[] { recipeRoot }))
+                    CaptureAsset(AssetDatabase.GUIDToAssetPath(recipeId));
             foreach (var id in AssetDatabase.FindAssets("t:ScriptableObject", new[] { root }))
                 CaptureAsset(AssetDatabase.GUIDToAssetPath(id));
             CaptureObject(info);
-            foreach (var config in LayoutEditorOrderSequencePolicy.Configs(info)) CaptureObject(config);
+            foreach (var config in LayoutEditorOrderSequencePolicy.Configs(info))
+            {
+                if (config == null) continue;
+                var configPath = AssetDatabase.GetAssetPath(config);
+                if (!string.IsNullOrEmpty(configPath)) CaptureAsset(configPath);
+                CaptureObject(config);
+            }
             for (int s = 0; s < SceneManager.sceneCount; s++)
             {
                 var scene = SceneManager.GetSceneAt(s);

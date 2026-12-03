@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 447f23bb9d8f16049bdceaecb508cacd, type: 3}
+  m_Name: player_2_wave_5_wave
+  m_EditorClassIdentifier: 
+  recipeListSO: {fileID: 11400000, guid: ff619a2fca2e75749b559ccc019a9f5c, type: 2}
+  intervalSeconds: 16
+  enemies:
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  spawnTimes: 0a0000001d0000003000000043000000560000000d000000200000003300000046000000590000001100000024000000370000004a0000005d0000007000000016000000290000003c0000004f000000620000007500000005000000180000002b0000003e000000

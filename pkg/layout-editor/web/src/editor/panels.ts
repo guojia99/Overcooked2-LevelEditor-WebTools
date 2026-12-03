@@ -42,6 +42,25 @@ import {
 } from "./layerGroupVisibility";
 
 const SCENE_LIST_LAYERS: SceneListLayer[] = ["decor", "floor", "background", "items"];
+const sceneGroupOpen = new Map<string, boolean>();
+const sceneGroupsDefaultOpen = new Map<SceneListLayer, boolean>();
+let sceneListQuery = "";
+
+function sceneGroupDetails(layer: SceneListLayer, key: string, className: string, defaultOpen = false): string {
+  const stateKey = JSON.stringify([layer, key]);
+  const open = sceneGroupOpen.get(stateKey) ?? sceneGroupsDefaultOpen.get(layer) ?? defaultOpen;
+  return `<details class="${className}" data-list-group="${escHtml(stateKey)}"${open ? " open" : ""}>`;
+}
+
+function matchesSceneListSearch(...values: (string | undefined)[]): boolean {
+  return !sceneListQuery || values.some((value) => value?.toLocaleLowerCase().includes(sceneListQuery));
+}
+
+function matchesSceneItemSearch(it: EditorItem): boolean {
+  const cat = catalogItemForGuidOrPath(it.prefabGuid, it.prefabAssetPath);
+  return matchesSceneListSearch(itemLabel(it), it.displayName, it.prefabAssetPath, it.instanceId,
+    cat?.id, cat?.nameZh, cat?.nameEn, cat?.category, S.corePaletteGroupMeta.get(cat?.category ?? ""));
+}
 
 function sceneListLayerOfCurrent(): SceneListLayer | null {
   const l = S.currentLayer;
@@ -59,7 +78,7 @@ function layerEyeButtonHtml(layer: SceneListLayer, gk: string, hidden: boolean):
 function layerGroupDetailsOpen(layer: SceneListLayer, gk: string, title: string, count: number): string {
   const hidden = isGroupHidden(layer, gk);
   return (
-    `<details class="layer-group cat-group${hidden ? " layer-group-hidden" : ""}" open>` +
+    sceneGroupDetails(layer, `group:${gk}`, `layer-group cat-group${hidden ? " layer-group-hidden" : ""}`, layer === "items") +
     `<summary class="layer-group-summary">` +
     layerEyeButtonHtml(layer, gk, hidden) +
     `<span class="layer-group-title">${escHtml(title)}</span>` +
@@ -148,11 +167,29 @@ function updateLayerVisBulkBar(): void {
   const layer = sceneListLayerOfCurrent();
   const show = layer !== null && S.activeRightTab === "items";
   bar.classList.toggle("hidden", !show);
+  document.getElementById("scene-list-tools")?.classList.toggle("hidden", !show);
 }
 
 export function initLayerVisBulkButtons(): void {
   if (layerVisBulkBound) return;
   layerVisBulkBound = true;
+  document.getElementById("scene-items-search")?.addEventListener("input", (ev) => {
+    sceneListQuery = (ev.target as HTMLInputElement).value.trim().toLocaleLowerCase();
+    refreshSceneItemList();
+  });
+  for (const [id, open] of [["scene-groups-collapse-all", false], ["scene-groups-expand-all", true]] as const) {
+    document.getElementById(id)?.addEventListener("click", () => {
+      const layer = sceneListLayerOfCurrent();
+      if (!layer) return;
+      sceneGroupsDefaultOpen.set(layer, open);
+      for (const key of sceneGroupOpen.keys()) {
+        if (JSON.parse(key)[0] === layer) sceneGroupOpen.delete(key);
+      }
+      document.querySelectorAll<HTMLDetailsElement>("#scene-items-body details[data-list-group]").forEach((group) => {
+        group.open = open;
+      });
+    });
+  }
   document.getElementById("layer-vis-show-all")?.addEventListener("click", () => {
     const layer = sceneListLayerOfCurrent();
     if (!layer) return;
@@ -172,6 +209,15 @@ export function initLayerVisBulkButtons(): void {
 }
 
 function wireSceneListGroupInteractions(body: HTMLElement): void {
+  body.querySelectorAll<HTMLDetailsElement>("details[data-list-group]").forEach((group) => {
+    const summary = group.firstElementChild;
+    summary?.addEventListener("click", (ev) => {
+      if ((ev.target as HTMLElement).closest("button")) return;
+      ev.preventDefault();
+      group.open = !group.open;
+      sceneGroupOpen.set(group.dataset.listGroup!, group.open);
+    });
+  });
   body.querySelectorAll<HTMLButtonElement>(".layer-eye[data-scene-layer]").forEach((btn) => {
     btn.addEventListener("click", (ev) => {
       ev.stopPropagation();
@@ -357,6 +403,7 @@ export function updatePanelTabButtons(): void {
     el.classList.toggle("active", tab === S.activeRightTab);
     el.style.display = "";
   });
+  updateLayerVisBulkBar();
 }
 
 /** 把镜头对准这件物品（列表点击等「跳转」）。已在画面内也会居中，避免点了却几乎不动。 */
@@ -413,22 +460,29 @@ export function refreshSceneItemList(): void {
   const layerItems = S.items.filter(
     (it) => itemLayerOfIt(it) === layer && itemInCurrentPart(it)
   );
-  if (countEl) countEl.textContent = `（${layerItems.length}）`;
+  const matchingItems = layerItems.filter(matchesSceneItemSearch);
+  if (countEl) countEl.textContent = sceneListQuery
+    ? `（${matchingItems.length} / ${layerItems.length}）` : `（${layerItems.length}）`;
 
   if (layer === "floor" || layer === "background") {
     // Floor-like layers: list the floors themselves + surface items of the layer.
     const layerBg = layer === "background";
-    const floors = S.floors.filter((f) =>
+    const allFloors = S.floors.filter((f) =>
       floorInCurrentPart(f) &&
       (layerBg ? f.surfaceKind === "background" : f.surfaceKind !== "background")
     );
-    const surfaceItems = S.items.filter((it) => {
+    const allSurfaceItems = S.items.filter((it) => {
       if (!itemInCurrentPart(it)) return false;
       if (isCollisionItem(it)) return false;
       const cat = itemCategoryOf(it);
       return layerBg ? cat === "background" : cat === "floors";
     });
-    if (countEl) countEl.textContent = `（${floors.length} 地板 · ${surfaceItems.length} 表面物）`;
+    const floors = allFloors.filter((f) => matchesSceneListSearch(f.displayName, f.materialName, f.surfaceKind,
+      f._key, floorGroupTitle(floorGroupKey(f), [f])));
+    const surfaceItems = allSurfaceItems.filter(matchesSceneItemSearch);
+    if (countEl) countEl.textContent = sceneListQuery
+      ? `（${floors.length + surfaceItems.length} / ${allFloors.length + allSurfaceItems.length}）`
+      : `（${floors.length} 地板 · ${surfaceItems.length} 表面物）`;
 
     const sceneLayer: SceneListLayer = layer;
     const parts: string[] = [];
@@ -474,7 +528,7 @@ export function refreshSceneItemList(): void {
       parts.push("</details>");
     }
     if (parts.length === 0) {
-      parts.push(`<div class="muted" style="padding:10px;">本层暂无${layerBg ? "背景内容（水面 / 天空 / 环境）" : "地板"}。可在左侧调色板添加。</div>`);
+      parts.push(`<div class="muted" style="padding:10px;">${sceneListQuery ? "没有匹配的物品。" : `本层暂无${layerBg ? "背景内容（水面 / 天空 / 环境）" : "地板"}。可在左侧调色板添加。`}</div>`);
     }
     body.innerHTML = parts.join("");
 
@@ -494,22 +548,22 @@ export function refreshSceneItemList(): void {
     // 与 enumerateGroupKeysForLayer("decor") 同范围（装饰层 + 当前 P），保证
     // 👁 分组 key 与「全部隐藏 / prune」一致；非装饰层条目不在此列出。
     const npcs = sceneNpcAnimItems().filter(
-      (it) => itemLayerOfIt(it) === "decor" && itemInCurrentPart(it)
+      (it) => itemLayerOfIt(it) === "decor" && itemInCurrentPart(it) && matchesSceneItemSearch(it)
     );
     const npcKeys = new Set(npcs.map((it) => it._editorKey));
-    parts.push(
-      `<details class="cat-group" open><summary>🎞 自带行走动画的 NPC（${npcs.length}）</summary>` +
+    if (!sceneListQuery || npcs.length > 0) parts.push(
+      sceneGroupDetails("decor", "section:npc", "cat-group", true) + `<summary>🎞 自带行走动画的 NPC（${npcs.length}）</summary>` +
         (npcs.length > 0
           ? decorSectionGroupsHtml(npcs, () => "🎞")
           : `<div class="npc-types-empty">场景中暂无自带动画的 NPC。${npcTypesHintHtml()}</div>`) +
         `</details>`
     );
     const envAnims = sceneEnvAnimDecorItems().filter(
-      (it) => itemLayerOfIt(it) === "decor" && itemInCurrentPart(it)
+      (it) => itemLayerOfIt(it) === "decor" && itemInCurrentPart(it) && matchesSceneItemSearch(it)
     );
     const envKeys = new Set(envAnims.map((it) => it._editorKey));
-    parts.push(
-      `<details class="cat-group" open><summary>✨ 自带环境动画的装饰（${envAnims.length}）</summary>` +
+    if (!sceneListQuery || envAnims.length > 0) parts.push(
+      sceneGroupDetails("decor", "section:env", "cat-group", true) + `<summary>✨ 自带环境动画的装饰（${envAnims.length}）</summary>` +
         (envAnims.length > 0
           ? decorSectionGroupsHtml(envAnims, (it) => {
               const id = prefabIdFromPath(it.prefabAssetPath) || it.instanceId;
@@ -520,7 +574,7 @@ export function refreshSceneItemList(): void {
     );
 
     const nameGroups = new Map<string, EditorItem[]>();
-    for (const it of layerItems) {
+    for (const it of matchingItems) {
       if (npcKeys.has(it._editorKey) || envKeys.has(it._editorKey)) continue;
       const gk = decorGroupKey(it);
       if (!nameGroups.has(gk)) nameGroups.set(gk, []);
@@ -543,13 +597,13 @@ export function refreshSceneItemList(): void {
       parts.push("</details>");
     }
     if (sortedGroupNames.length === 0 && npcs.length === 0 && envAnims.length === 0) {
-      parts.push(`<div class="muted" style="padding:10px;">本层暂无装饰物。可在左侧调色板添加。</div>`);
+      parts.push(`<div class="muted" style="padding:10px;">${sceneListQuery ? "没有匹配的物品。" : "本层暂无装饰物。可在左侧调色板添加。"}</div>`);
     }
     body.innerHTML = parts.join("");
   } else {
     // 核心层等：按目录 category 分组。
     const groups = new Map<string, EditorItem[]>();
-    for (const it of layerItems) {
+    for (const it of matchingItems) {
       const cat = catalogItemForGuidOrPath(it.prefabGuid, it.prefabAssetPath);
       const key = cat?.category && S.corePaletteGroupMeta.has(cat.category) ? cat.category : "__other";
       if (!groups.has(key)) groups.set(key, []);
@@ -566,18 +620,29 @@ export function refreshSceneItemList(): void {
       const list = groups.get(key)!;
       const label = S.corePaletteGroupMeta.get(key) ?? (key === "__other" ? "其他" : key);
       parts.push(layerGroupDetailsOpen("items", key, label, list.length));
+      const nameGroups = new Map<string, EditorItem[]>();
       for (const it of list) {
-        const id = prefabIdFromPath(it.prefabAssetPath) || "—";
-        parts.push(
-          `<div class="scene-item-row layer-child-row${isSelected(it._editorKey) ? " active" : ""}" data-key="${it._editorKey}">` +
-            `<span class="zh">${escHtml(itemLabel(it))}</span> <span class="id">${escHtml(id)}</span>` +
-            `<button type="button" class="scene-item-samename" data-samename="${it._editorKey}" title="选中所有同名物品">⌂</button>` +
-            `</div>`
-        );
+        const name = itemLabel(it);
+        if (!nameGroups.has(name)) nameGroups.set(name, []);
+        nameGroups.get(name)!.push(it);
+      }
+      for (const [name, sameNameItems] of nameGroups) {
+        parts.push(sceneGroupDetails("items", JSON.stringify([key, name]), "cat-group scene-name-group") +
+          `<summary>${escHtml(name)}（${sameNameItems.length}）</summary>`);
+        for (const it of sameNameItems) {
+          const id = prefabIdFromPath(it.prefabAssetPath) || "—";
+          parts.push(
+            `<div class="scene-item-row layer-child-row${isSelected(it._editorKey) ? " active" : ""}" data-key="${it._editorKey}">` +
+              `<span class="zh">${escHtml(itemLabel(it))}</span> <span class="id">${escHtml(id)}</span>` +
+              `<button type="button" class="scene-item-samename" data-samename="${it._editorKey}" title="选中所有同名物品">⌂</button>` +
+              `</div>`
+          );
+        }
+        parts.push("</details>");
       }
       parts.push("</details>");
     }
-    body.innerHTML = parts.join("");
+    body.innerHTML = parts.join("") || `<div class="muted" style="padding:10px;">${sceneListQuery ? "没有匹配的物品。" : "本层暂无物品。可在左侧调色板添加。"}</div>`;
   }
 
   body.querySelectorAll<HTMLElement>(".scene-item-row[data-key]").forEach((row) => {
@@ -622,6 +687,7 @@ export function renderRightPanel(): void {
   const body = document.getElementById("scene-items-body");
   if (!body) return;
   updateAnimPickBar();
+  updateLayerVisBulkBar();
 
   const countEl = document.getElementById("scene-items-count");
   const animCountEl = document.getElementById("anim-control-count");

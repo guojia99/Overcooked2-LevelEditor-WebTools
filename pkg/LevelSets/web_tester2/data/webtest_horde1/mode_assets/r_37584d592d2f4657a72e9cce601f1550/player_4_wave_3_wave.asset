@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 447f23bb9d8f16049bdceaecb508cacd, type: 3}
+  m_Name: player_4_wave_3_wave
+  m_EditorClassIdentifier: 
+  recipeListSO: {fileID: 11400000, guid: af5d6df81c432bd4ab28a67ef26f9060, type: 2}
+  intervalSeconds: 12
+  enemies:
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  spawnTimes: 0c000000140000001c000000240000002c000000340000003c000000440000004c000000100000001800000020000000280000003000000038000000400000004800000000000000080000001000000018000000200000002800000030000000380000004000000048000000040000000c000000140000001c000000240000002c000000340000003c0000004400000008000000100000001800000020000000280000003000000038000000400000004800000050000000580000006000000068000000

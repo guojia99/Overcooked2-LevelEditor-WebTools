@@ -23,6 +23,25 @@ import type {
   LayoutItem
 } from "../types";
 import { catalogItemForGuidOrPath, itemLayerOf } from "./catalog";
+import { nativeHordeStubKind } from "./hordeStub";
+
+type ItemTransform = Pick<LayoutItem,
+  "prefabAssetPath" | "prefabGuid" | "localRotationX" | "localRotationY" | "localRotationZ" | "localScale">;
+
+/** 原生 Horde 铁门的 2×1 碰撞中心在根的本地 +0.6m X；缩放后按 Unity Z-X-Y 欧拉顺序投影。 */
+export function hordeGateVisualOffsetWorld(item: ItemTransform): { x: number; z: number } {
+  const radians = Math.PI / 180;
+  const rx = (item.localRotationX ?? 0) * radians;
+  const ry = (item.localRotationY ?? 0) * radians;
+  const rz = (item.localRotationZ ?? 0) * radians;
+  const dx = HALF_CELL * (item.localScale?.x ?? 1);
+  const x = dx * Math.cos(rz);
+  const z = dx * Math.sin(rz) * Math.sin(rx);
+  return {
+    x: x * Math.cos(ry) + z * Math.sin(ry),
+    z: -x * Math.sin(ry) + z * Math.cos(ry),
+  };
+}
 
 export function isSwCornerPivotPrefabId(prefabId: string): boolean {
   return SW_CORNER_PIVOT_PREFAB_IDS.has(prefabId);
@@ -79,13 +98,17 @@ export function hotpotUnityStubFromEditor(
   return { x: editorStubX, z: editorStubZ };
 }
 
-/** 写回 Unity 用的 stub 世界 XZ（火锅灶台 rot 0/180 做 ±CELL 换算）。 */
+/** 写回 Unity 用的 stub 世界 XZ（火锅灶台和 Horde 铁门还原真实根坐标）。 */
 export function editorItemUnityWorldXZ(
-  item: Pick<EditorItem, "_wx" | "_wz" | "localRotationY" | "prefabAssetPath" | "prefabGuid">
+  item: Pick<EditorItem, "_wx" | "_wz"> & ItemTransform
 ): { x: number; z: number } {
   const pid = itemPrefabId(item);
   if (isSwCornerPivotPrefabId(pid)) {
     return hotpotUnityStubFromEditor(item._wx, item._wz, item.localRotationY ?? 0);
+  }
+  if (nativeHordeStubKind(item) === "Lockable") {
+    const o = hordeGateVisualOffsetWorld(item);
+    return { x: item._wx - o.x, z: item._wz - o.z };
   }
   // 大锅：_wx 即 Unity transform，与游戏一致原样写回
   return { x: item._wx, z: item._wz };

@@ -607,6 +607,7 @@ public static class LayoutEditorCustomIngredients
     {
         if (info == null)
             return;
+        LayoutEditorRecipeGuiRepair.SyncLevel(info);
         // Legacy salad consumers read recipes directly, including Campaign scripted orders.
         // Keep the active native menu intact and never re-enter Store.SyncRecipeData.
         var projection = UnityEngine.Object.Instantiate(info);
@@ -615,6 +616,7 @@ public static class LayoutEditorCustomIngredients
             projection.recipes = LayoutEditorLevelModeStore.CollectAllRecipes(info);
             EnsureWebDependenciesCore(levelSet, projection, replaceExisting);
             info.optionalRecipeMatchListItems = projection.optionalRecipeMatchListItems;
+            LayoutEditorRecipeGuiRepair.SyncLevel(info);
             info.dependencies = projection.dependencies;
             EditorUtility.SetDirty(info);
         }
@@ -753,6 +755,19 @@ public static class LayoutEditorCustomIngredients
             if (info.allCookingSteps != null) roots.AddRange(info.allCookingSteps);
             if (info.includeRecipeMatchLists != null) roots.AddRange(info.includeRecipeMatchLists);
             if (info.optionalRecipeMatchListItems != null) roots.AddRange(info.optionalRecipeMatchListItems);
+            // Newly repaired icon SOs may still be dirty. Read their in-memory
+            // references instead of relying only on the imported dependency graph.
+            var pendingRecipes = new Stack<UnityEngine.Object>(roots);
+            var visitedRecipes = new HashSet<UnityEngine.Object>();
+            while (pendingRecipes.Count > 0)
+            {
+                var recipe = pendingRecipes.Pop() as CustomRecipeSO;
+                if (recipe == null || !visitedRecipes.Add(recipe)) continue;
+                if (recipe.cookingStepIconSO != null) AddDependency(deps, recipe.cookingStepIconSO.bundleName);
+                if (recipe.mixingIconSO != null) AddDependency(deps, recipe.mixingIconSO.bundleName);
+                foreach (var child in recipe.compositionSOs ?? new ScriptableObject[0]) pendingRecipes.Push(child);
+                foreach (var child in recipe.optionalSOs ?? new ScriptableObject[0]) pendingRecipes.Push(child);
+            }
             foreach (var root in roots)
             {
                 var path = AssetDatabase.GetAssetPath(root);

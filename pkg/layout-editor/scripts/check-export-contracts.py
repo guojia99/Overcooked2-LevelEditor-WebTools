@@ -133,11 +133,14 @@ namespace UnityEngine
     class Object
     {
         internal static PseudoPrefabStub[] Stubs = new PseudoPrefabStub[0];
+        internal static MonoBehaviour[] Behaviours = new MonoBehaviour[0];
+        internal static SpecificPseudoPrefabTag[] Tags = new SpecificPseudoPrefabTag[0];
         public static T[] FindObjectsOfType<T>()
         {
             if (typeof(T) == typeof(PseudoPrefabStub)) return (T[])(object)Stubs;
-            if (typeof(T) == typeof(MonoBehaviour) || typeof(T) == typeof(Transform)
-                || typeof(T) == typeof(SpecificPseudoPrefabTag)
+            if (typeof(T) == typeof(MonoBehaviour)) return (T[])(object)Behaviours;
+            if (typeof(T) == typeof(SpecificPseudoPrefabTag)) return (T[])(object)Tags;
+            if (typeof(T) == typeof(Transform)
                 || typeof(T) == typeof(SetupCannonStub)
                 || typeof(T) == typeof(SetupCustomPrefabStub)
                 || typeof(T) == typeof(DestroyComponentOfChildStub)
@@ -159,8 +162,20 @@ namespace UnityEngine
 namespace UnityEngine.SceneManagement
 {
     struct Scene { public string path; }
-    static class SceneManager { public static Scene GetActiveScene() { return new Scene(); } }
+    static class SceneManager
+    {
+        internal static Scene Active = new Scene { path = "Assets/LevelSets/fixture/scenes/horde.unity" };
+        public static Scene GetActiveScene() { return Active; }
+    }
 }
+static class LayoutEditorHordeOrderUIBake
+{
+    internal static bool Prepared;
+    internal static string LastScenePath;
+    public static bool HasPreparedDoors(UnityEngine.SceneManagement.Scene scene)
+    { LastScenePath = scene.path; return Prepared; }
+}
+namespace CustomStub { class HordeOrderUILayout : MonoBehaviour { } }
 namespace LevelEditorStub
 {
     class SpecificPseudoPrefabTag { public string prefabTag; }
@@ -169,11 +184,16 @@ namespace LevelEditorStub
     class DestroyComponentOfChildStub { }
     class PseudoPrefabSwitchStub { public bool startEnabled; }
 }
-class LevelInfoSO { }
+class LevelInfoSO { internal bool UsesMixedBatter; }
 static class LayoutEditorLevelInfoResolver
-{ public static LevelInfoSO ResolveForScene(string path) { return null; } }
+{
+    internal static LevelInfoSO Active;
+    public static LevelInfoSO ResolveForScene(string path) { return Active; }
+}
 static class LayoutEditorSaladSauceFactory
 { public static bool UsesSauces(LevelInfoSO info) { return false; } }
+static class LayoutEditorCatalogApi
+{ public static bool UsesCookedMixedBatter(LevelInfoSO info) { return info != null && info.UsesMixedBatter; } }
 class PseudoPrefabSO { internal string prefabName; }
 class PseudoPrefabStub
 {
@@ -494,6 +514,12 @@ class ExportContracts
         Check(Join(features) == "hotpot,terminal", "repeated persisted Stubs deduplicate features");
         UnityEngine.Object.Stubs = new[] { Stub("ordinary_counter", false, false) };
         Check(CollectActiveSceneStubFeatures().Count == 0, "vanilla ordinary scene stays dormant");
+        LayoutEditorLevelInfoResolver.Active = new LevelInfoSO { UsesMixedBatter = true };
+        Check(Join(CollectActiveSceneStubFeatures()) == "mixedbatter",
+            "mixed batter menu adds the feature for a scene using native equipment");
+        LayoutEditorLevelInfoResolver.Active.UsesMixedBatter = false;
+        Check(CollectActiveSceneStubFeatures().Count == 0, "menu without mixed batter adds no feature");
+        LayoutEditorLevelInfoResolver.Active = null;
         GameObject.Roots["Design/PartSlots"] = new GameObject();
         Check(CollectActiveSceneStubFeatures().Count == 0, "empty PartSlots stays dormant");
         GameObject.Roots["Design/PartSlots"].transform.childCount = 1;
@@ -503,6 +529,31 @@ class ExportContracts
         GameObject.Roots["PartSlots"].transform.childCount = 2;
         Check(CollectActiveSceneStubFeatures().Count == 0, "unrelated PartSlots name stays dormant");
         GameObject.Roots.Clear();
+
+        Check(!LayoutEditorHordeOrderUIBake.Prepared && CollectActiveSceneStubFeatures().Count == 0,
+            "unprepared Horde windows add no feature");
+        LayoutEditorHordeOrderUIBake.Prepared = true;
+        Check(Join(CollectActiveSceneStubFeatures()) == "hordeui",
+            "all-inactive prepared Horde doors retain hordeui through scene-scoped detector");
+        Check(LayoutEditorHordeOrderUIBake.LastScenePath == UnityEngine.SceneManagement.SceneManager.GetActiveScene().path,
+            "prepared-door detector receives the active export scene");
+        LayoutEditorHordeOrderUIBake.Prepared = false;
+        Check(CollectActiveSceneStubFeatures().Count == 0, "Horde feature clears when prepared-door detector is false");
+        Check(StubTagFeatureMap["HordeOrderUI|"] == "hordeui", "Horde UI marker has explicit feature mapping");
+        Check(StubComponentFeatureMap["HordeOrderUILayout"] == "hordeui", "Horde UI runtime component has explicit feature mapping");
+        UnityEngine.Object.Tags = new[] { new SpecificPseudoPrefabTag { prefabTag = "HordeOrderUI|" } };
+        Check(Join(CollectActiveSceneStubFeatures()) == "hordeui", "active Horde marker activates mapped feature");
+        UnityEngine.Object.Tags[0].prefabTag = "HordeOrderUI|future";
+        Check(Join(CollectActiveSceneStubFeatures()) == "hordeui", "Horde marker payload uses mapped prefix");
+        UnityEngine.Object.Tags = new SpecificPseudoPrefabTag[0];
+        UnityEngine.Object.Behaviours = new MonoBehaviour[] { new CustomStub.HordeOrderUILayout() };
+        Check(Join(CollectActiveSceneStubFeatures()) == "hordeui", "Horde layout component fallback activates mapped feature");
+        LayoutEditorHordeOrderUIBake.Prepared = true;
+        UnityEngine.Object.Tags = new[] { new SpecificPseudoPrefabTag { prefabTag = "HordeOrderUI|" } };
+        Check(Join(CollectActiveSceneStubFeatures()) == "hordeui", "Horde detector, marker and component channels deduplicate");
+        LayoutEditorHordeOrderUIBake.Prepared = false;
+        UnityEngine.Object.Tags = new SpecificPseudoPrefabTag[0];
+        UnityEngine.Object.Behaviours = new MonoBehaviour[0];
     }
     static int Main(string[] args)
     {
@@ -526,6 +577,8 @@ def main():
                for name in METHODS]
     collect = extract(source, r"    public static List<string> CollectActiveSceneStubFeatures\(")
     members.append(collect)
+    tag_prefixes = extract(source, r"    private static readonly string\[\] CustomStubTagPrefixes\s*=")
+    assert '"HordeOrderUI|"' in tag_prefixes, 'Horde UI marker must opt into runtime dependency export'
     for name in ("StubTagFeatureMap", "StubComponentFeatureMap"):
         members.append(extract(source, r"    private static readonly Dictionary<string, string> " + name + r"\s*=") + ";")
     entry = (ROOT / "Assets/WebCustomStubRuntime/core/EntryPoint.cs").read_text(encoding="utf-8")

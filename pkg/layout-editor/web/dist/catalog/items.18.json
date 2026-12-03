@@ -1,8 +1,30 @@
 {
   "schemaVersion": 12,
   "index": 18,
-  "itemCount": 108,
+  "itemCount": 109,
   "items": [
+    {
+      "id": "Pizza_Chicken_SO",
+      "guid": "376edf844b45c57610c0ed18dc35c11d",
+      "assetPath": "Assets/commonW1/prefabs/core/decor/recipes/Pizza_Chicken_SO.prefab",
+      "category": "decor/recipes",
+      "theme": null,
+      "defaultParent": "Art",
+      "footprint": {
+        "cellsX": 1,
+        "cellsZ": 1
+      },
+      "height": 0.137,
+      "baseY": -0.007,
+      "layoutTier": "decor",
+      "recipeDecor": true,
+      "recipeGuid": "fbd107281a4092b4f9f24f7bce2f75de",
+      "nameZh": "鸡肉披萨",
+      "nameEn": "Chicken Pizza",
+      "typeKind": "food_model",
+      "usage": "dressing",
+      "icon": true
+    },
     {
       "id": "Pizza_Olives",
       "guid": "d6d25d86f88ed8bf49573ac1e7052ba1",

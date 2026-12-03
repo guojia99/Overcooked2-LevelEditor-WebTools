@@ -4,6 +4,27 @@
   "itemCount": 200,
   "items": [
     {
+      "id": "p_dlc09_balloon_02",
+      "guid": "6a0c7cf9f15a927621f4b4ff92e3a8f3",
+      "assetPath": "Assets/common03/prefabs/art/dlc09_festivemashup/dlc09_circus/p_dlc09_balloon_02.prefab",
+      "category": "art",
+      "theme": "dlc09_festivemashup",
+      "defaultParent": "Art",
+      "footprint": {
+        "cellsX": 1,
+        "cellsZ": 1,
+        "sizeY": 6.101938724517822
+      },
+      "height": 6.102,
+      "baseY": -0.179,
+      "layoutTier": "decor",
+      "nameZh": "DLC9 气球 2",
+      "nameEn": "dlc09 balloon 2",
+      "typeKind": "building",
+      "usage": "dressing",
+      "icon": false
+    },
+    {
       "id": "p_dlc09_balloon_03",
       "guid": "fb472618cf41e7ef4307fb2905af90de",
       "assetPath": "Assets/common03/prefabs/art/dlc09_festivemashup/dlc09_circus/p_dlc09_balloon_03.prefab",
@@ -4142,27 +4163,6 @@
       "layoutTier": "decor",
       "nameZh": "DLC9 绳彩旗 9",
       "nameEn": "dlc09 rope bunting 9",
-      "typeKind": "other",
-      "usage": "dressing",
-      "icon": false
-    },
-    {
-      "id": "p_dlc09_rope_bunting_10",
-      "guid": "a83110b37ac0321d0760aeed06b81d8e",
-      "assetPath": "Assets/common03/prefabs/art/dlc09_festivemashup/dlc09_circus/p_dlc09_rope_bunting_10.prefab",
-      "category": "art",
-      "theme": "dlc09_festivemashup",
-      "defaultParent": "Art",
-      "footprint": {
-        "cellsX": 1,
-        "cellsZ": 4,
-        "sizeY": 1.2992134094238281
-      },
-      "height": 1.299,
-      "baseY": -1.259,
-      "layoutTier": "decor",
-      "nameZh": "DLC9 绳彩旗 10",
-      "nameEn": "dlc09 rope bunting 10",
       "typeKind": "other",
       "usage": "dressing",
       "icon": false

@@ -6,7 +6,9 @@ Requires dotnet SDK 8. Production sources are read-only; all generated files
 stay in a temporary directory. No Unity, bundles, exports, or NuGet packages.
 SessionState and JSON are API doubles, not Unity domain reload/serialization.
 The actual gate, restore, resume and five-argument StartExport methods execute;
-scene validation/build scheduling dependencies are doubles and builds never run.
+Prepare checkpoint validation, cursor restoration, waiting, final-save barrier
+and FinishExportSession also execute production methods. Scene preparation,
+asset saving, build entry and Unity serialization use doubles; builds never run.
 """
 import os
 from pathlib import Path
@@ -26,6 +28,10 @@ METHODS = [
     "RecordExportError", "CompleteStagesLocked", "TryGateRuntimeReady",
     "RestorePendingStages", "ClearPendingExport", "ResumePendingExport",
     "ScheduleResumeRetry", "ResumeRetryTick", "SuspendForCompile", "PersistSession", "RestoreSession", "RecoverInterruptedExport",
+    "TryResumePreparedExport", "ValidatePrepareResume", "CommitPrepareResume", "RestorePrepareCursor",
+    "GetStageProgressSummary", "PrepareCheckpoint", "ScheduleExportContinuation", "ContinueExportAfterPrepare",
+    "SettleCurrentAndMaybeContinue", "SavePreparedAssetsAndWait", "FinishExportSession",
+    "NormalizeSelectedLevels",
 ]
 FIELDS = [
     "LevelSetsRoot", "_phaseTimer", "StagePhases", "_stages", "_lock",
@@ -34,6 +40,10 @@ FIELDS = [
     "_depsVersion", "_selectedLevels", "_setInfoMutatedAssetPath",
     "_setInfoMutatedSetName", "_setInfoSavedLevelInfos", "PendingKey",
     "PendingAtKey", "PendingStagesKey", "_resumeNextCheck", "_deferredCompile", "_exportId", "SessionKey", "_resumePrevActive",
+    "_prepareDiagnostic", "_prepareResume", "_prepareReloads", "_prepareStartedAt", "_prepareReopen",
+    "_prepareReadyAt", "_prepareWaitStartedAt", "_sessionSavedAt", "_exportYielding", "_depsYield",
+    "_prepareSetNames", "_prepareJoinedName", "_prepareIncluded", "_preparePerSetScenes",
+    "_prepareStubLines", "_prepareSteps", "_prepareIndex", "_emptyOptionalBundles",
 ]
 
 
@@ -75,15 +85,27 @@ def fastpath_contract(source, server, methods):
     constructor = extract(source, r"    static LayoutEditorSetExporter\(\)")
     if "RestorePendingStages();" not in constructor or "delayCall += ResumePendingExport;" not in constructor:
         raise AssertionError("Domain reload no longer restores stages and schedules resume")
-    for name in ("TryGateRuntimeReady", "ResumePendingExport"):
+    for name in ("TryGateRuntimeReady", "ResumePendingExport", "ContinueExportAfterPrepare"):
         if not re.search(r"catch \(System\.Threading\.ThreadAbortException\)\s*\{ throw; \}\s*catch \(Exception", methods[name]):
             raise AssertionError(name + " must preserve pending state during domain unload")
+    settle = extract(source, r"    private static void SettleCurrentScene\(")
+    advance = methods["SettleCurrentAndMaybeContinue"]
+    assert advance.index("SettleCurrentScene();") < advance.index('_prepareIndex++;') < advance.index('CommitPrepareResume("prepare")')
+    assert settle.index("SaveScenePrepared(scene, false)") < settle.index("ValidateSceneForPlayerBuild(step.scenePath)")
+    finish = extract(source, r"    private static void FinishPreparedExport\(")
+    assert "AssetDatabase.SaveAssets();" not in finish
+    assert finish.index("_prepareResume = null;") < finish.index("ApplyLevelSelectionFilter(")
+    pseudo = SOURCE.with_name("LayoutEditorPseudoReload.cs").read_text(encoding="utf-8")
+    for name in ("ForcePrepareManagerStrict", "SaveScenePrepared"):
+        code = extract(pseudo, r"    (?:private|public) static void " + name + r"\(")
+        assert code.index("catch (System.Threading.ThreadAbortException)") < code.index("catch (Exception")
     print("PASS: source contracts: managed-only GetStatus closure, listener fastpath, reload wiring", flush=True)
 
 
 HARNESS = r'''
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Reflection;
 using System.Threading;
 using System.Text.Json;
@@ -131,12 +153,34 @@ static class JsonUtility
 static class EditorApplication
 {
     public static Action delayCall, update;
-    public static double timeSinceStartup { get { ApiGuard.Touch(); return 10.0; } }
+    public static double Clock = 10.0;
+    public static bool isCompiling, isUpdating, isPlayingOrWillChangePlaymode;
+    public static double timeSinceStartup { get { ApiGuard.Touch(); return Clock; } }
 }
 static class AssetDatabase
 {
+    public static int Saves;
+    public static Action OnSave;
+    public static readonly Dictionary<string, List<string>> Scenes = new Dictionary<string, List<string>>();
     public static bool IsValidFolder(string path)
-    { ApiGuard.Touch(); return path == "Assets/LevelSets/fixture"; }
+    { ApiGuard.Touch(); return path == "Assets/LevelSets/fixture" || Scenes.ContainsKey(path); }
+    public static void SaveAssets() { Saves++; if (OnSave != null) OnSave(); }
+}
+static class LayoutEditorPseudoReload
+{
+    public static bool ExportBuildInProgress;
+    public static int Previews;
+    public static void ForcePrepareForExportStrict(bool requireManager) { }
+    public static void ReloadPseudoAssetsFull() { Previews++; }
+}
+static class LayoutEditorLog
+{
+    public static void Log(string value) { ApiGuard.Touch(); }
+    public static void LogWarning(string value) { ApiGuard.Touch(); }
+}
+static class EditorUtility
+{
+    public static void ClearProgressBar() { }
 }
 static class LayoutEditorWebAssetExporter
 {
@@ -146,7 +190,9 @@ static class LayoutEditorWebAssetExporter
 class LevelInfoSO { }
 static class EditorSceneManager
 {
-    public static Scene GetActiveScene() { return new Scene(); }
+    public static string Active = "fixture-scene";
+    public static Scene GetActiveScene() { return new Scene { path = Active }; }
+    public static void OpenScene(string path) { Active = path; }
 }
 class Scene { public string path = "fixture-scene"; }
 
@@ -154,15 +200,31 @@ class ExportStages
 {
     public static Func<string> RuntimeReadyGate;
     static int checks, failures, groups;
+    static int backups, restores, primes, settlements, builds, coreRuns, sceneRuns;
+    static Action OnSettle;
     static void RecoverSetInfoBackups() { ApiGuard.Touch(); }
-    static void RecoverSetInfoBackups(bool interrupted) { ApiGuard.Touch(); }
+    static void RecoverSetInfoBackups(bool interrupted) { ApiGuard.Touch(); backups++; }
+    static void RestoreSetInfoMutation() { restores++; }
+    static string AbsPath(string path) { return path; }
+    static List<string> CollectScenePaths(string root)
+    { List<string> scenes; return AssetDatabase.Scenes.TryGetValue(root, out scenes) ? new List<string>(scenes) : new List<string>(); }
     static string StubVersionValue() { return "1.0.0"; }
     static string NormalizeDepsVersion(string value) { return value ?? "1.0.0"; }
-    static string NormalizeSelectedLevels(List<string> sets, string mode,
-        List<string> selected, out List<string> result)
-    { result = selected == null ? null : new List<string>(selected); return null; }
     static void RunExport() { throw new Exception("Build callback must never run in stage harness"); }
-    static void FinishExportSession() { CompleteStagesLocked(); PersistSession(); }
+    static bool RunExportCore(List<string> sets, List<string> selection)
+    { coreRuns++; CommitPrepareResume("scenes"); ScheduleExportContinuation(); return true; }
+    static void BeginScenePreparation(List<string> sets, List<string> selection)
+    { sceneRuns++; }
+    static void OpenAndPrimeCurrentScene()
+    {
+        primes++;
+        EditorSceneManager.Active = _prepareSteps[_prepareIndex].scenePath;
+        SetPhase("prepare", "primed"); SetStageProgress(_prepareIndex, _prepareSteps.Count);
+    }
+    static void SettleCurrentScene() { settlements++; if (OnSettle != null) OnSettle(); }
+    static void FinishPreparedExport()
+    { _prepareResume = null; PersistSession(); SetPhase("build", "build double"); builds++; }
+    static void ExportDepsOnly(string setName, string version) { builds++; }
     static void Check(bool condition, string label)
     {
         checks++;
@@ -182,6 +244,16 @@ class ExportStages
         _message = ""; _setName = ""; _deferredCompile = false;
         SessionState.Values.Clear(); EditorApplication.delayCall = null;
         EditorApplication.update = null; RuntimeReadyGate = null;
+        EditorApplication.Clock = 10; EditorApplication.isCompiling = false;
+        EditorApplication.isUpdating = false; EditorApplication.isPlayingOrWillChangePlaymode = false;
+        _emptyOptionalBundles.Clear(); _sessionSavedAt = 0;
+        primes = settlements = builds = coreRuns = sceneRuns = backups = restores = 0;
+        AssetDatabase.Saves = 0; AssetDatabase.OnSave = null; OnSettle = null;
+        AssetDatabase.Scenes.Clear();
+        AssetDatabase.Scenes["Assets/LevelSets/fixture"] = new List<string> {
+            "Assets/LevelSets/fixture/scenes/s_other.unity", "Assets/LevelSets/fixture/scenes/s_selected.unity" };
+        LayoutEditorPseudoReload.ExportBuildInProgress = false;
+        LayoutEditorPseudoReload.Previews = 0;
         Check(StartExport(new List<string> { "fixture" }, mode, "2.3.4", null, null) == null,
             "actual StartExport accepts fixture");
     }
@@ -341,6 +413,12 @@ class ExportStages
     {
         _phaseTimer.Reset(); _stages = new List<SetExportStageDto>();
         _phase = ""; _status = "idle"; _mode = "all"; _setName = ""; _deferredCompile = false;
+        _prepareResume = null; _prepareSteps = null; _prepareStubLines = null;
+        _preparePerSetScenes = null; _prepareIncluded = null; _prepareSetNames = null;
+        _prepareIndex = 0; _prepareReopen = false; _exportYielding = false; _depsYield = false;
+        _prepareReloads = 0; _prepareStartedAt = _prepareWaitStartedAt = _sessionSavedAt = 0;
+        _setNames = new List<string>(); _selectedLevels = null; _emptyOptionalBundles.Clear();
+        LayoutEditorPseudoReload.ExportBuildInProgress = false;
         EditorApplication.delayCall = null; EditorApplication.update = null;
     }
     static void PersistenceAndResume()
@@ -407,6 +485,186 @@ class ExportStages
         foreach (string phase in new[] { "preflight", "orphan-clean", "dual-stub-clean", "prepare" })
             Check(FindStageLocked(phase).state == "skipped", "deps skip survives repeated resume: " + phase);
     }
+    static void Prepared(int completed, bool multi)
+    {
+        Fresh("levels");
+        if (multi)
+        {
+            AssetDatabase.Scenes["Assets/LevelSets/second"] = new List<string> {
+                "Assets/LevelSets/second/scenes/s_second.unity" };
+            _setNames.Add("second"); _setName = "fixture+second";
+        }
+        SetPhase("prepare", "prepare fixture");
+        _prepareStartedAt = DateTime.UtcNow.Ticks;
+        _prepareSteps = new List<ExportSceneStep>();
+        foreach (string set in _setNames)
+            foreach (string path in CollectScenePaths(LevelSetsRoot + "/" + set))
+                _prepareSteps.Add(new ExportSceneStep { setName = set, scenePath = path });
+        for (int i = 0; i < _prepareSteps.Count; i++)
+        { _prepareSteps[i].index = i + 1; _prepareSteps[i].total = _prepareSteps.Count; }
+        _prepareIndex = completed;
+        _prepareStubLines = new List<string>();
+        for (int i = 0; i < completed; i++)
+            _prepareStubLines.Add(_prepareSteps[i].setName + "|"
+                + Path.GetFileNameWithoutExtension(_prepareSteps[i].scenePath) + "|web");
+        _usesCustomStub = completed > 0;
+        _emptyOptionalBundles.Add("fixture/custom_content");
+        SetStageProgress(completed, _prepareSteps.Count);
+        CommitPrepareResume("prepare");
+        RestorePrepareCursor();
+        LayoutEditorPseudoReload.ExportBuildInProgress = true;
+    }
+    static void Tick()
+    { EditorApplication.Clock += 0.6; ContinueExportAfterPrepare(); }
+    static void ReloadPrepare()
+    { ReloadMemory(); RestoreSession(); RecoverInterruptedExport(); }
+    static void ResumePreparation()
+    {
+        Prepared(1, true);
+        string id = _exportId;
+        _selectedLevels = new List<string>(); // Unity may materialize a null List as [].
+        FindStageLocked("prepare").elapsedMs = 320;
+        _prepareStubLines.Add("fixture|s_selected|hotpot");
+        _usesCustomStub = true;
+        PrepareCheckpoint("mid-scene before validation");
+        ReloadPrepare();
+        Check(_exportId == id && _status == "running" && _prepareReloads == 1
+            && LayoutEditorPseudoReload.ExportBuildInProgress, "reload retains identity and suppresses preview hooks");
+        Check(_selectedLevels == null && FindStageLocked("prepare").elapsedMs >= 320,
+            "empty serialized selection stays full export; phase time retained");
+        Tick();
+        Check(primes == 1 && _prepareIndex == 1 && _prepareStubLines.Count == 1,
+            "reload discards partial features and reopens unfinished scene");
+        Check(_preparePerSetScenes.Count == 2 && _preparePerSetScenes[0].Value.Count == 2
+            && _preparePerSetScenes[1].Value.Count == 1 && _prepareIncluded == null,
+            "multi-set scene mapping reconstructed without filtering full export");
+        Check(_emptyOptionalBundles.Contains("fixture/custom_content"), "preflight result survives reload");
+        OnSettle = delegate {
+            var step = _prepareSteps[_prepareIndex];
+            _prepareStubLines.Add(step.setName + "|" + Path.GetFileNameWithoutExtension(step.scenePath) + "|web");
+        };
+        Tick(); Tick();
+        Check(_prepareIndex == 3 && _prepareResume.next == "build-ready"
+            && _prepareStubLines.Count == 3 && builds == 0, "all scenes committed once; final save yields before build");
+        Tick();
+        Check(builds == 1 && _status == "done" && _exportId == id
+            && !LayoutEditorPseudoReload.ExportBuildInProgress && LayoutEditorPseudoReload.Previews == 1,
+            "one build after recovery; production finish releases guard and restores preview");
+        Prepared(0, false);
+        _selectedLevels = new List<string> { "s_selected" };
+        _prepareSteps.RemoveAt(0); _prepareSteps[0].index = _prepareSteps[0].total = 1;
+        CommitPrepareResume("prepare"); ReloadPrepare(); Tick();
+        Check(_prepareIncluded != null && _prepareIncluded.SetEquals(new[] { "s_selected" })
+            && _preparePerSetScenes[0].Value.Count == 1, "partial selection remains partial after reload");
+    }
+    static void FinalSaveAndWait()
+    {
+        Prepared(2, false);
+        var id = _exportId;
+        AssetDatabase.OnSave = delegate {
+            var saved = JsonUtility.FromJson<ExportSession>(SessionState.GetString(SessionKey, ""));
+            Check(saved.prepareResume.next == "prepare" && saved.prepareResume.index == 2,
+                "last committed cursor remains recoverable inside SaveAssets");
+            throw new InvalidOperationException("simulate interrupted SaveAssets");
+        };
+        try { SavePreparedAssetsAndWait(); }
+        catch (InvalidOperationException) { }
+        AssetDatabase.OnSave = null;
+        ReloadPrepare(); Tick();
+        Check(primes == 0 && settlements == 0 && builds == 0 && AssetDatabase.Saves == 2
+            && _prepareResume.next == "build-ready", "completed cursor retries save without preparing scenes again");
+        ReloadPrepare(); Tick();
+        Check(_status == "done" && _exportId == id && builds == 1 && AssetDatabase.Saves == 2,
+            "reload after completed SaveAssets goes straight through final wait to one build");
+        Prepared(0, false); ScheduleExportContinuation();
+        EditorApplication.isUpdating = true; Tick();
+        EditorApplication.isUpdating = false; ContinueExportAfterPrepare();
+        Check(settlements == 0 && _exportYielding, "import extends idle stability window");
+        EditorApplication.Clock += 0.49; ContinueExportAfterPrepare();
+        Check(settlements == 0, "less than 0.5 seconds idle cannot continue");
+        EditorApplication.isCompiling = true; Tick();
+        EditorApplication.isCompiling = false; Tick();
+        Check(settlements == 1, "compile pause ends only after continuous idle window");
+        Prepared(0, false); ScheduleExportContinuation();
+        _prepareWaitStartedAt = DateTime.UtcNow.AddMinutes(-6).Ticks;
+        PersistSession(); ReloadPrepare(); Tick();
+        Check(_status == "error" && _error.Contains("5 分钟") && builds == 0
+            && restores == 1 && EditorApplication.update == null, "wait deadline persists across reload and runs cleanup once");
+        Prepared(2, false);
+        var original = Path.GetTempFileName();
+        try
+        {
+            _resumePrevActive = original;
+            SavePreparedAssetsAndWait(); ReloadPrepare(); Tick();
+            Check(EditorSceneManager.Active == original && restores == 1,
+                "production finish restores saved original scene and source selection mutation");
+        }
+        finally { File.Delete(original); }
+    }
+    static void InvalidPrepareSnapshots()
+    {
+        Action[] corruptions = {
+            delegate { _prepareResume = null; },
+            delegate { _prepareResume.format = 0; },
+            delegate { _prepareResume.next = "unknown"; },
+            delegate { _prepareResume.index = 99; },
+            delegate { _prepareResume.steps = null; },
+            delegate { _prepareResume.steps[0] = null; },
+            delegate { _prepareResume.steps[0].scenePath = "Assets/LevelSets/other/scenes/x.unity"; },
+            delegate { _prepareResume.steps[0].index = 2; },
+            delegate { _prepareResume.stubLines = null; },
+            delegate { _prepareResume.emptyOptionalBundles = null; },
+            delegate { _prepareResume.emptyOptionalBundles.Add("other/custom_content"); },
+            delegate { _prepareResume.stubLines.Add("fixture|s_selected|web"); },
+            delegate { _prepareResume.stubLines.Add("fixture|s_other|web"); },
+            delegate { _prepareResume.usesCustomStub = false; },
+            delegate { AssetDatabase.Scenes["Assets/LevelSets/fixture"].RemoveAt(1); },
+            delegate { _selectedLevels = new List<string> { "missing" }; },
+            delegate { _prepareResume.next = "build-ready"; },
+            delegate { _setNames.Add("fixture"); _setName = "fixture+fixture"; }
+        };
+        for (int i = 0; i < corruptions.Length; i++)
+        {
+            Prepared(1, false); corruptions[i](); PersistSession();
+            ReloadPrepare(); Tick();
+            Check(_status == "error" && _error.Contains("检查点无效") && builds == 0
+                && restores == 1 && !LayoutEditorPseudoReload.ExportBuildInProgress,
+                "invalid snapshot rejected with cleanup: " + i);
+        }
+        foreach (string phase in new[] { "build", "package", "zip" })
+        {
+            Prepared(1, false); SetPhase(phase, phase); ReloadPrepare(); Tick();
+            Check(_status == "error" && builds == 0 && backups == 1, "non-replayable phase fails closed: " + phase);
+        }
+        Prepared(0, false);
+        for (int i = 1; i <= 3; i++)
+        {
+            ReloadPrepare();
+            Check(_status == "running" && _prepareReloads == i, "recovery counter persists: " + i);
+        }
+        ReloadPrepare();
+        Check(_status == "error" && _error.Contains("已达上限")
+            && FindStageLocked("prepare").message.Contains("已达上限"), "fourth recovery stops without overwriting limit reason");
+        Prepared(0, false); _prepareStartedAt = DateTime.UtcNow.AddMinutes(-31).Ticks;
+        PersistSession(); ReloadPrepare();
+        Check(_status == "error" && _error.Contains("30 分钟"), "total recovery window limited to 30 minutes");
+    }
+    static void PreflightRecovery()
+    {
+        foreach (string next in new[] { "preflight", "scenes" })
+        {
+            Fresh("all"); SetPhase("preflight", "preflight");
+            _prepareStartedAt = DateTime.UtcNow.Ticks;
+            CommitPrepareResume(next); ReloadPrepare(); Tick();
+            Check(_status == "running" && (next == "preflight" ? coreRuns == 1 : sceneRuns == 1),
+                "preflight dispatch resumes correct boundary: " + next);
+        }
+        Prepared(0, false); ScheduleExportContinuation();
+        OnSettle = delegate { _prepareStubLines.Add("fixture|s_other|web"); throw new Exception("validation failed"); };
+        Tick();
+        Check(_status == "error" && _error == "validation failed" && _prepareIndex == 0 && builds == 0,
+            "scene validation failure cannot commit cursor or enter build");
+    }
     static int Main()
     {
         Test("fixed eleven stages and deps skips", FixedStages);
@@ -416,6 +674,10 @@ class ExportStages
         Test("failed stage, independent restore and terminal error", ErrorAndRestore);
         Test("successful completion skips unexecuted compile", Success);
         Test("SessionState snapshot, reload gaps and real resume accumulation", PersistenceAndResume);
+        Test("prepare reload restores committed cursor, multi-set and partial selection", ResumePreparation);
+        Test("last-scene save barrier, import stability and cross-domain wait timeout", FinalSaveAndWait);
+        Test("invalid snapshots, non-replayable phases and recovery limits", InvalidPrepareSnapshots);
+        Test("preflight boundaries and uncommitted scene validation failure", PreflightRecovery);
         Test("accepted and interrupted sessions retain identity and explicit error", delegate {
             Fresh("levels");
             string identity = GetStatus().exportId;
@@ -457,6 +719,8 @@ def main():
         members.append(matches[0].group())
     members.append(extract(source, r"    private class PendingStagesSnapshot\b"))
     members.append(extract(source, r"    private class ExportSession\b"))
+    members.append(extract(source, r"    private class PrepareResume\b"))
+    members.append(extract(source, r"    private class ExportSceneStep\b"))
     members.extend(methods.values())
     members.append(extract(source, r"    private static string StartExport\(List<string> setNames, string mode, string depsVersion,\s*List<string> selectedLevels, List<SetExportStageDto> resumedStages\)"))
     dtos = "\n".join(extract(models, r"public class " + name + r"\b")

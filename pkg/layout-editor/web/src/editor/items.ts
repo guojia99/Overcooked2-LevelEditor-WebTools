@@ -14,6 +14,7 @@ import {
   itemVisualCenterXZ,
   stubToVisualOffset,
   hotpotEditorStubFromUnity,
+  hordeGateVisualOffsetWorld,
   largePotUnityFromVisualCenter,
   largePotVisualOffsetWorld,
   editorItemUnityWorldXZ,
@@ -28,7 +29,7 @@ import {
   EditorItem,
   EditorFloor
 } from "./state";
-import { normalizeHordeStub } from "./hordeStub";
+import { nativeHordeStubKind, normalizeHordeStub } from "./hordeStub";
 import {
   itemLayerOfIt,
   isBackgroundPlaneCat,
@@ -189,6 +190,11 @@ export function enrichItem(raw: LayoutItem, editorKey: string): EditorItem {
     const ed = hotpotEditorStubFromUnity(stubX, stubZ, raw.localRotationY ?? 0);
     stubX = ed.x;
     stubZ = ed.z;
+  } else if (nativeHordeStubKind(raw) === "Lockable") {
+    // 编辑/吸附/旋转都用实际占地中心；原始 DTO 及写回仍保留 Unity 根坐标。
+    const o = hordeGateVisualOffsetWorld(raw);
+    stubX += o.x;
+    stubZ += o.z;
   }
   stripMisplacedSpeedControl(raw);
   stripUnconfiguredSpeedControl(raw);

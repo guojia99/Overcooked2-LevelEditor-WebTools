@@ -8,6 +8,7 @@ public static class LayoutEditorCatalogLookup
     {
         { "ServingStation", new LayoutFootprint { cellsX = 2, cellsZ = 1 } },
         { "Service_Window", new LayoutFootprint { cellsX = 2, cellsZ = 1 } },
+        { "Service_Window_Super", new LayoutFootprint { cellsX = 4, cellsZ = 2 } },
         { "gate", new LayoutFootprint { cellsX = 2, cellsZ = 1 } },
         // 所有水槽 2×1（含洗茶杯水槽 / 洗杯槽 / 各 DLC 水槽）
         { "Sink", new LayoutFootprint { cellsX = 2, cellsZ = 1 } },
@@ -170,6 +171,7 @@ public static class LayoutEditorCatalogLookup
             return "Art";
 
         if (assetPath == "Assets/common04/game_environment/horde/prefabs/Service_Window.prefab"
+            || assetPath == "Assets/commonW6/prefabs/horde/Service_Window_Super.prefab"
             || assetPath == "Assets/common04/game_environment/horde/prefabs/gate.prefab")
             return "Design/Counters";
 

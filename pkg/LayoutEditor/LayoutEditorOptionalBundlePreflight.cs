@@ -192,7 +192,17 @@ public static class LayoutEditorOptionalBundlePreflight
                     {
                         if (property.propertyType == SerializedPropertyType.String
                             && (property.name == "bundleName" || property.name == "m_bundleName"))
+                        {
+                            // Renamed-set aliases are not necessarily one of the
+                            // current candidate names. Unknown dirty fields must
+                            // not escape validation merely because disk is older.
+                            if (Regex.IsMatch(property.stringValue ?? "", @"^(?:[^\s""']*/)?custom_(?:recipes|content)$",
+                                RegexOptions.IgnoreCase))
+                                throw new Exception("空包仍有内存 bundleName 引用: " + property.stringValue + " <- "
+                                    + (string.IsNullOrEmpty(path) ? asset.GetType().FullName : path)
+                                    + " (" + property.propertyPath + ")");
                             memoryBundleNames.Add(property.stringValue);
+                        }
                     }
                 }
             }
@@ -213,7 +223,7 @@ public static class LayoutEditorOptionalBundlePreflight
                         continue;
                     if (!File.Exists(reference))
                         throw new Exception("空包预检无法核验引用文件: " + reference);
-                    if (Regex.IsMatch(File.ReadAllText(reference), pattern))
+                    if (Regex.IsMatch(LayoutEditorSetBundleOwnership.ReadValidatedBundleReferenceText(reference), pattern))
                         throw new Exception("空包仍有运行时 bundleName 引用: " + bundleName + " <- " + reference);
                 }
                 empty.Add(bundleName);

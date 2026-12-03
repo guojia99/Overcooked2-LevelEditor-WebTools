@@ -34,6 +34,11 @@ export class HistoryStack<T> {
     return this.redoStack.length;
   }
 
+  mapSnapshots(update: (snapshot: T) => T): void {
+    this.undoStack = this.undoStack.map(update);
+    this.redoStack = this.redoStack.map(update);
+  }
+
   clear(): void {
     this.undoStack = [];
     this.redoStack = [];

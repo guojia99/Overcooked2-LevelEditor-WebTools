@@ -2479,6 +2479,34 @@ body.anim-dock-resizing * {
   font-weight: 400;
 }
 
+.scene-list-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.scene-list-tools.hidden {
+  display: none;
+}
+
+.scene-list-tools input {
+  flex: 1 1 120px;
+  min-width: 0;
+  width: 100%;
+}
+
+.scene-list-group-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.scene-name-group {
+  margin-left: 10px;
+}
+
 .scene-items-body {
   flex: 1;
   overflow-y: auto;
@@ -2550,6 +2578,16 @@ body.anim-dock-resizing * {
 
 .layer-group summary.layer-group-summary::-webkit-details-marker {
   display: none;
+}
+
+.layer-group-summary::before {
+  content: "\25b6";
+  flex-shrink: 0;
+  font-size: 9px;
+}
+
+.layer-group[open] > .layer-group-summary::before {
+  content: "\25bc";
 }
 
 .layer-eye {

@@ -18,6 +18,7 @@ namespace UnityEngine {
  public struct Vector3 { public float x,y,z; }
 }
 namespace UnityEditor {
+ public static class AssetDatabase {public static string GetAssetPath(UnityEngine.Object o){return o.name;} public static string AssetPathToGUID(string p){return "f61688d8194ca56e88ab50cf69868bce";}}
  public static class Undo { public static T AddComponent<T>(GameObject g) where T:Component { return (T)g.Add(typeof(T)); } public static Component AddComponent(GameObject g, Type t) { return g.Add(t); } public static void RecordObject(object o,string n) {} public static void DestroyObjectImmediate(Component c) { c.gameObject.Components.Remove(c); } }
  public static class PrefabUtility { public static object GetPrefabParent(GameObject g) { return g.Parent; } }
  public static class EditorUtility { public static void SetDirty(object o) {} }
@@ -25,6 +26,7 @@ namespace UnityEditor {
  public class SerializedProperty { PseudoPrefabServingStationHordeStub s; int i; public SerializedProperty(PseudoPrefabServingStationHordeStub a,int b) {s=a;i=b;} public int arraySize {set {Array.Resize(ref s.plateReturns,value);}} public SerializedProperty GetArrayElementAtIndex(int n) {return new SerializedProperty(s,n);} public object objectReferenceValue {set{s.plateReturns[i]=(PseudoPrefabPlateReturnStub)value;}} }
 }
 namespace LevelEditorStub {
+ public class SpecificPseudoPrefabTag:Component {public string prefabTag;}
  public class PseudoPrefabSO:UnityEngine.Object {}
  public class PseudoPrefabStub:Component { public PseudoPrefabSO pseudoPrefabSO; }
  public class PseudoPrefabServingStationStub:PseudoPrefabStub { public PseudoPrefabPlateReturnStub plateReturn; public PseudoPrefabPlateReturnStub[] plateReturns; }
@@ -44,8 +46,12 @@ namespace LevelEditor {
 class LayoutVector3 { public float x,y,z; public Vector3 ToVector3(){return new Vector3{x=x,y=y,z=z};} public static LayoutVector3 From(Vector3 v){return new LayoutVector3{x=v.x,y=v.y,z=v.z};} }
 class LayoutServingStationStubDto {public LayoutVector3 orderUIOffset,healthUIOffset; public string plateReturnInstanceId;public string[] plateReturnInstanceIds;}
 class LayoutLockableStubDto {public int unlockCost;}
-class LayoutItemDto {public string stubKind,prefabAssetPath;public LayoutServingStationStubDto servingStation;public LayoutLockableStubDto lockable;}
+class LayoutFootprint {public float cellsX,cellsZ;}
+static class LayoutEditorCatalogLookup {public static LayoutFootprint GetFootprint(string id){return new LayoutFootprint{cellsX=4,cellsZ=2};}}
+class LayoutItemDto {public string stubKind,prefabAssetPath,prefabGuid;public LayoutFootprint footprint;public LayoutServingStationStubDto servingStation;public LayoutLockableStubDto lockable;}
 static class LayoutEditorLog {public static void Log(string s){} public static void LogWarning(string s){}}
+// Bake identity and persistence are exercised by check-horde-order-ui-bake.py.
+static class LayoutEditorHordeOrderUIBake {public static bool PrepareDoor(GameObject go){return false;}}
 static class Subject {
  public static void Apply(GameObject go, LayoutItemDto item) { __APPLY__ }
  public static LayoutItemDto Export(GameObject go) { var item = new LayoutItemDto(); ExportInner(go,item);return item; }
@@ -69,6 +75,25 @@ class Program {
   var ordinary=new GameObject();var stub=Add<PseudoPrefabStub>(ordinary);stub.pseudoPrefabSO=so;Add<PseudoPrefab>(ordinary);Subject.Apply(ordinary,new LayoutItemDto{stubKind="ServingStation"});Check(ordinary.GetComponent<PseudoPrefabServingStationHordeStub>()==null && ordinary.GetComponent<PseudoPrefabServingStation>()!=null,"ordinary station unchanged");Check(!Subject.PromoteDerivedStub(ordinary),"ordinary stable");
   var fresh=new GameObject();Add<PseudoPrefabStub>(fresh).pseudoPrefabSO=so;Subject.Apply(fresh,new LayoutItemDto{stubKind="ServingStation",prefabAssetPath="Assets/common04/game_environment/horde/prefabs/Service_Window.prefab"});Check(fresh.GetComponents<PseudoPrefabServingStationStub>().Length==1 && fresh.GetComponent<PseudoPrefabServingStationHorde>()!=null,"fresh native only");
   var gate=new GameObject();Add<PseudoPrefabStub>(gate).pseudoPrefabSO=so;Subject.Apply(gate,new LayoutItemDto{stubKind="Lockable"});Check(gate.GetComponent<PseudoPrefabLockableStub>().unlockCost==100,"native gate default");foreach(int cost in new[]{-10,0,100,int.MaxValue}){Subject.Apply(gate,new LayoutItemDto{stubKind="Lockable",lockable=new LayoutLockableStubDto{unlockCost=cost}});Check(Subject.Export(gate).lockable.unlockCost==Math.Max(0,cost),"gate boundary");Check(!Subject.PromoteDerivedStub(gate),"gate stable");}
-  Console.WriteLine("PASS C#: "+checks+" actual method checks (native priority, duplicate repair, bindings, offsets, 20 round trips, ordinary station, gate boundaries).");
+   var superPath="Assets/commonW6/prefabs/horde/Service_Window_Super.prefab";
+   var super=new GameObject();super.Parent=new GameObject{name=superPath};
+   var superStub=Add<PseudoPrefabServingStationHordeStub>(super);superStub.pseudoPrefabSO=so;superStub.plateReturn=ret;superStub.plateReturns=new[]{ret};
+   superStub.orderUIOffset=new Vector3{x=11,y=12,z=13};superStub.healthUIOffset=new Vector3{x=14,y=15,z=16};
+   Add<PseudoPrefabServingStationHorde>(super);Add<SpecificPseudoPrefabTag>(super).prefabTag="Other|";
+   for(int i=0;i<20;i++){
+    Subject.Apply(super,new LayoutItemDto{stubKind="ServingStation",prefabAssetPath=superPath});
+    var dto=Subject.Export(super);
+    Check(dto.prefabAssetPath==superPath && dto.prefabGuid=="f61688d8194ca56e88ab50cf69868bce","super identity");
+    Check(dto.footprint.cellsX==4 && dto.footprint.cellsZ==2,"super footprint");
+    Check(super.GetComponents<SpecificPseudoPrefabTag>().Length==2,"tag restore no duplication");
+    Check(super.GetComponents<SpecificPseudoPrefabTag>()[1].prefabTag=="HordeSuperDoor|","super tag retained");
+    Check(super.GetComponents<SpecificPseudoPrefabTag>()[0].prefabTag=="Other|","unrelated tag retained");
+    Check(superStub.pseudoPrefabSO==so && superStub.plateReturn==ret && dto.servingStation.orderUIOffset.x==11 && dto.servingStation.healthUIOffset.z==16,"super data lossless");
+    Subject.Apply(super,dto);
+   }
+   super.GetComponents<SpecificPseudoPrefabTag>()[1].prefabTag="";
+   Subject.Export(super);Check(super.GetComponents<SpecificPseudoPrefabTag>()[1].prefabTag=="HordeSuperDoor|","export restores missing tag from wrapper");
+   super.Parent=null;var detached=Subject.Export(super);Check(detached.prefabAssetPath==superPath,"tag-only identity survives rename/unpack");
+   Console.WriteLine("PASS C#: "+checks+" actual method checks (native/super identity, duplicate repair, bindings, offsets, 20 round trips, tag recovery, ordinary isolation).");
  }
 }

@@ -519,7 +519,7 @@ public class LayoutEditorHttpServer
                 var staticReady = LayoutEditorPaths.IsWebDistReady();
                 WriteJson(response, 200,
                     "{\"ok\":true,\"port\":" + Port + ",\"static\":" + (staticReady ? "true" : "false") +
-                    ",\"recipeApi\":true" +
+                    ",\"recipeApi\":true,\"hordeSmartConfigVersion\":1" +
                     ",\"schemaVersion\":" + LayoutEditorRecipeKnowledge.BridgeSchemaVersion +
                     ",\"knowledgeLoaded\":" + (LayoutEditorRecipeKnowledge.KnowledgeFileLoaded ? "true" : "false") +
                     ",\"dictionaryLoaded\":" + (LayoutEditorManualLookup.DictionaryLoaded ? "true" : "false") +
@@ -841,6 +841,18 @@ public class LayoutEditorHttpServer
                 return;
             }
 
+            if (path == "/api/scene/camera/repair" && request.HttpMethod == "POST")
+            {
+                var dto = JsonUtility.FromJson<CameraRepairRequestDto>(ReadBody(request));
+                CameraRepairResultDto result;
+                var error = LayoutEditorCameraRepair.Repair(dto != null ? dto.sceneAssetPath : null, out result);
+                if (error != null)
+                    WriteAdminResult(response, error);
+                else
+                    WriteJson(response, 200, LayoutEditorJson.ToJson(result));
+                return;
+            }
+
             if (path == "/api/scene/repair-broken" && request.HttpMethod == "POST")
             {
                 var assetPath = request.QueryString["assetPath"];
@@ -1115,14 +1127,28 @@ public class LayoutEditorHttpServer
             if (path == "/api/level/mode-config" && request.HttpMethod == "GET")
             {
                 var assetPath = request.QueryString["assetPath"];
-                WriteJson(response, 200, LayoutEditorJson.ToJson(
+                WriteJson(response, 200, LayoutEditorLevelModeStore.ToJson(
                     LayoutEditorLevelAdminApi.GetLevelModeConfig(assetPath)));
+                return;
+            }
+
+            if (path == "/api/level/horde-smart-preview" && request.HttpMethod == "POST")
+            {
+                try
+                {
+                    var preview = ParseHordeSmartPreview(ReadBody(request, LayoutEditorLevelModeStore.MaxJsonBytes));
+                    WriteJson(response, 200, LayoutEditorHordeSmartConfig.ToPreviewJson(LayoutEditorHordeSmartConfig.Preview(preview)));
+                }
+                catch (ArgumentException ex) { WriteJson(response, 400, LayoutEditorJson.ToJson(new ApiErrorDto { error = ex.Message })); }
+                catch (InvalidDataException ex) { WriteJson(response, 400, LayoutEditorJson.ToJson(new ApiErrorDto { error = ex.Message })); }
+                catch (InvalidOperationException ex) { WriteJson(response, 400, LayoutEditorJson.ToJson(new ApiErrorDto { error = ex.Message })); }
                 return;
             }
 
             if (path == "/api/level/mode-config" && request.HttpMethod == "POST")
             {
                 var body = ReadBody(request, LayoutEditorLevelModeStore.MaxJsonBytes);
+                ValidateMcpModeJson(body, typeof(LevelModeConfigDto));
                 var dto = LayoutEditorLevelModeStore.ParseJson(body);
                 var assetPath = dto != null ? dto.assetPath : null;
                 LayoutEditorWriteBackHistory.BeginForInfo("level-mode-config", assetPath);
@@ -2352,8 +2378,18 @@ public class LayoutEditorHttpServer
                 catch (McpModeToolException ex) { return McpModeErrorResult(id, toolName, ex.Code, ex.WriteOutcome, ex.Message); }
                 catch (Exception ex) { return McpModeErrorResult(id, toolName, "INVALID_ARGUMENT", "not_started", ex.Message); }
             }
-            if (toolName == "oc2_save_level_mode_config" || toolName == "oc2_get_level_mode_config"
-                || toolName == "oc2_change_level_mode" || toolName == "oc2_create_level")
+            if (rawMethod == "\"tools/call\"" && toolName == "oc2_preview_horde_smart_config")
+            {
+                try
+                {
+                    var preview = ParseHordeSmartPreview(rpcParams.ContainsKey("arguments") ? rpcParams["arguments"] : "{}");
+                    var data = LayoutEditorHordeSmartConfig.ToPreviewJson(LayoutEditorHordeSmartConfig.Preview(preview));
+                    return McpResult(id, "{\"content\":[{\"type\":\"text\",\"text\":" + JsonString(data) + "}],\"structuredContent\":" + data + "}");
+                }
+                catch (Exception ex) { return McpModeErrorResult(id, toolName, "INVALID_ARGUMENT", "not_started", ex.Message); }
+            }
+            if (rawMethod == "\"tools/call\"" && (toolName == "oc2_save_level_mode_config" || toolName == "oc2_get_level_mode_config"
+                || toolName == "oc2_change_level_mode" || toolName == "oc2_create_level"))
             {
                 try
                 {
@@ -2371,13 +2407,24 @@ public class LayoutEditorHttpServer
                             throw new ArgumentException("参数类型无效：" + property.Key);
                     }
                     string config;
+                    if (toolName == "oc2_save_level_mode_config" && !properties.ContainsKey("config"))
+                        throw new ArgumentException("缺少 config。");
                     if (properties.TryGetValue("config", out config))
                     {
                         if (Encoding.UTF8.GetByteCount(config) > LayoutEditorLevelModeStore.MaxJsonBytes)
                             throw new InvalidDataException("模式 JSON 超过 2 MiB 上限。");
                         ValidateMcpModeJson(config, typeof(LevelModeConfigDto));
-                        LayoutEditorLevelModeStore.ParseJson(config);
+                        // Dispatch the raw config separately: deserializing the envelope can
+                        // materialize a missing/null inline hordeSuper object in Unity.
+                        var modeArgs = JsonUtility.FromJson<McpArgumentsDto>(rpcParams["arguments"]);
+                        modeArgs.config = LayoutEditorLevelModeStore.ParseJson(config);
+                        var data = HandleMcpTool(toolName, modeArgs);
+                        return McpResult(id, "{\"content\":[{\"type\":\"text\",\"text\":" + JsonString(data) + "}],\"structuredContent\":" + data + "}");
                     }
+                }
+                catch (McpModeToolException ex)
+                {
+                    return McpModeErrorResult(id, toolName, ex.Code, ex.WriteOutcome, ex.Message);
                 }
                 catch (Exception ex)
                 {
@@ -2445,6 +2492,16 @@ public class LayoutEditorHttpServer
         {
             OpenSceneIfNeeded(args.assetPath);
             return LayoutEditorJson.ToJson(SceneLayoutExporter.ExportActiveScene());
+        }
+        if (name == "oc2_repair_scene_camera")
+        {
+            if (!args.confirm || string.IsNullOrEmpty(args.assetPath))
+                throw new InvalidOperationException("相机修复需要场景 assetPath 和 confirm=true。");
+            CameraRepairResultDto result;
+            var error = LayoutEditorCameraRepair.Repair(args.assetPath, out result);
+            if (error != null)
+                throw new InvalidOperationException(error);
+            return LayoutEditorJson.ToJson(result);
         }
         if (name == "oc2_get_grid")
             return LayoutEditorJson.ToJson(LayoutEditorGridReader.ReadFromActiveScene());
@@ -2674,8 +2731,9 @@ public class LayoutEditorHttpServer
             throw new InvalidDataException("模式读取未返回匹配的 LevelModeConfigDto。");
         if (config.gameMode != "Campaign")
         {
-            var error = LayoutEditorLevelModeStore.Validate(
-                JsonUtility.FromJson<LevelModeConfigDto>(WritableMcpModeJson(config)));
+            // Check raw readback before ParseJson can recompile inconsistent native arrays.
+            ValidateMcpModeJson(LayoutEditorLevelModeStore.ToJson(config), typeof(LevelModeConfigDto));
+            var error = LayoutEditorLevelModeStore.Validate(config, true);
             if (error != null) throw new InvalidDataException(error);
         }
         return config;
@@ -2683,11 +2741,20 @@ public class LayoutEditorHttpServer
 
     private static string WritableMcpModeJson(LevelModeConfigDto config)
     {
-        var copy = JsonUtility.FromJson<LevelModeConfigDto>(JsonUtility.ToJson(config));
+        var copy = LayoutEditorLevelModeStore.ParseAuthoringJson(LayoutEditorLevelModeStore.ToJson(config));
         copy.enemies = null;
         if (copy.gameMode == "Dynamic") copy.hordeConfigs = null;
         if (copy.gameMode == "Horde") copy.phases = null;
-        return JsonUtility.ToJson(copy);
+        if (copy.hordeConfigs != null)
+            foreach (var player in copy.hordeConfigs)
+                if (player != null)
+                {
+                    if (player.superDoorRules == null) player.superDoorRules = new HordeSuperDoorRuleDto[0];
+                    Array.Sort(player.superDoorRules, delegate(HordeSuperDoorRuleDto a, HordeSuperDoorRuleDto b) {
+                        return StringComparer.Ordinal.Compare(a.doorPath, b.doorPath);
+                    });
+                }
+        return LayoutEditorLevelModeStore.ToJson(copy);
     }
 
     private static string HandleMcpModeTool(string name, McpArgumentsDto args)
@@ -2704,7 +2771,7 @@ public class LayoutEditorHttpServer
             if (!create) RequireMcpModePath(path);
             if (read)
             {
-                try { return LayoutEditorJson.ToJson(ReadMcpModeConfig(path)); }
+                try { return LayoutEditorLevelModeStore.ToJson(ReadMcpModeConfig(path)); }
                 catch (Exception ex) { throw new McpModeToolException("BRIDGE_ERROR", "not_started", ex.Message); }
             }
             if (create && mode == null) mode = "Campaign";
@@ -2718,10 +2785,15 @@ public class LayoutEditorHttpServer
             {
                 if (args.config == null || mode == "Campaign")
                     throw new ArgumentException("config 必须为完整 Dynamic/Horde LevelModeConfigDto。");
-                args.config.enemies = null;
-                var error = LayoutEditorLevelModeStore.Validate(args.config);
+                LevelModeConfigDto compiled;
+                var error = LayoutEditorLevelModeStore.CompileDoorQueues(args.config, out compiled);
                 if (error != null) throw new ArgumentException(error);
-                args.config = LayoutEditorLevelModeStore.ParseJson(WritableMcpModeJson(args.config));
+                ValidateMcpModeJson(LayoutEditorLevelModeStore.ToJson(compiled), typeof(LevelModeConfigDto));
+                compiled.enemies = null;
+                error = LayoutEditorLevelModeStore.Validate(compiled);
+                if (error == null) error = LayoutEditorLevelModeStore.ValidateHordeWaveOpeners(compiled);
+                if (error != null) throw new ArgumentException(error);
+                args.config = LayoutEditorLevelModeStore.ParseJson(WritableMcpModeJson(compiled));
                 expected = WritableMcpModeJson(args.config);
             }
         }
@@ -2787,7 +2859,7 @@ public class LayoutEditorHttpServer
             if (readback.gameMode != mode) throw new InvalidDataException("模式读回与写入目标不一致。");
             if (save)
             {
-                var actual = JsonUtility.FromJson<LevelModeConfigDto>(WritableMcpModeJson(readback));
+                var actual = LayoutEditorLevelModeStore.ParseAuthoringJson(WritableMcpModeJson(readback));
                 foreach (var field in new[] { "targetRepairSpeed", "targetRepairThreshold" })
                 {
                     var info = typeof(LevelModeConfigDto).GetField(field);
@@ -2798,14 +2870,25 @@ public class LayoutEditorHttpServer
                         throw new InvalidDataException(field + " 读回不一致。");
                     info.SetValue(actual, wanted);
                 }
+                if (args.config.hordeSuper != null && actual.hordeSuper != null)
+                    foreach (var field in new[] { "scale", "targetDamage", "kitchenDamage" })
+                    {
+                        var info = typeof(HordeSuperConfigDto).GetField(field);
+                        var wanted = (float)info.GetValue(args.config.hordeSuper);
+                        var value = (float)info.GetValue(actual.hordeSuper);
+                        if (float.IsNaN(value) || float.IsInfinity(value)
+                            || Math.Abs((double)value - wanted) > Math.Max((double)float.Epsilon, Math.Abs((double)wanted) * 1e-6))
+                            throw new InvalidDataException("hordeSuper." + field + " 读回不一致。");
+                        info.SetValue(actual.hordeSuper, wanted);
+                    }
                 if (WritableMcpModeJson(actual) != expected)
                     throw new InvalidDataException("模式配置可写字段读回与写入不一致。");
-                return "{\"saved\":{\"ok\":true},\"readback\":" + LayoutEditorJson.ToJson(readback) + ",\"verified\":true}";
+                return "{\"saved\":{\"ok\":true},\"readback\":" + LayoutEditorLevelModeStore.ToJson(readback) + ",\"verified\":true}";
             }
             var detail = LayoutEditorLevelAdminApi.GetLevel(path);
             if (detail == null || detail.levelInfoAssetPath != path || detail.gameMode != mode)
                 throw new InvalidDataException("详情读回路径或原生模式不一致。");
-            return "{\"saved\":{\"ok\":true},\"readback\":" + LayoutEditorJson.ToJson(readback)
+            return "{\"saved\":{\"ok\":true},\"readback\":" + LayoutEditorLevelModeStore.ToJson(readback)
                 + ",\"detail\":" + LayoutEditorJson.ToJson(detail) + ",\"verified\":true}";
         }
         catch (Exception ex)
@@ -2856,6 +2939,9 @@ public class LayoutEditorHttpServer
             result.Add(key, json.Substring(start, i - start).Trim());
             if (json[i] == '}') break;
             i++;
+            var next = i;
+            while (next < json.Length && char.IsWhiteSpace(json[next])) next++;
+            if (next == json.Length || json[next] == '}') throw new InvalidDataException("JSON 字段不能为空。");
         }
         i++;
         while (i < json.Length && char.IsWhiteSpace(json[i])) i++;
@@ -2863,9 +2949,65 @@ public class LayoutEditorHttpServer
         return result;
     }
 
-    private static void ValidateMcpModeJson(string json, Type type)
+    private static HordeSmartPreviewRequestDto ParseHordeSmartPreview(string json)
     {
+        if (Encoding.UTF8.GetByteCount(json) > LayoutEditorLevelModeStore.MaxJsonBytes)
+            throw new InvalidDataException("智能预览请求超过 2 MiB 上限。");
         var properties = McpObjectProperties(json);
+        foreach (var key in properties.Keys)
+            if (Array.IndexOf(new[] { "config", "settings", "scope", "playerIndex", "waveId", "recipeGuids", "expectedSourceHash" }, key) < 0)
+                throw new ArgumentException("智能预览包含未知字段：" + key);
+        if (!properties.ContainsKey("config") || !properties.ContainsKey("settings") || !properties.ContainsKey("scope"))
+            throw new ArgumentException("智能预览需要 config、settings 和 scope。");
+        ValidateMcpModeJson(properties["config"], typeof(LevelModeConfigDto));
+        ValidateMcpModeJson(properties["settings"], typeof(HordeSmartConfigDto));
+        foreach (var key in new[] { "scope", "waveId", "expectedSourceHash" })
+        {
+            string value;
+            if (properties.TryGetValue(key, out value) && !(key != "scope" && value == "null")
+                && !System.Text.RegularExpressions.Regex.IsMatch(value, @"\A""(?:[^""\\\x00-\x1f]|\\(?:[""\\/bfnrt]|u[0-9a-fA-F]{4}))*""\z"))
+                throw new ArgumentException(key + " 必须为字符串。");
+        }
+        string player;
+        if (properties.TryGetValue("playerIndex", out player)) ValidateMcpModeNumber(player, true, 0, 3);
+        string rawRecipes;
+        if (properties.TryGetValue("recipeGuids", out rawRecipes) && rawRecipes != "null"
+            && !System.Text.RegularExpressions.Regex.IsMatch(rawRecipes, @"\A\[\s*(?:""[0-9a-fA-F]{32}""(?:\s*,\s*""[0-9a-fA-F]{32}"")*)?\s*\]\z"))
+            throw new ArgumentException("recipeGuids 必须为 GUID 数组或 null。");
+        var request = JsonUtility.FromJson<HordeSmartPreviewRequestDto>(json);
+        // Normalize the nested config separately; Unity may materialize opt-in references.
+        request.config = LayoutEditorLevelModeStore.ParseAuthoringJson(properties["config"]);
+        request.settings = JsonUtility.FromJson<HordeSmartConfigDto>(properties["settings"]);
+        if (request.settings == null) throw new ArgumentException("settings 必须是完整智能参数对象。");
+        if (request.recipeGuids != null && request.recipeGuids.Length > 256) throw new ArgumentException("recipeGuids 最多256项。");
+        if (!string.IsNullOrEmpty(request.expectedSourceHash) && !System.Text.RegularExpressions.Regex.IsMatch(request.expectedSourceHash, "\\A[0-9a-f]{64}\\z"))
+            throw new ArgumentException("expectedSourceHash 必须为空或64位小写hex。");
+        if (request.scope != "all" && request.scope != "player" && request.scope != "wave" && request.scope != "inspect")
+            throw new ArgumentException("scope 必须为 all、player、wave 或 inspect。");
+        if (request.scope != "all" && request.scope != "inspect" && !properties.ContainsKey("playerIndex")) throw new ArgumentException("局部生成需要 playerIndex。");
+        if (request.scope == "wave" && string.IsNullOrEmpty(request.waveId)) throw new ArgumentException("单波生成需要 waveId。");
+        return request;
+    }
+
+    private static void ValidateMcpModeJson(string json, Type type, bool dormantRule = false)
+    {
+        if (type == typeof(HordeSmartConfigDto) && LayoutEditorLevelModeStore.IsEmptySmartConfigJson(json)) return;
+        var properties = McpObjectProperties(json);
+        var queueOnlyPlayer = false;
+        if (type == typeof(HordePlayerConfigDto))
+        {
+            HordePlayerConfigDto player;
+            try { player = JsonUtility.FromJson<HordePlayerConfigDto>(json); }
+            catch (Exception ex) { throw new ArgumentException("人数配置 JSON 类型无效。", ex); }
+            queueOnlyPlayer = player.waves != null && player.waves.Length > 0;
+            if (player.waves != null)
+                foreach (var wave in player.waves)
+                    if (!LayoutEditorLevelModeStore.HasDoorQueues(wave)) queueOnlyPlayer = false;
+        }
+        string rawQueues;
+        var queueWave = type == typeof(HordeWaveDto) && properties.TryGetValue("doorQueues", out rawQueues)
+            && rawQueues.StartsWith("[") && rawQueues.EndsWith("]")
+            && rawQueues.Substring(1, rawQueues.Length - 2).Trim().Length > 0;
         foreach (var key in properties.Keys)
             if (type.GetField(key) == null) throw new ArgumentException("config 包含未知字段：" + key);
         foreach (var field in type.GetFields())
@@ -2874,16 +3016,26 @@ public class LayoutEditorHttpServer
             string value;
             if (!properties.TryGetValue(field.Name, out value))
             {
-                if (field.Name == "phases" || field.Name == "hordeConfigs") continue;
+                if (field.Name == "phases" || field.Name == "hordeConfigs" || field.Name == "hordeSuper"
+                    || field.Name == "superDoorRules" || field.Name == "superEnemyCount" || field.Name == "doorQueues"
+                    || field.Name == "spawnAfterIntro" || field.Name == "hordeSmartConfig"
+                    || type == typeof(HordeSmartWaveOverrideDto) && field.Name != "waveId"
+                    || (queueWave && (field.Name == "enemyGuids" || field.Name == "spawnTimes"))) continue;
                 throw new ArgumentException("config 缺少字段：" + field.Name);
             }
             if (field.FieldType == typeof(string))
             {
-                if (!value.StartsWith("\"") || !value.EndsWith("\"")) throw new ArgumentException(field.Name + " 必须为字符串。");
+                if (type == typeof(HordeSmartWaveOverrideDto) && value == "null" && (field.Name == "authoringHash" || field.Name == "sourceHash")) continue;
+                if (!System.Text.RegularExpressions.Regex.IsMatch(value, @"\A""(?:[^""\\\x00-\x1f]|\\(?:[""\\/bfnrt]|u[0-9a-fA-F]{4}))*""\z"))
+                    throw new ArgumentException(field.Name + " 必须为字符串。");
+            }
+            else if (field.FieldType == typeof(bool))
+            {
+                if (value != "true" && value != "false") throw new ArgumentException(field.Name + " 必须为布尔值。");
             }
             else if (field.FieldType.IsArray)
             {
-                if ((field.Name == "phases" || field.Name == "hordeConfigs") && value == "null") continue;
+                if ((field.Name == "phases" || field.Name == "hordeConfigs" || field.Name == "superDoorRules" || field.Name == "doorQueues") && value == "null") continue;
                 if (!value.StartsWith("[") || !value.EndsWith("]")) throw new ArgumentException(field.Name + " 必须为数组。");
                 // Wrap array entries as object values so the same nesting/string scanner is reused.
                 var contents = value.Substring(1, value.Length - 2);
@@ -2905,6 +3057,8 @@ public class LayoutEditorHttpServer
                 }
                 wrapped.Append('}');
                 if (contents.Trim().Length == 0) continue;
+                if ((field.Name == "enemyGuids" || field.Name == "spawnTimes") && index >= 256)
+                    throw new ArgumentException(field.Name + " 不能超过256项；队列只接受格式有效的旧数组。");
                 foreach (var entry in McpObjectProperties(wrapped.ToString()).Values)
                 {
                     var element = field.FieldType.GetElementType();
@@ -2913,19 +3067,46 @@ public class LayoutEditorHttpServer
                         if (!System.Text.RegularExpressions.Regex.IsMatch(entry, "\\A\"[0-9a-fA-F]{32}\"\\z"))
                             throw new ArgumentException(field.Name + " 必须为 GUID 数组。");
                     }
-                    else if (element == typeof(int)) ValidateMcpModeNumber(entry, true);
-                    else ValidateMcpModeJson(entry, element);
+                    else if (element == typeof(int))
+                    {
+                        ValidateMcpModeNumber(entry, true);
+                        if (field.Name == "spawnTimes" && double.Parse(entry, System.Globalization.CultureInfo.InvariantCulture) > 86400)
+                            throw new ArgumentException("spawnTimes 须在0到86400；队列只接受格式有效的旧数组。");
+                    }
+                    else
+                    {
+                        ValidateMcpModeJson(entry, element, queueOnlyPlayer && field.Name == "superDoorRules");
+                        if (element == typeof(HordeDoorQueueDto))
+                        {
+                            var row = JsonUtility.FromJson<HordeDoorQueueDto>(entry);
+                            var count = row.normalCount + row.level2Count + row.superCount;
+                            if (row.normalCount > 256 || row.level2Count > 256 || row.superCount > 256 || count > 256
+                                || row.startTimeSeconds > 86400 || row.intervalSeconds > 86400
+                                || (count > 0 && (long)row.startTimeSeconds + (long)(count - 1) * row.intervalSeconds > 86400))
+                                throw new ArgumentException("doorQueues 单门可为零，整波须1到256，起始/间隔及非零行最后时间须在0到86400。");
+                        }
+                    }
                 }
             }
-            else ValidateMcpModeNumber(value, field.FieldType == typeof(int));
+            else if (field.FieldType == typeof(HordeSuperConfigDto) || field.FieldType == typeof(HordeSmartConfigDto))
+            {
+                if (value != "null") ValidateMcpModeJson(value, field.FieldType);
+            }
+            else
+            {
+                ValidateMcpModeNumber(value, field.FieldType == typeof(int), dormantRule ? int.MinValue : field.Name == "difficultyOffset" ? -25 : field.Name == "superEnemyCount" ? -1 : 0, dormantRule ? int.MaxValue : 1000000);
+                if (field.Name == "superEnemyCount" && double.Parse(value, System.Globalization.CultureInfo.InvariantCulture) > 256)
+                    throw new ArgumentException("superEnemyCount 必须在 -1 到 256 之间。");
+            }
         }
     }
 
-    private static void ValidateMcpModeNumber(string value, bool integer)
+    private static void ValidateMcpModeNumber(string value, bool integer, int minimum = 0, int maximum = 1000000)
     {
         double number;
-        if (!double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out number)
-            || double.IsNaN(number) || double.IsInfinity(number) || number < 0 || number > 1000000
+        if (!System.Text.RegularExpressions.Regex.IsMatch(value, @"\A-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?\z")
+            || !double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out number)
+            || double.IsNaN(number) || double.IsInfinity(number) || number < minimum || number > maximum
             || (integer && (number != Math.Truncate(number)
                 || number < int.MinValue || number > int.MaxValue)))
             throw new ArgumentException("config 数字类型无效。");

@@ -302,6 +302,8 @@ public static class SceneLayoutExporter
             return null;
 
         var cam = Camera.main;
+        if (cam != null && cam.gameObject.scene != scene)
+            cam = null;
         if (cam == null)
         {
             foreach (var rootGo in scene.GetRootGameObjects())
@@ -311,9 +313,13 @@ public static class SceneLayoutExporter
                     break;
             }
         }
+        return CollectCameraInfo(cam);
+    }
+
+    internal static CameraInfoDto CollectCameraInfo(Camera cam)
+    {
         if (cam == null)
             return null;
-
         var t = cam.transform;
         var e = t.eulerAngles;
         var rig = FindCameraRigRoot(cam);

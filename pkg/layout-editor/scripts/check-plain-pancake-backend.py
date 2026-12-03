@@ -116,7 +116,10 @@ namespace LevelEditorStub
     public class PseudoPrefabSO : ScriptableObject { public string prefabName, bundleName; }
     public class PseudoPrefabSORecipe : PseudoPrefabSO { }
     public class CustomRecipeSO : ScriptableObject
-    { public ScriptableObject[] compositionSOs, optionalSOs; public PseudoPrefabSO cookingStepSO, platingStepSO; }
+    {
+        public ScriptableObject[] compositionSOs, optionalSOs;
+        public PseudoPrefabSO cookingStepSO, platingStepSO, cookingStepIconSO, mixingIconSO;
+    }
     public class LevelInfoSO : ScriptableObject
     {
         public enum LevelType { Campaign, Dynamic, Horde }
@@ -227,6 +230,10 @@ static class LayoutEditorSaladSauceFactory
 {
     public static void SyncOptionals(LevelInfoSO info) { }
     public static void AddDependencies(LevelInfoSO info, List<string> deps) { }
+}
+static class LayoutEditorRecipeGuiRepair
+{
+    public static void SyncLevel(LevelInfoSO info) { }
 }
 static class LayoutEditorLevelModeStore
 {
@@ -494,8 +501,14 @@ def source_contracts():
     settle = extract(exporter, r"    private static void SettleCurrentScene\(")
     before(settle, call, "ForcePrepareForExportStrict", "export sync precedes DeInit/prepare")
     before(settle, call, "SaveScenePrepared", "export sync precedes scene save")
-    finish = extract(exporter, r"    private static void FinishPreparedExport\(")
-    before(finish, "AssetDatabase.SaveAssets();", "BuildListedBundles(", "export saves dependency assets before build")
+    settle_and_continue = extract(exporter, r"    private static bool SettleCurrentAndMaybeContinue\(")
+    before(settle_and_continue, "SettleCurrentScene();", "SavePreparedAssetsAndWait();",
+           "export saves dependency assets after settling the final scene")
+    save_prepared = extract(exporter, r"    private static void SavePreparedAssetsAndWait\(")
+    before(save_prepared, "AssetDatabase.SaveAssets();", 'CommitPrepareResume("build-ready")',
+           "export saves dependency assets before marking build ready")
+    before(save_prepared, 'CommitPrepareResume("build-ready")', "ScheduleExportContinuation();",
+           "export schedules build continuation after saving dependency assets")
     catalog = (EDITOR / "LayoutEditorCatalogApi.cs").read_text(encoding="utf-8-sig")
     call_index = catalog.index("LayoutEditorPancakeFill.SyncLoadedScenes(info)")
     assert call_index < catalog.index("AssetDatabase.SaveAssets();", call_index)
@@ -512,6 +525,7 @@ def net35(directory, env, unity):
     candidates = sorted(framework.glob("microsoft.netframework.referenceassemblies.net35/*/build/.NETFramework/v3.5"))
     assert candidates, "Cached Microsoft.NETFramework.ReferenceAssemblies.net35 required for --net35"
     refs = list((unity / "UnityEngine").glob("*.dll")) + [unity / "UnityEditor.dll"]
+    refs += list((unity.parent / "UnityExtensions/Unity/GUISystem").glob("UnityEngine.UI.dll"))
     refs += [ROOT / "Library/ScriptAssemblies" / name for name in
              ("Assembly-CSharp.dll", "Assembly-CSharp-firstpass.dll", "LevelEditorStub.dll")]
     refs += [ROOT / "Assets/Plugins/0Harmony.dll"]

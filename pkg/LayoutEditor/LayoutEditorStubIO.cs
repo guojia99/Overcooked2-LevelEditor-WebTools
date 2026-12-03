@@ -9,6 +9,8 @@ using UnityEngine;
 public static class LayoutEditorStubIO
 {
     private const string IngredientSplitterCookingUI = "Assets/common04/_supplies/CookingUI.asset";
+    private const string HordeSuperDoorAssetPath = "Assets/commonW6/prefabs/horde/Service_Window_Super.prefab";
+    private const string HordeSuperDoorTag = "HordeSuperDoor|";
 
     /// <summary>开关/压力地板调色 helper 根（独立于 Button Logic，避免清理误删）。</summary>
     public const string SwitchTintRootPath = "Design/Switch Tint Logic";
@@ -73,6 +75,7 @@ public static class LayoutEditorStubIO
         var serving = hordeServing != null ? hordeServing : go.GetComponent<PseudoPrefabServingStationStub>();
         if (serving != null)
         {
+            RestoreHordeSuperDoorIdentity(go, item);
             item.stubKind = "ServingStation";
             var sdto = new LayoutServingStationStubDto();
             if (hordeServing != null)
@@ -1547,6 +1550,7 @@ public static class LayoutEditorStubIO
 
         if (item.stubKind == "ServingStation")
         {
+            RestoreHordeSuperDoorIdentity(go, item);
             // 原生 subtype 优先；绝不能先补普通上菜台再补 Horde。
             var hordeServingStub = EnsureServingStationStub(go, item.prefabAssetPath) as PseudoPrefabServingStationHordeStub;
             if (hordeServingStub != null && item.servingStation != null)
@@ -1562,6 +1566,7 @@ public static class LayoutEditorStubIO
             // 「双 stub」修复（2026-10-06）：同 Dispenser 分支——移除基础组件对 +
             // 保证派生运行时存在（详见 PromoteDerivedStub 注释）。
             PromoteDerivedStub(go);
+            LayoutEditorHordeOrderUIBake.PrepareDoor(go);
             return;
         }
 
@@ -3354,6 +3359,20 @@ public static class LayoutEditorStubIO
         }
     }
 
+    // SO is shared with the ordinary Horde window; only the wrapper/tag identifies a super door.
+    private static void RestoreHordeSuperDoorIdentity(GameObject go, LayoutItemDto item)
+    {
+        var prefab = PrefabUtility.GetPrefabParent(go) as GameObject;
+        bool marked = HasCustomStubTag(go, HordeSuperDoorTag);
+        if (!marked && !string.Equals(item.prefabAssetPath, HordeSuperDoorAssetPath, StringComparison.OrdinalIgnoreCase)
+            && (prefab == null || !string.Equals(AssetDatabase.GetAssetPath(prefab), HordeSuperDoorAssetPath, StringComparison.OrdinalIgnoreCase)))
+            return;
+        if (!marked) SetCustomStubTag(go, HordeSuperDoorTag);
+        item.prefabAssetPath = HordeSuperDoorAssetPath;
+        item.prefabGuid = AssetDatabase.AssetPathToGUID(HordeSuperDoorAssetPath);
+        item.footprint = LayoutEditorCatalogLookup.GetFootprint("Service_Window_Super");
+    }
+
     /// <summary>按原生身份补挂最具体的上菜台 stub，保留已有 SO 与回收绑定。</summary>
     private static PseudoPrefabServingStationStub EnsureServingStationStub(GameObject go, string assetPath)
     {
@@ -3362,6 +3381,8 @@ public static class LayoutEditorStubIO
         var prefab = PrefabUtility.GetPrefabParent(go) as GameObject;
         bool isHorde = go.GetComponent<PseudoPrefabServingStationHorde>() != null
             || (prefab != null && prefab.GetComponent<PseudoPrefabServingStationHordeStub>() != null)
+            || HasCustomStubTag(go, HordeSuperDoorTag)
+            || string.Equals(assetPath, HordeSuperDoorAssetPath, StringComparison.OrdinalIgnoreCase)
             || string.Equals(assetPath, "Assets/common04/game_environment/horde/prefabs/Service_Window.prefab", StringComparison.OrdinalIgnoreCase);
         var serving = go.GetComponent<PseudoPrefabServingStationStub>();
         if (!isHorde && serving != null) return serving;

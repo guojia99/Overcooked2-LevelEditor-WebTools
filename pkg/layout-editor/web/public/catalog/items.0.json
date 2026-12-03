@@ -38,6 +38,24 @@
       "icon": false
     },
     {
+      "id": "Service_Window_Super",
+      "guid": "f61688d8194ca56e88ab50cf69868bce",
+      "assetPath": "Assets/commonW6/prefabs/horde/Service_Window_Super.prefab",
+      "category": "horde",
+      "theme": null,
+      "defaultParent": "Design/Counters",
+      "footprint": {
+        "cellsX": 4,
+        "cellsZ": 2
+      },
+      "layoutTier": "core",
+      "customStubKind": "ServingStation",
+      "needsStub": true,
+      "nameZh": "超级服务窗门",
+      "nameEn": "Super Service Window Door",
+      "icon": false
+    },
+    {
       "id": "1_2_Float_Eggplant_16b70cc5_722821b3",
       "guid": "722821b327972a8cd61200e88891df78",
       "assetPath": "Assets/commonW6/prefabs/oc2dlc/art/summer/1_2_Float_Eggplant_16b70cc5_722821b3.prefab",
@@ -53,7 +71,9 @@
       "nameEn": "1 2 Float Eggplant",
       "typeKind": "vegetation",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 5.598,
+      "baseY": -2.328
     },
     {
       "id": "1_5_hazardspawner_01",
@@ -92,7 +112,9 @@
       "nameEn": "a tent roof placeholder",
       "typeKind": "building",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 4.116,
+      "baseY": -1.281
     },
     {
       "id": "aboard_01",
@@ -1741,11 +1763,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "appleidle",
-      "nameEn": "appleidle",
+      "nameZh": "苹果怪（待机）",
+      "nameEn": "Apple Enemy (Idle)",
       "typeKind": "other",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 2.21,
+      "baseY": 0.005
     },
     {
       "id": "background_balloon_01",
@@ -2550,11 +2574,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "breadidle",
-      "nameEn": "breadidle",
+      "nameZh": "面包怪（待机）",
+      "nameEn": "Bread Enemy (Idle)",
       "typeKind": "other",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 2.243,
+      "baseY": 0.037
     },
     {
       "id": "brokentiles_01",
@@ -2719,7 +2745,9 @@
       "nameEn": "Building 01 rooftiles",
       "typeKind": "ground",
       "usage": "landmark",
-      "icon": false
+      "icon": false,
+      "height": 0.955,
+      "baseY": -0.405
     },
     {
       "id": "Building_01_walls_6d4c4bf5_f4479fd6",
@@ -2737,7 +2765,9 @@
       "nameEn": "Building 01 walls",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 3.547,
+      "baseY": -1.682
     },
     {
       "id": "Building_02_roof_25d48e48_6f0ad3a4",
@@ -2755,7 +2785,9 @@
       "nameEn": "Building 02 roof",
       "typeKind": "building",
       "usage": "landmark",
-      "icon": false
+      "icon": false,
+      "height": 0.955,
+      "baseY": -0.405
     },
     {
       "id": "Building_02_walls_3c80a169_9c3f278d",
@@ -2773,7 +2805,9 @@
       "nameEn": "Building 02 walls",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 3.547,
+      "baseY": -1.682
     },
     {
       "id": "Building_03_rooftiles_8e8b52b3_1afccae6",
@@ -2791,7 +2825,9 @@
       "nameEn": "Building 03 rooftiles",
       "typeKind": "ground",
       "usage": "landmark",
-      "icon": false
+      "icon": false,
+      "height": 0.955,
+      "baseY": -0.405
     },
     {
       "id": "Building_03_walls_45576b94_46cec46e",
@@ -2809,7 +2845,9 @@
       "nameEn": "Building 03 walls",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 3.547,
+      "baseY": -1.682
     },
     {
       "id": "Building_04_walls_e7ef1aaa_d33d656e",
@@ -2827,7 +2865,9 @@
       "nameEn": "Building 04 walls",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 3.547,
+      "baseY": -1.682
     },
     {
       "id": "Building_05_walls_fc90b3f0_c25c41bf",
@@ -2845,7 +2885,9 @@
       "nameEn": "Building 05 walls",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 3.547,
+      "baseY": -1.682
     },
     {
       "id": "Building_07_roof_1351c657_907dd317",
@@ -2863,7 +2905,9 @@
       "nameEn": "Building 07 roof",
       "typeKind": "building",
       "usage": "landmark",
-      "icon": false
+      "icon": false,
+      "height": 0.955,
+      "baseY": -0.405
     },
     {
       "id": "Building_07_Walls_d19af510_d4a15520",
@@ -2881,7 +2925,9 @@
       "nameEn": "Building 07 Walls",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 3.547,
+      "baseY": -1.682
     },
     {
       "id": "Building_08_rooftiles_a0426137_2588546c",
@@ -2899,7 +2945,9 @@
       "nameEn": "Building 08 rooftiles",
       "typeKind": "ground",
       "usage": "landmark",
-      "icon": false
+      "icon": false,
+      "height": 0.955,
+      "baseY": -0.405
     },
     {
       "id": "Building_08_walls_9aa112f5_fbde8719",
@@ -2917,7 +2965,9 @@
       "nameEn": "Building 08 walls",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 3.547,
+      "baseY": -1.682
     },
     {
       "id": "Building_09_roof_c7eb142d_52d70fd4",
@@ -2935,7 +2985,9 @@
       "nameEn": "Building 09 roof",
       "typeKind": "building",
       "usage": "landmark",
-      "icon": false
+      "icon": false,
+      "height": 0.955,
+      "baseY": -0.405
     },
     {
       "id": "Building_09_walls_078b6685_4eaa509d",
@@ -2953,7 +3005,9 @@
       "nameEn": "Building 09 walls",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 3.547,
+      "baseY": -1.682
     },
     {
       "id": "Building_11_roof_1aaa996b_bde9421f",
@@ -2971,7 +3025,9 @@
       "nameEn": "Building 11 roof",
       "typeKind": "building",
       "usage": "landmark",
-      "icon": false
+      "icon": false,
+      "height": 0.955,
+      "baseY": -0.405
     },
     {
       "id": "Building_11_walls_a0d1462c_e5e248a0",
@@ -2989,7 +3045,9 @@
       "nameEn": "Building 11 walls",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 3.547,
+      "baseY": -1.682
     },
     {
       "id": "Building_12_roof_dc150870_5b80bf86",
@@ -3007,7 +3065,9 @@
       "nameEn": "Building 12 roof",
       "typeKind": "building",
       "usage": "landmark",
-      "icon": false
+      "icon": false,
+      "height": 0.955,
+      "baseY": -0.405
     },
     {
       "id": "Building_12_walls_0cca0093_be8f7db7",
@@ -3025,7 +3085,9 @@
       "nameEn": "Building 12 walls",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 3.547,
+      "baseY": -1.682
     },
     {
       "id": "building_roof",
@@ -3085,7 +3147,9 @@
       "nameEn": "Buildint 05 Rooftiles",
       "typeKind": "ground",
       "usage": "flooring",
-      "icon": false
+      "icon": false,
+      "height": 0.955,
+      "baseY": -0.405
     },
     {
       "id": "bunting1",
@@ -3368,7 +3432,9 @@
       "nameEn": "Carrot",
       "typeKind": "other",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.375,
+      "baseY": -0.007
     },
     {
       "id": "castsshadow_misc",
@@ -3487,11 +3553,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "chilliidle",
-      "nameEn": "chilliidle",
+      "nameZh": "辣椒怪（待机）",
+      "nameEn": "Chilli Enemy (Idle)",
       "typeKind": "other",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 3.369,
+      "baseY": 0.008
     },
     {
       "id": "city_bridge",
@@ -4041,26 +4109,6 @@
       "layoutTier": "decor",
       "nameZh": "城市墙尽头 1",
       "nameEn": "Citywall end 1",
-      "typeKind": "building",
-      "usage": "enclosure",
-      "icon": false
-    },
-    {
-      "id": "Citywall_wallpaper_01",
-      "guid": "c6c521d9aeaba7a419fd3460e825490b",
-      "assetPath": "Assets/common02/prefabs/art/dlc02_beach/Citywall_wallpaper_01.prefab",
-      "category": "art",
-      "theme": "dlc02_beach",
-      "defaultParent": "Art",
-      "footprint": {
-        "cellsX": 1,
-        "cellsZ": 1,
-        "sizeY": 2
-      },
-      "height": 2,
-      "layoutTier": "decor",
-      "nameZh": "城市墙纸墙",
-      "nameEn": "Citywall wallpaper 1",
       "typeKind": "building",
       "usage": "enclosure",
       "icon": false

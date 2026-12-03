@@ -70,7 +70,7 @@ public static class SceneLayoutApplier
                 return "Web 分 P 与原生 Dynamic/Horde 模式不可混用。";
             var nativeError = LayoutEditorNativeModeValidation.ValidateScene(scene, nativeInfo);
             if (nativeError != null)
-                return "原生模式场景校验失败：" + nativeError;
+                return nativeError;
         }
         if (!LayoutEditorSafety.PrepareSceneForApply())
             return LayoutEditorSafety.LastError;
@@ -576,7 +576,7 @@ public static class SceneLayoutApplier
         {
             var nativeError = LayoutEditorNativeModeValidation.ValidateScene(scene, nativeInfo);
             if (nativeError != null)
-                return "原生模式场景校验失败，未保存：" + nativeError;
+                return "未保存：" + nativeError;
         }
         var removedMissingScripts = LayoutEditorMissingScriptCleanup.RemoveMissingScripts(scene);
         if (removedMissingScripts > 0)

@@ -61,6 +61,7 @@ export function buildLayoutDom(): void {
       <button id="btn-utensils" type="button" title="查看所有锅具参数，一键同步给相同锅具">🍳 锅具管理</button>
       <button id="btn-counters" type="button" title="按桌台类型统一皮肤（如木纹·中秋），也可单独修改">🪵 桌台管理</button>
       <button id="btn-level-config" type="button" title="关卡模式、分数、环境、分 P、音频与截图">📊 关卡配置</button>
+      <button id="btn-horde-editor" type="button" title="独立编辑 Horde 的全部人数、波次、菜谱与门队列">Horde 编辑器</button>
       <button id="btn-camera-light" type="button" title="修改游戏相机背景色、FOV 与出发点位置">🎥 相机</button>
       <button id="btn-tools-history" type="button" title="关卡工具、工作量推测与最近 15 次写回历史">🧰 工具与历史</button>
       <button id="btn-web-assets-export" type="button" title="导出音频 / 桌台图标与 3D / 装饰双视图与高清详情 / 菜谱与食材原图到 exports/（Web 前端经后端接口读取）">🌐 导出web预览资源依赖</button>
@@ -242,6 +243,13 @@ export function buildLayoutDom(): void {
           <button type="button" id="layer-vis-hide-all" class="layer-vis-bulk-btn">👁‍🗨 全关</button>
         </span>
         <span id="scene-items-count" class="scene-items-count"></span>
+      </div>
+      <div id="scene-list-tools" class="scene-list-tools">
+        <input type="search" id="scene-items-search" placeholder="搜索名称 / ID" aria-label="搜索本层物品名称或 ID" />
+        <div class="scene-list-group-actions">
+          <button type="button" id="scene-groups-collapse-all" class="layer-vis-bulk-btn">全部收起</button>
+          <button type="button" id="scene-groups-expand-all" class="layer-vis-bulk-btn">全部展开</button>
+        </div>
       </div>
       <div class="scene-items-body" id="scene-items-body"></div>
     </aside>

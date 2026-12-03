@@ -272,7 +272,13 @@ public static class LayoutEditorBurgerApi
 
         optional = AssetDatabase.LoadAssetAtPath<CustomRecipeOptionalBurgerSO>(assetPath);
         if (optional != null)
+        {
+            // Historical copies made before the set had a Config kept one of these
+            // shared commonW2 template UIDs.
+            if (optional.uID == 58321052 || optional.uID == 58321008)
+                AssignLevelBurgerOptionalUid(levelSet, assetPath, optional);
             return null;
+        }
 
         var template = FindCommonW2BurgerModelAssembly();
         if (template == null)
@@ -280,15 +286,6 @@ public static class LayoutEditorBurgerApi
         var templatePath = AssetDatabase.GetAssetPath(template);
         if (string.IsNullOrEmpty(templatePath))
             return "汉堡组装模板路径无效。";
-
-        CustomRecipeConfigSO config = null;
-        string recipesDir = null;
-        if (!string.IsNullOrEmpty(levelSet))
-        {
-            recipesDir = LayoutEditorLevelAdminApi.LevelSetsRoot + "/" + levelSet + "/custom_recipes";
-            if (LayoutEditorLevelAdminApi.AssetFolderExists(recipesDir))
-                config = AssetDatabase.LoadAssetAtPath<CustomRecipeConfigSO>(recipesDir + "/CustomRecipeConfig.asset");
-        }
 
         if (!AssetDatabase.CopyAsset(templatePath, assetPath))
             return "创建本关 BurgerOptional 失败：" + assetPath;
@@ -303,25 +300,38 @@ public static class LayoutEditorBurgerApi
         optional.ingredientModels = new GameObject[0];
         optional.ingredientContainerCapacity = 1;
 
-        if (config != null)
-        {
-            int uid;
-            do
-            {
-                uid = config.uidPrefix * 1000 + config.nextSequence;
-                config.nextSequence++;
-            } while (LayoutEditorLevelAdminApi.IsUidConflicting(uid));
-            optional.uID = uid;
-            EditorUtility.SetDirty(config);
-            LayoutEditorLevelAdminApi.AddCustomRecipeName(
-                LayoutEditorLevelAdminApi.CustomRecipeNamesPath(null, assetPath),
-                LevelBurgerOptionalFileName, "本关汉堡夹心", "BurgerOptional");
-        }
-
+        AssignLevelBurgerOptionalUid(levelSet, assetPath, optional);
         EditorUtility.SetDirty(optional);
         AssetDatabase.SaveAssets();
         LayoutEditorLog.Log("[Optional] 已创建本关 BurgerOptional：" + assetPath);
         return null;
+    }
+
+    private static void AssignLevelBurgerOptionalUid(string levelSet, string assetPath, CustomRecipeOptionalBurgerSO optional)
+    {
+        if (string.IsNullOrEmpty(levelSet))
+            return;
+        var configPath = LayoutEditorLevelAdminApi.LevelSetsRoot + "/" + levelSet + "/custom_recipes/CustomRecipeConfig.asset";
+        var config = AssetDatabase.LoadAssetAtPath<CustomRecipeConfigSO>(configPath);
+        if (config == null)
+        {
+            LayoutEditorLevelAdminApi.GetOrCreateCustomRecipeConfig(levelSet);
+            config = AssetDatabase.LoadAssetAtPath<CustomRecipeConfigSO>(configPath);
+        }
+        if (config == null)
+            throw new InvalidOperationException("未能写入关卡集 CustomRecipeConfig：" + configPath);
+        int uid;
+        do
+        {
+            uid = config.uidPrefix * 1000 + config.nextSequence;
+            config.nextSequence++;
+        } while (LayoutEditorLevelAdminApi.IsUidConflicting(uid));
+        optional.uID = uid;
+        EditorUtility.SetDirty(config);
+        EditorUtility.SetDirty(optional);
+        LayoutEditorLevelAdminApi.AddCustomRecipeName(
+            LayoutEditorLevelAdminApi.CustomRecipeNamesPath(null, assetPath),
+            LevelBurgerOptionalFileName, "本关汉堡夹心", "BurgerOptional");
     }
 
     internal static bool BurgerOptionalHasFillerLayers(CustomRecipeOptionalBurgerSO optional)
@@ -470,6 +480,17 @@ public static class LayoutEditorBurgerApi
         CustomRecipeOptionalBurgerSO asm,
         IList<CustomRecipeSO> burgers)
     {
+        var layers = new List<ScriptableObject[]>();
+        foreach (var burger in burgers ?? new CustomRecipeSO[0])
+            if (IsFinishedBurgerRecipe(burger))
+                layers.Add(burger.compositionSOs);
+        return SyncLevelBurgerOptionalFromLayers(asm, layers);
+    }
+
+    internal static string SyncLevelBurgerOptionalFromLayers(
+        CustomRecipeOptionalBurgerSO asm,
+        IList<ScriptableObject[]> burgers)
+    {
         if (asm == null || burgers == null || burgers.Count == 0)
             return null;
 
@@ -482,11 +503,11 @@ public static class LayoutEditorBurgerApi
 
         for (int b = 0; b < burgers.Count; b++)
         {
-            var burger = burgers[b];
-            if (burger == null || !IsFinishedBurgerRecipe(burger))
+            var layers = burgers[b];
+            if (layers == null)
                 continue;
             var perBurgerCount = new Dictionary<string, int>(StringComparer.Ordinal);
-            foreach (var c in burger.compositionSOs ?? new ScriptableObject[0])
+            foreach (var c in layers)
             {
                 if (c == null)
                     continue;

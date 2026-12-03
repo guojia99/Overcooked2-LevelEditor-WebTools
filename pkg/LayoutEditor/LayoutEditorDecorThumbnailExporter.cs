@@ -175,6 +175,7 @@ public static class LayoutEditorDecorThumbnailExporter
         int missing = 0;
         int failed = 0;
         var missingLog = new List<string>();
+        var missingEntries = new List<MissingEntry>();
         var entries = new List<ManifestEntry>();
         var modelCtx = new LayoutEditorModelExportContext();
         modelCtx.TextureDirAbs = ModelsTextureDir;
@@ -243,6 +244,7 @@ public static class LayoutEditorDecorThumbnailExporter
                     }
                     missing++;
                     missingLog.Add(item.id + "（Unity 2017 克隆断言 prefab，暂无可保留预览）");
+                    missingEntries.Add(new MissingEntry(item, "unsafe_prefab", "Unity 2017 克隆断言，暂无可保留预览"));
                     continue;
                 }
                 if (force)
@@ -263,11 +265,13 @@ public static class LayoutEditorDecorThumbnailExporter
                 List<Material> patchedMats = null;
                 try
                 {
-                    inst = SpawnAndMaterialize(item, loader);
+                    string loadError;
+                    inst = SpawnAndMaterialize(item, loader, out loadError);
                     if (inst == null)
                     {
                         missing++;
                         missingLog.Add(item.id + "（prefab 或 bundle 资源缺失）");
+                        missingEntries.Add(new MissingEntry(item, "load_failed", loadError));
                         continue;
                     }
 
@@ -276,12 +280,15 @@ public static class LayoutEditorDecorThumbnailExporter
                     inst.transform.localRotation = Quaternion.identity;
                     inst.transform.localScale = Vector3.one;
                     ActivateRenderableHierarchy(inst);
+                    MaterializeFoodVisuals(inst, item.id, loader);
                     SimulateParticles(inst);
 
                     if (!HasRenderableVisual(inst))
                     {
                         missing++;
                         missingLog.Add(item.id + "（无网格/精灵/粒子）");
+                        missingEntries.Add(new MissingEntry(item, string.IsNullOrEmpty(loadError) ? "no_visual" : "load_failed",
+                            string.IsNullOrEmpty(loadError) ? DescribeVisualState(inst) : loadError));
                         continue;
                     }
 
@@ -305,8 +312,6 @@ public static class LayoutEditorDecorThumbnailExporter
                     patchedMats = LayoutEditorThumbMaterialFix.FixRenderers(inst, fallbackColor);
                     if (item.id == DebugItemId)
                         LogHierarchy(inst);
-                    bool commonW6 = !string.IsNullOrEmpty(item.assetPath)
-                        && item.assetPath.Replace('\\', '/').IndexOf("/commonW6/", StringComparison.OrdinalIgnoreCase) >= 0;
                     bool tintGray = item.typeKind != "food_model";
 
                     var entry = new ManifestEntry();
@@ -325,7 +330,7 @@ public static class LayoutEditorDecorThumbnailExporter
                     {
                         bool ok = RenderView(inst, cam, light, detailRts, thumbRt,
                             frontPath, detailFrontPath, item.id, "front",
-                            fallbackColor, tintGray, commonW6, false);
+                            fallbackColor, tintGray, false);
                         entry.hasFront = ok || frontExists;
                         entry.hasDetailFront = ok;
                         if (ok)
@@ -337,6 +342,7 @@ public static class LayoutEditorDecorThumbnailExporter
                         {
                             missing++;
                             missingLog.Add(item.id + "（正面渲染为空）");
+                            missingEntries.Add(new MissingEntry(item, "empty_render", "正面渲染为空"));
                             continue;
                         }
                     }
@@ -351,7 +357,7 @@ public static class LayoutEditorDecorThumbnailExporter
                     {
                         bool ok = RenderView(inst, cam, light, detailRts, thumbRt,
                             backPath, detailBackPath, item.id, "back",
-                            fallbackColor, tintGray, commonW6, true);
+                            fallbackColor, tintGray, true);
                         entry.hasBack = ok || backExists;
                         entry.hasDetailBack = ok;
                         if (ok)
@@ -367,6 +373,9 @@ public static class LayoutEditorDecorThumbnailExporter
                 {
                     failed++;
                     missingLog.Add(item.id + "（渲染异常: " + ex.Message + "）");
+                    bool blank = ex is InvalidOperationException && ex.Message == "渲染结果为空（无可见像素）";
+                    missingEntries.Add(new MissingEntry(item, blank ? "empty_render" : "exception",
+                        blank && inst != null ? ex.Message + "; " + DescribeVisualState(inst) : ex.Message));
                     Debug.LogWarning("[DecorThumb] " + item.id + " 渲染失败: " + ex.Message);
                 }
                 finally
@@ -410,7 +419,8 @@ public static class LayoutEditorDecorThumbnailExporter
             loader.UnloadAll();
         }
 
-        WriteManifest(entries);
+        // A cancelled pass must not replace the complete manifest with a partial one.
+        if (!cancelled) WriteManifest(entries, missingEntries);
         result.frontCount = frontRendered;
         result.backCount = backRendered;
         result.frontTotal = CountEntries(entries, true);
@@ -509,7 +519,28 @@ public static class LayoutEditorDecorThumbnailExporter
         public bool hasModel;
     }
 
-    private static void WriteManifest(List<ManifestEntry> entries)
+    [Serializable]
+    private sealed class MissingEntry
+    {
+        public string guid;
+        public string id;
+        public string nameZh;
+        public string assetPath;
+        public string reason;
+        public string message;
+
+        public MissingEntry(CatalogItemDto item, string reason, string message)
+        {
+            guid = item.guid;
+            id = item.id;
+            nameZh = item.nameZh;
+            assetPath = item.assetPath;
+            this.reason = reason;
+            this.message = message;
+        }
+    }
+
+    private static void WriteManifest(List<ManifestEntry> entries, List<MissingEntry> missing)
     {
         string version = DateTime.UtcNow.Ticks.ToString("x");
         var sb = new StringBuilder();
@@ -558,7 +589,13 @@ public static class LayoutEditorDecorThumbnailExporter
             sb.Append("\n");
         }
         sb.Append("  },\n");
-        sb.Append("  \"missing\": []\n}\n");
+        sb.Append("  \"missing\": [");
+        for (int i = 0; i < missing.Count; i++)
+        {
+            if (i > 0) sb.Append(",");
+            sb.Append("\n    ").Append(JsonUtility.ToJson(missing[i]));
+        }
+        sb.Append("\n  ]\n}\n");
         File.WriteAllText(Path.Combine(RootDir, "manifest.json"), sb.ToString(), new UTF8Encoding(false));
     }
 
@@ -633,11 +670,16 @@ public static class LayoutEditorDecorThumbnailExporter
         private readonly HashSet<string> borrowed = new HashSet<string>();
         private AssetBundleManifest manifest;
         private bool manifestTried;
+        public string LastError;
 
         public GameObject LoadPrefab(PseudoPrefabSO so)
         {
+            LastError = "";
             if (so == null)
+            {
+                LastError = "缺少 PseudoPrefabSO";
                 return null;
+            }
             if (so.asset != null)
             {
                 var direct = so.asset as GameObject;
@@ -664,7 +706,14 @@ public static class LayoutEditorDecorThumbnailExporter
                 if (local != null)
                     return local;
             }
+            LastError = "无法加载 GameObject: " + so.bundleName + " :: " + assetPath;
             return null;
+        }
+
+        public GameObject LoadPreview(string bundleName, string assetPath)
+        {
+            var bundle = LoadBundleWithDeps(bundleName);
+            return bundle == null ? null : bundle.LoadAsset<GameObject>(assetPath);
         }
 
         private AssetBundle LoadBundleWithDeps(string name)
@@ -753,8 +802,9 @@ public static class LayoutEditorDecorThumbnailExporter
 
     // --------------------------------------------------------------- pseudo prefab
 
-    private static GameObject SpawnAndMaterialize(CatalogItemDto item, BundleLoader loader)
+    private static GameObject SpawnAndMaterialize(CatalogItemDto item, BundleLoader loader, out string error)
     {
+        error = "无法加载 wrapper: " + item.assetPath;
         string path = item.assetPath;
         if (!string.IsNullOrEmpty(item.guid))
         {
@@ -779,11 +829,14 @@ public static class LayoutEditorDecorThumbnailExporter
             // PseudoPrefab 是 [ExecuteInEditMode]；batchmode 下避免其 Start 触发
             // PseudoPrefabManager.Instance NRE。
             DisablePseudoPrefabComponents(go);
+            loader.LastError = "";
             MaterializePseudoRecursive(go, loader);
+            error = loader.LastError;
             DisablePseudoPrefabComponents(go);
         }
         catch (Exception ex)
         {
+            error = ex.Message;
             Debug.LogWarning("[DecorThumb] " + item.id + " 物化异常（按残件渲染）: " + ex.Message);
         }
         return go;
@@ -853,6 +906,58 @@ public static class LayoutEditorDecorThumbnailExporter
                 return true;
         }
         return false;
+    }
+
+    private static void MaterializeFoodVisuals(GameObject root, string id, BundleLoader loader)
+    {
+        // PreparationContainer creates its visual only after client synchronisation in-game.
+        var containers = root.GetComponentsInChildren<PreparationContainer>(true);
+        for (int i = 0; i < containers.Length; i++)
+        {
+            var prep = containers[i];
+            if (prep == null || prep.m_cosmeticsPrefab == null || HasRenderableVisual(prep.gameObject)) continue;
+            var visual = LayoutEditorSafeInstantiate.InstantiateUnder(prep.m_cosmeticsPrefab, prep.transform);
+            if (visual == null) continue;
+            ActivateRenderableHierarchy(visual);
+            var decisions = visual.GetComponentsInChildren<MonoBehaviour>(true);
+            for (int j = 0; j < decisions.Length; j++)
+            {
+                var decision = decisions[j];
+                if (decision == null) continue;
+                string type = decision.GetType().Name;
+                if (type != "BurgerBunCosmeticDecisions" && type != "BurritoCosmeticDecisions") continue;
+                var serialized = new SerializedObject(decision);
+                string[] fields = type == "BurgerBunCosmeticDecisions"
+                    ? new[] { "m_lid", "m_base", "m_empty" } : new[] { "m_emptyTortilla", "m_fullTortilla" };
+                for (int k = 0; k < fields.Length; k++)
+                {
+                    var field = serialized.FindProperty(fields[k]);
+                    var part = field == null ? null : field.objectReferenceValue as GameObject;
+                    if (part != null) part.SetActive(type == "BurgerBunCosmeticDecisions" ? k < 2 : k == 0);
+                }
+            }
+        }
+        if (HasRenderableVisual(root)) return;
+
+        // These recipe containers select their mesh through combo lookups at runtime.
+        // Paths are verified against the recipe's serialized lookup/node references.
+        string bundle = null;
+        string asset = null;
+        if (id == "Fry_All_SO")
+        {
+            bundle = "bundle38";
+            asset = "assets/models/recipes/m_recipe_chicken_chips_01.fbx";
+        }
+        else if (id == "hotchocolate" || id == "dlc09_hotchocolate")
+        {
+            bundle = "bundle209";
+            asset = "assets/downloadablecontent/dlc03/dlc_assets/models/ingredients/m_recipe_hotchoc_01.fbx";
+        }
+        if (asset == null) return;
+        var prefab = loader.LoadPreview(bundle, asset);
+        if (prefab == null) return;
+        var model = LayoutEditorSafeInstantiate.InstantiateUnder(prefab, root.transform);
+        if (model != null) ActivateRenderableHierarchy(model);
     }
 
     /** 无贴图白模/黑模的分类兜底色：优先保留主题特征（雪/海滩/太空），其次按 typeKind。 */
@@ -1025,7 +1130,11 @@ public static class LayoutEditorDecorThumbnailExporter
         for (int i = 0; i < renderers.Length; i++)
         {
             if (renderers[i] != null)
+            {
                 renderers[i].enabled = true;
+                // Shadow-only geometry still needs a surface for an asset thumbnail.
+                renderers[i].shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
         }
         DisablePseudoPrefabComponents(root);
     }
@@ -1038,7 +1147,17 @@ public static class LayoutEditorDecorThumbnailExporter
             var ps = systems[i];
             if (ps == null)
                 continue;
-            try { ps.Simulate(0.6f, true, true); }
+            try
+            {
+                // Preview a representative active frame; never modify the source prefab.
+                var emission = ps.emission;
+                if (!emission.enabled && (emission.rateOverTime.constantMax > 0f || emission.burstCount > 0))
+                    emission.enabled = true;
+                ps.useAutoRandomSeed = false;
+                ps.randomSeed = (uint)(i + 1);
+                var main = ps.main;
+                ps.Simulate(Mathf.Min(5f, Mathf.Max(2.5f, main.startDelay.constantMax + 1.5f)), false, true);
+            }
             catch { }
         }
     }
@@ -1048,7 +1167,7 @@ public static class LayoutEditorDecorThumbnailExporter
         var mfs = root.GetComponentsInChildren<MeshFilter>(true);
         for (int i = 0; i < mfs.Length; i++)
         {
-            if (mfs[i] != null && mfs[i].sharedMesh != null)
+            if (mfs[i] != null && mfs[i].sharedMesh != null && mfs[i].GetComponent<MeshRenderer>() != null)
                 return true;
         }
         var smrs = root.GetComponentsInChildren<SkinnedMeshRenderer>(true);
@@ -1064,7 +1183,29 @@ public static class LayoutEditorDecorThumbnailExporter
                 return true;
         }
         var particles = root.GetComponentsInChildren<ParticleSystem>(true);
-        return particles != null && particles.Length > 0;
+        for (int i = 0; i < particles.Length; i++)
+        {
+            var renderer = particles[i].GetComponent<ParticleSystemRenderer>();
+            if (renderer != null && renderer.renderMode != ParticleSystemRenderMode.None) return true;
+        }
+        return false;
+    }
+
+    private static string DescribeVisualState(GameObject root)
+    {
+        var filters = root.GetComponentsInChildren<MeshFilter>(true);
+        int meshes = 0;
+        for (int i = 0; i < filters.Length; i++)
+            if (filters[i] != null && filters[i].sharedMesh != null && filters[i].sharedMesh.vertexCount > 0) meshes++;
+        var skins = root.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+        for (int i = 0; i < skins.Length; i++)
+            if (skins[i] != null && skins[i].sharedMesh != null && skins[i].sharedMesh.vertexCount > 0) meshes++;
+        var particles = root.GetComponentsInChildren<ParticleSystem>(true);
+        int particleCount = 0;
+        for (int i = 0; i < particles.Length; i++)
+            if (particles[i] != null) particleCount += particles[i].particleCount;
+        return string.Format("可用网格={0}, 空网格引用={1}, 粒子系统={2}, 当前粒子={3}",
+            meshes, filters.Length + skins.Length - meshes, particles.Length, particleCount);
     }
 
     private static void LogHierarchy(GameObject root)
@@ -1125,6 +1266,32 @@ public static class LayoutEditorDecorThumbnailExporter
             return b;
 
         // 纯粒子/特效：用粒子 renderer 的 bounds 取景。
+        // Renderer bounds can cover the whole emitter travel range, dwarfing sparse sparkles.
+        var systems = root.GetComponentsInChildren<ParticleSystem>(true);
+        bool hasLiveParticle = false;
+        for (int i = 0; i < systems.Length; i++)
+        {
+            var ps = systems[i];
+            if (ps == null || ps.particleCount == 0) continue;
+            var renderer = ps.GetComponent<ParticleSystemRenderer>();
+            if (renderer == null || renderer.renderMode == ParticleSystemRenderMode.None) continue;
+            var live = new ParticleSystem.Particle[ps.particleCount];
+            int count = ps.GetParticles(live);
+            var main = ps.main;
+            for (int j = 0; j < count; j++)
+            {
+                Vector3 position = live[j].position;
+                if (main.simulationSpace == ParticleSystemSimulationSpace.Local)
+                    position = ps.transform.TransformPoint(position);
+                else if (main.simulationSpace == ParticleSystemSimulationSpace.Custom && main.customSimulationSpace != null)
+                    position = main.customSimulationSpace.TransformPoint(position);
+                float size = Mathf.Max(0.01f, live[j].GetCurrentSize(ps));
+                var pb = new Bounds(position, Vector3.one * size);
+                if (!hasLiveParticle) { b = pb; hasLiveParticle = true; }
+                else b.Encapsulate(pb);
+            }
+        }
+        if (hasLiveParticle) return b;
         bool hasParticle = false;
         for (int i = 0; i < renderers.Length; i++)
         {
@@ -1157,15 +1324,12 @@ public static class LayoutEditorDecorThumbnailExporter
     private static bool RenderView(GameObject inst, Camera cam, Light light,
         Dictionary<int, RenderTexture> detailRts, RenderTexture thumbRt,
         string thumbPath, string detailPath, string itemId, string view,
-        Color fallbackColor, bool tintGray, bool commonW6, bool tolerateBlank)
+        Color fallbackColor, bool tintGray, bool tolerateBlank)
     {
         Bounds b = CalcBounds(inst);
         float rawMaxDim = Mathf.Max(b.size.x, b.size.y, b.size.z, 0.01f);
         int detailSize = DetailSizeFor(rawMaxDim);
         float maxDim = rawMaxDim;
-        // commonW6 的装饰多为小件；按 2.5m 收紧取景，避免小物件缩成几个像素。
-        if (commonW6)
-            maxDim = Mathf.Min(maxDim, 2.5f);
         cam.orthographicSize = maxDim * 0.75f;
         float dist = maxDim * 2.5f + 1f;
         cam.nearClipPlane = 0.01f;
@@ -1199,6 +1363,24 @@ public static class LayoutEditorDecorThumbnailExporter
             detailTex.ReadPixels(new Rect(0, 0, detailSize, detailSize), 0, 0);
             detailTex.Apply();
             Color32[] pixels = detailTex.GetPixels32();
+            if (IsBlank(pixels))
+            {
+                // A wall or single-sided ground plane may face away from the standard view.
+                Vector3 normal = b.size.y <= b.size.x && b.size.y <= b.size.z ? Vector3.up
+                    : b.size.x <= b.size.z ? Vector3.right : Vector3.forward;
+                for (int attempt = 0; attempt < 2 && IsBlank(pixels); attempt++)
+                {
+                    cam.transform.position = center + normal * dist * (attempt == 0 ? 1f : -1f);
+                    cam.transform.LookAt(center, normal == Vector3.up ? Vector3.forward : Vector3.up);
+                    cam.targetTexture = detailRt;
+                    RenderTexture.active = detailRt;
+                    cam.Render();
+                    cam.targetTexture = null;
+                    detailTex.ReadPixels(new Rect(0, 0, detailSize, detailSize), 0, 0);
+                    detailTex.Apply();
+                    pixels = detailTex.GetPixels32();
+                }
+            }
             if (itemId == DebugItemId)
             {
                 int opaque = 0;
@@ -1385,7 +1567,30 @@ internal static class LayoutEditorThumbMaterialFix
                 // 有静态网格时关掉粒子：预览只保留主体，避免默认粒子 shader
                 // 在编辑器里回退成洋红并把整张图污染。
                 if (staticVisuals > 0)
+                {
                     r.enabled = false;
+                    continue;
+                }
+                // Original additive/RGB-only shaders can leave PNG alpha completely empty.
+                var particleShader = Shader.Find("LayoutEditor/ThumbParticle");
+                if (particleShader == null) continue;
+                var originals = r.sharedMaterials;
+                var particles = new Material[Mathf.Max(1, originals.Length)];
+                for (int j = 0; j < particles.Length; j++)
+                {
+                    var src = j < originals.Length ? originals[j] : null;
+                    var particle = new Material(particleShader);
+                    Texture2D texture = null;
+                    Color color = fallbackColor;
+                    if (src != null) ExtractDiffuse(src, out texture, out color);
+                    if (texture != null) particle.SetTexture("_MainTex", texture);
+                    particle.SetColor("_Color", color);
+                    string originalShader = src != null && src.shader != null ? src.shader.name : "";
+                    particle.SetFloat("_Additive", originalShader.IndexOf("Additive", StringComparison.OrdinalIgnoreCase) >= 0 ? 1f : 0f);
+                    particles[j] = particle;
+                    patched.Add(particle);
+                }
+                r.sharedMaterials = particles;
                 continue;
             }
             var mats = r.sharedMaterials;

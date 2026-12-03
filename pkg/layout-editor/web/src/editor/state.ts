@@ -234,6 +234,7 @@ export const PX_PER_UNIT = 48;
 export const FOOTPRINT_BY_ID: Record<string, { cellsX: number; cellsZ: number }> = {
   ServingStation: { cellsX: 2, cellsZ: 1 },
   Service_Window: { cellsX: 2, cellsZ: 1 },
+  Service_Window_Super: { cellsX: 4, cellsZ: 2 },
   gate: { cellsX: 2, cellsZ: 1 },
   // 所有水槽 2×1
   Sink: { cellsX: 2, cellsZ: 1 },
@@ -549,7 +550,6 @@ export const S = {
   autoIntermediates: true,
   currentLevelSet: "",
   sceneListCache: [] as LevelSetScene[],
-  fillIncludeMainDough: false,
   history: new HistoryStack<EditorSnapshot>(20),
   dirty: false,
   dragSnapshot: null as EditorSnapshot | null,

@@ -359,6 +359,7 @@ namespace CustomStub
             var saladManager = s_activeFeatures == null
                 ? UnityEngine.Object.FindObjectOfType<PseudoPrefabManagerStub>() : null;
             SaladSauceRuntime.SetSceneActive(s_activeFeatures, saladManager == null ? null : saladManager.levelInfo);
+            MixedBatterCooking.SetSceneActive(HasFeature("mixedbatter") || HasFeature("web") || HasFeature("setupcustom"));
             s_fHotPot = HasFeature("hotpot") || HasFeature("pushable");
             s_fVoidFall = HasFeature("pushable");
             s_fTiming = HasFeature("timing");
@@ -1318,6 +1319,13 @@ namespace CustomStub
                 var clientEventPostfix = HarmonyPatches.ClientWashingEventPostfixMethod;
                 if (clientEventMethod != null && clientEventPostfix != null)
                     harmony.Patch(clientEventMethod, null, new HarmonyMethod(clientEventPostfix));
+#if UNITY_EDITOR
+                int scanPatchSkipped = 0;
+                PatchPair(harmony, GameApi.ScanEntitiesMethod,
+                    TeacupSinkRebuilder.RebuildBeforeEntityScanMethod, null, ref scanPatchSkipped);
+                if (scanPatchSkipped > 0)
+                    StubLog.LogWarn("[TeacupSinkRebuilder] 无法安装实体扫描前重建补丁");
+#endif
                 s_dirtyTeacupPatched = true;
                 StubLog.Dbg("[CustomStub] 脏茶杯合并 + 单杯入洗杯台补丁已装（按需）");
             }
@@ -1777,6 +1785,10 @@ namespace CustomStub
         /// 4.0.0 后 loader 不再生成兼容条目，旧集同样归零（需重新导出）。</summary>
         private static void ProcessScene(Scene scene)
         {
+            PastaOriginalModels.OnSceneChanged(scene);
+            HordeOrderUIRuntime.OnSceneChanged();
+            // Clear before HealScene: it activates the next scene's baked config.
+            HordeSuperRuntime.OnSceneChanged();
             var manifest = ResolveManifest();
             if (manifest == null)
             {
@@ -1867,6 +1879,33 @@ namespace CustomStub
             OrderSequenceDirector.OnSceneChanged();
         }
 
+        private static bool s_hordeUIEditorWarning;
+
+        // Add temporary UI markers to the Play copy of an authored scene.
+        // The optional editor assembly is absent from distributed runtimes.
+        private static void PrepareHordeOrderUIForEditorPlay(Scene scene)
+        {
+            if (!Application.isEditor || !Application.isPlaying) return;
+            try
+            {
+                foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    var type = assembly.GetType("LayoutEditorHordeOrderUIBake", false);
+                    if (type == null) continue;
+                    var prepare = type.GetMethod("PrepareSceneForPlay", BindingFlags.Public | BindingFlags.Static);
+                    if (prepare != null) prepare.Invoke(null, new object[] { scene });
+                    return;
+                }
+            }
+            catch (System.Threading.ThreadAbortException) { throw; }
+            catch (Exception ex)
+            {
+                if (s_hordeUIEditorWarning) return;
+                s_hordeUIEditorWarning = true;
+                StubLog.LogWarn("[HordeOrderUI] Editor Play preparation failed: " + ex.Message);
+            }
+        }
+
         /// <summary>场景自愈：按 tag 载体补挂缺失组件并还原参数（组件为权威，
         /// 已存在的不动）。</summary>
         internal static void HealScene(Scene scene)
@@ -1875,12 +1914,18 @@ namespace CustomStub
                 return;
             try
             {
+                PrepareHordeOrderUIForEditorPlay(scene);
+                if (HasFeature("web"))
+                    PastaOriginalModels.PrepareForScene(scene);
+                if (HasFeature("hordeui")) HordeOrderUIRuntime.RegisterScene(scene);
                 // 相机偏移注册表随场景清场：清掉上一场注册（本场景若配置相机，下方
                 // 扫描会重新注册）。不挂 ResetSceneTickers——该链在 HealScene 之后
                 // 跑，会把刚注册的相机清掉。
                 CameraAuthoredOffset.OnSceneChanged();
                 SplitScreenCamera.OnSceneChanged();
                 UpstreamPseudoHeal.OnSceneChanged();
+                if (HasFeature("hordesuper"))
+                    HordeSuperRuntime.Activate(scene);
                 var tags = UnityEngine.Object.FindObjectsOfType<SpecificPseudoPrefabTag>();
                 var stubTags = 0;
                 var tickerTags = 0;
@@ -1907,6 +1952,7 @@ namespace CustomStub
                         && !tag.prefabTag.StartsWith(RandomTrigger.TagPrefix, StringComparison.Ordinal)
                         && !tag.prefabTag.StartsWith(SwitchTint.TagPrefix, StringComparison.Ordinal)
                         && !tag.prefabTag.StartsWith(SplitScreenCamera.TagPrefix, StringComparison.Ordinal)
+                        && !tag.prefabTag.StartsWith(HordeOrderUIRuntime.TagPrefix, StringComparison.Ordinal)
                         && !tag.prefabTag.StartsWith(OrderSequenceSettings.TagPrefix, StringComparison.Ordinal))
                         tickerTags++;
                     if (tag.prefabTag.StartsWith(UtensilTimingConfig.TagPrefix, StringComparison.Ordinal))
@@ -2010,6 +2056,7 @@ namespace CustomStub
         private static bool IsStubTag(string prefabTag)
         {
             return prefabTag.StartsWith(RandomCrate.TagPrefix, StringComparison.Ordinal)
+                || prefabTag.StartsWith(HordeOrderUIRuntime.TagPrefix, StringComparison.Ordinal)
                 || prefabTag.StartsWith(TimedCookingSwitch.TagPrefix, StringComparison.Ordinal)
                 || prefabTag.StartsWith(PushablePot.TagPrefix, StringComparison.Ordinal)
                 || prefabTag.StartsWith(SwitchReenable.TagPrefix, StringComparison.Ordinal)
@@ -2069,6 +2116,11 @@ namespace CustomStub
 
         private static void HealObject(GameObject go, string prefabTag)
         {
+            if (prefabTag.StartsWith(HordeOrderUIRuntime.TagPrefix, StringComparison.Ordinal))
+            {
+                if (HasFeature("hordeui")) HordeOrderUIRuntime.RegisterFromTag(go);
+                return;
+            }
             if (prefabTag.StartsWith(RandomCrate.TagPrefix, StringComparison.Ordinal))
             {
                 if (HasStubComponentNamed(go, "RandomCrate"))

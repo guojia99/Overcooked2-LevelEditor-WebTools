@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>4</LangVersion>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <NuGetAudit>false</NuGetAudit>
+    <NoWarn>0649;0414</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Mono.Cecil"><HintPath>../../../Plugins/Mono.Cecil.dll</HintPath></Reference>
+    <Compile Include="../HordeSuperConfig.cs" />
+    <Compile Include="../HordeSuperApi.cs" />
+    <Compile Include="../HordeSuperJson.cs" />
+    <Compile Include="../HordeSuperRuntime.cs" />
+    <Compile Include="../ScoreCodec.cs" />
+    <Compile Include="../../../Scripts/Assembly-CSharp/GameModes/Horde/TeamScoreStats.cs" Link="NativeTeamScoreStats.cs" />
+    <Compile Include="../../../Scripts/Assembly-CSharp/LitJson/*.cs" Link="LitJson/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

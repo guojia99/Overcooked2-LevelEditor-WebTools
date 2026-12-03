@@ -91,6 +91,9 @@ class Element {
   get defaultValue() { return this.attributes.get("value") ?? ""; }
   get defaultChecked() { return this.attributes.has("checked"); }
   get defaultSelected() { return this.attributes.has("selected"); }
+  get open() { return this.attributes.has("open"); }
+  hasAttribute(key) { return this.attributes.has(key); }
+  set open(value) { if (value) this.attributes.set("open", ""); else this.attributes.delete("open"); }
   get options() { return this.querySelectorAll("option"); }
   get valueAsNumber() { return this.value === "" ? NaN : Number(this.value); }
   get isConnected() { return this.tagName === "document" || Boolean(this.parentElement?.isConnected); }
@@ -229,6 +232,7 @@ function modalHarness({ gameMode = "Campaign", sceneConfig, initialTab, realMode
     },
     closeModal: () => { if (closeGuard()) events.push("close"); },
     mountLevelModeEditor: (...args) => {
+      if (realMode && args[3].gameMode === "Horde") args[5] = { ...args[5], standaloneHorde: true };
       const pending = realMode ? mode(...args) : Promise.resolve();
       mounts.push({ args, pending });
       return pending;
@@ -287,6 +291,409 @@ async function tab(h, name) {
   }
 }
 
+const hordeWave = (id, overrides = {}) => ({
+  id, intervalSeconds: 5, recipeGuids: ["recipe", "other", "recipe"],
+  enemyGuids: ["enemy", "enemy", "other-enemy"], spawnTimes: [0, 0, 7],
+  ...plain(overrides),
+});
+const hordeWaves = () => [1, 2, 3, 4].map(i => hordeWave(`wave_${i}`, i === 4 ? { intervalSeconds: 20 } : {}));
+
+// Only the transport is stubbed: grouping, collection, validation and all action
+// handlers come from the production mount, driven through its rendered controls.
+async function hordeHarness(waves = hordeWaves()) {
+  const document = new Element("document");
+  document.innerHTML = '<div class="modal-body"><div id="horde-host"></div></div>';
+  const host = required(document, "#horde-host");
+  const detail = detailFixture("Horde");
+  const initial = {
+    gameMode: "Horde", assetPath: detail.levelInfoAssetPath,
+    minOrderCount: 2, maxOrderCount: 5, targetHealth: 100, kitchenHealth: 100,
+    targetRepairSpeed: 1, targetRepairThreshold: 1, phases: [],
+    hordeConfigs: Array.from({ length: 4 }, (_, p) => ({
+      targetRepairCostMax: 100 + p, waves: plain(waves),
+    })),
+    enemies: [{ guid: "enemy", id: "enemy" }, { guid: "other-enemy", id: "other-enemy" }],
+  };
+  let stored = plain(initial);
+  const writes = [];
+  const submissions = [];
+  const confirms = [];
+  const switches = [];
+  let reads = 0;
+  const h = {
+    document, host, detail, initial, writes, submissions, confirms, switches,
+    rejectWrite: false, readback: value => value, confirmResult: true,
+    get reads() { return reads; },
+    get status() { return required(host, "[data-mode-status]"); },
+    rows: () => host.querySelectorAll("[data-wave-row]"),
+    row: g => required(host, `[data-wave-row][data-group="${g}"]`),
+    async input(selector, value, scope = host) {
+      if (selector.startsWith("[data-recipe]")) {
+        await required(scope, '[data-action="menu-edit"]').click();
+        const guid = selector.match(/value="([^"]+)"/)[1];
+        const guids = h.menu.recipeGuids.filter(item => item !== guid);
+        if (value) guids.push(guid);
+        h.menu.onConfirm(guids);
+        return;
+      }
+      const input = required(scope, selector);
+      if (input.type === "checkbox") input.checked = value; else input.value = String(value);
+      await input.dispatch(input instanceof Select ? "change" : "input");
+    },
+    async action(command, g) {
+      await required(g === undefined ? host : h.row(g), `[data-action="${command}"]`).click();
+    },
+    async player(p) { await required(host, `[data-action="player"][data-player="${p}"]`).click(); },
+    async save() {
+      const count = writes.length;
+      await h.action("save");
+      assert.equal(writes.length, count + 1, h.status.textContent);
+      return writes.at(-1);
+    },
+  };
+  const mount = execute(declarations("levelModeEditor.ts", ["esc", "mountLevelModeEditor"]), {
+    ...domGlobals, mBtnHtml: button,
+    openRecipesDialog: async ({ menu }) => { h.menu = menu; },
+    confirm: message => { confirms.push(message); return h.confirmResult; },
+    changeLevelMode: async (...args) => switches.push(args),
+    fetchLevelModeConfig: async () => {
+      reads++;
+      return reads === 1 ? plain(initial) : h.readback(plain(stored));
+    },
+    fetchRecipeCatalog: async () => ["recipe", "other", "third"].map(guid => ({ guid, id: guid })),
+    updateLevelModeConfig: async config => {
+      submissions.push(config);
+      writes.push(plain(config));
+      if (h.rejectWrite) throw new Error("fixture write rejected");
+      stored = plain(config);
+    },
+  }).exports.mountLevelModeEditor;
+  await mount(host, "test", detail.levelInfoAssetPath, detail, noop, { standaloneHorde: true });
+  return h;
+}
+
+function assertGroups(h, starts, ends) {
+  assert.deepEqual(h.rows().map(row => Number(row.dataset.waveRow)), starts);
+  assert.deepEqual(h.rows().map(row => Number(row.dataset.group)), starts.map((_, g) => g));
+  assert.deepEqual(h.rows().map(row => required(row, "[data-range-end]").value), ends.map(String));
+}
+
+function assertIndependentWaves(config) {
+  const players = config.hordeConfigs;
+  assert.equal(new Set(players).size, 4, "player configs must be independent");
+  assert.equal(new Set(players.map(p => p.waves)).size, 4, "wave lists must be independent");
+  const waves = players.flatMap(p => p.waves);
+  assert.equal(new Set(waves).size, waves.length, "wave objects must be independent");
+  for (const key of ["recipeGuids", "enemyGuids", "spawnTimes"]) {
+    assert.equal(new Set(waves.map(wave => wave[key])).size, waves.length, `${key} arrays must be independent`);
+  }
+  for (const player of players) {
+    assert.equal(new Set(player.waves.map(wave => wave.id)).size, player.waves.length, "IDs must be unique within each player");
+  }
+}
+
+test("Horde groups only consecutive strictly equal waves, ignoring IDs", async t => {
+  const differences = {
+    interval: { intervalSeconds: 6 },
+    "recipe order": { recipeGuids: ["recipe", "recipe", "other"] },
+    "recipe duplicates": { recipeGuids: ["recipe", "other"] },
+    "enemy order": { enemyGuids: ["enemy", "other-enemy", "enemy"] },
+    "enemy duplicates": { enemyGuids: ["enemy", "other-enemy"], spawnTimes: [0, 7] },
+    "spawn order": { spawnTimes: [0, 7, 0] },
+    "spawn value": { spawnTimes: [0, 0, 8] },
+    "spawn length": { spawnTimes: [0, 0] },
+  };
+  for (const [name, change] of Object.entries(differences)) await t.test(name, async () => {
+    const h = await hordeHarness([
+      hordeWave("first"), hordeWave("different-id"), hordeWave("changed", change), hordeWave("nonconsecutive"),
+    ]);
+    assertGroups(h, [0, 2, 3], [2, 3, 4]);
+    assert.equal(required(h.row(0), "[data-wave-summary]").textContent, "5 秒间隔 · 3 道菜谱 · 3 条事件");
+    assert.equal(h.row(0).hasAttribute("hidden"), false);
+    assert.equal(h.row(1).hasAttribute("hidden"), true);
+    assert.equal(h.writes.length, 0);
+  });
+});
+
+test("Horde no-op save preserves every wave, original ID, duplicate recipe and duplicate event", async () => {
+  const h = await hordeHarness();
+  assertGroups(h, [0, 3], [3, 4]);
+  for (const p of [1, 2, 3, 0]) await h.player(p);
+  const saved = await h.save();
+  assert.deepEqual(saved, h.initial);
+  assertIndependentWaves(h.submissions.at(-1));
+  assert.equal(h.reads, 2);
+  assert.equal(h.status.getAttribute("role"), "status");
+  assert.match(h.status.textContent, /已保存并回读确认/);
+});
+
+test("Horde editing a range updates all its waves and leaves other groups and players independent", async () => {
+  const h = await hordeHarness();
+  await h.input('[data-number="wave-0"]', 12);
+  await h.input('[data-recipe][value="third"]', true, h.row(0));
+  await h.input('[data-enemy]', "other-enemy", required(h.row(0), '[data-event="1"]'));
+  await h.input('[data-number="spawn-0-1"]', 9);
+  await h.input('[data-number="repairCost"]', 123);
+  await h.action("event-add", 0);
+  assert.equal(h.row(0).querySelectorAll("[data-event]").length, 4);
+  await h.player(1);
+  assert.equal(required(h.host, '[data-number="wave-0"]').value, "5");
+  await h.player(0);
+  const saved = await h.save();
+  const expected = hordeWave("unused", {
+    intervalSeconds: 12, recipeGuids: ["recipe", "other", "recipe", "third"],
+    enemyGuids: ["enemy", "other-enemy", "other-enemy", "enemy"], spawnTimes: [0, 9, 7, 7],
+  });
+  for (const [i, wave] of saved.hordeConfigs[0].waves.slice(0, 3).entries()) {
+    assert.deepEqual(wave, { ...expected, id: `wave_${i + 1}` });
+  }
+  assert.equal(saved.hordeConfigs[0].targetRepairCostMax, 123);
+  assert.deepEqual(saved.hordeConfigs[0].waves[3], h.initial.hordeConfigs[0].waves[3]);
+  assert.deepEqual(saved.hordeConfigs.slice(1), h.initial.hordeConfigs.slice(1));
+  assertIndependentWaves(h.submissions.at(-1));
+});
+
+test("Horde splits an absolute middle wave into before/single/after and retains edits across player switches", async () => {
+  const waves = [hordeWave("lead", { intervalSeconds: 20 }), ...[1, 2, 3, 4, 5].map(i => hordeWave(`repeat_${i}`))];
+  const h = await hordeHarness(waves);
+  assertGroups(h, [0, 1], [1, 6]);
+  await h.input('[data-split-wave="1"]', 4);
+  await h.action("group-split", 1);
+  assertGroups(h, [0, 1, 3, 4], [1, 3, 4, 6]);
+  assert.deepEqual(h.rows().map(row => row.hasAttribute("hidden")), [true, true, false, true]);
+  assert.equal(required(h.row(2), '[data-action="group-split"]').disabled, true);
+  await h.input('[data-number="wave-3"]', 33);
+  await h.input('[data-recipe][value="other"]', false, h.row(2));
+  await h.input('[data-number="spawn-3-0"]', 11);
+  await required(h.row(2), '[data-action="event-remove"][data-index="1"]').click();
+  for (const p of [1, 3, 2, 0]) await h.player(p);
+  assertGroups(h, [0, 1, 3, 4], [1, 3, 4, 6]);
+  assert.equal(required(h.row(2), '[data-number="wave-3"]').value, "33");
+  const saved = await h.save();
+  const expected = plain(waves);
+  expected[3] = hordeWave("repeat_3", {
+    intervalSeconds: 33, recipeGuids: ["recipe", "recipe"],
+    enemyGuids: ["enemy", "other-enemy"], spawnTimes: [11, 7],
+  });
+  assert.deepEqual(saved.hordeConfigs[0].waves, expected);
+  assert.deepEqual(saved.hordeConfigs.slice(1), h.initial.hordeConfigs.slice(1));
+  assertIndependentWaves(h.submissions.at(-1));
+});
+
+test("Horde resize, copy, move and remove preserve IDs and ordered full waves", async () => {
+  const h = await hordeHarness();
+  const ids = async expected => {
+    const saved = await h.save();
+    assert.deepEqual(saved.hordeConfigs[0].waves.map(wave => wave.id), expected);
+    assert.deepEqual(saved.hordeConfigs.slice(1), h.initial.hordeConfigs.slice(1));
+    assertIndependentWaves(h.submissions.at(-1));
+    return saved.hordeConfigs[0].waves;
+  };
+  h.confirmResult = false;
+  await h.input('[data-range-end="0"]', 5);
+  await h.action("group-resize", 0);
+  assertGroups(h, [0, 3], [5, 4]); // Cancel leaves the typed proposal, not an applied range.
+  await ids(["wave_1", "wave_2", "wave_3", "wave_4"]);
+  h.confirmResult = true;
+  await h.action("group-resize", 0);
+  assertGroups(h, [0, 5], [5, 6]);
+  let waves = await ids(["wave_1", "wave_2", "wave_3", "wave_5", "wave_6", "wave_4"]);
+  assert.deepEqual(waves.slice(3, 5), [hordeWave("wave_5"), hordeWave("wave_6")]);
+  await h.input('[data-range-end="0"]', 2);
+  await h.action("group-resize", 0);
+  assertGroups(h, [0, 2], [2, 3]);
+  await ids(["wave_1", "wave_2", "wave_4"]);
+  await h.action("group-copy", 0);
+  assertGroups(h, [0, 2, 4], [2, 4, 5]);
+  await ids(["wave_1", "wave_2", "wave_3", "wave_5", "wave_4"]);
+  await h.input('[data-number="wave-2"]', 17);
+  await h.input('[data-number="spawn-2-0"]', 6);
+  await h.action("group-down", 1);
+  assertGroups(h, [0, 2, 3], [2, 3, 5]);
+  waves = await ids(["wave_1", "wave_2", "wave_4", "wave_3", "wave_5"]);
+  assert.deepEqual(waves.slice(0, 2), h.initial.hordeConfigs[0].waves.slice(0, 2));
+  assert.deepEqual(waves.slice(3).map(wave => wave.intervalSeconds), [17, 17]);
+  assert.deepEqual(waves.slice(3).map(wave => wave.spawnTimes), [[6, 0, 7], [6, 0, 7]]);
+  await h.action("group-up", 2);
+  await ids(["wave_1", "wave_2", "wave_3", "wave_5", "wave_4"]);
+  h.confirmResult = false;
+  await h.action("group-remove", 1);
+  await ids(["wave_1", "wave_2", "wave_3", "wave_5", "wave_4"]);
+  h.confirmResult = true;
+  await h.action("group-remove", 1);
+  assertGroups(h, [0, 2], [2, 3]);
+  await ids(["wave_1", "wave_2", "wave_4"]);
+  await h.action("group-remove", 1);
+  assertGroups(h, [0], [2]);
+  assert.equal(required(h.row(0), '[data-action="group-up"]').disabled, true);
+  assert.equal(required(h.row(0), '[data-action="group-down"]').disabled, true);
+  assert.equal(required(h.row(0), '[data-action="group-remove"]').disabled, true);
+  await h.action("group-remove", 0);
+  await ids(["wave_1", "wave_2"]);
+  assert.equal(h.confirms.length, 6, "resize/remove require confirmation, copy and move do not");
+});
+
+test("Horde adding a multi-wave group and copying players keeps group boundaries and independent drafts", async () => {
+  const h = await hordeHarness();
+  await h.input("[data-new-end]", 7);
+  await h.action("wave-add");
+  assertGroups(h, [0, 3, 4], [3, 4, 7]);
+  await h.input('[data-recipe][value="third"]', true, h.row(2));
+  await h.action("event-add", 2);
+  await h.input('[data-number="spawn-4-0"]', 8);
+  await h.input('[data-number="repairCost"]', 321);
+  await h.action("player-copy");
+  assert.match(h.status.textContent, /先选择/);
+  assert.equal(h.confirms.length, 0);
+  await h.input('[data-copy-player="1"]', true);
+  await h.input('[data-copy-player="3"]', true);
+  h.confirmResult = false;
+  await h.action("player-copy");
+  await h.player(1);
+  assertGroups(h, [0, 3], [3, 4]);
+  await h.player(0);
+  await h.input('[data-copy-player="1"]', true);
+  await h.input('[data-copy-player="3"]', true);
+  h.confirmResult = true;
+  await h.action("player-copy");
+  const copied = await h.save();
+  assert.deepEqual(copied.hordeConfigs[0], copied.hordeConfigs[1]);
+  assert.deepEqual(copied.hordeConfigs[0], copied.hordeConfigs[3]);
+  assert.deepEqual(copied.hordeConfigs[2], h.initial.hordeConfigs[2]);
+  assert.deepEqual(copied.hordeConfigs[0].waves.slice(4), [5, 6, 7].map(i => hordeWave(`wave_${i}`, {
+    recipeGuids: ["third"], enemyGuids: ["enemy"], spawnTimes: [8],
+  })));
+  assertIndependentWaves(h.submissions.at(-1));
+  await h.player(1);
+  assertGroups(h, [0, 3, 4], [3, 4, 7]);
+  await h.input('[data-split-wave="2"]', 6);
+  await h.action("group-split", 2);
+  await h.input('[data-number="wave-5"]', 44);
+  await h.input('[data-recipe][value="recipe"]', true, h.row(3));
+  await h.input('[data-number="spawn-5-0"]', 19);
+  await h.player(3);
+  assertGroups(h, [0, 3, 4], [3, 4, 7]);
+  assert.equal(required(h.row(2), '[data-number="wave-4"]').value, "5");
+  await h.player(1);
+  assertGroups(h, [0, 3, 4, 5, 6], [3, 4, 5, 6, 7]);
+  const saved = await h.save();
+  assert.deepEqual(saved.hordeConfigs[0], copied.hordeConfigs[0]);
+  assert.deepEqual(saved.hordeConfigs[3], copied.hordeConfigs[3]);
+  assert.deepEqual(saved.hordeConfigs[2], h.initial.hordeConfigs[2]);
+  const expected = plain(copied.hordeConfigs[1]);
+  expected.waves[5].intervalSeconds = 44;
+  expected.waves[5].recipeGuids = ["third", "recipe"];
+  expected.waves[5].spawnTimes = [19];
+  assert.deepEqual(saved.hordeConfigs[1], expected);
+  assertIndependentWaves(h.submissions.at(-1));
+});
+
+test("Horde rejects invalid range, split and new-group endpoints without changing waves", async () => {
+  const h = await hordeHarness();
+  for (const [selector, command, g, values] of [
+    ['[data-range-end="1"]', "group-resize", 1, ["", "0", "3", "4.5", "129", "NaN", "Infinity", "abc", "-1"]],
+    ['[data-split-wave="0"]', "group-split", 0, ["", "0", "4", "2.5", "129", "NaN", "Infinity", "abc", "-1"]],
+    ["[data-new-end]", "wave-add", undefined, ["", "0", "4", "5.5", "129", "NaN", "Infinity", "abc", "-1"]],
+  ]) {
+    for (const value of values) {
+      await h.input(selector, value);
+      await h.action(command, g);
+      assert.equal(h.status.getAttribute("role"), "alert", `${command}: ${JSON.stringify(value)}`);
+      assert.deepEqual(h.rows().map(row => row.dataset.waveRow), ["0", "3"]);
+      assert.equal(h.confirms.length, 0, "invalid input must fail before confirmation");
+      assert.deepEqual(await h.save(), h.initial, `${command}: ${JSON.stringify(value)} must not mutate waves`);
+    }
+  }
+  await h.input('[data-range-end="0"]', 3);
+  await h.action("group-resize", 0);
+  assert.match(h.status.textContent, /范围没有变化/);
+  assert.equal(h.confirms.length, 0);
+});
+
+test("Horde enforces the 128-wave limit for resize, copy and add", async () => {
+  const h = await hordeHarness(Array.from({ length: 127 }, (_, i) => hordeWave(`original_${i}`, i === 126 ? { intervalSeconds: 20 } : {})));
+  assertGroups(h, [0, 126], [126, 127]);
+  assert.equal(required(h.row(0), '[data-action="group-copy"]').disabled, true);
+  await h.input('[data-range-end="0"]', 128);
+  await h.action("group-resize", 0);
+  assert.equal(h.status.getAttribute("role"), "alert");
+  assert.equal(h.confirms.length, 0);
+  await h.input('[data-range-end="0"]', 127);
+  await h.action("group-resize", 0);
+  assertGroups(h, [0, 127], [127, 128]);
+  const full = await h.save();
+  assert.equal(full.hordeConfigs[0].waves.length, 128);
+  assert.deepEqual(full.hordeConfigs[0].waves.slice(0, 126), h.initial.hordeConfigs[0].waves.slice(0, 126));
+  assert.deepEqual(full.hordeConfigs[0].waves[126], hordeWave("wave_1"));
+  assert.deepEqual(full.hordeConfigs[0].waves[127], h.initial.hordeConfigs[0].waves[126]);
+  assert.equal(required(h.host, '[data-action="wave-add"]').disabled, true);
+  assert.equal(required(h.row(1), '[data-action="group-copy"]').disabled, true);
+  await h.action("wave-add");
+  await h.action("group-copy", 1);
+  assert.deepEqual(await h.save(), full);
+  await h.input('[data-range-end="1"]', 129);
+  await h.action("group-resize", 1);
+  assert.equal(h.status.getAttribute("role"), "alert");
+  assert.equal(h.confirms.length, 1);
+  await h.action("group-remove", 1);
+  await h.input("[data-new-end]", 128);
+  await h.action("wave-add");
+  assertGroups(h, [0, 127], [127, 128]);
+  await h.input('[data-recipe][value="recipe"]', true, h.row(1));
+  await h.action("event-add", 1);
+  const added = await h.save();
+  assert.equal(added.hordeConfigs[0].waves.length, 128);
+  assert.deepEqual(added.hordeConfigs[0].waves[127], hordeWave("wave_2", {
+    recipeGuids: ["recipe"], enemyGuids: ["enemy"], spawnTimes: [0],
+  }));
+  assertIndependentWaves(h.submissions.at(-1));
+  const copy = await hordeHarness(Array.from({ length: 127 }, (_, i) => hordeWave(`copy_${i}`, i === 126 ? { intervalSeconds: 20 } : {})));
+  await copy.action("group-copy", 1);
+  assertGroups(copy, [0, 126, 127], [126, 127, 128]);
+  const copied = await copy.save();
+  assert.deepEqual(copied.hordeConfigs[0].waves[127], hordeWave("wave_1", { intervalSeconds: 20 }));
+  assertIndependentWaves(copy.submissions.at(-1));
+});
+
+test("Horde failed writes and mismatched readbacks retain split drafts and allow an exact retry", async t => {
+  for (const failure of ["write", "readback"]) await t.test(failure, async () => {
+    const h = await hordeHarness();
+    await h.input('[data-split-wave="0"]', 2);
+    await h.action("group-split", 0);
+    await h.input('[data-number="wave-1"]', 29);
+    await h.input('[data-number="spawn-1-1"]', 13);
+    await h.input('[data-recipe][value="third"]', true, h.row(1));
+    h.rejectWrite = failure === "write";
+    h.readback = value => { value.hordeConfigs[0].waves[1].id = "unexpected-readback-id"; return value; };
+    const attempted = await h.save();
+    assert.equal(h.status.getAttribute("role"), "alert");
+    assert.match(h.status.textContent, failure === "write" ? /fixture write rejected/ : /回读不一致/);
+    assert.match(h.status.textContent, /当前编辑已保留/);
+    assert.equal(h.reads, failure === "write" ? 1 : 2);
+    assert.equal(required(h.host, "[data-mode-fields]").disabled, false);
+    await h.input("[data-mode-target]", "Campaign");
+    await required(h.host, "[data-mode-switch]").click();
+    assert.equal(h.confirms.length, 0, "failed save must leave draft dirty");
+    assert.equal(h.switches.length, 0);
+    for (const p of [1, 0]) await h.player(p);
+    assertGroups(h, [0, 1, 2, 3], [1, 2, 3, 4]);
+    assert.equal(required(h.row(1), '[data-number="wave-1"]').value, "29");
+    assert.equal(required(h.row(1), '[data-number="spawn-1-1"]').value, "13");
+    await required(h.row(1), '[data-action="menu-edit"]').click();
+    assert.equal(h.menu.recipeGuids.includes("third"), true);
+    h.rejectWrite = false;
+    h.readback = value => value;
+    assert.deepEqual(await h.save(), attempted);
+    assert.equal(h.status.getAttribute("role"), "status");
+    assert.match(h.status.textContent, /已保存并回读确认/);
+    assertIndependentWaves(h.submissions.at(-1));
+    assert.deepEqual(h.writes.at(-1).hordeConfigs.slice(1), h.initial.hordeConfigs.slice(1));
+    await required(h.host, "[data-mode-switch]").click();
+    assert.equal(h.confirms.length, 1, "successful retry clears dirty state");
+    assert.deepEqual(h.switches, [[h.detail.levelInfoAssetPath, "Campaign", false]]);
+  });
+});
+
 test("actual config modal mounts mode editor and routes tabs/footer saves", async () => {
   let layoutDirty = false;
   const sceneConfig = { partLevel: { canEdit: true }, isLayoutDirty: () => layoutDirty };
@@ -331,20 +738,52 @@ test("actual config modal mounts mode editor and routes tabs/footer saves", asyn
   assert.equal(h.events.at(-1), "saved");
 });
 
-test("scripted dirty/busy guards score save, cancel, modal close and mode dirty callback", async () => {
+test("Campaign score save preserves scripted drafts while close and mode guards remain active", async () => {
   const h = modalHarness(); await h.open();
   const pane = required(h.document, "#cfg-scripted-pane");
   pane.setAttribute("data-dirty", "1");
+  required(h.document, "#cfg-1p-roundTime").value = "307";
   assert.equal(h.mounts[0].args[5].isLayoutDirty(), true);
   await required(h.document, "[data-ok]").click();
   await required(h.document, "[data-cancel]").click();
   h.tryClose();
-  assert.equal(h.writes.length, 0); assert(!h.events.includes("close"));
+  assert.deepEqual(h.writes.map(([kind]) => kind), ["config", "info"]);
+  assert.equal(h.detail.configs[0].roundTime, 307, "parent detail receives saved configuration while draft stays mounted");
+  assert.equal(pane.dataset.dirty, "1"); assert(!h.events.includes("close"));
   assert.match(h.events.at(-1)[1], /未保存草稿/);
   pane.setAttribute("data-dirty", "0");pane.setAttribute("data-saving", "1");
+  const writesBefore = h.writes.length;
+  await required(h.document, "[data-ok]").click();
+  assert.equal(h.writes.length, writesBefore, "concurrent sequence save remains serialized");
   h.tryClose(); assert(!h.events.includes("close"));
   assert.equal(h.mounts[0].args[5].isLayoutDirty(), true);
   pane.setAttribute("data-saving", "0");h.tryClose();assert(h.events.includes("close"));
+});
+
+test("Campaign saves exact integer scores without ordering or multiples-of-five restrictions", async () => {
+  const h = modalHarness(); await h.open();
+  for (const [index, field] of ["oneStarScore", "twoStarScore", "threeStarScore", "fourStarScore"].entries()) {
+    const input = required(h.document, `#cfg-1p-${field}`);
+    input.value = String([123, 0, -7, 51][index]);
+    await input.dispatch("change");
+    assert.equal(input.value, String([123, 0, -7, 51][index]));
+  }
+  await required(h.document, "[data-ok]").click();
+  const config = h.writes[0][1].config_1p;
+  assert.deepEqual([config.oneStarScore, config.twoStarScore, config.threeStarScore, config.fourStarScore], [123, 0, -7, 51]);
+  assert.equal(Object.hasOwn(config, "scriptedRecipes"), false);
+  assert(h.events.includes("close"));
+});
+
+test("missing Campaign player uses playable rhythm defaults when only scores are edited", async () => {
+  const h = modalHarness();
+  h.detail.configs[0] = { exists: false, orderLifeTime: 0, timeBetweenOrders: 0, plateReturnTime: 0, roundTime: 0, survivalTimeMultiplier: 0 };
+  await h.open();
+  required(h.document, "#cfg-1p-oneStarScore").value = "123";
+  await required(h.document, "[data-ok]").click();
+  const saved = h.writes[0][1].config_1p;
+  assert.deepEqual([saved.orderLifeTime, saved.timeBetweenOrders, saved.plateReturnTime, saved.roundTime, saved.survivalTimeMultiplier], [181, 10, 10, 240, 1]);
+  assert.equal(h.detail.configs[0].oneStarScore, 123);
 });
 
 test("config rejection never posts info; info failure reports partial state and reads back without closing", async () => {
@@ -474,8 +913,19 @@ test("nested mode editor blocks switching for sibling tab inputs, checkboxes and
   assert.equal(required(h.document, "#cfg-minOrderCount").disabled, false);
 });
 
-test("actual Dynamic mode save uses sibling order counts, round-trips and resets dirty baseline", async () => {
-  const h = modalHarness({ realMode: true, gameMode: "Dynamic", initialTab: "mode" });
+test("actual Dynamic mode save handles native null Horde data, round-trips and resets dirty baseline", async () => {
+  let stored = {
+    gameMode: "Dynamic", assetPath: detailFixture().levelInfoAssetPath,
+    minOrderCount: 2, maxOrderCount: 5, targetHealth: 100, kitchenHealth: 100,
+    targetRepairSpeed: 1, targetRepairThreshold: 1,
+    phases: [1, 2].map(i => ({ id: `phase_${i}`, durationSeconds: 240, recipeGuids: ["recipe"] })),
+    hordeConfigs: null, enemies: [],
+  };
+  const writes = [];
+  const h = modalHarness({ realMode: true, gameMode: "Dynamic", initialTab: "mode", modeApi: {
+    fetchLevelModeConfig: async () => plain(stored),
+    updateLevelModeConfig: async config => { stored = plain(config); writes.push(["mode", plain(config)]); },
+  } });
   await h.open();
   const host = required(h.document, "#cfg-mode-pane");
   const min = required(h.document, "#cfg-minOrderCount");
@@ -491,11 +941,12 @@ test("actual Dynamic mode save uses sibling order counts, round-trips and resets
   min.value = "3";
   max.value = "6";
   await required(host, '[data-action="save"]').click();
-  assert.equal(h.writes.length, 1, required(host, "[data-mode-status]").textContent);
-  assert.equal(h.writes[0][0], "mode");
-  assert.equal(h.writes[0][1].minOrderCount, 3);
-  assert.equal(h.writes[0][1].maxOrderCount, 6);
-  assert.equal(h.writes[0][1].phases[0].durationSeconds, 300);
+  assert.equal(writes.length, 1, required(host, "[data-mode-status]").textContent);
+  assert.equal(writes[0][0], "mode");
+  assert.equal(writes[0][1].minOrderCount, 3);
+  assert.equal(writes[0][1].maxOrderCount, 6);
+  assert.equal(writes[0][1].phases[0].durationSeconds, 300);
+  assert.equal(writes[0][1].hordeConfigs, null);
   assert.equal(h.detail.minOrderCount, 3);
   assert.equal(h.detail.maxOrderCount, 6);
   assert.equal(required(host, "[data-mode-status]").getAttribute("role"), "status");

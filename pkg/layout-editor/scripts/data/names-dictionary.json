@@ -6609,8 +6609,8 @@
     },
     {
       "id": "m_dlc09_icefloor_1_5",
-      "zh": "DLC9 icefloor 1 5",
-      "en": "dlc09 icefloor 1 5"
+      "zh": "DLC09 冰面地板 1-5",
+      "en": "DLC09 Ice Floor 1-5"
     },
     {
       "id": "m_dlc09_iceplatform_1_5",
@@ -6619,8 +6619,8 @@
     },
     {
       "id": "m_dlc09_snowfloor_1_5",
-      "zh": "DLC9 snowfloor 1 5",
-      "en": "dlc09 snowfloor 1 5"
+      "zh": "DLC09 雪地地板 1-5",
+      "en": "DLC09 Snow Floor 1-5"
     },
     {
       "id": "m_dlc09_snowmound_01",
@@ -6689,8 +6689,8 @@
     },
     {
       "id": "m_dlc2_floorpiece_2_2",
-      "zh": "DLC2 floorpiece 2 2",
-      "en": "dlc2 floorpiece 2 2"
+      "zh": "DLC02 地板块 2-2",
+      "en": "DLC02 Floor Piece 2-2"
     },
     {
       "id": "m_dlc2_h9_pool_water_01",
@@ -6799,43 +6799,43 @@
     },
     {
       "id": "m_dlc3_icefloor_1_4",
-      "zh": "DLC3 icefloor 1 4",
-      "en": "dlc3 icefloor 1 4"
+      "zh": "DLC03 冰面地板 1-4",
+      "en": "DLC03 Ice Floor 1-4"
     },
     {
       "id": "m_dlc3_icefloor_ripples_1_4",
-      "zh": "DLC3 icefloor ripples 1 4",
-      "en": "dlc3 icefloor ripples 1 4"
+      "zh": "DLC03 冰面涟漪 1-4",
+      "en": "DLC03 Ice Floor Ripples 1-4"
     },
     {
       "id": "m_dlc3_level_02_icefloor",
-      "zh": "DLC3 level 2 icefloor",
-      "en": "dlc3 level 2 icefloor"
+      "zh": "DLC03 第02关冰面地板",
+      "en": "DLC03 Level 02 Ice Floor"
     },
     {
       "id": "m_dlc3_level_02_icefloor_03",
-      "zh": "DLC3 level 2 icefloor 3",
-      "en": "dlc3 level 2 icefloor 3"
+      "zh": "DLC03 第02关冰面地板 03",
+      "en": "DLC03 Level 02 Ice Floor 03"
     },
     {
       "id": "m_dlc3_level_02_snowfloor",
-      "zh": "DLC3 level 2 snowfloor",
-      "en": "dlc3 level 2 snowfloor"
+      "zh": "DLC03 第02关雪地地板",
+      "en": "DLC03 Level 02 Snow Floor"
     },
     {
       "id": "m_dlc3_level_02_snowfloor_02",
-      "zh": "DLC3 level 2 snowfloor 2",
-      "en": "dlc3 level 2 snowfloor 2"
+      "zh": "DLC03 第02关雪地地板 02",
+      "en": "DLC03 Level 02 Snow Floor 02"
     },
     {
       "id": "m_dlc3_level_05_icefloor_01",
-      "zh": "DLC3 level 5 icefloor 1",
-      "en": "dlc3 level 5 icefloor 1"
+      "zh": "DLC03 第05关冰面地板 01",
+      "en": "DLC03 Level 05 Ice Floor 01"
     },
     {
       "id": "m_dlc3_level_05_snowfloor_01",
-      "zh": "DLC3 level 5 snowfloor 1",
-      "en": "dlc3 level 5 snowfloor 1"
+      "zh": "DLC03 第05关雪地地板 01",
+      "en": "DLC03 Level 05 Snow Floor 01"
     },
     {
       "id": "m_dlc3_robin_ground_01",
@@ -6934,8 +6934,8 @@
     },
     {
       "id": "m_dlc4_lvl7_crazyfloor_01",
-      "zh": "DLC4 lvl 7 crazyfloor 1",
-      "en": "dlc4 lvl 7 crazyfloor 1"
+      "zh": "DLC04 第7关异形地板 01",
+      "en": "DLC04 Level 7 Crazy Floor 01"
     },
     {
       "id": "m_dlc4_lvl7_ripples_01",
@@ -6944,8 +6944,8 @@
     },
     {
       "id": "m_dlc4_lvl7_squarefloor_01",
-      "zh": "DLC4 lvl 7 squarefloor 1",
-      "en": "dlc4 lvl 7 squarefloor 1"
+      "zh": "DLC04 第7关方形地板 01",
+      "en": "DLC04 Level 7 Square Floor 01"
     },
     {
       "id": "m_dlc4_moss_02",
@@ -6954,13 +6954,13 @@
     },
     {
       "id": "m_dlc4_mossfloor_02",
-      "zh": "DLC4 mossfloor 2",
-      "en": "dlc4 mossfloor 2"
+      "zh": "DLC04 苔藓地面 02",
+      "en": "DLC04 Moss Floor 02"
     },
     {
       "id": "m_dlc4_mossfloor_03",
-      "zh": "DLC4 mossfloor 3",
-      "en": "dlc4 mossfloor 3"
+      "zh": "DLC04 苔藓地面 03",
+      "en": "DLC04 Moss Floor 03"
     },
     {
       "id": "m_dlc4_mudpath_1_1",
@@ -6999,8 +6999,8 @@
     },
     {
       "id": "m_dlc5_forestfloor_01",
-      "zh": "DLC5 forestfloor 1",
-      "en": "dlc5 forestfloor 1"
+      "zh": "DLC05 森林地面 01",
+      "en": "DLC05 Forest Floor 01"
     },
     {
       "id": "m_dlc5_owl_01",
@@ -10874,13 +10874,13 @@
     },
     {
       "id": "p_dlc07_battlements_stone_block_01_c_1",
-      "zh": "DLC07 battlements 石块 1 c 1",
-      "en": "dlc07 battlements stone block 1 c 1"
+      "zh": "DLC07 城垛石块 01 C 1",
+      "en": "DLC07 Battlements Stone Block 01 C 1"
     },
     {
       "id": "p_dlc07_battlements_stone_block_01_d_1",
-      "zh": "DLC07 battlements 石块 1 d 1",
-      "en": "dlc07 battlements stone block 1 d 1"
+      "zh": "DLC07 城垛石块 01 D 1",
+      "en": "DLC07 Battlements Stone Block 01 D 1"
     },
     {
       "id": "p_dlc07_battlements_stone_block_02_a 1",
@@ -10894,13 +10894,13 @@
     },
     {
       "id": "p_dlc07_battlements_stone_block_02_b_1",
-      "zh": "DLC07 battlements 石块 2 b 1",
-      "en": "dlc07 battlements stone block 2 b 1"
+      "zh": "DLC07 城垛石块 02 B 1",
+      "en": "DLC07 Battlements Stone Block 02 B 1"
     },
     {
       "id": "p_dlc07_battlements_stone_block_02_c_1",
-      "zh": "DLC07 battlements 石块 2 c 1",
-      "en": "dlc07 battlements stone block 2 c 1"
+      "zh": "DLC07 城垛石块 02 C 1",
+      "en": "DLC07 Battlements Stone Block 02 C 1"
     },
     {
       "id": "p_dlc07_battlements_stone_block_02_d_1",
@@ -10919,8 +10919,8 @@
     },
     {
       "id": "p_dlc07_battlements_stone_block_03_b_1",
-      "zh": "DLC07 battlements 石块 3 b 1",
-      "en": "dlc07 battlements stone block 3 b 1"
+      "zh": "DLC07 城垛石块 03 B 1",
+      "en": "DLC07 Battlements Stone Block 03 B 1"
     },
     {
       "id": "p_dlc07_battlements_stone_block_03_c_1",
@@ -10944,8 +10944,8 @@
     },
     {
       "id": "p_dlc07_battlements_stone_block_04_b_1",
-      "zh": "DLC07 battlements 石块 4 b 1",
-      "en": "dlc07 battlements stone block 4 b 1"
+      "zh": "DLC07 城垛石块 04 B 1",
+      "en": "DLC07 Battlements Stone Block 04 B 1"
     },
     {
       "id": "p_dlc07_battlements_stone_block_04_c_1",
@@ -10974,8 +10974,8 @@
     },
     {
       "id": "p_dlc07_battlements_stone_block_05_c_1",
-      "zh": "DLC07 battlements 石块 5 c 1",
-      "en": "dlc07 battlements stone block 5 c 1"
+      "zh": "DLC07 城垛石块 05 C 1",
+      "en": "DLC07 Battlements Stone Block 05 C 1"
     },
     {
       "id": "p_dlc07_battlements_stone_block_05_d_1",
@@ -10994,8 +10994,8 @@
     },
     {
       "id": "p_dlc07_battlements_stone_block_06_b_1",
-      "zh": "DLC07 battlements 石块 6 b 1",
-      "en": "dlc07 battlements stone block 6 b 1"
+      "zh": "DLC07 城垛石块 06 B 1",
+      "en": "DLC07 Battlements Stone Block 06 B 1"
     },
     {
       "id": "p_dlc07_battlements_stone_block_06_c_1",
@@ -11004,8 +11004,8 @@
     },
     {
       "id": "p_dlc07_battlements_stone_block_06_d_1",
-      "zh": "DLC07 battlements 石块 6 d 1",
-      "en": "dlc07 battlements stone block 6 d 1"
+      "zh": "DLC07 城垛石块 06 D 1",
+      "en": "DLC07 Battlements Stone Block 06 D 1"
     },
     {
       "id": "p_dlc07_battlements_stone_block_07_a 1",
@@ -11019,18 +11019,18 @@
     },
     {
       "id": "p_dlc07_battlements_stone_block_07_b_1",
-      "zh": "DLC07 battlements 石块 7 b 1",
-      "en": "dlc07 battlements stone block 7 b 1"
+      "zh": "DLC07 城垛石块 07 B 1",
+      "en": "DLC07 Battlements Stone Block 07 B 1"
     },
     {
       "id": "p_dlc07_battlements_stone_block_07_c_1",
-      "zh": "DLC07 battlements 石块 7 c 1",
-      "en": "dlc07 battlements stone block 7 c 1"
+      "zh": "DLC07 城垛石块 07 C 1",
+      "en": "DLC07 Battlements Stone Block 07 C 1"
     },
     {
       "id": "p_dlc07_battlements_stone_block_07_d_1",
-      "zh": "DLC07 battlements 石块 7 d 1",
-      "en": "dlc07 battlements stone block 7 d 1"
+      "zh": "DLC07 城垛石块 07 D 1",
+      "en": "DLC07 Battlements Stone Block 07 D 1"
     },
     {
       "id": "p_dlc07_battlements_stone_block_trip_04",
@@ -11059,8 +11059,8 @@
     },
     {
       "id": "p_dlc07_battlements_stone_half_block_01_b_1",
-      "zh": "DLC07 battlements 石 half 块 1 b 1",
-      "en": "dlc07 battlements stone half block 1 b 1"
+      "zh": "DLC07 城垛半石块 01 B 1",
+      "en": "DLC07 Battlements Stone Half Block 01 B 1"
     },
     {
       "id": "p_dlc07_battlements_stone_half_block_01_c_1",
@@ -11069,8 +11069,8 @@
     },
     {
       "id": "p_dlc07_battlements_stone_half_block_01_d_1",
-      "zh": "DLC07 battlements 石 half 块 1 d 1",
-      "en": "dlc07 battlements stone half block 1 d 1"
+      "zh": "DLC07 城垛半石块 01 D 1",
+      "en": "DLC07 Battlements Stone Half Block 01 D 1"
     },
     {
       "id": "p_dlc07_battlements_stone_half_block_02_a 1",
@@ -11084,13 +11084,13 @@
     },
     {
       "id": "p_dlc07_battlements_stone_half_block_02_b_1",
-      "zh": "DLC07 battlements 石 half 块 2 b 1",
-      "en": "dlc07 battlements stone half block 2 b 1"
+      "zh": "DLC07 城垛半石块 02 B 1",
+      "en": "DLC07 Battlements Stone Half Block 02 B 1"
     },
     {
       "id": "p_dlc07_battlements_stone_half_block_02_c_1",
-      "zh": "DLC07 battlements 石 half 块 2 c 1",
-      "en": "dlc07 battlements stone half block 2 c 1"
+      "zh": "DLC07 城垛半石块 02 C 1",
+      "en": "DLC07 Battlements Stone Half Block 02 C 1"
     },
     {
       "id": "p_dlc07_battlements_stone_half_block_02_d_1",
@@ -23041,6 +23041,61 @@
       "id": "HotWater",
       "zh": "热水",
       "en": "Hot Water"
+    },
+    {
+      "id": "appleidle",
+      "zh": "苹果怪（待机）",
+      "en": "Apple Enemy (Idle)"
+    },
+    {
+      "id": "breadidle",
+      "zh": "面包怪（待机）",
+      "en": "Bread Enemy (Idle)"
+    },
+    {
+      "id": "chilliidle",
+      "zh": "辣椒怪（待机）",
+      "en": "Chilli Enemy (Idle)"
+    },
+    {
+      "id": "countertop_03_standard_medieval_corner",
+      "zh": "中世纪标准台面 03（转角）",
+      "en": "Medieval Standard Countertop 03 (Corner)"
+    },
+    {
+      "id": "dlc09_workstation_01_sink_circus",
+      "zh": "DLC09 马戏团水槽台 01",
+      "en": "DLC09 Circus Sink Station 01"
+    },
+    {
+      "id": "dlc09_workstation_mixer_04",
+      "zh": "DLC09 搅拌台 04",
+      "en": "DLC09 Mixer Station 04"
+    },
+    {
+      "id": "dlc09_workstation_mixer_camping",
+      "zh": "DLC09 露营搅拌台",
+      "en": "DLC09 Camping Mixer Station"
+    },
+    {
+      "id": "dlc09_workstation_mixer_circus",
+      "zh": "DLC09 马戏团搅拌台",
+      "en": "DLC09 Circus Mixer Station"
+    },
+    {
+      "id": "m_dlc07_wood_ladde_large_01",
+      "zh": "DLC07 大型木梯 01",
+      "en": "DLC07 Large Wooden Ladder 01"
+    },
+    {
+      "id": "unbread_c",
+      "zh": "未眠面包 C",
+      "en": "Unbread C"
+    },
+    {
+      "id": "wall1m",
+      "zh": "墙体（1米）",
+      "en": "Wall (1 m)"
     }
   ]
 }

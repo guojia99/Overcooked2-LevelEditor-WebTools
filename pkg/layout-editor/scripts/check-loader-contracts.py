@@ -139,7 +139,7 @@ class LoaderContracts
         File.Move(Path.Combine(renamed, "info_renamed"), Path.Combine(renamed, "info_internal"));
         Set(levels, "empty", "3.10.9", "# no features\n");
         Set(levels, "new", "4.0.0", "s_new|unknown_future_feature");
-        Set(levels, "future", "4.0.1", "s_no|stub");
+        Set(levels, "future", PluginVersion + ".1", "s_no|stub");
         Set(levels, "missing", null, "s_no|stub");
         Set(levels, "blank", "", "s_no|stub");
         Set(levels, "invalid", "3.10.0suffix", "s_no|stub");

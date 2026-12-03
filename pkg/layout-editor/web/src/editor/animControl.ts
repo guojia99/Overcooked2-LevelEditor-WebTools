@@ -9,8 +9,10 @@ import {
   uuid,
   worldToCanvas,
   escHtml,
-  snapValue
+  snapValue,
+  editorItemUnityWorldXZ
 } from "./coords";
+import { nativeHordeStubKind } from "./hordeStub";
 import { itemLabel } from "./labels";
 import { itemLayerOfIt, itemCategoryOf } from "./catalog";
 import { pushHistory } from "./historyOps";
@@ -1704,6 +1706,30 @@ function memberPreviewY(id: string, y: number, mode: "base" | "relative"): numbe
  *  Move events after a lift fly at the inherited height (same rule as the bake). */
 export type PreviewPose = { x: number; z: number; y?: number; rotY?: number; tiltX?: number; tiltZ?: number; scale?: number; alpha?: number };
 
+/** 动画 DTO 的 XZ 仍是 Unity 根坐标；只在绘制 Horde 铁门时换成实际占地中心。 */
+export function previewItemVisualCenterXZ(item: EditorItem, pose: PreviewPose): { x: number; z: number } {
+  if (nativeHordeStubKind(item) !== "Lockable") return { x: pose.x, z: pose.z };
+  let x = CELL * 0.5 * (item.localScale?.x ?? 1) * Math.max(0, pose.scale ?? 1);
+  let y = 0;
+  let z = 0;
+  // 与烘焙 ComposeRot 一致：baseRot * Y(deltaY) * X(tiltX) * Z(tiltZ)。
+  // 每组 Unity Euler 先 Z、后 X、再 Y，先应用动画增量，再应用物件基础姿态。
+  for (const angles of [
+    [pose.tiltX ?? 0, pose.rotY ?? 0, pose.tiltZ ?? 0],
+    [item.localRotationX ?? 0, item.localRotationY ?? 0, item.localRotationZ ?? 0],
+  ]) {
+    const [rx, ry, rz] = angles.map(deg => deg * Math.PI / 180);
+    const zx = x * Math.cos(rz) - y * Math.sin(rz);
+    const zy = x * Math.sin(rz) + y * Math.cos(rz);
+    const xy = zy * Math.cos(rx) - z * Math.sin(rx);
+    const xz = zy * Math.sin(rx) + z * Math.cos(rx);
+    x = zx * Math.cos(ry) + xz * Math.sin(ry);
+    y = xy;
+    z = -zx * Math.sin(ry) + xz * Math.cos(ry);
+  }
+  return { x: pose.x + x, z: pose.z + z };
+}
+
 function previewPositions(group: AnimGroup, t: number): Map<string, PreviewPose> {
   const out = new Map<string, PreviewPose>();
   const staticIds = new Set((group.memberStatic ?? []).map((m) => m.instanceId));
@@ -1720,6 +1746,17 @@ function previewPositions(group: AnimGroup, t: number): Map<string, PreviewPose>
     const firstItem = S.items.find((i) => i.instanceId === memberIds[0]);
     if (firstItem) basePos = { x: firstItem._wx, z: firstItem._wz };
   }
+  if (baseWp) {
+    // 新组尚未写回时，Baker 会按 root-firstWp 捕获隐式成员偏移；在预览中镜像，
+    // 不把 Web 的铁门视觉中心或临时偏移写进持久 memberOffsets。
+    for (const id of memberIds) {
+      if (offById.has(id)) continue;
+      const item = S.items.find(it => it.instanceId === id);
+      if (!item || nativeHordeStubKind(item) !== "Lockable") continue;
+      const root = editorItemUnityWorldXZ(item);
+      offById.set(id, { instanceId: id, x: root.x - baseWp.x, z: root.z - baseWp.z });
+    }
+  }
 
   // orbit 折叠后的 per-member 末位置（半径各异无法用共享 lastPos 表达；
   // wait/lift/drop 的定持优先用它，与烘焙端 memberHoldPos 同语义）。
@@ -1727,6 +1764,12 @@ function previewPositions(group: AnimGroup, t: number): Map<string, PreviewPose>
 
   const place = (id: string, p: { x: number; z: number } | null | undefined, yMode: "base" | "relative" = "base", y = 0) => {
     if (!p) return;
+    const item = !baseWp ? S.items.find(it => it.instanceId === id) : undefined;
+    if (item && nativeHordeStubKind(item) === "Lockable") {
+      const root = editorItemUnityWorldXZ(item);
+      out.set(id, { ...root, y: memberPreviewY(id, y, yMode) });
+      return;
+    }
     const off = offById.get(id);
     out.set(id, {
       x: p.x + (off?.x ?? 0),
@@ -1766,6 +1809,8 @@ function previewPositions(group: AnimGroup, t: number): Map<string, PreviewPose>
   const orbitStartOf = (id: string): { x: number; z: number } | null => {
     const off = offById.get(id);
     if (lastPos) return { x: lastPos.x + (off?.x ?? 0), z: lastPos.z + (off?.z ?? 0) };
+    const item = S.items.find(it => it.instanceId === id);
+    if (item && nativeHordeStubKind(item) === "Lockable") return editorItemUnityWorldXZ(item);
     return memberWorldXZOf(id);
   };
 

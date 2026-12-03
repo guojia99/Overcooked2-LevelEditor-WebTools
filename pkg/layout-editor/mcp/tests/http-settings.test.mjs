@@ -38,7 +38,9 @@ public static class JsonUtility {
 }
 public static class LayoutEditorJson { public static string ToJson(object value){return JsonUtility.ToJson(value);} }
 public class LayoutDocumentDto{} public class AudioConfigDto{} public class LevelModeConfigDto{}
-public static class LayoutEditorLevelModeStore { public const int MaxJsonBytes=2097152; public static void ParseJson(string json){} }
+public class HordeSmartPreviewRequestDto{}
+public static class LayoutEditorHordeSmartConfig{public static string ToPreviewJson(object response){return JsonUtility.ToJson(response);}public static object Preview(HordeSmartPreviewRequestDto request){throw new Exception("unexpected smart preview in settings fixture");}}
+public static class LayoutEditorLevelModeStore { public const int MaxJsonBytes=2097152; public static LevelModeConfigDto ParseJson(string json){return JsonUtility.FromJson<LevelModeConfigDto>(json);} public static string ToJson(LevelModeConfigDto value,bool pretty=false){return JsonUtility.ToJson(value);} }
 public static class LayoutEditorWriteBackHistory { public static int commits,aborts; public static void BeginForInfo(string kind,string path){} public static void CommitNow(){commits++;} public static void Abort(){aborts++;} }
 ${dtos}
 public static class LayoutEditorLevelAdminApi {
@@ -49,6 +51,7 @@ public static class LayoutEditorLevelAdminApi {
 }
 public class Rpc {
  ${methods}
+ private static HordeSmartPreviewRequestDto ParseHordeSmartPreview(string json){throw new Exception("unexpected smart preview in settings fixture");}
  private static void ValidateMcpModeJson(string json,Type type){}
  private static string HandleMcpTool(string name,McpArgumentsDto args){return "{\\"convert\\":"+(args.convertHordeObjects?"true":"false")+"}";}
  public static string Call(string json){return HandleMcpRpc(json);}

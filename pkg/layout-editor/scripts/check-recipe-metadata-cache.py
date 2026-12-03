@@ -17,7 +17,7 @@ TOKENS = r'@"(?:""|[^"])*"|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//[^\n]*|/\*[\
 
 def extract(source, name, field=False):
     pattern = r"    (?:private|public|internal) static [^\n]+\b" + name
-    pattern += r"\s*(?:=|;)" if field else r"\("
+    pattern += r"\s*(?:=|;)" if field else r"(?:<[^>]+>)?\("
     matches = list(re.finditer(pattern, source))
     assert len(matches) == 1, name
     start = matches[0].start()
@@ -51,6 +51,20 @@ namespace UnityEngine {
     }
     public class ScriptableObject:Object { }
     public class GameObject:Object { }
+    public class AssetBundle:Object {
+        public T LoadAsset<T>(string path) where T:Object {
+            if(typeof(T)==typeof(CookingStepData)) {
+                LevelEditor.RecipeHelper.StepCalls++;
+                if(LevelEditor.RecipeHelper.ThrowStep)throw new Exception("step failure");
+                foreach(var pair in LevelEditor.RecipeHelper.Data)
+                    if(pair.Key.assetPath==path&&pair.Key!=LevelEditor.RecipeHelper.Missing) return pair.Value as T;
+                return null;
+            }
+            LevelEditor.RecipeHelper.OrderCalls++;
+            if(LevelEditor.RecipeHelper.ThrowOrder)throw new Exception("order failure");
+            return LevelEditor.RecipeHelper.Order as T;
+        }
+    }
 }
 namespace LevelEditorStub {
     public class PseudoPrefabSO:ScriptableObject { public string prefabName,bundleName,assetPath;public UnityEngine.Object asset; }
@@ -85,19 +99,18 @@ namespace UnityEditor {
 namespace LevelEditor {
     public class PseudoPrefabManager {
         public static PseudoPrefabManager Instance;public bool prepareForBuilding,Manifest;
+        static readonly AssetBundle Bundle = new AssetBundle();
+        public static AssetBundle GetAssetBundle(string name) {
+            if(Instance==null||!Instance.Manifest||Instance.prepareForBuilding)throw new Exception("unready cache");
+            if(name!="loaded")throw new KeyNotFoundException(name);
+            return Bundle;
+        }
     }
     public static class RecipeHelper {
         public static int StepCalls,OrderCalls;public static bool ThrowStep,ThrowOrder;
         public static PseudoPrefabSO Missing;
         public static Dictionary<PseudoPrefabSO,CookingStepData> Data=new Dictionary<PseudoPrefabSO,CookingStepData>();
         public static OrderDefinitionNode Order;
-        static void Ready() { if(!LayoutEditorCatalogApi.CacheReady())throw new Exception("Forbidden unready host getter"); }
-        public static CookingStepData GetCookingStepData(PseudoPrefabSO so) {
-            StepCalls++;Ready();if(ThrowStep)throw new Exception("step failure");if(so==Missing)return null;return Data[so];
-        }
-        public static OrderDefinitionNode GetOrderDefinitionNode(ScriptableObject so) {
-            OrderCalls++;Ready();if(ThrowOrder)throw new Exception("order failure");return Order;
-        }
     }
 }
 static class LayoutEditorAssetBundleLifetime {
@@ -142,7 +155,7 @@ static class Checks {
         LevelEditor.PseudoPrefabManager.Instance=manager;
         var wraps=new List<PseudoPrefabSO>();
         for(int i=0;i<33;i++) {
-            var so=new PseudoPrefabSO { name="Step"+i,prefabName="alias"+i,Path="Assets/common01/food/CookingSteps/Step"+i+".asset" };
+            var so=new PseudoPrefabSO { name="Step"+i,prefabName="alias"+i,Path="Assets/common01/food/CookingSteps/Step"+i+".asset",bundleName="loaded",assetPath="step"+i };
             wraps.Add(so);AssetDatabase.Assets[so.Path]=so;LevelEditor.RecipeHelper.Data[so]=new CookingStepData { m_uID=100+i };
         }
         Check(!LayoutEditorCatalogApi.CacheReady(),"prepared manager empty cache not ready");
@@ -207,10 +220,19 @@ static class Checks {
         Check(LayoutEditorCatalogApi.ByUid(100)==null&&!LayoutEditorCatalogApi.Enriched,"throwing lookup stays retryable");
         LevelEditor.RecipeHelper.ThrowStep=false;
         Check(LayoutEditorCatalogApi.ByUid(100)==wraps[0],"retry after exception");
-        official.prefabName="runtime";official.Path="Assets/runtime.asset";info.recipes=new ScriptableObject[] { official };
+        official.prefabName="runtime";official.Path="Assets/runtime.asset";official.bundleName="loaded";official.assetPath="runtime";info.recipes=new ScriptableObject[] { official };
         LevelEditor.RecipeHelper.Order=new CookedCompositeOrderNode { m_cookingStep=new CookingStepData { m_uID=104 } };
         LayoutEditorCatalogApi.SyncCookingStepsFromSelectedRecipes(info);
         Check(info.allCookingSteps.Length==1&&info.allCookingSteps[0]==wraps[4],"ready runtime recipe maps exact UID");
+        official.bundleName="missing";
+        info.allCookingSteps=new[] { old };
+        LayoutEditorCatalogApi.SyncCookingStepsFromSelectedRecipes(info);
+        Check(Has(info.allCookingSteps,old),"missing bundle preserves authored steps");
+        official.asset=LevelEditor.RecipeHelper.Order;
+        LayoutEditorCatalogApi.SyncCookingStepsFromSelectedRecipes(info);
+        Check(info.allCookingSteps.Length==1&&info.allCookingSteps[0]==wraps[4],"direct order resolves without its bundle");
+        official.asset=null;
+        official.bundleName="loaded";
         LevelEditor.RecipeHelper.Order=null;info.allCookingSteps=new[] { old };
         LayoutEditorCatalogApi.SyncCookingStepsFromSelectedRecipes(info);
         Check(Has(info.allCookingSteps,old),"null runtime result preserves author data");
@@ -265,7 +287,7 @@ def main():
     catalog = (EDITOR / "LayoutEditorCatalogApi.cs").read_text(encoding="utf-8")
     ingredients = (EDITOR / "LayoutEditorAllIngredientsFill.cs").read_text(encoding="utf-8")
     methods = ("SyncCookingStepsFromSelectedRecipes", "CollectCookingSteps",
-               "CollectOfficialRecipeCookingSteps", "CollectCookingStepsFromOrder", "CacheReady",
+               "CollectOfficialRecipeCookingSteps", "ReadAvailableRecipeMetadata", "CollectCookingStepsFromOrder", "CacheReady",
                "EnsureCookingStepWrappers", "FindCookingStepWrapperByName", "FindCookingStepWrapperByUid")
     fields = ("s_cookingStepWrappersByName", "s_cookingStepWrappersByUid",
               "s_cookingStepWrappersEnriched", "CookingStepFolders")

@@ -48,7 +48,7 @@ namespace UnityEngine {
         public static T Instantiate<T>(T value) where T:Object { return (T)value.MemberwiseClone(); }
         public static void DestroyImmediate(Object value){}
     }
-    public class ScriptableObject:Object { }
+    public class ScriptableObject:Object { public static T CreateInstance<T>() where T:ScriptableObject,new(){return new T();} }
     public class Component:Object { public GameObject gameObject;public int data; }
     public class MonoBehaviour:Component { }
     public class GameObject:Object {
@@ -117,7 +117,12 @@ namespace UnityEditor {
     public enum ImportAssetOptions {ForceSynchronousImport}
     public static class AssetDatabase {
         public static Dictionary<string,ScriptableObject> assets=new Dictionary<string,ScriptableObject>();
-        public static int saves;public static bool FailSave;
+        public static int saves;public static bool FailSave,FailCreate,FailFirstSave;public static int created;
+        public static string GenerateUniqueAssetPath(string path){return Path.GetDirectoryName(path)+"/copy_"+(++created)+".asset";}
+        public static void CreateAsset(ScriptableObject asset,string path){
+            asset.path=path;assets["copy"+created]=asset;File.WriteAllText(path,"created");File.WriteAllText(path+".meta","created-meta");
+            if(FailCreate)throw new IOException("injected create failure");
+        }
         public static string GetAssetPath(Object o) { return o.path; }
         public static string GUIDToAssetPath(string g) { return assets.ContainsKey(g)?assets[g].path:""; }
         public static string AssetPathToGUID(string p) { foreach(var a in assets) if(a.Value.path==p)return a.Key;return ""; }
@@ -133,7 +138,7 @@ namespace UnityEditor {
         public static void SaveAssets() {
             saves++;
             foreach(var entry in assets)if(entry.Value.path.EndsWith(".asset"))File.WriteAllText(entry.Value.path,"saved-"+saves);
-            if(FailSave && saves>1)throw new IOException("injected final save failure after disk write");
+            if(FailFirstSave || FailSave && saves>1)throw new IOException("injected final save failure after disk write");
         }
     }
     public static class Undo {
@@ -192,6 +197,7 @@ public static class LayoutEditorAllIngredientsFill { public static void AutoFill
 public static class LayoutEditorCatalogApi { public static void SyncCookingStepsFromSelectedRecipes(LevelInfoSO i){} }
 public static class LayoutEditorMatchlistMap { public static void EnsureRequiredMatchlists(LevelInfoSO i){} }
 public static class LayoutEditorLevelAdminApi {
+    private const string LevelSetsRoot="Assets/LevelSets";
     public static OrderSequenceConfigDto Saved;
     public static string Written;
     private const string OrderSeqDirName="order_seq~",OrderSeqFileName="order_seq.json";
@@ -199,7 +205,8 @@ public static class LayoutEditorLevelAdminApi {
     private static string ValidateLevelInfoPath(string p){return null;}
     private static string WriteLevelDataText(string p,string d,string f,string text,int max){Written=text;return null;}
     public static int SequenceReads;
-    public static OrderSequenceConfigDto LoadLevelOrderSequence(string p){SequenceReads++;return Saved;}
+    public static bool ThrowSequenceRead;
+    public static OrderSequenceConfigDto LoadLevelOrderSequence(string p){SequenceReads++;if(ThrowSequenceRead)throw new IOException("broken JSON");return Saved;}
     private static string ApplyGridHalfSizeChange(LevelInfoUpdateDto d,LevelInfoSO i){return null;}
     private static int ClampOrderCount(int n,int fallback){return n>0?n:fallback;}
     private static string DirectoryName(string path){return "Assets/LevelSets/test/data/level";}
@@ -241,6 +248,68 @@ class Checks {
         request.config_1p=new PerPlayerConfigDto{roundTime=300};
         Check(LayoutEditorLevelAdminApi.UpdateLevelConfig(request)==null,"legacy timing accepted");
         Check(info.config_1p.scriptedRecipes[0]==a,"omitted sequence preserved");
+        foreach(var scenario in new[]{"missing","template","duplicate","cross-level"}){
+            info=Fresh();request=Request();
+            var original=info.config_1p;
+            if(scenario=="missing")info.config_1p=null;
+            if(scenario=="template"){Directory.CreateDirectory("Assets/Template/campaign");original.path="Assets/Template/campaign/player.asset";}
+            if(scenario=="duplicate")info.config_2p=original;
+            if(scenario=="cross-level"){
+                Directory.CreateDirectory("Assets/LevelSets/test/data/other");
+                AssetDatabase.assets["other-info"]=new LevelInfoSO{path="Assets/LevelSets/test/data/other/info.asset",config_1p=original};
+            }
+            request.config_1p=new PerPlayerConfigDto{roundTime=301,oneStarScore=123,twoStarScore=456,threeStarScore=789,fourStarScore=1001};
+            var readsBefore=LayoutEditorLevelAdminApi.SequenceReads;
+            Check(LayoutEditorLevelAdminApi.UpdateLevelConfig(request)==null,scenario+" score save accepted");
+            Check(info.config_1p!=original && info.config_1p.path.StartsWith("Assets/LevelSets/test/data/level/"),scenario+" creates local asset");
+            Check(original.roundTime==240 && info.config_1p.roundTime==301 && info.config_1p.m_OneStarScore==123 && info.config_1p.m_FourStarScore==1001,scenario+" exact scores saved without editing source");
+            Check(LayoutEditorLevelAdminApi.SequenceReads==readsBefore && LayoutEditorLevelModeStore.Syncs==0,scenario+" does not inspect or synchronize sequences");
+            if(scenario!="missing")Check(info.config_1p.scriptedRecipes[0]==a,scenario+" preserves sequence");
+            if(scenario=="duplicate")Check(info.config_2p==original,"unsubmitted shared player unchanged");
+            if(scenario=="cross-level")Check(((LevelInfoSO)AssetDatabase.assets["other-info"]).config_1p==original,"other level keeps original reference");
+            AssetDatabase.assets.Remove("other-info");
+        }
+        info=Fresh();request=Request();
+        info.config_2p=info.config_1p;info.config_3p=null;info.config_4p=info.config_1p;
+        request.config_1p=new PerPlayerConfigDto{oneStarScore=111,roundTime=241};request.config_2p=new PerPlayerConfigDto{oneStarScore=222,roundTime=242};
+        request.config_3p=new PerPlayerConfigDto{oneStarScore=333,roundTime=243};request.config_4p=new PerPlayerConfigDto{oneStarScore=444,roundTime=244};
+        Check(LayoutEditorLevelAdminApi.UpdateLevelConfig(request)==null,"all four shared/missing player configs accepted");
+        var unique=new HashSet<LevelConfigSetupPerPlayerCountSO>();int playerIndex=0;
+        foreach(var config in LayoutEditorOrderSequencePolicy.Configs(info)){
+            playerIndex++;Check(unique.Add(config) && config.m_OneStarScore==111*playerIndex && config.roundTime==240+playerIndex,"four players save independently");
+        }
+        foreach(var broken in new[]{false,true}){
+            info=Fresh();request=Request();request.config_1p=new PerPlayerConfigDto{roundTime=302};
+            info.config_1p.scriptedRecipes=new ScriptableObject[]{null};LayoutEditorLevelAdminApi.Saved=Web();
+            var readsBefore=LayoutEditorLevelAdminApi.SequenceReads;LayoutEditorLevelAdminApi.ThrowSequenceRead=broken;
+            Check(LayoutEditorLevelAdminApi.UpdateLevelConfig(request)==null && info.config_1p.roundTime==302,"scores ignore broken/conflicting order sequence");
+            Check(LayoutEditorLevelAdminApi.SequenceReads==readsBefore && info.config_1p.scriptedRecipes[0]==null,"broken sequence retained without read");
+            LayoutEditorLevelAdminApi.ThrowSequenceRead=false;
+        }
+        foreach(var createFailure in new[]{true,false}){
+            info=Fresh();request=Request();var original=info.config_1p;info.config_2p=original;
+            request.config_1p=new PerPlayerConfigDto{roundTime=999};AssetDatabase.FailCreate=createFailure;AssetDatabase.FailFirstSave=!createFailure;
+            var error=LayoutEditorLevelAdminApi.UpdateLevelConfig(request);
+            Check(error!=null && error.Contains("已恢复"),"copy/create save failure reports rollback");
+            Check(info.config_1p==original && info.config_2p==original && original.roundTime==240,"rollback restores original references and scores");
+            Check(File.ReadAllText(InfoPath)=="before-info" && !AssetDatabase.assets.ContainsKey("copy"+AssetDatabase.created),"rollback removes new assets and restores LevelInfo bytes");
+            AssetDatabase.FailCreate=false;AssetDatabase.FailFirstSave=false;
+        }
+        info=Fresh();request=Request();var external=info.config_1p;
+        external.path="Assets/Template/campaign/player.asset";external.roundTime=287;
+        File.WriteAllText(external.path,"external-before-dirty");
+        request.config_1p=new PerPlayerConfigDto{roundTime=999};AssetDatabase.FailFirstSave=true;
+        Check(LayoutEditorLevelAdminApi.UpdateLevelConfig(request)!=null,"external dirty asset failure rolls back");
+        Check(info.config_1p==external && external.roundTime==287 && File.ReadAllText(external.path)=="external-before-dirty","external dirty memory and original disk bytes restored independently");
+        AssetDatabase.FailFirstSave=false;
+        foreach(var scenario in new[]{"missing","template","duplicate"}){
+            info=Fresh();request=Request();
+            if(scenario=="missing")info.config_1p=null;
+            if(scenario=="template")info.config_1p.path="Assets/Template/campaign/player.asset";
+            if(scenario=="duplicate")info.config_2p=info.config_1p;
+            request.config_1p=new PerPlayerConfigDto{roundTime=999,scriptedRecipes=new[]{A}};
+            Check(LayoutEditorLevelAdminApi.UpdateLevelConfig(request)!=null && Undo.writes==0 && AssetDatabase.saves==0,scenario+" explicit sequence retains ownership guard before writes");
+        }
         info=Fresh();request=Request();request.config_1p=new PerPlayerConfigDto{scriptedRecipes=new[]{B,A,B},roundTime=300};
         Check(LayoutEditorLevelAdminApi.UpdateLevelConfig(request)==null,"duplicate sequence accepted");
         Check(info.config_1p.scriptedRecipes.Length==3 && info.config_1p.scriptedRecipes[0]==b && info.config_1p.scriptedRecipes[2]==b,"duplicates and ordering preserved");

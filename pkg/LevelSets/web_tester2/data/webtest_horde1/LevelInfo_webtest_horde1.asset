@@ -1,0 +1,102 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9613355741a1a7e429f1ad97a816f6de, type: 3}
+  m_Name: LevelInfo_webtest_horde1
+  m_EditorClassIdentifier: 
+  levelName: Web Test Horde 1
+  levelNameZH: "Web \u6D4B\u8BD5\u654C\u7FA41"
+  screenshot: {fileID: 21300000, guid: 243d20015dfbfab45949c0ec3b49244d, type: 3}
+  sceneName: webtest_horde1
+  levelType: 2
+  recipes: []
+  debugRecipeCount: 0
+  recipeListSOs: []
+  roundTimes: 
+  minOrderCount: 2
+  maxOrderCount: 5
+  targetHealth: 100
+  targetRepairSpeed: 30
+  targetRepairThreshold: 5
+  kitchenHealth: 100
+  excludeStoryRecipeMatchList: 0
+  includeRecipeMatchLists:
+  - {fileID: 11400000, guid: cf8834259adb84c1844432624a2b0d04, type: 2}
+  - {fileID: 11400000, guid: 9874893e61a28d3ba3af5f40ce9c4320, type: 2}
+  allIngredients:
+  - {fileID: 11400000, guid: a9e7537becb9fc29398dd293795dde0f, type: 2}
+  - {fileID: 11400000, guid: 7f8657a5292f561670c991f7783a097e, type: 2}
+  - {fileID: 11400000, guid: 550026dedfe271ff327918c9443de8a7, type: 2}
+  - {fileID: 11400000, guid: 122895ac50bba48499d9a8ad16e03582, type: 2}
+  - {fileID: 11400000, guid: 03519de205ed57142ac8e4686730babf, type: 2}
+  - {fileID: 11400000, guid: 95b82bda2a24c4942ac723feb92fc147, type: 2}
+  - {fileID: 11400000, guid: d2a417e941d3a3f4181cfadf039d720d, type: 2}
+  - {fileID: 11400000, guid: a02996980ffbb23499219aa012ea9ca1, type: 2}
+  optionalRecipeMatchListItems:
+  - {fileID: 11400000, guid: d5e4a17cc4513c72c2b38b02f28cb772, type: 2}
+  allCookingSteps: []
+  inLevelMusicSO: {fileID: 11400000, guid: 4821c699814fc6246853b9500ac41e8a, type: 2}
+  inLevelMusic: {fileID: 0}
+  inLevelAmbiences: 
+  audioDirectorySOs:
+  - {fileID: 11400000, guid: 5dbc266c42f87744fbbd6e0a97b2ad44, type: 2}
+  - {fileID: 11400000, guid: 318aba72e60547641adf426e9dbf82da, type: 2}
+  - {fileID: 11400000, guid: 74fc50ee18756c7418c9bdc6dd2b9983, type: 2}
+  - {fileID: 11400000, guid: 1e0a31a7d9dc8ec419e69701fef59706, type: 2}
+  - {fileID: 11400000, guid: 8801a95ce9abb874399416aba54cbd6a, type: 2}
+  - {fileID: 11400000, guid: 70cc983ca843d8344abddcdfd0098500, type: 2}
+  - {fileID: 11400000, guid: 126755661d3f0dd43a82184c8cf6c36f, type: 2}
+  - {fileID: 11400000, guid: 7d84a49d4f2448a498a57c752112b832, type: 2}
+  - {fileID: 11400000, guid: c20a57303b3b1d149a8555505f48b939, type: 2}
+  - {fileID: 11400000, guid: 168505b62aeb9f74eb27a72f0a0211ee, type: 2}
+  - {fileID: 11400000, guid: 4e46a7567e38afa47a4c89cb512ad669, type: 2}
+  - {fileID: 11400000, guid: da3e8485074cd504489bff4b57460fbc, type: 2}
+  - {fileID: 11400000, guid: 38a45ae7efc1f6c4d922ae0c11d884d2, type: 2}
+  - {fileID: 11400000, guid: ec6ab70c1ed8c1545b3722f22f1c58ac, type: 2}
+  - {fileID: 11400000, guid: 09979640a24b3114a827460529b4af47, type: 2}
+  - {fileID: 11400000, guid: cd700b7f711e6c84685b0cad775bd396, type: 2}
+  - {fileID: 11400000, guid: aef3c0a0f6bbacd4690f5b17b381a64c, type: 2}
+  - {fileID: 11400000, guid: db18471e5dc49a8468e9e01a119bb301, type: 2}
+  - {fileID: 11400000, guid: 8864c704d2b95cd4cbd9f383240ddd73, type: 2}
+  - {fileID: 11400000, guid: 1fbb7708cd48fc543bc823da88068d16, type: 2}
+  - {fileID: 11400000, guid: 77c278f0283d13642b0c764aa2ee81ae, type: 2}
+  - {fileID: 11400000, guid: 6601c8856e290ab4d9f9b8469382092f, type: 2}
+  - {fileID: 11400000, guid: bc0e57f0492c9f34d8434ea98b7e9221, type: 2}
+  - {fileID: 11400000, guid: 19922e9a5fe2a1447a090c5338e48ca3, type: 2}
+  - {fileID: 11400000, guid: 39fb679b7f449c743b4c3aad956283f2, type: 2}
+  - {fileID: 11400000, guid: aadba8d3634c47d4c84799385c7e5e6f, type: 2}
+  - {fileID: 11400000, guid: dcf3b448e45a90a42ab26195a947a3da, type: 2}
+  - {fileID: 11400000, guid: 558ba4520aa08d34b83c64a76355d31e, type: 2}
+  - {fileID: 11400000, guid: e3ac1647c93526e42961a031b08a0e5b, type: 2}
+  - {fileID: 11400000, guid: 5e4c5b9e53ea39945b4223389aebdfd0, type: 2}
+  - {fileID: 11400000, guid: 1fcaeb229df6ea646a43c7eb8608c8c3, type: 2}
+  - {fileID: 11400000, guid: 405596569424da740a7454f6f7ecf48f, type: 2}
+  - {fileID: 11400000, guid: d771e354c26adbc48a6799eada36f284, type: 2}
+  disableDynamicParenting: 1
+  enableRespawnBounds: 0
+  onDeathEffectSO: {fileID: 0}
+  config_1p: {fileID: 11400000, guid: 3f1e30a1b129c574283145e87e7fb7be, type: 2}
+  config_2p: {fileID: 11400000, guid: bcd5308db550a934b84d9053f334b746, type: 2}
+  config_3p: {fileID: 11400000, guid: 09e7a623de1e5884ba728859ed990a1d, type: 2}
+  config_4p: {fileID: 11400000, guid: 412e1ce3903ec1c48baab0f9a96190c6, type: 2}
+  dependencies:
+  - bundle47
+  - bundle297
+  - bundle250
+  - bundle210
+  - bundle21
+  - bundle295
+  - bundle32
+  - bundle162
+  - bundle208
+  - bundle18
+  - bundle46
+  - bundle15
+  - bundle293

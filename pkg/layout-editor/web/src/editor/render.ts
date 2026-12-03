@@ -48,7 +48,7 @@ import {
   drawKillPlanes,
   drawVoidHatch
 } from "./renderFloors";
-import { drawAnimControlOverlay, previewMemberPositions, previewFxState } from "./animControl";
+import { drawAnimControlOverlay, previewMemberPositions, previewFxState, previewItemVisualCenterXZ } from "./animControl";
 import { floorInHeightFilter, itemInHeightFilter } from "./floorHeight";
 import { drawTeleportalLinks, drawSwitchLinks, drawHoldGroupLinks, drawTerminalLinks, drawMarkerLightLinks, drawButtonPartnerLinks, drawCoaxialLinks, drawBurnerFocusedMarkers } from "./renderItems";
 import { drawSceneLights } from "./renderLights";
@@ -384,8 +384,9 @@ function drawItemPreview(item: EditorItem, selected: boolean, pos: PreviewPosMap
   dom.ctx.globalAlpha = Math.max(0, Math.min(1, pp.alpha ?? 1));
   // scale 事件：绕预览位姿缩放图标（缩没消失；tilt 俯视无 2D 表现，3D 预览可见）。
   const psc = pp.scale ?? 1;
+  const center = previewItemVisualCenterXZ(item, pp);
   if (psc !== 1) {
-    const c = worldToCanvas(pp.x, pp.z);
+    const c = worldToCanvas(center.x, center.z);
     dom.ctx.translate(c.x, c.y);
     dom.ctx.scale(Math.max(0.001, psc), Math.max(0.001, psc));
     dom.ctx.translate(-c.x, -c.y);
@@ -393,8 +394,8 @@ function drawItemPreview(item: EditorItem, selected: boolean, pos: PreviewPosMap
   drawItem(
     {
       ...item,
-      _wx: pp.x,
-      _wz: pp.z,
+      _wx: center.x,
+      _wz: center.z,
       localRotationY: pp.rotY != null ? item.localRotationY + pp.rotY : item.localRotationY,
     },
     selected

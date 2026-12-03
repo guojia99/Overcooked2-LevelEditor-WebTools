@@ -4,6 +4,27 @@
   "itemCount": 200,
   "items": [
     {
+      "id": "ladder_01",
+      "guid": "ced655e6dbd77ec498353603288e2746",
+      "assetPath": "Assets/common02/prefabs/art/dlc02_beach/ladder_01.prefab",
+      "category": "art",
+      "theme": "dlc02_beach",
+      "defaultParent": "Art",
+      "footprint": {
+        "cellsX": 1,
+        "cellsZ": 2,
+        "sizeY": 3.0805649757385254
+      },
+      "height": 3.081,
+      "baseY": -1.665,
+      "layoutTier": "decor",
+      "nameZh": "梯子 1",
+      "nameEn": "ladder 1",
+      "typeKind": "building",
+      "usage": "dressing",
+      "icon": false
+    },
+    {
       "id": "ladder_02",
       "guid": "12f886b85a646d01a8dd8155e5e64e4e",
       "assetPath": "Assets/common03/prefabs/art/dlc11_summer/ladder_02.prefab",
@@ -792,11 +813,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "m_city_grass_01_64c37d34",
-      "nameEn": "m_city_grass_01_64c37d34",
+      "nameZh": "城市草地 01",
+      "nameEn": "City Grass 01",
       "typeKind": "vegetation",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.428,
+      "baseY": -0.214
     },
     {
       "id": "m_city_kevin_01",
@@ -1018,11 +1041,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "m_city_wall_right_angle_top_570c28e6",
-      "nameEn": "m_city_wall_right_angle_top_570c28e6",
+      "nameZh": "城市墙体右转角顶部",
+      "nameEn": "City Wall Right Corner Top",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 0.207,
+      "baseY": -0.104
     },
     {
       "id": "m_city_wall_straight_01",
@@ -1123,7 +1148,9 @@
       "nameEn": "city wall window 2 glass",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 1.323,
+      "baseY": -0.531
     },
     {
       "id": "m_city_wall_window_02_inside1_6415b02a",
@@ -1137,11 +1164,12 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "m_city_wall_window_02_inside1_6415b02a",
-      "nameEn": "m_city_wall_window_02_inside1_6415b02a",
+      "nameZh": "城市墙窗 02（内侧1）",
+      "nameEn": "City Wall Window 02 (Interior 1)",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 1.793
     },
     {
       "id": "m_dlc05_onion_king_flag_01",
@@ -1199,7 +1227,8 @@
       "nameEn": "m dlc07 1 3 water 1",
       "typeKind": "water",
       "usage": "waterscape",
-      "icon": false
+      "icon": false,
+      "height": 0.041
     },
     {
       "id": "m_dlc07_2_1_floor",
@@ -1302,7 +1331,9 @@
       "nameEn": "m dlc07 battlement wall 02 m dlc07 stone half block 02 a1",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 2.029,
+      "baseY": -0.499
     },
     {
       "id": "m_dlc07_city_car_beam_01",
@@ -1848,7 +1879,9 @@
       "nameEn": "m dlc07 sewer stones 01",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 2.463,
+      "baseY": -2.399
     },
     {
       "id": "m_dlc07_slime_flow_01",
@@ -1990,7 +2023,9 @@
       "nameEn": "dlc07 stone broken block 2",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 1.688,
+      "baseY": -0.914
     },
     {
       "id": "m_dlc07_stone_broken_block_03",
@@ -2029,7 +2064,9 @@
       "nameEn": "dlc07 stone broken block 3",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.596,
+      "baseY": -0.292
     },
     {
       "id": "m_dlc07_stone_broken_block_04",
@@ -2068,7 +2105,9 @@
       "nameEn": "dlc07 stone broken block 4",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.497,
+      "baseY": -0.248
     },
     {
       "id": "m_dlc07_stone_broken_block_05",
@@ -2107,7 +2146,9 @@
       "nameEn": "dlc07 stone broken block 5",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.384,
+      "baseY": -0.183
     },
     {
       "id": "m_dlc07_stone_broken_block_06",
@@ -2146,7 +2187,9 @@
       "nameEn": "dlc07 stone broken block 6",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.538,
+      "baseY": -0.269
     },
     {
       "id": "m_dlc07_wall_deco_arches_01",
@@ -2329,8 +2372,8 @@
       "layoutTier": "floor",
       "surfaceTier": "background",
       "surfaceKind": "background",
-      "nameZh": "m_dlc07_water_01_c1c8bdb8",
-      "nameEn": "m_dlc07_water_01_c1c8bdb8",
+      "nameZh": "DLC07 水面 01",
+      "nameEn": "DLC07 Water 01",
       "typeKind": "water",
       "usage": "waterscape",
       "icon": false
@@ -2349,8 +2392,8 @@
       "layoutTier": "floor",
       "surfaceTier": "background",
       "surfaceKind": "background",
-      "nameZh": "m_dlc07_water_02_9b992f91",
-      "nameEn": "m_dlc07_water_02_9b992f91",
+      "nameZh": "DLC07 水面 02",
+      "nameEn": "DLC07 Water 02",
       "typeKind": "water",
       "usage": "waterscape",
       "icon": false
@@ -2429,11 +2472,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "m_dlc07_wood_ladde_large_01",
-      "nameEn": "m_dlc07_wood_ladde_large_01",
+      "nameZh": "DLC07 大型木梯 01",
+      "nameEn": "DLC07 Large Wooden Ladder 01",
       "typeKind": "other",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 7.798,
+      "baseY": -3.899
     },
     {
       "id": "m_dlc08_barbell_01",
@@ -3285,8 +3330,8 @@
       "layoutTier": "floor",
       "surfaceTier": "floor",
       "surfaceKind": "ice",
-      "nameZh": "DLC9 icefloor 1 5",
-      "nameEn": "dlc09 icefloor 1 5",
+      "nameZh": "DLC09 冰面地板 1-5",
+      "nameEn": "DLC09 Ice Floor 1-5",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false
@@ -3328,8 +3373,8 @@
       "layoutTier": "floor",
       "surfaceTier": "floor",
       "surfaceKind": "snow",
-      "nameZh": "DLC9 snowfloor 1 5",
-      "nameEn": "dlc09 snowfloor 1 5",
+      "nameZh": "DLC09 雪地地板 1-5",
+      "nameEn": "DLC09 Snow Floor 1-5",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false
@@ -3468,7 +3513,9 @@
       "nameEn": "m dlc11 Banana 01",
       "typeKind": "other",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 3.218,
+      "baseY": -1.627
     },
     {
       "id": "m_dlc11_pinata_bush_02_e22438b8",
@@ -3486,7 +3533,9 @@
       "nameEn": "m dlc11 pinata bush 02",
       "typeKind": "vegetation",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 2.256,
+      "baseY": 0.009
     },
     {
       "id": "m_dlc2_barrel_01",
@@ -3648,8 +3697,8 @@
       "layoutTier": "floor",
       "surfaceTier": "floor",
       "surfaceKind": "solid",
-      "nameZh": "DLC2 floorpiece 2 2",
-      "nameEn": "dlc2 floorpiece 2 2",
+      "nameZh": "DLC02 地板块 2-2",
+      "nameEn": "DLC02 Floor Piece 2-2",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false
@@ -3709,7 +3758,9 @@
       "nameEn": "m dlc2 palmtree canopy 02",
       "typeKind": "vegetation",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 3.124,
+      "baseY": -1.562
     },
     {
       "id": "m_dlc2_pineapple_plant_02NoFruit",
@@ -4062,27 +4113,6 @@
       "id": "m_dlc3_icecliff_270",
       "guid": "c3d40717412382845bee670975a480fc",
       "assetPath": "Assets/common01/prefabs/art/dlc03_christmas/m_dlc3_icecliff_270.prefab",
-      "category": "art",
-      "theme": "dlc03_christmas",
-      "defaultParent": "Art",
-      "footprint": {
-        "cellsX": 1,
-        "cellsZ": 1,
-        "sizeY": 2.0651562213897705
-      },
-      "height": 2.065,
-      "baseY": -2.065,
-      "layoutTier": "decor",
-      "nameZh": "DLC3 冰崖转角 270°",
-      "nameEn": "dlc3 icecliff 270",
-      "typeKind": "rock",
-      "usage": "dressing",
-      "icon": false
-    },
-    {
-      "id": "m_dlc3_icecliff_270",
-      "guid": "763374477ff7d764788ecd929ce9736f",
-      "assetPath": "Assets/common03/prefabs/art/dlc03_christmas/m_dlc3_icecliff_270.prefab",
       "category": "art",
       "theme": "dlc03_christmas",
       "defaultParent": "Art",

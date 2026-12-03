@@ -4,9 +4,9 @@
     /// CustomStub / WebCustomStubRuntime 统一权威版本号（SSOT · semver）。
     ///
     /// 唯一锚点：EntryPoint / RandomCrate 的日志金丝雀、staging 写入的运行时版本、
-    /// Loader 的 PluginVersion 与关卡集 requires.txt 门控，全部以本常量为准。
-    /// 改版本号只改这一处（Loader 侧同步 PluginVersion，构建期一致性校验兜底）。
-    /// 发布版本号变更只由用户决定；日常迭代仅记录内部修订（4.0.0.N + 日期时间）。
+    /// 导出的关卡集 requires.txt 以本常量为准。Loader 的 PluginVersion
+    /// 由 Loader 单独声明，导出时校验 Loader 发布号至少达到本版本。
+    /// 发布版本号变更只由用户决定；日常迭代仅记录内部修订号与日期时间。
     ///
     /// 语义（版本门控）：关卡集导出时把本值写进 levels/&lt;set&gt;/requires.txt；
     /// Loader 用自身 PluginVersion 与之 semver 比较——已装依赖 &gt;= 关卡集 requires
@@ -15,6 +15,11 @@
     public static class StubVersion
     {
         /// <summary>权威发布版本号（semver）。
+        ///
+        /// 4.2.0（2026-12-03，配套 Web v0.11.2 和 Loader v4.2.0）：
+        ///  - 场景准备阶段缓存鱼虾意面的盘内组合模型，装盘时复用。
+        ///  - 含分步面糊菜谱的关卡支持早餐煎盘单独烹饪已搅拌的面糊。
+        ///  - 新导出的关卡集写入 requires.txt = 4.2.0。
         ///
         /// 4.0.0（2026-11-10 首个发布版 · 收敛内部迭代 4.0.0–4.8.0）：
         ///  - 发布号统一为 4.0.0；原 4.0.1–4.8.0 全部并入本版，不再对外单独发号。
@@ -705,6 +710,6 @@
         ///    SyncSushiOptionalCombo 自动注册 optionalRecipeMatchListItems）。
         ///    并修正三道 Web 寿司 modelSO（03=黄瓜寿司、04=什锦寿司）。
         ///  - Loader 仅同步版本号。
-        public const string Value = "4.0.0";
+        public const string Value = "4.2.0";
     }
 }

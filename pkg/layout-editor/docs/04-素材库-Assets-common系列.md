@@ -166,6 +166,15 @@ AssetBundle assetBundle = AssetBundle.LoadFromFile(path);
 - 装饰双视图预览：Unity 菜单「素材导出 → 导出装饰物双视图缩略图」会包含 commonW6，产物写入 `exports/decor/front|back/<guid>.png`（192 缩略图）、`exports/decor/detail/front|back/<guid>.png`（高清详情：默认 1024；包围盒最大边 ≥5m 用 1536、≥12m 用 2048）、`exports/decor/models/<guid>/model.obj|mtl` + `_textures/`（3D 预览用 OBJ/MTL/贴图）和 `manifest.json`（git 忽略），由后端 `/api/web-assets/decor/` 只读提供；不再写入 `layout-editor/web/public`。首次导出后建议重跑 `build-catalog.mjs`，commonW6 调色板会优先保留有预览的变体。导出器通过 `LayoutEditorSafeInstantiate` 移除编辑态运行时组件（避免 `SetupCustomPrefab.Awake` NRE）；`Timeline_DynamicStage_04` / `Timeline_Tutorial_01` 两个超大 Timeline prefab 会触发 Unity 2017 原生克隆断言，导出时保留既有预览、跳过重新物化。
 - 尺寸：改造前约 597 MB（meshes 370MB / textures 182MB / `_sources` 20.5MB）；改造后源码约 3 MB（1,117 wrapper + 1,095 SO），`du` 约 17 MB，bundle 体积随之大幅下降。
 
+### 2.1c 中文名、装饰预览与实测高度修复
+
+- **中文名**：本轮在 3708 项目录中补齐 72 项缺失中文名，补充 16 个空格/下划线别名；匹配始终 exact 优先，再查别名。`node layout-editor/scripts/build-catalog.mjs --names-only [--dry-run]` 仅对无中文名条目补齐 `nameZh/nameEn`，其他字段不变。
+- **高度补测**：`node layout-editor/scripts/sync-decor-bounds.mjs [--apply]` 从 Unity 导出的 `exports/decor/models/` OBJ 顶点提取缺失的 Y 高度和底偏移；默认预览变更，`--apply` 写入 `scripts/data/measured-bounds.json` 及 `web/public/`、`web/dist/` 目录数据，保留已有实测和原 footprint。本轮新增 156 项实测并补齐对应目录 height，零厚度平面不写成实体高度。木梯实际 `height=7.797716`、`minY=-3.898858`，目录舍入为 `height=7.798`、`baseY=-3.899`。
+- **缺失诊断**：装饰导出 `manifest.missing[]` 新增条目结构 `{id,guid,nameZh,assetPath,reason,message}`；`reason` 为 `no_visual`、`load_failed`、`empty_render`、`unsafe_prefab` 或 `exception`。取消导出不覆盖已有完整 manifest；有场景对象不代表已有预览，真正无 mesh 的资源不能伪造模型。
+- **取景修复**：单面薄墙/地板空渲染时，从包围盒最薄轴两侧重试；commonW6 按实际包围盒取景，不再以 2.5m 强裁。已补 8 项运行时生成的食物外观：准备容器沿原 `m_cosmeticsPrefab` 引用补视觉，炸鸡薯条/热可可沿已核验菜谱模型引用取预览；仅修改导出临时克隆。粒子按固定随机种子模拟代表帧，单独使用保留透明通道的预览 shader；ShadowsOnly 网格在临时预览显示表面，RenderMode=None 及无 Renderer 的碰撞几何不算可渲染表面。
+
+预览核对及既有导出接口的轮询流程见 [MCP 场景编辑接口](mcp/05-场景编辑接口.md#装饰预览与缺失诊断)；修复结果、剩余 21 项及验证见 [清查记录](2026-11-20-装饰物显示与中文名清查.md)。本次无新增 API、MCP 工具或 API schema。
+
 ### 2.2 commonW5 —— Web 增量库（BGM / 桌台皮肤 / 食材 / 卷饼 / 蒸菜）
 
 | 目录 | 内容 | 说明 |

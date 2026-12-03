@@ -37,6 +37,7 @@ import type {
 } from "./types";
 import { closeModal, openModal } from "./modals";
 import { mountLevelModeEditor } from "./levelModeEditor";
+import { openHordeEditorDialog } from "./hordeEditor";
 import { mountNativeScriptedRecipes } from "./nativeScriptedRecipes";
 import { openDepsCheckModal } from "./editor/ui/depsCheck";
 import { showBusy, hideBusy, setBusyMessage, setBusyStages, setBusyResult } from "./busy";
@@ -1710,7 +1711,7 @@ function openCreateLevelModal(app: HTMLElement, setName: string): void {
       <select id="lv-mode"><option value="Campaign">普通</option><option value="Dynamic">原生 Dynamic</option><option value="Horde">敌群 Horde</option></select>
     </label>
     <label class="m-field">分组（可选，展示用，不改关卡顺序）<input type="text" id="lv-group" list="lv-group-list" placeholder="留空 = 未分组"><datalist id="lv-group-list"></datalist></label>
-    <p class="modal-hint">按所选模式复制模板并创建对应配置。Web 分 P 是布局编辑功能，与原生 Dynamic 阶段菜谱相互独立。</p>
+    <p class="modal-hint">创建前会自动保存 Unity 中已打开且有文件路径的场景和资源，再按所选模式复制模板并创建配置。Web 分 P 是布局编辑功能，与原生 Dynamic 阶段菜谱相互独立。</p>
     `,
     `${mCancelBtnHtml()}${mPrimaryBtnHtml("创建")}`,
     { closeOnBackdrop: false }
@@ -1739,7 +1740,7 @@ function openCreateLevelModal(app: HTMLElement, setName: string): void {
       if (!IDENT_RE.test(levelId)) return setStatus("关卡标识仅允许小写字母/数字/下划线", false);
       const group = (document.getElementById("lv-group") as HTMLInputElement).value.trim();
       const gameMode = (document.getElementById("lv-mode") as HTMLSelectElement).value as "Campaign" | "Dynamic" | "Horde";
-      showBusy("创建关卡（生成配置、复制场景）…");
+      showBusy("自动保存当前场景并创建关卡（生成配置、复制场景）…");
       await api.createLevel({
         setName,
         levelId,
@@ -1996,6 +1997,7 @@ async function renderLevelDetail(app: HTMLElement, setName: string, assetPath: s
       ${mBtnHtml("✏️ 重命名", "default", { id: "btn-rename" })}
       ${mBtnHtml("📊 关卡配置", "default", { id: "btn-level-config" })}
       ${mBtnHtml("关卡模式", "default", { id: "btn-level-mode" })}
+      ${detail.gameMode === "Horde" ? mBtnHtml("Horde 编辑器", "default", { id: "btn-horde-editor" }) : ""}
       ${mBtnHtml("📦 依赖管理", "default", { id: "btn-deps" })}
       ${mBtnHtml("📋 汇总", "default", { id: "btn-summary" })}
       ${mBtnHtml("🧰 工具与历史", "default", { id: "btn-tools-history", title: "修复损坏 / 依赖检查 / 测试布局 / 同步布局 + 写回历史对比" })}
@@ -2093,6 +2095,17 @@ function wireDetailActions(app: HTMLElement, setName: string, assetPath: string,
       void renderLevelDetail(app, setName, assetPath);
     }, undefined, "mode")
   );
+  document.getElementById("btn-horde-editor")?.addEventListener("click", () => {
+    const inputs = ["minOrderCount", "maxOrderCount"].map(key => {
+      const input = document.getElementById(`f-${key}`) as HTMLInputElement;
+      return { key: key as "minOrderCount" | "maxOrderCount", input, value: input.value };
+    });
+    void openHordeEditorDialog(detail, setName, () => {
+      for (const { key, input, value } of inputs) {
+        if (input.value === value) input.value = String(detail[key]);
+      }
+    }).catch(error => setStatus((error as Error).message, false));
+  });
   document.getElementById("btn-level-config")?.addEventListener("click", () =>
     void (async () => {
       let sceneConfig: SceneConfigOptions | undefined;
@@ -3216,7 +3229,7 @@ export async function openConfigTabsModal(
     const cfg = detail.configs[ti] ?? ({ exists: false } as PerPlayerConfig);
     const cells = STAR_FIELDS.map(([key]) => {
       const val = (cfg[key] as number) ?? 0;
-      return `<td><input type="number" step="5" min="0" class="cfg-star-input" id="cfg-${t}-${key}" value="${val}"></td>`;
+      return `<td><input type="number" ${detail.gameMode === "Campaign" ? 'step="1"' : 'step="5" min="0"'} class="cfg-star-input" id="cfg-${t}-${key}" value="${val}"></td>`;
     }).join("");
     return `<tr>
       <td class="cfg-row-label">${PLAYER_ROW_LABELS[ti]}</td>${cells}
@@ -3231,7 +3244,8 @@ export async function openConfigTabsModal(
   const rhythmRows = PLAYER_TABS.map((t, ti) => {
     const cfg = detail.configs[ti] ?? ({ exists: false } as PerPlayerConfig);
     const cells = RHYTHM_FIELDS.map(([key, , step]) => {
-      const val = (cfg[key] as number) ?? 0;
+      const defaults = { orderLifeTime: 181, timeBetweenOrders: 10, plateReturnTime: 10, roundTime: 240, survivalTimeMultiplier: 1 };
+      const val = cfg.exists ? (cfg[key] as number) ?? 0 : defaults[key as keyof typeof defaults];
       return `<td><input type="number" step="${step}" class="cfg-star-input" id="cfg-${t}-${key}" value="${val}"></td>`;
     }).join("");
     return `<tr><td class="cfg-row-label">${PLAYER_ROW_LABELS[ti]}</td>${cells}</tr>`;
@@ -3437,7 +3451,8 @@ export async function openConfigTabsModal(
     });
     STAR_FIELDS.forEach(([,], j) => {
       starInput(t, j).addEventListener("change", () => {
-        const v = round5(parseInt(starInput(t, j).value || "0", 10) || 0);
+        const entered = parseInt(starInput(t, j).value || "0", 10) || 0;
+        const v = detail.gameMode === "Campaign" ? entered : round5(entered);
         starInput(t, j).value = String(v);
         baseStars[ti] = STAR_FIELDS.map((_, k) => parseInt(starInput(t, k).value || "0", 10) || 0);
         resetRatio(t);
@@ -3547,7 +3562,12 @@ export async function openConfigTabsModal(
       await audioSave(false);
       return;
     }
-    if (!canCloseConfig()) return;
+    const keepScriptedDraft = detail.gameMode === "Campaign" && hasScriptedDraft();
+    if (scriptedPane?.dataset.saving === "1") {
+      setStatus("正在保存原生序列，请等待读回完成。", false);
+      return;
+    }
+    if (!keepScriptedDraft && !canCloseConfig()) return;
     let configConfirmed = false;
     let infoStarted = false;
     scoreSaving = true;
@@ -3558,6 +3578,7 @@ export async function openConfigTabsModal(
           parseInt((document.getElementById(`cfg-${t}-${key}`) as HTMLInputElement).value || "0", 10);
         const getFloat = (key: string) =>
           Number((document.getElementById(`cfg-${t}-${key}`) as HTMLInputElement).value || 0);
+        const getScore = (key: string) => detail.gameMode === "Campaign" ? getNum(key) : round5(getNum(key));
         const roundTime = getNum("roundTime");
         return {
           exists: true,
@@ -3566,10 +3587,10 @@ export async function openConfigTabsModal(
           plateReturnTime: getNum("plateReturnTime"),
           roundTime: roundTime > 0 ? Math.max(30, roundTime) : 240,
           survivalTimeMultiplier: getFloat("survivalTimeMultiplier"),
-          oneStarScore: round5(getNum("oneStarScore")),
-          twoStarScore: round5(getNum("twoStarScore")),
-          threeStarScore: round5(getNum("threeStarScore")),
-          fourStarScore: round5(getNum("fourStarScore")),
+          oneStarScore: getScore("oneStarScore"),
+          twoStarScore: getScore("twoStarScore"),
+          threeStarScore: getScore("threeStarScore"),
+          fourStarScore: getScore("fourStarScore"),
           targetRepairCostMax: detail.configs[PLAYER_TABS.indexOf(t as typeof PLAYER_TABS[number])]?.targetRepairCostMax,
         };
       };
@@ -3579,7 +3600,7 @@ export async function openConfigTabsModal(
       const gridHalfSizeX = Number((document.getElementById("cfg-gridHalfX") as HTMLInputElement).value || 0);
       const gridHalfSizeY = Number((document.getElementById("cfg-gridHalfY") as HTMLInputElement).value || 1);
       const gridHalfSizeZ = Number((document.getElementById("cfg-gridHalfZ") as HTMLInputElement).value || 0);
-      // /config runs all sequence validation before /info can persist unrelated fields.
+      // Score requests omit scriptedRecipes so existing sequences do not block Campaign saves.
       // These endpoints remain separate commits: report/read back partial success explicitly.
       const configs: api.LevelConfigUpdateBody = {
         assetPath: detail.levelInfoAssetPath,
@@ -3623,7 +3644,12 @@ export async function openConfigTabsModal(
         const r = Math.max(0.01, Math.min(100, Number(headLightRangeInput.value || 10)));
         sceneConfig.onChefHeadLightRangeChange?.(r);
       }
+      Object.assign(detail, saved);
       scoreSaving = false;
+      if (keepScriptedDraft || hasScriptedDraft()) {
+        setStatus("分数与基础配置已保存并读回确认；原生序列草稿已保留，尚未提交。");
+        return;
+      }
       closeModal();
       setStatus("分数与基础配置已分步保存并读回确认");
       onSaved();

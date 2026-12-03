@@ -5,6 +5,26 @@
   "items": [
     {
       "id": "p_dlc07_courtyard_stone_block_03_a 1",
+      "guid": "2ca6f8279d4942d4f839895ba2265106",
+      "assetPath": "Assets/common03/prefabs/art/dlc07_horde/courtyard/p_dlc07_courtyard_stone_block_03_a 1.prefab",
+      "category": "art",
+      "theme": "dlc07_horde",
+      "defaultParent": "Art",
+      "footprint": {
+        "cellsX": 1,
+        "cellsZ": 1,
+        "sizeY": 0.8938923478126526
+      },
+      "height": 0.894,
+      "layoutTier": "decor",
+      "nameZh": "DLC07 庭院石块 3 a 1",
+      "nameEn": "dlc07 courtyard stone block 3 a 1",
+      "typeKind": "rock",
+      "usage": "dressing",
+      "icon": false
+    },
+    {
+      "id": "p_dlc07_courtyard_stone_block_03_a 1",
       "guid": "2b4b44a9d24b31ded56689bc3f62e7fa",
       "assetPath": "Assets/commonW1/prefabs/dlc07/art/courtyard/p_dlc07_courtyard_stone_block_03_a 1.prefab",
       "category": "art",
@@ -4076,26 +4096,6 @@
       "nameEn": "dlc07 kitchen tile 2",
       "typeKind": "ground",
       "usage": "flooring",
-      "icon": false
-    },
-    {
-      "id": "p_dlc07_large_window_01",
-      "guid": "e78cc93d4b6724244891481c47b24dca",
-      "assetPath": "Assets/common03/prefabs/art/dlc07_horde/battlements/p_dlc07_large_window_01.prefab",
-      "category": "art",
-      "theme": "dlc07_horde",
-      "defaultParent": "Art",
-      "footprint": {
-        "cellsX": 3,
-        "cellsZ": 1,
-        "sizeY": 5.328586578369141
-      },
-      "height": 5.329,
-      "layoutTier": "decor",
-      "nameZh": "DLC7 大窗 1",
-      "nameEn": "dlc07 large window 1",
-      "typeKind": "building",
-      "usage": "enclosure",
       "icon": false
     }
   ]

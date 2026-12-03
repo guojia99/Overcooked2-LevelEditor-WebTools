@@ -43,8 +43,9 @@ namespace OC2LevelRuntimeLoader
     ///     `[断点:闸门] 场景 … → 集=… 关卡=… 清单命中/未命中（特征=…）`——
     ///     直接解析 scene.path 与 WebManifest，不依赖 EntryPoint/Verbose，用于快速
     ///     区分「该关本就不适用 stub」与「导出清单漏项」；其余逻辑零变更。
-    /// v4.1.0（2026-11-20）：汇总 4.0.0 发布后的 Loader 与导出修复；后续修复继续
-    ///     并入 4.1.0，不擅自增加发布号，只在本 changelog 记录内部修订号。
+    /// v4.2.0（2026-12-03，配套 Web v0.11.2）：依赖登记游戏 AssetBundleManager，
+    ///     大小写别名共用常驻引用；DIY Initialize 读取关卡集信息前收口依赖队列。
+    /// v4.1.0（2026-11-20）：汇总 4.0.0 发布后的 Loader 与导出修复。
     ///     包含：common01_textures 由上游 OC2DIYLevel 前置包提供，导出依赖闭包不再重复
     ///     打包/加载该 bundle；以及 4.0.0 的全部功能与兼容行为。
     ///     ⚠ 兼容期截止：本版起不再为旧版导出集（有 requires.txt、无 stub_levels.txt）
@@ -230,11 +231,12 @@ namespace OC2LevelRuntimeLoader
     ///     该配置同时被 stub 侧 StubLog 反射读取（统一开关）。
     /// </summary>
     [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
+    [BepInDependency("dev.gua.overcooked.diylevel", BepInDependency.DependencyFlags.SoftDependency)]
     public class LevelRuntimeLoader : BaseUnityPlugin
     {
         public const string PluginGuid = "oc2.oc2diylevelruntimewloader";
         public const string PluginName = "OC2DIYLevelRuntimeWLoader";
-        public const string PluginVersion = "4.1.0";
+        public const string PluginVersion = "4.2.0";
 
         /// <summary>统一运行时 bundle 文件名（依赖包内，固定；不与关卡目录下的
         /// *_custom_runtime 混淆，也绝不叫裸 runtime）。</summary>
@@ -450,13 +452,9 @@ namespace OC2LevelRuntimeLoader
                 + "挂只观察前缀；同一调用点累计 ≥50 次时打印调用方托管堆栈（最多 3 个调用点，"
                 + "90 秒后自动停止采样）。用于定位原生错误 Screen position out of view frustum 的"
                 + "真正调用方；不拦截、不改变任何游戏行为，设为 false 可关闭。");
-            // v3.5.0 零介入铁律：Awake 不再预载依赖/统一运行时、不挂 AssemblyResolve。
-            // 先等启动后台扫描汇总 levels/<set>/stub_levels.txt 清单，只有存在
-            // web 导出的 stub 关卡（清单非空）才激活（ApplyScanResult）——未用 web
-            // 导出的环境自此一个字节都不加载、一个事件都不挂。
-            // 激活时机的时序安全性：扫描在 Update 首帧发起、数帧内 Drain，仍远早于
-            // 任何关卡场景加载（主菜单在前）；EntryPoint.Install 只需早于场景里
-            // MonoScript 的程序集解析即可。
+            // DIY reads info bundles from MetaGameProgress.ByteLoad, which can run
+            // before Update consumes the startup scan. Register this cold hook now.
+            EnsureDiyDependencyGate();
             LogI("v" + PluginVersion + " ready（清单驱动：仅当存在 web 导出 stub 关卡时才加载依赖/运行时）"
                 + (VerboseEnabled ? "｜诊断日志已开启" : "")
                 + (FrameWatchEnabled ? "｜帧卡顿看门狗已开启（阈值 100ms）" : "")
@@ -691,6 +689,7 @@ namespace OC2LevelRuntimeLoader
                 }
                 if (op.Kind == LoadOpKind.Dep)
                 {
+                    RegisterResidentDependency(op.Name, bundle);
                     LogI("  " + op.Name + " 已加载进内存并常驻（不 Unload；后台解压 "
                         + decompressMs + " ms——该时长不占主线程，主线程帧间隔看 [帧卡顿]）");
                 }
@@ -870,27 +869,42 @@ namespace OC2LevelRuntimeLoader
         // 铁律不变——官方图玩家无感知）。仅激活后安装（EnsureLevelEntryGate）。
 
         private static bool _levelGatePatched;
+        private static bool _diyDependencyGatePatched;
+
+        private static void EnsureDiyDependencyGate()
+        {
+            if (_diyDependencyGatePatched)
+                return;
+            try
+            {
+                var diy = AccessTools.TypeByName("OC2DIYLevel.DIYLevelAssetBundleManager");
+                var initialize = diy != null ? AccessTools.Method(diy, "Initialize", Type.EmptyTypes) : null;
+                if (initialize == null)
+                    return;
+                new Harmony("oc2.loader.diydependencies").Patch(initialize,
+                    new HarmonyMethod(typeof(LevelRuntimeLoader).GetMethod("DiyDependencyGatePrefix",
+                        BindingFlags.NonPublic | BindingFlags.Static)));
+                _diyDependencyGatePatched = true;
+            }
+            catch (Exception ex)
+            {
+                LogW("[断点:依赖] DIY 初始化闸门安装失败: " + ex.Message);
+            }
+        }
 
         private static void EnsureLevelEntryGate()
         {
+            EnsureDiyDependencyGate();
             if (_levelGatePatched)
                 return;
             _levelGatePatched = true; // 失败不重试：闸门缺席=行为同 v3.6.0 现状，不炸宿主
             try
             {
-                var t = Type.GetType("AssetBundleManager, Assembly-CSharp");
-                if (t == null)
-                {
-                    foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
-                    {
-                        try { t = asm.GetType("AssetBundleManager", false); }
-                        catch { }
-                        if (t != null)
-                            break;
-                    }
-                }
+                var t = FindAssetBundleManagerType();
+                InstallDependencyRegistryPatches(t);
                 var m = t != null
-                    ? t.GetMethod("LoadLevelAsync", BindingFlags.Public | BindingFlags.Static)
+                    ? t.GetMethod("LoadLevelAsync", BindingFlags.Public | BindingFlags.Static,
+                        null, new Type[] { typeof(string), typeof(string), typeof(bool) }, null)
                     : null;
                 var prefix = typeof(LevelRuntimeLoader).GetMethod("LevelEntryGatePrefix",
                     BindingFlags.NonPublic | BindingFlags.Static);
@@ -929,6 +943,148 @@ namespace OC2LevelRuntimeLoader
             {
                 LogW("[断点:依赖] 进图收口异常（放行原方法）: " + ex.Message);
             }
+        }
+
+        private static void DiyDependencyGatePrefix()
+        {
+            try
+            {
+                DrainScanResults();
+                if (!_filesystemScanDone)
+                    ApplyScanResult(ScanFilesystem(GetLevelsRoots(), false));
+            }
+            catch (Exception ex)
+            {
+                LogW("[断点:依赖] DIY 初始化前检查关卡清单失败: " + ex.Message);
+            }
+            LevelEntryGatePrefix("DIYLevelAssetBundleManager.Initialize");
+        }
+
+        private static Type FindAssetBundleManagerType()
+        {
+            return AccessTools.TypeByName("AssetBundles.AssetBundleManager")
+                ?? AccessTools.TypeByName("AssetBundleManager");
+        }
+
+        private sealed class ResidentDependency
+        {
+            internal AssetBundle Bundle;
+            internal object Entry;
+        }
+
+        private static readonly Dictionary<string, ResidentDependency> ResidentDependencies =
+            new Dictionary<string, ResidentDependency>(StringComparer.Ordinal);
+        private static FieldInfo _loadedBundleTable;
+        private static FieldInfo _bundleLoadingErrors;
+        private static FieldInfo _bundleEntryAsset;
+        private static FieldInfo _bundleEntryReferences;
+        private static ConstructorInfo _bundleEntryConstructor;
+
+        private static void InstallDependencyRegistryPatches(Type manager)
+        {
+            if (manager == null) throw new InvalidOperationException("AssetBundleManager type missing");
+            _loadedBundleTable = manager.GetField("m_LoadedAssetBundles", BindingFlags.NonPublic | BindingFlags.Static);
+            _bundleLoadingErrors = manager.GetField("m_LoadingErrors", BindingFlags.NonPublic | BindingFlags.Static);
+            if (_loadedBundleTable == null) throw new MissingFieldException(manager.FullName, "m_LoadedAssetBundles");
+            var entryType = _loadedBundleTable.FieldType.GetGenericArguments()[1];
+            _bundleEntryAsset = entryType.GetField("m_AssetBundle");
+            _bundleEntryReferences = entryType.GetField("m_ReferencedCount");
+            _bundleEntryConstructor = entryType.GetConstructor(new Type[] { typeof(AssetBundle) });
+            if (_bundleEntryAsset == null || _bundleEntryReferences == null || _bundleEntryConstructor == null)
+                throw new MissingMemberException("LoadedAssetBundle members missing");
+            var harmony = new Harmony("oc2.loader.dependencyregistry");
+            harmony.Patch(AccessTools.Method(manager, "GetLoadedAssetBundle"),
+                new HarmonyMethod(typeof(LevelRuntimeLoader).GetMethod("RestoreResidentDependencyPrefix",
+                    BindingFlags.NonPublic | BindingFlags.Static)));
+            harmony.Patch(AccessTools.Method(manager, "LoadAssetBundleInternal"),
+                new HarmonyMethod(typeof(LevelRuntimeLoader).GetMethod("RestoreResidentDependencyPrefix",
+                    BindingFlags.NonPublic | BindingFlags.Static)));
+            harmony.Patch(AccessTools.Method(manager, "UnloadAssetBundleInternal"),
+                new HarmonyMethod(typeof(LevelRuntimeLoader).GetMethod("ResidentDependencyUnloadPrefix",
+                    BindingFlags.NonPublic | BindingFlags.Static)));
+        }
+
+        // DIY resolves PseudoPrefabSOs through this game registry. A Unity-global
+        // bundle alone cannot be resolved there. One shared entry owns all aliases.
+        private static void RegisterResidentDependency(string name, AssetBundle bundle)
+        {
+            if (bundle == null) return;
+            if (_loadedBundleTable == null)
+                throw new InvalidOperationException("Dependency registry patches are unavailable");
+            var table = (IDictionary)_loadedBundleTable.GetValue(null);
+            var aliases = new string[] { name, name.ToLowerInvariant(), bundle.name, bundle.name.ToLowerInvariant() };
+            foreach (var alias in aliases)
+            {
+                var entry = table[alias];
+                var current = entry == null ? null : _bundleEntryAsset.GetValue(entry) as AssetBundle;
+                if (current != null && current != bundle)
+                    throw new InvalidOperationException("Dependency registry conflict for " + alias);
+            }
+            ResidentDependency resident = null;
+            foreach (var existing in ResidentDependencies.Values)
+                if (existing.Bundle == bundle) { resident = existing; break; }
+            if (resident == null)
+            {
+                resident = new ResidentDependency();
+                resident.Bundle = bundle;
+                foreach (var alias in aliases)
+                {
+                    var entry = table[alias];
+                    if (entry != null && _bundleEntryAsset.GetValue(entry) as AssetBundle == bundle)
+                    {
+                        resident.Entry = entry;
+                        _bundleEntryReferences.SetValue(entry, (int)_bundleEntryReferences.GetValue(entry) + 1);
+                        break;
+                    }
+                }
+                if (resident.Entry == null)
+                    resident.Entry = _bundleEntryConstructor.Invoke(new object[] { bundle });
+            }
+            var mergedEntries = new HashSet<object>();
+            mergedEntries.Add(resident.Entry);
+            int references = (int)_bundleEntryReferences.GetValue(resident.Entry);
+            foreach (var alias in aliases)
+            {
+                var entry = table[alias];
+                if (entry != null && mergedEntries.Add(entry)
+                    && _bundleEntryAsset.GetValue(entry) as AssetBundle == bundle)
+                    references += (int)_bundleEntryReferences.GetValue(entry);
+            }
+            _bundleEntryReferences.SetValue(resident.Entry, references);
+            foreach (var alias in aliases)
+            {
+                if (string.IsNullOrEmpty(alias)) continue;
+                table[alias] = resident.Entry;
+                ResidentDependencies[alias] = resident;
+                var errors = _bundleLoadingErrors == null ? null : _bundleLoadingErrors.GetValue(null) as IDictionary;
+                if (errors != null) errors.Remove(alias);
+            }
+        }
+
+        private static void RestoreResidentDependencyPrefix(string assetBundleName)
+        {
+            ResidentDependency resident;
+            if (!ResidentDependencies.TryGetValue(assetBundleName, out resident) || resident.Bundle == null) return;
+            var table = (IDictionary)_loadedBundleTable.GetValue(null);
+            var entry = table[assetBundleName];
+            if (entry == null || _bundleEntryAsset.GetValue(entry) as AssetBundle == null)
+            {
+                table[assetBundleName] = resident.Entry;
+                var errors = _bundleLoadingErrors == null ? null : _bundleLoadingErrors.GetValue(null) as IDictionary;
+                if (errors != null) errors.Remove(assetBundleName);
+            }
+        }
+
+        private static bool ResidentDependencyUnloadPrefix(string assetBundleName)
+        {
+            ResidentDependency resident;
+            if (!ResidentDependencies.TryGetValue(assetBundleName, out resident) || resident.Bundle == null) return true;
+            // Native unload resolves through GetLoadedAssetBundle, which can
+            // restore a missing alias. Restore it before checking the pinned count.
+            RestoreResidentDependencyPrefix(assetBundleName);
+            var table = (IDictionary)_loadedBundleTable.GetValue(null);
+            if (!ReferenceEquals(table[assetBundleName], resident.Entry)) return true;
+            return (int)_bundleEntryReferences.GetValue(resident.Entry) > 1;
         }
 
         /// <summary>关卡集 *_custom_runtime 入队（v3.5.2 随依赖同一队列异步分帧加载，
@@ -1281,7 +1437,15 @@ namespace OC2LevelRuntimeLoader
                 foreach (var b in AssetBundle.GetAllLoadedAssetBundles())
                 {
                     if (b != null && string.Equals(b.name, bundleName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        try { RegisterResidentDependency(bundleName, b); }
+                        catch (Exception ex)
+                        {
+                            _dependencyLoadFailed = true;
+                            LogW("依赖 bundle 已加载但登记失败 " + bundleName + ": " + ex.Message);
+                        }
                         return true;
+                    }
                 }
             }
             catch { }
@@ -1320,7 +1484,8 @@ namespace OC2LevelRuntimeLoader
                 try
                 {
                     DumpEnvironment();
-                    BeginScan(true);
+                    if (!_filesystemScanDone)
+                        BeginScan(true);
                 }
                 catch (Exception ex)
                 {
@@ -1611,6 +1776,7 @@ namespace OC2LevelRuntimeLoader
             // v3.5.9：info bundle 预载已整体回退（Unity 2017.4 同文件二次
             // LoadFromFile 返回 null 报错，与 OC2DIYLevel 的加载互斥——见头部
             // 变更记录）。进关卡选择的 ~15s 同步加载卡顿归上游修。
+            EnsureLevelEntryGate();
             try
             {
                 LoadDependenciesAndRuntime();
@@ -1623,7 +1789,6 @@ namespace OC2LevelRuntimeLoader
             // v3.5.6 资源加载跟踪：仅激活态安装（休眠=零介入不变）。
             // v3.7.0 进图闸门：同样仅激活态安装（官方图玩家零介入）。
             EnsureAssetTracer();
-            EnsureLevelEntryGate();
 
             // v3.5.2：*_custom_runtime 改随依赖队列异步分帧加载（原主线程同步
             // LoadFromFile，与依赖包同一卡顿类别——LZMA 整包解压）。
@@ -2104,9 +2269,9 @@ namespace OC2LevelRuntimeLoader
                 }
                 LogManifestGate(scene);
                 EnsureScreenPointProbe(scene);
+                EnsureLevelEntryGate();
                 LoadDependenciesAndRuntime();
                 EnsureAssetTracer();
-                EnsureLevelEntryGate();
                 if (LoadedNames.Count != _lastReportedAsmCount)
                 {
                     _lastReportedAsmCount = LoadedNames.Count;

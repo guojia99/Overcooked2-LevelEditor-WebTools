@@ -11,7 +11,8 @@ import {
   pasteItemsWithOffset,
   selectionCentroid,
 } from "./clipboardPaste";
-import { pasteGridDelta, pastePointerWorld } from "./coords";
+import { editorItemUnityWorldXZ, hordeGateVisualOffsetWorld, pasteGridDelta, pastePointerWorld } from "./coords";
+import { nativeHordeStubKind } from "./hordeStub";
 import { pushHistory } from "./historyOps";
 import { draw } from "./render";
 import { isPlayerItem } from "./renderItems";
@@ -126,10 +127,20 @@ function filterButtonEvents(ids: Set<string>): ButtonEventLink[] {
 }
 
 function itemsForCrossTabExport(): EditorItem[] {
+  // Version 1 keeps the native gate root so old and new tabs share one wire format.
+  const cloneForStorage = (item: EditorItem): EditorItem => {
+    const copy = JSON.parse(JSON.stringify(item)) as EditorItem;
+    if (nativeHordeStubKind(copy) === "Lockable") {
+      const root = editorItemUnityWorldXZ(copy);
+      copy._wx = root.x;
+      copy._wz = root.z;
+    }
+    return copy;
+  };
   if (isFloorLikeLayer(S.currentLayer)) {
-    return S.floorItemClipboard.map((i) => JSON.parse(JSON.stringify(i)) as EditorItem);
+    return S.floorItemClipboard.map(cloneForStorage);
   }
-  let items = S.clipboard.map((i) => JSON.parse(JSON.stringify(i)) as EditorItem);
+  let items = S.clipboard.map(cloneForStorage);
   if (S.currentLayer === "items" || S.currentLayer === "decor") {
     items = items.filter((it) => itemLayerOfIt(it) === S.currentLayer);
   }
@@ -181,6 +192,13 @@ export function readCrossTabPayload(): CrossTabClipboardPayload | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as CrossTabClipboardPayload;
     if (parsed?.version !== 1) return null;
+    // Parsed items are fresh objects. Convert once per read without changing storage.
+    for (const item of allPayloadItems(parsed)) {
+      if (nativeHordeStubKind(item) !== "Lockable") continue;
+      const offset = hordeGateVisualOffsetWorld(item);
+      item._wx += offset.x;
+      item._wz += offset.z;
+    }
     return parsed;
   } catch {
     return null;

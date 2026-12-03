@@ -32,7 +32,7 @@ public static class LayoutEditorLevelModeStore
         var path = GetStorePath(levelInfoPath);
         if (!File.Exists(path)) return LoadFromAssets(levelInfoPath, info);
         if (new FileInfo(path).Length > MaxJsonBytes) throw new InvalidDataException("模式 JSON 超过 2 MiB 上限。");
-        var dto = ParseJson(File.ReadAllText(path));
+        var dto = ParseUncompiledJson(File.ReadAllText(path));
         if (dto.gameMode != "Campaign" && dto.gameMode != "Dynamic" && dto.gameMode != "Horde")
             throw new InvalidDataException("模式 sidecar 包含未知模式。");
         if (dto.gameMode != GetMode(info))
@@ -47,7 +47,7 @@ public static class LayoutEditorLevelModeStore
         // applies the supplied counts to both LevelInfo and its sidecar.
         dto.minOrderCount = info.minOrderCount;
         dto.maxOrderCount = info.maxOrderCount;
-        error = Validate(dto);
+        error = Validate(dto, true);
         if (error != null) throw new InvalidDataException("模式 sidecar 校验失败：" + error);
         return dto;
     }
@@ -55,28 +55,331 @@ public static class LayoutEditorLevelModeStore
     // HTTP callers should use this before DTO deserialization, in addition to a bounded ReadBody.
     public static LevelModeConfigDto ParseJson(string json)
     {
-        if (string.IsNullOrEmpty(json) || json.Length > MaxJsonBytes
-            || Encoding.UTF8.GetByteCount(json) > MaxJsonBytes)
-            throw new InvalidDataException("模式 JSON 为空或超过 2 MiB 上限。");
-        var dto = JsonUtility.FromJson<LevelModeConfigDto>(json);
-        if (dto == null) throw new InvalidDataException("模式 JSON 无效。");
+        var dto = ParseUncompiledJson(json);
+        var error = ExpandDoorQueues(dto, true);
+        if (error != null) throw new InvalidDataException(error);
         return dto;
     }
 
-    public static string Save(string levelInfoPath, LevelInfoSO info, LevelModeConfigDto dto)
+    // Preview must preserve unrelated queue ordering/empty arrays and stale derived arrays.
+    // Saving continues to use ParseJson/CompileDoorQueues and canonical native arrays.
+    public static LevelModeConfigDto ParseAuthoringJson(string json)
+    {
+        return ParseUncompiledJson(json, true);
+    }
+
+    private static LevelModeConfigDto ParseUncompiledJson(string json, bool preserveAuthoring = false)
+    {
+        if (string.IsNullOrEmpty(json) || json.Length > MaxJsonBytes
+            || Encoding.UTF8.GetByteCount(json) > MaxJsonBytes)
+            throw new InvalidDataException("模式 JSON 为空或超过 2 MiB 上限。");
+        int start, end;
+        var hasSuper = FindSuperJsonValue(json, out start, out end);
+        var rawSuper = hasSuper ? json.Substring(start, end - start).Trim() : null;
+        if (hasSuper && rawSuper != "null" && (rawSuper.Length < 2 || rawSuper[0] != '{' || rawSuper[rawSuper.Length - 1] != '}'))
+            throw new InvalidDataException("hordeSuper 必须是对象或 null。");
+        int smartStart, smartEnd;
+        var hasSmart = FindJsonValue(json, "hordeSmartConfig", 1, 0, out smartStart, out smartEnd);
+        var rawSmart = hasSmart ? json.Substring(smartStart, smartEnd - smartStart).Trim() : null;
+        if (hasSmart && rawSmart != "null" && (rawSmart.Length < 2 || rawSmart[0] != '{' || rawSmart[rawSmart.Length - 1] != '}'))
+            throw new InvalidDataException("hordeSmartConfig 必须是对象或 null。");
+        var queueOffset = 0;
+        while (FindJsonValue(json, "doorQueues", -1, queueOffset, out start, out end))
+        {
+            var rawQueues = json.Substring(start, end - start).Trim();
+            if (rawQueues != "null" && (rawQueues.Length < 2 || rawQueues[0] != '[' || rawQueues[rawQueues.Length - 1] != ']'))
+                throw new InvalidDataException("doorQueues 必须是数组或 null。");
+            queueOffset = end;
+        }
+        var dto = JsonUtility.FromJson<LevelModeConfigDto>(json);
+        if (dto == null) throw new InvalidDataException("模式 JSON 无效。");
+        // Unity's inline-class serializer can materialize missing/null reference fields.
+        // The raw field is the opt-in ticket; never enable super mode on an old sidecar.
+        if (!hasSuper || rawSuper == "null")
+            dto.hordeSuper = null;
+        if (!hasSmart || rawSmart == "null" || IsEmptySmartConfigJson(rawSmart)) dto.hordeSmartConfig = null;
+        if (!preserveAuthoring && dto.hordeConfigs != null)
+            foreach (var player in dto.hordeConfigs)
+                if (player != null && player.waves != null)
+                    foreach (var wave in player.waves)
+                        if (wave != null && wave.doorQueues != null && wave.doorQueues.Length == 0)
+                            wave.doorQueues = null;
+        return dto;
+    }
+
+    // Unity's inline serializer can assign default objects into null fields while
+    // serializing. Capture opt-ins BEFORE calling it, then restore the caller's DTO.
+    public static string ToAuthoringJson(LevelModeConfigDto dto, bool pretty = false)
+    {
+        if (dto == null) return "null";
+        var originalSuper = dto.hordeSuper;
+        var originalSmart = dto.hordeSmartConfig;
+        string json;
+        try { json = JsonUtility.ToJson(dto, pretty); }
+        finally
+        {
+            dto.hordeSuper = originalSuper;
+            dto.hordeSmartConfig = originalSmart;
+        }
+        int start, end;
+        if (originalSuper == null && FindSuperJsonValue(json, out start, out end))
+            json = json.Substring(0, start) + "null" + json.Substring(end);
+        if (originalSmart == null && FindJsonValue(json, "hordeSmartConfig", 1, 0, out start, out end))
+            json = json.Substring(0, start) + "null" + json.Substring(end);
+        return json;
+    }
+
+    // Only Unity's exact default shell is absence. Partial, non-default, future,
+    // duplicate or unknown authoring data must remain visible to validation.
+    internal static bool IsEmptySmartConfigJson(string json)
+    {
+        if (string.IsNullOrEmpty(json)) return false;
+        var compact = new StringBuilder(json.Length);
+        var quoted = false;
+        var escaped = false;
+        foreach (var c in json)
+        {
+            if (!quoted && char.IsWhiteSpace(c)) continue;
+            compact.Append(c);
+            if (escaped) { escaped = false; continue; }
+            if (quoted && c == '\\') { escaped = true; continue; }
+            if (c == '"') quoted = !quoted;
+        }
+        var text = compact.ToString();
+        if (text.Length < 2 || text[0] != '{' || text[text.Length - 1] != '}') return false;
+        var contents = text.Substring(1, text.Length - 2);
+        if (contents.Length == 0) return true;
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var property in contents.Split(','))
+        {
+            var pair = property.Split(':');
+            if (pair.Length != 2 || !seen.Add(pair[0])) return false;
+            if (pair[0] == "\"players\"")
+            {
+                if (pair[1] != "null" && pair[1] != "[]") return false;
+                continue;
+            }
+            var expected = pair[0] == "\"version\"" ? 1 : pair[0] == "\"waveCount\"" ? 9
+                : pair[0] == "\"firstSpawnDelaySeconds\"" ? 5 : pair[0] == "\"staggerMinSeconds\"" ? 2
+                : pair[0] == "\"staggerMaxSeconds\"" ? 5 : -1;
+            double number;
+            if (expected < 0 || !double.TryParse(pair[1], System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out number) || number != expected) return false;
+        }
+        return seen.Contains("\"version\"") && seen.Contains("\"waveCount\"")
+            && seen.Contains("\"firstSpawnDelaySeconds\"") && seen.Contains("\"staggerMinSeconds\"")
+            && seen.Contains("\"staggerMaxSeconds\"");
+    }
+
+    public static string ToJson(LevelModeConfigDto dto, bool pretty = false)
+    {
+        var json = ToAuthoringJson(dto, pretty);
+        int start, end;
+        var offset = 0;
+        while (FindJsonValue(json, "doorQueues", -1, offset, out start, out end))
+        {
+            var raw = json.Substring(start, end - start).Trim();
+            if (raw.StartsWith("[", StringComparison.Ordinal) && raw.EndsWith("]", StringComparison.Ordinal)
+                && raw.Substring(1, raw.Length - 2).Trim().Length == 0)
+            {
+                json = json.Substring(0, start) + "null" + json.Substring(end);
+                end = start + 4;
+            }
+            offset = end;
+        }
+        return json;
+    }
+
+    private static bool FindSuperJsonValue(string json, out int start, out int end)
+    {
+        return FindJsonValue(json, "hordeSuper", 1, 0, out start, out end);
+    }
+
+    private static bool FindJsonValue(string json, string property, int propertyDepth, int offset, out int start, out int end)
+    {
+        start = end = -1;
+        var depth = 0;
+        for (int i = 0; i < json.Length; i++)
+        {
+            var c = json[i];
+            if (c == '{' || c == '[') { depth++; continue; }
+            if (c == '}' || c == ']') { depth--; continue; }
+            if (c != '"') continue;
+            var keyStart = i;
+            for (i++; i < json.Length; i++)
+            {
+                if (json[i] == '\\') { i++; continue; }
+                if (json[i] == '"') break;
+            }
+            if (keyStart < offset || (propertyDepth >= 0 && depth != propertyDepth)
+                || json.Substring(keyStart, i - keyStart + 1) != "\"" + property + "\"") continue;
+            var cursor = i + 1;
+            while (cursor < json.Length && char.IsWhiteSpace(json[cursor])) cursor++;
+            if (cursor >= json.Length || json[cursor++] != ':') continue;
+            while (cursor < json.Length && char.IsWhiteSpace(json[cursor])) cursor++;
+            i = cursor;
+            start = i;
+            var nesting = 0;
+            var quoted = false;
+            for (; i < json.Length; i++)
+            {
+                c = json[i];
+                if (quoted)
+                {
+                    if (c == '\\') { i++; continue; }
+                    if (c == '"') quoted = false;
+                    continue;
+                }
+                if (c == '"') { quoted = true; continue; }
+                if (nesting == 0 && (c == ',' || c == '}')) { end = i; return true; }
+                if (c == '{' || c == '[') nesting++;
+                if (c == '}' || c == ']') nesting--;
+            }
+            break;
+        }
+        return false;
+    }
+
+    public static bool HasDoorQueues(HordeWaveDto wave)
+    {
+        return wave != null && wave.doorQueues != null && wave.doorQueues.Length > 0;
+    }
+
+    // Public preflight for HTTP/MCP and editor callers. Never modifies the supplied DTO,
+    // including on failure. Native arrays are derived from each exclusive queue wave.
+    public static string CompileDoorQueues(LevelModeConfigDto dto, out LevelModeConfigDto compiled)
+    {
+        compiled = null;
+        if (dto == null) return "缺少模式配置。";
+        try
+        {
+            var copy = ParseUncompiledJson(ToJson(dto));
+            var error = ExpandDoorQueues(copy, true);
+            if (error != null) return error;
+            compiled = copy;
+            return null;
+        }
+        catch (Exception ex) { return "逐门队列编译失败：" + ex.Message; }
+    }
+
+    // Validate stored arrays in place, including the original all-apple queue format.
+    public static string ValidateDoorQueues(LevelModeConfigDto dto)
+    {
+        return ExpandDoorQueues(dto, false);
+    }
+
+    internal static string GetQueueEnemyGuids(out string normalGuid, out string appleGuid)
+    {
+        normalGuid = AssetDatabase.AssetPathToGUID(HordeEnemyCatalogRoot + "/unbread_a.asset");
+        appleGuid = AssetDatabase.AssetPathToGUID(HordeEnemyCatalogRoot + "/unbread_c.asset");
+        if (ResolveEnemy(normalGuid) == null) return "缺少逐门队列面包敌人 unbread_a SO。";
+        if (ResolveEnemy(appleGuid) == null) return "缺少逐门队列苹果敌人 unbread_c SO。";
+        return null;
+    }
+
+    private static string ExpandDoorQueues(LevelModeConfigDto dto, bool compile)
+    {
+        if (dto == null) return "缺少模式配置。";
+        if (dto.hordeConfigs == null) return null;
+        string normalGuid = null, appleGuid = null;
+        for (int p = 0; p < dto.hordeConfigs.Length; p++)
+        {
+            var player = dto.hordeConfigs[p];
+            if (player == null || player.waves == null) continue;
+            for (int w = 0; w < player.waves.Length; w++)
+            {
+                var wave = player.waves[w];
+                if (wave != null && wave.spawnAfterIntro && !HasDoorQueues(wave))
+                    return (p + 1) + "P 第 " + (w + 1) + " 波：spawnAfterIntro 仅支持非空逐门队列。";
+                if (!HasDoorQueues(wave)) continue;
+                var label = (p + 1) + "P 第 " + (w + 1) + " 波：";
+                if (dto.gameMode != "Horde" || dto.hordeSuper == null) return label + "逐门队列必须启用 hordeSuper。";
+                if (wave.superEnemyCount != 0) return label + "逐门队列独占本波，superEnemyCount 必须为 0。";
+                if (wave.doorQueues.Length > MaxEnemiesPerWave) return label + "逐门队列最多 256 行。";
+                var paths = new HashSet<string>(StringComparer.Ordinal);
+                var total = 0;
+                foreach (var row in wave.doorQueues)
+                {
+                    if (row == null || !LayoutEditorHordeSuperBake.ValidDoorPath(row.doorPath) || !paths.Add(row.doorPath))
+                        return label + "逐门队列路径必须有效且唯一。";
+                    if (row.normalCount < 0 || row.normalCount > MaxEnemiesPerWave
+                        || row.level2Count < 0 || row.level2Count > MaxEnemiesPerWave
+                        || row.superCount < 0 || row.superCount > MaxEnemiesPerWave)
+                        return label + "每行普通/二级/超级数量须在 0 到 256。";
+                    var count = row.normalCount + row.level2Count + row.superCount;
+                    total += count;
+                    if (total > MaxEnemiesPerWave) return label + "逐门队列总事件数不能超过 256。";
+                    if (row.startTimeSeconds < 0 || row.startTimeSeconds > MaxSeconds
+                        || row.intervalSeconds < 0 || row.intervalSeconds > MaxSeconds
+                        || (count > 0 && (long)row.startTimeSeconds + (long)(count - 1) * row.intervalSeconds > MaxSeconds))
+                        return label + "逐门队列起始/间隔及最后生成时间须在 0 到 86400 秒。";
+                }
+                if (total == 0) return label + "逐门队列总事件数必须大于 0。";
+                if (appleGuid == null)
+                {
+                    var error = GetQueueEnemyGuids(out normalGuid, out appleGuid);
+                    if (error != null) return error;
+                }
+                var rows = (HordeDoorQueueDto[])wave.doorQueues.Clone();
+                Array.Sort(rows, delegate(HordeDoorQueueDto a, HordeDoorQueueDto b)
+                    { return string.Compare(a.doorPath, b.doorPath, StringComparison.Ordinal); });
+                var enemies = new string[total];
+                var times = new int[total];
+                var index = 0;
+                foreach (var row in rows)
+                    // Per-door index spans normal, level2 and super, in that order.
+                    for (int i = 0; i < row.normalCount + row.level2Count + row.superCount; i++)
+                    {
+                        enemies[index] = i < row.normalCount ? normalGuid : appleGuid;
+                        times[index++] = row.startTimeSeconds + i * row.intervalSeconds;
+                    }
+                if (compile)
+                {
+                    wave.doorQueues = rows;
+                    wave.enemyGuids = enemies;
+                    wave.spawnTimes = times;
+                }
+                else
+                {
+                    if (wave.enemyGuids == null || wave.spawnTimes == null
+                        || wave.enemyGuids.Length != total || wave.spawnTimes.Length != total)
+                        return label + "原生敌人/时间数组与逐门队列规范展开不一致，请先编译队列。";
+                    var canonical = true;
+                    var legacy = true;
+                    for (int i = 0; i < total; i++)
+                    {
+                        if (wave.spawnTimes[i] != times[i])
+                            return label + "原生敌人/时间数组与逐门队列规范展开不一致，请先编译队列。";
+                        canonical &= string.Equals(wave.enemyGuids[i], enemies[i], StringComparison.Ordinal);
+                        legacy &= string.Equals(wave.enemyGuids[i], appleGuid, StringComparison.Ordinal);
+                    }
+                    if (!canonical && !legacy)
+                        return label + "原生敌人数组必须完整匹配逐门队列等级，或使用旧版全苹果格式，请先编译队列。";
+                }
+            }
+        }
+        return null;
+    }
+
+    public static string Save(string levelInfoPath, LevelInfoSO info, LevelModeConfigDto dto, bool saveScene = false)
     {
         var block = LayoutEditorSafety.PlayModeWriteBlockReason();
         if (!string.IsNullOrEmpty(block)) return block;
         string error;
-        try { error = ValidateForSave(levelInfoPath, info, dto); }
+        LevelModeConfigDto saved;
+        error = CompileDoorQueues(dto, out saved);
+        if (error != null) return error;
+        try { error = ValidateForSave(levelInfoPath, info, saved); }
         catch (Exception ex) { return "模式配置校验失败：" + ex.Message; }
         if (error != null) return error;
-        // Never normalize invalid input into valid data or mutate the caller's DTO.
-        var saved = JsonUtility.FromJson<LevelModeConfigDto>(JsonUtility.ToJson(dto));
+        error = ValidateHordeWaveOpeners(saved);
+        if (error != null) return error;
+        // Queue arrays are canonicalized only on the private copy, never on caller input.
         saved.assetPath = levelInfoPath;
         saved.enemies = null;
+        LayoutEditorHordeSuperBake.SortRules(saved);
         RecipeDataSnapshot snapshot;
-        try { snapshot = new RecipeDataSnapshot(info); }
+        try { snapshot = new RecipeDataSnapshot(info, saveScene); }
         catch (Exception ex) { return "模式配置快照失败：" + ex.Message; }
         try
         {
@@ -85,9 +388,18 @@ public static class LayoutEditorLevelModeStore
                 SynchronizeAssets(levelInfoPath, info, saved);
             ApplySettings(info, saved);
             SyncRecipeData(info);
+            var bakeError = LayoutEditorHordeSuperBake.BakeLoadedScene(levelInfoPath, info, saved);
+            if (bakeError != null) throw new InvalidDataException(bakeError);
             EditorUtility.SetDirty(info);
             AssetDatabase.SaveAssets();
             SaveFile(levelInfoPath, saved);
+            if (saveScene)
+            {
+                var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(
+                    LayoutEditorHordeSuperBake.ScenePath(levelInfoPath, info));
+                if (scene.IsValid() && scene.isLoaded)
+                    LayoutEditorPseudoReload.SaveScenePrepared(scene, false);
+            }
             snapshot.Commit();
             return null;
         }
@@ -112,9 +424,13 @@ public static class LayoutEditorLevelModeStore
         private readonly bool hadModeRoot;
         private readonly string optionalPath;
         private readonly bool hadOptional;
+        private readonly string recipesRoot;
+        private readonly bool hadRecipesRoot;
+        private readonly string recipeConfigPath;
+        private readonly bool hadRecipeConfig;
         private int undoGroup = -1;
 
-        public RecipeDataSnapshot(LevelInfoSO info)
+        public RecipeDataSnapshot(LevelInfoSO info, bool captureScene = false)
         {
             var path = AssetDatabase.GetAssetPath(info);
             var error = ValidateLevelPath(path, info);
@@ -123,6 +439,12 @@ public static class LayoutEditorLevelModeStore
             optionalPath = LayoutEditorBurgerApi.LevelBurgerOptionalAssetPath(path);
             hadModeRoot = AssetDatabase.IsValidFolder(modeRoot);
             hadOptional = AssetDatabase.LoadMainAssetAtPath(optionalPath) != null || File.Exists(AbsPath(optionalPath));
+            var parts = path.Split('/');
+            recipesRoot = "Assets/LevelSets/" + parts[2] + "/custom_recipes";
+            hadRecipesRoot = Directory.Exists(AbsPath(recipesRoot));
+            recipeConfigPath = recipesRoot + "/CustomRecipeConfig.asset";
+            var recipeConfig = AssetDatabase.LoadAssetAtPath<CustomRecipeConfigSO>(recipeConfigPath);
+            hadRecipeConfig = recipeConfig != null || File.Exists(AbsPath(recipeConfigPath));
             try
             {
                 CaptureObject(info);
@@ -131,9 +453,14 @@ public static class LayoutEditorLevelModeStore
                 CaptureFile(optionalPath);
                 CaptureFile(modeRoot);
                 CaptureFile(GetStorePath(path));
-                var parts = path.Split('/');
-                var recipesRoot = "Assets/LevelSets/" + parts[2] + "/custom_recipes";
-                CaptureObject(AssetDatabase.LoadAssetAtPath<CustomRecipeConfigSO>(recipesRoot + "/CustomRecipeConfig.asset"));
+                CaptureFile(HordeSidecarPath(path));
+                if (captureScene) CaptureFile(LayoutEditorHordeSuperBake.ScenePath(path, info));
+                CaptureObject(recipeConfig);
+                CaptureFile(recipeConfigPath);
+                CaptureFile(recipesRoot + "/names.json");
+                if (AssetDatabase.IsValidFolder(recipesRoot))
+                    foreach (var recipeGuid in AssetDatabase.FindAssets("t:CustomRecipeSO", new[] { recipesRoot }))
+                        CaptureObject(AssetDatabase.LoadAssetAtPath<CustomRecipeSO>(AssetDatabase.GUIDToAssetPath(recipeGuid)));
                 CaptureFile(LayoutEditorLevelAdminApi.CustomRecipeNamesPath(null, optionalPath));
                 if (hadModeRoot)
                     foreach (var folder in AssetDatabase.GetSubFolders(modeRoot)) revisions.Add(folder);
@@ -189,6 +516,8 @@ public static class LayoutEditorLevelModeStore
             {
                 if (!hadOptional && (AssetDatabase.LoadMainAssetAtPath(optionalPath) != null || File.Exists(AbsPath(optionalPath)))
                     && !AssetDatabase.DeleteAsset(optionalPath)) throw new IOException("无法清理 " + optionalPath);
+                if (!hadRecipeConfig && (AssetDatabase.LoadMainAssetAtPath(recipeConfigPath) != null || File.Exists(AbsPath(recipeConfigPath)))
+                    && !AssetDatabase.DeleteAsset(recipeConfigPath)) throw new IOException("无法清理 " + recipeConfigPath);
                 if (AssetDatabase.IsValidFolder(modeRoot))
                 {
                     foreach (var folder in AssetDatabase.GetSubFolders(modeRoot))
@@ -215,6 +544,14 @@ public static class LayoutEditorLevelModeStore
                 }
                 catch (Exception ex) { failures.Add("恢复文件 " + pair.Key + "：" + ex.Message); }
             }
+            try
+            {
+                if (!hadRecipesRoot && Directory.Exists(AbsPath(recipesRoot))
+                    && Directory.GetFileSystemEntries(AbsPath(recipesRoot)).Length == 0
+                    && !AssetDatabase.DeleteAsset(recipesRoot))
+                    throw new IOException("无法清理 " + recipesRoot);
+            }
+            catch (Exception ex) { failures.Add("清理新增菜谱目录：" + ex.Message); }
             return failures.Count == 0 ? null : string.Join("；", failures.ToArray());
         }
 
@@ -234,8 +571,91 @@ public static class LayoutEditorLevelModeStore
     {
         var error = ValidateModeDataForSave(levelInfoPath, info, dto);
         if (error != null) return error;
+        error = LayoutEditorHordeSuperBake.ValidateForSave(levelInfoPath, info, dto);
+        if (error != null) return error;
         return LayoutEditorNativeModeValidation.ValidateForSave(levelInfoPath, info,
             dto.gameMode == "Dynamic" ? (int?)dto.phases.Length : null);
+    }
+
+    // Authoring-only rule: keep historical sidecars and already exported packages
+    // readable/playable. Save rejects before taking a snapshot or mutating assets.
+    public static string ValidateHordeWaveOpeners(LevelModeConfigDto dto)
+    {
+        if (dto == null || dto.gameMode != "Horde" || dto.hordeConfigs == null) return null;
+        var appleGuid = AssetDatabase.AssetPathToGUID(HordeEnemyCatalogRoot + "/unbread_c.asset");
+        var puddingGuid = AssetDatabase.AssetPathToGUID(HordeEnemyCatalogRoot + "/horde_puddin_c.asset");
+        for (int p = 0; p < dto.hordeConfigs.Length; p++)
+        {
+            var player = dto.hordeConfigs[p];
+            if (player == null || player.waves == null) continue;
+            for (int w = 0; w < player.waves.Length; w++)
+            {
+                var wave = player.waves[w];
+                if (wave == null) continue;
+                var label = (p + 1) + "P 第 " + (w + 1) + " 波：";
+                if (HasDoorQueues(wave))
+                {
+                    var rows = (HordeDoorQueueDto[])wave.doorQueues.Clone();
+                    Array.Sort(rows, delegate(HordeDoorQueueDto a, HordeDoorQueueDto b)
+                        { return string.Compare(a.doorPath, b.doorPath, StringComparison.Ordinal); });
+                    var queueMinimum = int.MaxValue;
+                    // The intro advances waveTime before Eligible scans ordinal
+                    // event order. A later start on an earlier path may still win.
+                    foreach (var row in rows)
+                    {
+                        if (row.normalCount + row.level2Count + row.superCount == 0
+                            || row.startTimeSeconds >= queueMinimum) continue;
+                        queueMinimum = row.startTimeSeconds;
+                        if (row.normalCount > 0) continue;
+                        if (row.level2Count > 0)
+                            return label + "可能最先出怪的窗口 " + row.doorPath
+                                + " 的首怪不能是双菜怪；请在 Horde 编辑器点击「修正所有波次首怪」，改为普通单菜怪后重试。";
+                        if (row.superCount > 0 && dto.hordeSuper != null && dto.hordeSuper.recipeCount == 2)
+                            return label + "可能最先出怪的窗口 " + row.doorPath
+                                + " 的超级首怪需要 2 道菜；请将超级送菜次数改为非 2，或在该窗口前置普通单菜怪后重试。";
+                    }
+                    continue;
+                }
+                if (wave.enemyGuids == null || wave.spawnTimes == null
+                    || wave.enemyGuids.Length != wave.spawnTimes.Length) continue;
+                var dual = new bool[wave.enemyGuids.Length];
+                var blocked = new bool[dual.Length];
+                for (int i = 0; i < dual.Length; i++)
+                    dual[i] = (!string.IsNullOrEmpty(appleGuid) && string.Equals(wave.enemyGuids[i], appleGuid, StringComparison.OrdinalIgnoreCase))
+                        || (!string.IsNullOrEmpty(puddingGuid) && string.Equals(wave.enemyGuids[i], puddingGuid, StringComparison.OrdinalIgnoreCase));
+                var replacements = 0;
+                if (dto.hordeSuper != null && player.superDoorRules != null)
+                {
+                    var rules = (HordeSuperDoorRuleDto[])player.superDoorRules.Clone();
+                    Array.Sort(rules, delegate(HordeSuperDoorRuleDto a, HordeSuperDoorRuleDto b)
+                        { return string.Compare(a.doorPath, b.doorPath, StringComparison.Ordinal); });
+                    foreach (var rule in rules)
+                    {
+                        var count = LayoutEditorHordeSuperBake.ReplacementCount(rule, wave, w + 1);
+                        for (int k = 0; k < count && replacements < dual.Length; k++, replacements++)
+                        {
+                            dual[replacements] = dto.hordeSuper.recipeCount == 2;
+                            blocked[replacements] = k > 0; // Same door waits for its first monster to exit.
+                        }
+                    }
+                }
+                // Native NextSpawn/custom Eligible scan original list order. The UI
+                // intro and a slow frame may make several events due at first spawn;
+                // every strict prefix-time minimum can therefore be the opener.
+                var minimum = int.MaxValue;
+                for (int i = 0; i < dual.Length; i++)
+                {
+                    if (blocked[i] || wave.spawnTimes[i] >= minimum) continue;
+                    minimum = wave.spawnTimes[i];
+                    if (!dual[i]) continue;
+                    if (i < replacements)
+                        return label + "周期替换后的超级首怪需要 2 道菜；请将超级送菜次数改为非 2，或关闭本波周期替换后重试。";
+                    return label + "事件 " + (i + 1)
+                        + " 可能最先出怪且需要 2 道菜；请在 Horde 编辑器点击「修正所有波次首怪」，改为普通单菜怪后重试。";
+                }
+            }
+        }
+        return null;
     }
 
     // A mode transaction temporarily has a target LevelInfo and a source controller.
@@ -282,6 +702,7 @@ public static class LayoutEditorLevelModeStore
                 }
                 var dto = Load(path, info);
                 error = ValidateForSave(path, info, dto);
+                if (error == null) error = ValidateHordeWaveOpeners(dto);
                 if (error != null) return path + "：" + error;
                 infos.Add(info); paths.Add(path); configs.Add(dto);
             }
@@ -511,6 +932,35 @@ public static class LayoutEditorLevelModeStore
         return dto;
     }
 
+    // Creation only: importing/saving historical assets must never apply these defaults.
+    internal static LevelModeConfigDto NewLevelDefaults(string path, LevelInfoSO info)
+    {
+        var dto = LoadFromAssets(path, info);
+        if (dto.gameMode != "Horde") return dto;
+        var applePath = HordeEnemyCatalogRoot + "/unbread_c.asset";
+        var appleGuid = AssetDatabase.AssetPathToGUID(applePath);
+        if (ResolveEnemy(appleGuid) == null) throw new InvalidDataException("缺少新关默认苹果敌人 SO：" + applePath);
+        var singlePath = HordeEnemyCatalogRoot + "/unbread_a.asset";
+        var singleGuid = AssetDatabase.AssetPathToGUID(singlePath);
+        if (ResolveEnemy(singleGuid) == null) throw new InvalidDataException("缺少新关首怪单菜敌人 SO：" + singlePath);
+        dto.kitchenHealth = 200;
+        dto.hordeSuper = new HordeSuperConfigDto();
+        foreach (var player in dto.hordeConfigs)
+            foreach (var wave in player.waves)
+            {
+                if (wave.spawnTimes == null || wave.spawnTimes.Length != wave.enemyGuids.Length)
+                    throw new InvalidDataException("新关敌人和生成时间数量不一致。");
+                var minimum = int.MaxValue;
+                for (int e = 0; e < wave.enemyGuids.Length; e++)
+                {
+                    var opening = wave.spawnTimes[e] < minimum;
+                    wave.enemyGuids[e] = opening ? singleGuid : appleGuid;
+                    minimum = Math.Min(minimum, wave.spawnTimes[e]);
+                }
+            }
+        return dto;
+    }
+
     private static void ApplySettings(LevelInfoSO info, LevelModeConfigDto dto)
     {
         info.targetHealth = dto.targetHealth;
@@ -536,6 +986,16 @@ public static class LayoutEditorLevelModeStore
         if (string.IsNullOrEmpty(bundle)) bundle = path.Split('/')[2] + "/info_" + path.Split('/')[2];
         importer.assetBundleName = bundle;
         importer.SaveAndReimport();
+
+        // Create all native assets before importing the revision. Importing each
+        // menu and wave separately stalls the editor on large Horde configs.
+        AssetDatabase.StartAssetEditing();
+        try { CreateNativeModeAssets(info, dto, folder); }
+        finally { AssetDatabase.StopAssetEditing(); }
+    }
+
+    private static void CreateNativeModeAssets(LevelInfoSO info, LevelModeConfigDto dto, string folder)
+    {
         if (dto.gameMode == "Dynamic")
         {
             var lists = new RecipeListSO[dto.phases.Length];
@@ -587,6 +1047,10 @@ public static class LayoutEditorLevelModeStore
     // Append-only asset staging; the caller owns the LevelInfo/scene/sidecar commit and rollback.
     internal static void StageModeChange(string path, LevelInfoSO info, LevelModeConfigDto dto)
     {
+        LevelModeConfigDto compiled;
+        var compileError = CompileDoorQueues(dto, out compiled);
+        if (compileError != null) throw new InvalidDataException(compileError);
+        dto = compiled;
         var error = ValidateModeDataForSave(path, info, dto);
         if (error != null) throw new InvalidDataException(error);
         SynchronizeAssets(path, info, dto);
@@ -658,9 +1122,29 @@ public static class LayoutEditorLevelModeStore
         // Only compare mode data. Inactive mode arrays are not serialized to native assets.
         actual.phases = dto.gameMode == "Dynamic" ? actual.phases : null;
         actual.hordeConfigs = dto.gameMode == "Horde" ? actual.hordeConfigs : null;
-        var wanted = JsonUtility.FromJson<LevelModeConfigDto>(JsonUtility.ToJson(dto));
+        var wanted = ParseJson(ToJson(dto));
         wanted.phases = dto.gameMode == "Dynamic" ? wanted.phases : null;
         wanted.hordeConfigs = dto.gameMode == "Horde" ? wanted.hordeConfigs : null;
+        // These fields live only in the sidecar/scene carrier, not in the native SO graph.
+        actual.hordeSuper = null;
+        wanted.hordeSuper = null;
+        actual.hordeSmartConfig = null;
+        wanted.hordeSmartConfig = null;
+        if (wanted.hordeConfigs != null)
+            for (int p = 0; p < wanted.hordeConfigs.Length; p++)
+            {
+                actual.hordeConfigs[p].superDoorRules = null;
+                wanted.hordeConfigs[p].superDoorRules = null;
+                for (int w = 0; w < wanted.hordeConfigs[p].waves.Length; w++)
+                {
+                    actual.hordeConfigs[p].waves[w].superEnemyCount = 0;
+                    wanted.hordeConfigs[p].waves[w].superEnemyCount = 0;
+                    actual.hordeConfigs[p].waves[w].spawnAfterIntro = false;
+                    wanted.hordeConfigs[p].waves[w].spawnAfterIntro = false;
+                    actual.hordeConfigs[p].waves[w].doorQueues = null;
+                    wanted.hordeConfigs[p].waves[w].doorQueues = null;
+                }
+            }
         // Scalar settings do not change graph ownership and must not generate a new revision.
         actual.targetHealth = wanted.targetHealth;
         actual.targetRepairSpeed = wanted.targetRepairSpeed;
@@ -669,7 +1153,7 @@ public static class LayoutEditorLevelModeStore
         actual.minOrderCount = wanted.minOrderCount;
         actual.maxOrderCount = wanted.maxOrderCount;
         wanted.enemies = null;
-        if (JsonUtility.ToJson(actual) != JsonUtility.ToJson(wanted)) return false;
+        if (ToAuthoringJson(actual) != ToAuthoringJson(wanted)) return false;
         var owned = new HashSet<UnityEngine.Object>();
         if (dto.gameMode == "Dynamic")
         {
@@ -727,9 +1211,18 @@ public static class LayoutEditorLevelModeStore
         EditorUtility.SetDirty(info);
     }
 
-    internal static string Validate(LevelModeConfigDto dto)
+    internal static string Validate(LevelModeConfigDto dto, bool authoringRead = false)
     {
         if (dto == null) return "缺少模式配置。";
+        if (dto.hordeSmartConfig != null)
+        {
+            if (dto.gameMode != "Horde") return "hordeSmartConfig 仅支持 Horde。";
+            var smartError = authoringRead && dto.hordeSmartConfig.version != 1 ? null
+                : LayoutEditorHordeSmartConfig.ValidateSettings(dto.hordeSmartConfig);
+            if (smartError != null) return smartError;
+        }
+        var superError = LayoutEditorHordeSuperBake.ValidateConfig(dto);
+        if (superError != null) return superError;
         if (dto.assetPath != null && dto.assetPath.Length > 1024) return "资源路径过长。";
         if (dto.enemies != null && dto.enemies.Length > EnemyNames.Length) return "敌人目录超过六种上限。";
         if (dto.minOrderCount < 1 || dto.maxOrderCount > 10 || dto.maxOrderCount < dto.minOrderCount)
@@ -770,6 +1263,8 @@ public static class LayoutEditorLevelModeStore
                 {
                     if (wave == null || wave.intervalSeconds < 0 || wave.intervalSeconds > MaxSeconds)
                         return "波次不能为空，间隔须在 0 到 86400 秒。";
+                    if (wave.superEnemyCount < -1 || wave.superEnemyCount > MaxEnemiesPerWave)
+                        return "superEnemyCount 须为 -1（禁用）、0（继承）或 1 到 256（每个绑定门的覆盖数量）。";
                     if (!ValidId(wave.id) || !ids.Add(wave.id)) return "同一人数的波次 ID 必须非空、唯一且不超过 128 字符。";
                     var error = ValidateRecipes(wave.recipeGuids);
                     if (error != null) return (p + 1) + "P " + wave.id + "：" + error;
@@ -788,7 +1283,7 @@ public static class LayoutEditorLevelModeStore
         }
         else return "未知的关卡模式。";
         // Apply the same byte limit before cloning/serializing caller-supplied DTOs on save.
-        if (Encoding.UTF8.GetByteCount(JsonUtility.ToJson(dto, true)) > MaxJsonBytes) return "模式 JSON 超过 2 MiB 上限。";
+        if (Encoding.UTF8.GetByteCount(ToJson(dto, true)) > MaxJsonBytes) return "模式 JSON 超过 2 MiB 上限。";
         return null;
     }
 
@@ -868,12 +1363,48 @@ public static class LayoutEditorLevelModeStore
         return Path.Combine(Path.Combine(Path.GetDirectoryName(AbsPath(levelInfoPath)), StoreFolder), StoreFile);
     }
 
+    internal static string HordeSidecarPath(string levelInfoPath)
+    {
+        var path = Path.Combine(Path.GetDirectoryName(GetStorePath(levelInfoPath)), "horde_config.json");
+        ValidatePhysicalPath(Path.GetDirectoryName(levelInfoPath).Replace('\\', '/') + "/" + StoreFolder + "/horde_config.json");
+        return path;
+    }
+
+    internal static LevelModeConfigDto LoadModeChangeSidecar(string path, LevelInfoSO info, string mode)
+    {
+        var paths = mode == "Horde" ? new[] { GetStorePath(path), HordeSidecarPath(path) } : new[] { GetStorePath(path) };
+        foreach (var candidate in paths)
+        {
+            if (!File.Exists(candidate)) continue;
+            if (new FileInfo(candidate).Length > MaxJsonBytes) throw new InvalidDataException("模式 JSON 超过 2 MiB 上限。");
+            var dto = ParseUncompiledJson(File.ReadAllText(candidate));
+            if (dto.gameMode != mode) continue;
+            dto.assetPath = path;
+            dto.enemies = null;
+            dto.minOrderCount = info.minOrderCount;
+            dto.maxOrderCount = info.maxOrderCount;
+            var error = Validate(dto);
+            if (error != null) throw new InvalidDataException("目标模式历史配置无效：" + error);
+            error = ExpandDoorQueues(dto, true);
+            if (error != null) throw new InvalidDataException("目标模式历史配置无效：" + error);
+            return dto;
+        }
+        return null;
+    }
+
     private static void SaveFile(string levelInfoPath, LevelModeConfigDto dto)
     {
         var path = GetStorePath(levelInfoPath);
-        var text = JsonUtility.ToJson(dto, true);
+        var text = ToJson(dto, true);
         if (Encoding.UTF8.GetByteCount(text) > MaxJsonBytes) throw new InvalidDataException("模式 JSON 超过 2 MiB 上限。");
         if (File.Exists(path) && new FileInfo(path).Length <= MaxJsonBytes && File.ReadAllText(path) == text) return;
+        // Dynamic replaces the single active sidecar; retain Horde-only authoring for a later switch back.
+        if (dto.gameMode != "Horde" && File.Exists(path))
+        {
+            if (new FileInfo(path).Length > MaxJsonBytes) throw new InvalidDataException("模式 JSON 超过 2 MiB 上限。");
+            var previous = File.ReadAllText(path);
+            if (ParseUncompiledJson(previous).gameMode == "Horde") File.WriteAllText(HordeSidecarPath(levelInfoPath), previous);
+        }
         Directory.CreateDirectory(Path.GetDirectoryName(path));
         var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try

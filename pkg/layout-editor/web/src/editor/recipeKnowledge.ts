@@ -3,7 +3,8 @@ import { VARIANT_TO_BASE } from "./itemVariants";
 import type { RecipeEntry } from "../types";
 import { crateIngredientId, FLOUR_INGREDIENTS, EGG_INGREDIENTS, isCookStepLike } from "../recipeGroups";
 import { CHOP_INGREDIENT_PATTERN, CHOP_WHOLE_IDS } from "../autoScoreKnowledge";
-import { fetchLevelRecipes, fetchRecipeCatalog } from "../api";
+import { fetchRecipeCatalog } from "../api";
+import { fetchLevelRecipeUsage } from "../levelRecipeUsage";
 import { ingredientCategoryOf, visibleRecipes } from "../ingredientLabels";
 
 /** 可作为锅具 allowedIngredientSOs 的中间产物节点（score≤0，非 optional 组装定义）。 */
@@ -881,11 +882,10 @@ export function isExcludedFromSpawnerFill(id: string): boolean {
 /** 把菜谱食材展开成可生成的叶 id。中间产物递归展开成组成食材，节点本身不进入结果。 */
 export function expandSpawnerFillLeaves(
   id: string,
-  recipe: { group?: string } | undefined,
   intermediates: RecipeEntry[],
   stack: Set<string> = new Set()
 ): string[] {
-  const normalized = crateIngredientId(id, recipe);
+  const normalized = crateIngredientId(id);
   const key = normalized.toLowerCase();
   if (stack.has(key)) return [];
   const inter =
@@ -898,7 +898,7 @@ export function expandSpawnerFillLeaves(
   if (ings.length === 0) return [];
   stack.add(key);
   const out: string[] = [];
-  for (const child of ings) out.push(...expandSpawnerFillLeaves(child, recipe, intermediates, stack));
+  for (const child of ings) out.push(...expandSpawnerFillLeaves(child, intermediates, stack));
   stack.delete(key);
   return out;
 }
@@ -908,7 +908,7 @@ export function collectSpawnerFillIngredientIds(recipes: RecipeEntry[], intermed
   const required = new Set<string>();
   for (const r of recipes) {
     for (const i of r.ingredients ?? []) {
-      for (const leaf of expandSpawnerFillLeaves(i, r, intermediates)) required.add(leaf);
+      for (const leaf of expandSpawnerFillLeaves(i, intermediates)) required.add(leaf);
     }
   }
   return [...required];
@@ -916,7 +916,7 @@ export function collectSpawnerFillIngredientIds(recipes: RecipeEntry[], intermed
 
 async function savedLevelRecipes(): Promise<RecipeEntry[]> {
   const [level, recipes] = await Promise.all([
-    fetchLevelRecipes(S.scenePath).catch(() => null),
+    fetchLevelRecipeUsage(S.scenePath).catch(() => null),
     fetchRecipeCatalog(S.currentLevelSet).catch(() => [] as RecipeEntry[]),
   ]);
   const byGuid = new Map(recipes.map((r) => [r.guid, r] as const));
@@ -926,7 +926,8 @@ async function savedLevelRecipes(): Promise<RecipeEntry[]> {
     const r = byGuid.get(g);
     if (r) seen.add(r);
   }
-  // recipeIds 兜底（已装副本不在当前目录时按 id 命中，同菜谱选择弹窗）
+  // Only Campaign usage carries active ordinary recipeIds for historical-copy
+  // fallback. Horde/Dynamic must never consume dormant ordinary-menu IDs.
   for (const id of level?.recipeIds ?? []) {
     const r = byId.get(id);
     if (r) seen.add(r);
@@ -935,9 +936,8 @@ async function savedLevelRecipes(): Promise<RecipeEntry[]> {
 }
 
 /** 当前关卡已保存菜谱所需的「食材箱可产出」叶食材 id 清单：
- *  中间产物展开为叶子（leafIngredientIds）、node 型与汉堡面皮的等价替换
- *  （crateIngredientId，**带菜谱上下文**：汉堡大全 commonW2 的成品推荐 DLC8 面皮
- *  DLC08_ChoppedBun，其余菜谱归一到核心 ChoppedBunSO）、汽水/饮料/奶油等机器或
+ *  中间产物展开为叶子（leafIngredientIds）、节点型食材转换为可生成的实体食材
+ *  （crateIngredientId）、汽水/饮料/奶油等机器或
  *  道具产出的排除。与菜谱弹窗 analysisInfo 的 reqIngs 同一套展开规则；
  *  随机食材箱编辑器「填充本关所需」复用。 */
 export async function levelRequiredCrateIngredientIds(): Promise<string[]> {
@@ -946,7 +946,7 @@ export async function levelRequiredCrateIngredientIds(): Promise<string[]> {
     const required = new Set<string>();
     for (const r of seen)
       (r.ingredients ?? []).forEach((i) =>
-        leafIngredientIds(i).forEach((leaf) => required.add(crateIngredientId(leaf, r)))
+        leafIngredientIds(i).forEach((leaf) => required.add(crateIngredientId(leaf)))
       );
     return [...required].filter((i) => !isMachineOutputIngredient(i));
   } catch {

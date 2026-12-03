@@ -181,7 +181,10 @@ function computeItemBox(item: EditorItem): ItemBox {
     : decorish
       ? FALLBACK_DECOR_HEIGHT
       : FALLBACK_ITEM_HEIGHT;
-  const rawH = cat?.height ?? cat?.footprint?.sizeY ?? fallback;
+  // Ordinary boxes use catalog-local Y dimensions; surfaces keep their thin-slab convention.
+  const sy = item.localScale?.y;
+  const scaleY = !surface && sy != null && Number.isFinite(sy) && sy > 0 ? sy : 1;
+  const rawH = (cat?.height ?? cat?.footprint?.sizeY ?? fallback) * scaleY;
   const h = surface
     ? Math.max(MIN_THIN_HEIGHT, Math.min(rawH, 0.2))
     : Math.min(MAX_ITEM_HEIGHT, Math.max(MIN_ITEM_HEIGHT, rawH));
@@ -191,7 +194,7 @@ function computeItemBox(item: EditorItem): ItemBox {
   return {
     cx: center.x,
     cz: center.z,
-    baseY: itemY + pivotOffset(cat?.baseY, clamped),
+    baseY: itemY + pivotOffset(cat?.baseY == null ? undefined : cat.baseY * scaleY, clamped),
     w,
     d,
     h,

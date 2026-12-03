@@ -8,6 +8,7 @@ import { handleSettingsTool, settingsToolDefinitions } from "./level-settings.js
 const bridge = new BridgeClient();
 const drafts = new Map();
 let lastExportId = "";
+const repairCameraTool = "oc2_repair_scene_camera";
 const toolDefinitions = [
     ...settingsToolDefinitions,
     ...modeToolDefinitions,
@@ -37,13 +38,18 @@ const toolDefinitions = [
         inputSchema: { type: "object", properties: { assetPath: { type: "string", minLength: 1 } }, required: ["assetPath"], additionalProperties: false },
     },
     {
+        name: repairCameraTool,
+        description: "用模板相机替换指定关卡的相机并保存，覆盖现有相机设置。assetPath 为关卡列表返回的 sceneAssetPath，必须 confirm=true。返回相机快照，超时或断线时先读取场景核对。",
+        inputSchema: { type: "object", properties: { assetPath: { type: "string", minLength: 1 }, confirm: { type: "boolean", const: true } }, required: ["assetPath", "confirm"], additionalProperties: false },
+    },
+    {
         name: "oc2_get_grid",
         description: "读取当前 Unity 场景网格信息。只读。",
         inputSchema: { type: "object", properties: {}, additionalProperties: false },
     },
     {
         name: "oc2_get_level_recipe_context",
-        description: "读取关卡绑定菜谱和完整菜谱目录，供 AI 规划订单和设备。目录排除 Web_SauceSalad_Optional_ 内部锚点，保留 optional 登记；saladSubgroups 的 non_dlc11_official 独占剧情食材沙拉及其酱扩展，其余按互斥酱料组和可交叉的 official 来源组，按菜谱 id 去重计数。只读，无菜谱写工具；现有 HTTP/Web 保存原版 Cake_Plain_SO 时安全追加煎锅 Web_MixedFlourEgg，混选输入未核验则保留空表原生 lookup。完整混选用前端显式自动填充；另用 oc2_get_scene_layout 读回 cookingUtensil.allowedIngredientGuids，场景仍需写回落盘。",
+        description: "读取关卡原始平面菜谱和完整菜谱目录。levelRecipes.recipeGuids/recipeIds 仅是原始 LevelInfoSO.recipes（Horde/Dynamic 可空或保留休眠 Campaign 菜单），不代表当前模式有效菜单。设备需求须另读 oc2_get_level_mode_config：Horde 合并全部四人数所有 waves，Dynamic 合并全部 phases；Campaign 另读 oc2_get_level_detail 的 configs[0..3].scriptedRecipes，与原始平面菜单取并集，镜像当前后端 CollectAllRecipes 的保守需求口径，不在此推断逐人数覆盖。需求并集只读去重，不得传回平面菜单保存；原生序列/波次的顺序和重复仍须保留。目录排除 Web_SauceSalad_Optional_ 内部锚点，保留 optional 登记；saladSubgroups 的 non_dlc11_official 独占剧情食材沙拉及其酱扩展，其余按互斥酱料组和可交叉的 official 来源组，按菜谱 id 去重计数。只读，无菜谱写工具；现有 HTTP/Web 保存原版 Cake_Plain_SO 时安全追加煎锅 Web_MixedFlourEgg，混选输入未核验则保留空表原生 lookup。完整混选用前端显式自动填充；另用 oc2_get_scene_layout 读回 cookingUtensil.allowedIngredientGuids，场景仍需写回落盘。后端合并目录扫描及请求内名称读取；MCP 每次直接读取，不使用 Web 的 30 秒目录缓存。HTTP/Web 保存菜单及按已选汉堡填充 Optional 支持 DLC08 牛肉/鸡肉汉堡套餐，BurgerOptional 登记面包和熟肉饼，首次生成时补建关卡集 CustomRecipeConfig，保留已有的非汉堡 Optional；GET levelRecipes.optionalItems 可读回。",
         inputSchema: { type: "object", properties: { assetPath: { type: "string", minLength: 1 }, levelSet: { type: "string" } }, required: ["assetPath"], additionalProperties: false },
     },
     {
@@ -83,7 +89,7 @@ const toolDefinitions = [
     },
     {
         name: "oc2_commit_scene_draft",
-        description: "将经过验证的场景草稿写回 Unity 场景。会保存场景并可能触发 Reload；必须显式 confirm=true。Unity 处于 Play 模式时整次拒绝，不改场景。",
+        description: "将经过验证的场景草稿写回 Unity 场景。会保存场景并可能触发 Reload；必须显式 confirm=true。Horde 原生交付窗自动烘焙逐门菜单屏内定位标记，依赖新版 WebRuntime；写后 GET 核对门身份和 UI 偏移。Unity 处于 Play 模式时整次拒绝，不改场景。",
         inputSchema: { type: "object", properties: { draftId: { type: "string", minLength: 1 }, confirm: { type: "boolean", const: true }, snap: { type: "number", minimum: 0 }, syncWalkable: { type: "boolean" }, only: { type: "string", enum: ["", "items", "decor", "floors"] } }, required: ["draftId", "confirm"], additionalProperties: false },
     },
     {
@@ -98,7 +104,7 @@ const toolDefinitions = [
     },
     {
         name: "oc2_list_custom_content",
-        description: "列出关卡集的自定义食材/锅具/工作台/水槽/托盘/备餐容器/分料机条目。只读。",
+        description: "列出关卡集的自定义食材/锅具/工作台/水槽/托盘/备餐容器/分料机条目，包含缺失 prefab 的 Config 记录及 warnings。只读。",
         inputSchema: { type: "object", properties: { setName: { type: "string", minLength: 1 }, kind: { type: "string" } }, required: ["setName"], additionalProperties: false },
     },
     {
@@ -118,12 +124,12 @@ const toolDefinitions = [
     },
     {
         name: "oc2_start_export",
-        description: "启动增量导出，自动预检空可选包。levels 仅交付关卡且不 staging 运行时；all/deps 携带依赖闭包。构建 map 保留可达共享资源归属。单集/多集/deps 共用 mode 与 stages 快照，deps 不适用阶段为 skipped。立即返回后轮询至 restore 收尾及 status=done/error，失败不重复启动；需要 confirm=true。",
+        description: "启动增量导出，自动预检空可选包，能确认资产的旧custom引用自动转直接引用，缺失/歧义仍失败；非Horde仅清超级门残留。Horde交付窗烘焙屏内菜单标记与hordeui清单，需配套新版运行时。levels 仅交付关卡且不 staging 运行时；all/deps 携带依赖闭包。构建 map 保留可达共享资源归属。单集/多集/deps 共用 mode 与 stages 快照，deps 不适用阶段为 skipped。编译挂起和 levels/all 准备阶段域重载可自动续跑，exportId 不变；准备恢复最多3次、总窗口30分钟，导入/编译单次等待5分钟。build/package/zip 不自动重放；无需修改关卡集版本号。立即返回后轮询至 restore 收尾及 status=done/error；断线或启动响应不确定先读状态，不重复 POST；需要 confirm=true。",
         inputSchema: { type: "object", properties: { setNames: { type: "array", minItems: 1, items: { type: "string", minLength: 1 } }, mode: { type: "string", enum: ["all", "levels", "deps"] }, depsVersion: { type: "string" }, selectedLevels: { type: "array", items: { type: "string" } }, confirm: { type: "boolean", const: true } }, required: ["setNames", "confirm"], additionalProperties: false },
     },
     {
         name: "oc2_get_export_status",
-        description: "查询 SetExportStatusDto 线程安全深拷贝快照：mode；stages[] 每行 phase/state(waiting|running|done|error|skipped)/elapsedMs/completed/total/message。固定行序 queued、starting、compile、preflight、orphan-clean、dual-stub-clean、prepare、build、package、zip、restore。只按后端快照展示进度/耗时，total=0 用不确定条；prepare 为真实已完成 n/N，非当前处理索引，不按历史耗时估预算。失败原阶段保持 error，restore 独立运行后终态 error，面板保留可关闭。缺 stages 的旧后端仅文字；idle/断网保留已知行，不推断完成。compile 域重载由 SessionState 恢复累计，仅重载缺口用 UTC 墙钟，其余用 Stopwatch。每 2 秒轮询至 restore 收尾及 status=done/error；zip 不代表完成。",
+        description: "查询 SetExportStatusDto 线程安全深拷贝快照：mode；stages[] 每行 phase/state(waiting|running|done|error|skipped)/elapsedMs/completed/total/message。固定行序 queued、starting、compile、preflight、orphan-clean、dual-stub-clean、prepare、build、package、zip、restore。只按后端快照展示进度/耗时，total=0 用不确定条；prepare 为真实已完成 n/N，非当前处理索引，不按历史耗时估预算。失败原阶段保持 error，restore 独立运行后终态 error，面板保留可关闭。缺 stages 的旧后端仅文字；idle/断网保留已知行，不推断完成。compile 及准备阶段域重载由 SessionState 恢复累计，仅重载缺口用 UTC 墙钟，其余用 Stopwatch。每 2 秒轮询至 restore 收尾及 status=done/error；zip 不代表完成。",
         inputSchema: { type: "object", properties: {}, additionalProperties: false },
     },
     {
@@ -146,13 +152,15 @@ function result(name, data, kind, sideEffect, estimate, resource) {
 function errorResult(name, error, resource) {
     const modeTool = modeToolDefinitions.some((tool) => tool.name === name);
     const settingsWrite = settingsToolDefinitions.some((tool) => tool.name === name);
-    const modeWrite = settingsWrite || (modeTool && name !== "oc2_get_level_mode_config");
+    const modeWrite = settingsWrite || (modeTool && name !== "oc2_get_level_mode_config" && name !== "oc2_preview_horde_smart_config");
+    const cameraWrite = name === repairCameraTool;
     const exportWrite = name === "oc2_start_export";
-    const sideEffect = exportWrite ? "build" : modeWrite ? (settingsWrite || name === "oc2_save_level_mode_config" ? "write_asset" : "write_scene") : "read";
+    const assetWrite = settingsWrite || name === "oc2_save_level_mode_config";
+    const sideEffect = exportWrite ? "build" : assetWrite ? "write_asset" : modeWrite || cameraWrite ? "write_scene" : "read";
     const e = error instanceof BridgeError ? error : new Error(error instanceof Error ? error.message : String(error));
     return {
         ok: false,
-        error: { code: error instanceof ModeToolError ? error.code : error instanceof BridgeError && error.status === 404 ? "NOT_FOUND" : "BRIDGE_ERROR", message: e.message, retryable: modeWrite || exportWrite ? false : error instanceof BridgeError ? error.retryable : false },
+        error: { code: error instanceof ModeToolError ? error.code : error instanceof BridgeError && error.status === 404 ? "NOT_FOUND" : "BRIDGE_ERROR", message: e.message, retryable: !modeWrite && !cameraWrite && !exportWrite && error instanceof BridgeError && error.retryable },
         ...(error instanceof ModeToolError ? { data: { writeOutcome: error.writeOutcome }, warnings: error.writeOutcome === "not_started" ? [] : ["先执行只读核对，禁止自动重试写操作。"] } : {}),
         operation: { name, kind: sideEffect, sideEffect },
         resource,
@@ -263,8 +271,8 @@ async function handle(name, input) {
     }
     if (modeToolDefinitions.some((tool) => tool.name === name)) {
         const data = await handleModeTool(name, input, bridge);
-        const sideEffect = name === "oc2_get_level_mode_config" ? "read" : name === "oc2_save_level_mode_config" ? "write_asset" : "write_scene";
-        const readback = (data.readback || data);
+        const sideEffect = name === "oc2_get_level_mode_config" || name === "oc2_preview_horde_smart_config" ? "read" : name === "oc2_save_level_mode_config" ? "write_asset" : "write_scene";
+        const readback = (data.readback || data.config || data);
         const response = result(name, data, sideEffect, sideEffect, sideEffect === "read" ? 5000 : 30000, { assetPath: String(readback.assetPath), ...(typeof input.setName === "string" ? { setName: input.setName, levelId: String(input.levelId) } : {}) });
         if (sideEffect !== "read")
             response.timing.deadlineMs = 180000;
@@ -283,6 +291,25 @@ async function handle(name, input) {
     if (name === "oc2_get_scene_layout") {
         const assetPath = stringArg(input, "assetPath");
         return result(name, await bridge.get(`/api/scene/layout?assetPath=${encodeURIComponent(assetPath)}`), "read", "read", 10000, { sceneAssetPath: assetPath });
+    }
+    if (name === repairCameraTool) {
+        const assetPath = input.assetPath;
+        if (typeof assetPath !== "string" || !assetPath.trim() || input.confirm !== true || Object.keys(input).some((key) => key !== "assetPath" && key !== "confirm"))
+            throw new ModeToolError("相机修复需要场景 assetPath 和 confirm=true", "INVALID_ARGUMENT");
+        let saved;
+        try {
+            saved = await bridge.post("/api/scene/camera/repair", { sceneAssetPath: assetPath }, 120000);
+            if (saved?.ok !== true || !saved.cameraInfo?.position)
+                throw new Error("修复响应缺少保存确认或相机位置");
+        }
+        catch (error) {
+            if (error instanceof BridgeError && error.status >= 400 && error.status < 500 && error.status !== 408)
+                throw error;
+            throw new ModeToolError(`相机修复结果未确认，请先读取场景核对。${error instanceof Error ? error.message : String(error)}`, "WRITE_UNCONFIRMED", "unknown");
+        }
+        const response = result(name, saved, "write_scene", "write_scene", 10000, { sceneAssetPath: assetPath });
+        response.timing.deadlineMs = 120000;
+        return response;
     }
     if (name === "oc2_get_grid")
         return result(name, await bridge.get("/api/grid"), "read", "read", 2000);

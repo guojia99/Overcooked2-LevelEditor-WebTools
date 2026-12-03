@@ -88,8 +88,36 @@ public static class LayoutEditorSetExporter
         public SetExportStatusDto status;
         public string previousScene;
         public string prepareDiagnostic;
+        public List<string> setNames;
+        public List<string> selectedLevels;
+        public string depsVersion;
+        public PrepareResume prepareResume;
+        public int prepareReloads;
+        public long prepareStartedAt;
+        public long savedAt;
+        public long prepareWaitStartedAt;
     }
     private static string _prepareDiagnostic = "";
+    // Replace only at committed boundaries; diagnostics inside a scene must not
+    // persist its partially collected features or advance its cursor.
+    [Serializable]
+    private class PrepareResume
+    {
+        public int format;
+        public string next;
+        public List<ExportSceneStep> steps;
+        public int index;
+        public List<string> stubLines;
+        public List<string> emptyOptionalBundles;
+        public bool usesCustomStub;
+    }
+    private static PrepareResume _prepareResume;
+    private static int _prepareReloads;
+    private static long _prepareStartedAt;
+    private static bool _prepareReopen;
+    private static double _prepareReadyAt;
+    private static long _prepareWaitStartedAt;
+    private static long _sessionSavedAt;
 
     public static bool IsExportActive { get { lock (_lock) { return _status == "running"; } } }
 
@@ -97,7 +125,11 @@ public static class LayoutEditorSetExporter
     {
         SessionState.SetString(SessionKey, JsonUtility.ToJson(new ExportSession {
             status = GetStatus(), previousScene = _resumePrevActive,
-            prepareDiagnostic = _prepareDiagnostic
+            prepareDiagnostic = _prepareDiagnostic,
+            setNames = _setNames, selectedLevels = _selectedLevels, depsVersion = _depsVersion,
+            prepareResume = _prepareResume, prepareReloads = _prepareReloads,
+            prepareStartedAt = _prepareStartedAt, savedAt = DateTime.UtcNow.Ticks,
+            prepareWaitStartedAt = _prepareWaitStartedAt
         }));
     }
     private static string _setName = "";
@@ -160,6 +192,7 @@ public static class LayoutEditorSetExporter
     private static List<ExportSceneStep> _prepareSteps;
     private static int _prepareIndex;
 
+    [Serializable]
     private class ExportSceneStep
     {
         public string setName;
@@ -202,19 +235,39 @@ public static class LayoutEditorSetExporter
             _stages = saved.stages ?? new List<SetExportStageDto>();
             _resumePrevActive = session.previousScene;
             _prepareDiagnostic = session.prepareDiagnostic ?? "";
+            _setNames = session.setNames ?? new List<string>();
+            _selectedLevels = session.selectedLevels != null && session.selectedLevels.Count > 0
+                ? session.selectedLevels : null;
+            _depsVersion = session.depsVersion;
+            _prepareResume = session.prepareResume;
+            _prepareReloads = session.prepareReloads;
+            _prepareStartedAt = session.prepareStartedAt;
+            _sessionSavedAt = session.savedAt;
+            _prepareWaitStartedAt = session.prepareWaitStartedAt;
             if (_status == "running" && string.IsNullOrEmpty(SessionState.GetString(PendingKey, "")))
             {
-                // A normal scene prepare reload is not the compile-gate reload: we cannot
-                // resume its in-memory cursor, but must suppress scene repair hooks in recovery.
+                // Suppress scene repair hooks before any recovery delayCall runs.
                 LayoutEditorPseudoReload.ExportBuildInProgress = true;
                 EditorApplication.delayCall += RecoverInterruptedExport;
             }
         }
+        catch (System.Threading.ThreadAbortException) { throw; }
         catch (Exception ex) { Debug.LogException(ex); }
     }
 
     private static void RecoverInterruptedExport()
     {
+        if (_status != "running") return;
+        try
+        {
+            if (TryResumePreparedExport()) return;
+        }
+        catch (System.Threading.ThreadAbortException) { throw; }
+        catch (Exception ex)
+        {
+            RecordExportError("导出准备恢复失败：" + ex.Message, false);
+            Debug.LogException(ex);
+        }
         var previousMessage = _message;
         var previousStatus = _status;
         var previousPhase = _phase;
@@ -222,7 +275,7 @@ public static class LayoutEditorSetExporter
         var previousSet = _setName;
         var previousProgress = GetStageProgressSummary();
         var previousDiagnostic = _prepareDiagnostic;
-        var detail = "导出因域重载中断（阶段 " + previousPhase + "；" + previousMessage
+        var detail = !string.IsNullOrEmpty(_error) ? _error : "导出因域重载中断（阶段 " + previousPhase + "；" + previousMessage
             + "；进度 " + previousProgress + "；最后 prepare 步骤 " + previousDiagnostic
             + "），未自动重新构建；请检查 logs/layout_editor.log 中的 SetExporter 诊断后重试。";
         var diagnostic = "[SetExporter] recovered interrupted exportId=" + previousExportId
@@ -234,6 +287,146 @@ public static class LayoutEditorSetExporter
         RecordExportError(detail, false);
         RecoverSetInfoBackups(true);
         FinishExportSession();
+    }
+
+    private static bool TryResumePreparedExport()
+    {
+        if (!string.IsNullOrEmpty(_error) || _mode == "deps"
+            || (_phase != "preflight" && _phase != "orphan-clean"
+                && _phase != "dual-stub-clean" && _phase != "prepare"))
+            return false;
+        if (_prepareResume == null || _prepareResume.format != 1)
+        {
+            RecordExportError("导出准备检查点无效，已停止自动恢复：缺少兼容的准备快照", false);
+            return false;
+        }
+        if (_prepareReloads >= 3 || _prepareStartedAt <= 0
+            || _prepareStartedAt > DateTime.UtcNow.Ticks || _prepareReloads < 0
+            || DateTime.UtcNow.Ticks - _prepareStartedAt > TimeSpan.TicksPerMinute * 30)
+        {
+            RecordExportError("导出准备自动恢复已达上限（最多 3 次域重载、总计 30 分钟），请检查 Unity Console 后重试。", false);
+            return false;
+        }
+        _prepareReloads++;
+        // GetStatus persisted the active Stopwatch value. Only add the unloaded gap.
+        lock (_lock)
+        {
+            var stage = FindStageLocked(_phase);
+            if (stage != null && _sessionSavedAt > 0)
+                stage.elapsedMs += Math.Max(0, DateTime.UtcNow.Ticks - _sessionSavedAt) / TimeSpan.TicksPerMillisecond;
+            _phaseTimer.Reset();
+            _phaseTimer.Start();
+        }
+        _prepareReopen = true;
+        LayoutEditorPseudoReload.ExportBuildInProgress = true;
+        var message = "[SetExporter] resume prepare exportId=" + _exportId
+            + " reload=" + _prepareReloads + "/3 next=" + _prepareResume.next
+            + " index=" + _prepareResume.index;
+        LayoutEditorLog.LogWarning(message);
+        Debug.LogWarning(message);
+        SetPhase(_phase, "域重载后自动恢复导出准备（" + _prepareReloads + "/3）…");
+        PersistSession();
+        ScheduleExportContinuation();
+        return true;
+    }
+
+    private static string ValidatePrepareResume()
+    {
+        var resume = _prepareResume;
+        if (resume == null || resume.format != 1) return "缺少兼容的准备快照";
+        if (_mode != "levels" && _mode != "all") return "导出模式不匹配";
+        if (_setNames == null || _setNames.Count == 0
+            || string.Join("+", _setNames.ToArray()) != _setName) return "关卡集列表不匹配";
+        var sets = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var setName in _setNames)
+            if (string.IsNullOrEmpty(setName) || setName.IndexOf('/') >= 0 || setName.IndexOf('\\') >= 0
+                || setName == "." || setName == ".." || !sets.Add(setName)
+                || !AssetDatabase.IsValidFolder(LevelSetsRoot + "/" + setName)) return "关卡集不存在或重复";
+        if (resume.stubLines == null || resume.emptyOptionalBundles == null) return "准备集合缺失";
+        foreach (var bundle in resume.emptyOptionalBundles)
+        {
+            if (string.IsNullOrEmpty(bundle)) return "空包列表无效";
+            var slash = bundle.IndexOf('/');
+            if (slash < 1 || !sets.Contains(bundle.Substring(0, slash))
+                || bundle.IndexOf("..", StringComparison.Ordinal) >= 0 || bundle.IndexOf('\\') >= 0)
+                return "空包不属于本次关卡集";
+        }
+        if (_selectedLevels != null && _selectedLevels.Count == 0) _selectedLevels = null;
+        if (_selectedLevels != null)
+        {
+            List<string> normalized;
+            var selectionError = NormalizeSelectedLevels(_setNames, _mode, _selectedLevels, out normalized);
+            if (selectionError != null) return selectionError;
+            _selectedLevels = normalized;
+        }
+        if (resume.next == "preflight" || resume.next == "scenes")
+            return resume.index == 0 && resume.stubLines.Count == 0 && !resume.usesCustomStub
+                && (resume.steps == null || resume.steps.Count == 0) ? null : "预检快照包含场景进度";
+        if (resume.next != "prepare" && resume.next != "build-ready") return "未知恢复位置";
+        if (resume.steps == null || resume.steps.Count == 0 || resume.index < 0
+            || resume.index > resume.steps.Count
+            || (resume.next == "build-ready" && resume.index != resume.steps.Count)) return "场景游标越界";
+        var expected = new List<ExportSceneStep>();
+        foreach (var setName in _setNames)
+        {
+            var scenes = CollectScenePaths(LevelSetsRoot + "/" + setName);
+            foreach (var scenePath in scenes)
+                if (_selectedLevels == null || _selectedLevels.Contains(Path.GetFileNameWithoutExtension(scenePath)))
+                    expected.Add(new ExportSceneStep { setName = setName, scenePath = scenePath });
+            if (!expected.Exists(s => s.setName == setName)) return "关卡集没有入选场景";
+        }
+        if (expected.Count != resume.steps.Count) return "场景列表已变化";
+        var completed = new HashSet<string>(StringComparer.Ordinal);
+        for (var i = 0; i < expected.Count; i++)
+        {
+            var step = resume.steps[i];
+            if (step == null || step.setName != expected[i].setName || step.scenePath != expected[i].scenePath
+                || step.index != i + 1 || step.total != expected.Count) return "场景列表或顺序不匹配";
+            if (i < resume.index)
+                completed.Add(step.setName + "|" + Path.GetFileNameWithoutExtension(step.scenePath));
+        }
+        var manifests = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var line in resume.stubLines)
+        {
+            var parts = (line ?? "").Split('|');
+            if (parts.Length != 3 || string.IsNullOrEmpty(parts[2])
+                || !completed.Contains(parts[0] + "|" + parts[1])
+                || !manifests.Add(parts[0] + "|" + parts[1])) return "清单包含未提交场景或重复条目";
+        }
+        return resume.usesCustomStub == (resume.stubLines.Count > 0) ? null : "运行时特征标记不匹配";
+    }
+
+    private static void CommitPrepareResume(string next)
+    {
+        _prepareResume = new PrepareResume {
+            format = 1, next = next, steps = _prepareSteps == null ? null : new List<ExportSceneStep>(_prepareSteps),
+            index = _prepareIndex,
+            stubLines = _prepareStubLines == null ? new List<string>() : new List<string>(_prepareStubLines),
+            emptyOptionalBundles = new List<string>(_emptyOptionalBundles), usesCustomStub = _usesCustomStub
+        };
+        PersistSession();
+    }
+
+    private static void RestorePrepareCursor()
+    {
+        _prepareSetNames = new List<string>(_setNames);
+        _prepareJoinedName = string.Join("+", _setNames.ToArray());
+        _prepareIncluded = _selectedLevels == null ? null
+            : new HashSet<string>(_selectedLevels, StringComparer.Ordinal);
+        _prepareSteps = new List<ExportSceneStep>(_prepareResume.steps);
+        _prepareIndex = _prepareResume.index;
+        SetStageProgress(_prepareIndex, _prepareSteps.Count);
+        _prepareStubLines = new List<string>(_prepareResume.stubLines);
+        _emptyOptionalBundles = new HashSet<string>(_prepareResume.emptyOptionalBundles, StringComparer.OrdinalIgnoreCase);
+        _usesCustomStub = _prepareResume.usesCustomStub;
+        _preparePerSetScenes = new List<KeyValuePair<string, List<string>>>();
+        foreach (var setName in _setNames)
+        {
+            var scenes = new List<string>();
+            foreach (var step in _prepareSteps)
+                if (step.setName == setName) scenes.Add(step.scenePath);
+            _preparePerSetScenes.Add(new KeyValuePair<string, List<string>>(setName, scenes));
+        }
     }
 
     private static string GetStageProgressSummary()
@@ -261,6 +454,7 @@ public static class LayoutEditorSetExporter
         try
         {
             if (_status != "running") return;
+            PersistSession();
             LayoutEditorPseudoReload.ExportBuildInProgress = true;
             var activeScene = EditorSceneManager.GetActiveScene();
             var prepareScene = _prepareSteps != null && _prepareIndex >= 0
@@ -291,7 +485,7 @@ public static class LayoutEditorSetExporter
         "RandomCrate|", "WebBackpack|", "WebKillerGhost|", "TimedSwitch|", "PushablePot|", "SwitchReenable|", "WorldMapDressing|",
         "UtensilTiming|", "CameraOffset|", "SplitScreen|", "TravelatorReverse|", "TeleportalExitOnly|", "RatHeist|",
         "ConveyorDirectionSync|", "ConveyorServe|", "BLRelay|", "Coaxial|", "RandomTrigger|", "SpeedCtl|", "SpawnerBatch|", "Kettle|",
-        "DirtyTeacup|", "SwitchTint|", "OrderSeq|",
+        "DirtyTeacup|", "SwitchTint|", "OrderSeq|", "HordeSuper|", "HordeSuperDoor|", "HordeOrderUI|",
     };
 
     /// <summary>tag 前缀 → 清单特征（v3.5.0 stub_levels.txt 数据源之一）。
@@ -324,6 +518,9 @@ public static class LayoutEditorSetExporter
         { "DirtyTeacup|", "stub" },
         { "SwitchTint|", "switch" },
         { "OrderSeq|", "orderseq" },
+        { "HordeSuper|", "hordesuper" },
+        { "HordeSuperDoor|", "hordesuper" },
+        { "HordeOrderUI|", "hordeui" },
     };
 
     /// <summary>CustomStub 命名空间组件名 → 清单特征（双通道兜底：tag 缺失/旧格式时
@@ -365,6 +562,7 @@ public static class LayoutEditorSetExporter
         // 订单顺序（4.0.0.18（原 4.7.0））：关卡级出单序列接管（PseudoPrefabManager 物体上的
         // 纯数据组件 + OrderSeq| tag）。
         { "OrderSequenceSettings", "orderseq" },
+        { "HordeOrderUILayout", "hordeui" },
     };
 
     /// <summary>扫描当前打开的场景是否用到 CustomStub（= 逐场景特征收集的非空判定）。
@@ -389,9 +587,12 @@ public static class LayoutEditorSetExporter
     public static List<string> CollectActiveSceneStubFeatures()
     {
         var feats = new HashSet<string>(StringComparer.Ordinal);
-        var saladInfo = LayoutEditorLevelInfoResolver.ResolveForScene(
+        if (LayoutEditorHordeOrderUIBake.HasPreparedDoors(UnityEngine.SceneManagement.SceneManager.GetActiveScene()))
+            feats.Add("hordeui");
+        var levelInfo = LayoutEditorLevelInfoResolver.ResolveForScene(
             UnityEngine.SceneManagement.SceneManager.GetActiveScene().path);
-        if (LayoutEditorSaladSauceFactory.UsesSauces(saladInfo)) feats.Add("saladsauce");
+        if (LayoutEditorSaladSauceFactory.UsesSauces(levelInfo)) feats.Add("saladsauce");
+        if (LayoutEditorCatalogApi.UsesCookedMixedBatter(levelInfo)) feats.Add("mixedbatter");
 
         // ① tag 通道
         foreach (var tag in UnityEngine.Object.FindObjectsOfType<LevelEditorStub.SpecificPseudoPrefabTag>())
@@ -838,6 +1039,14 @@ public static class LayoutEditorSetExporter
             _setInfoMutatedSetName = null;
             _setInfoSavedLevelInfos = null;
             _prepareDiagnostic = "";
+            _prepareResume = null;
+            _prepareReloads = 0;
+            _prepareStartedAt = 0;
+            _prepareReopen = false;
+            _prepareWaitStartedAt = 0;
+            _prepareSteps = null;
+            _prepareStubLines = null;
+            _prepareIndex = 0;
         }
         if (resumedStages == null) _resumePrevActive = EditorSceneManager.GetActiveScene().path;
         PersistSession();
@@ -1041,6 +1250,7 @@ public static class LayoutEditorSetExporter
             if (yielded)
                 return;
         }
+        catch (System.Threading.ThreadAbortException) { throw; }
         catch (Exception ex)
         {
             Debug.LogException(ex);
@@ -1054,8 +1264,11 @@ public static class LayoutEditorSetExporter
     private static void ScheduleExportContinuation()
     {
         _exportYielding = true;
-        EditorApplication.delayCall -= ContinueExportAfterPrepare;
-        EditorApplication.delayCall += ContinueExportAfterPrepare;
+        _prepareReadyAt = EditorApplication.timeSinceStartup + 0.5;
+        if (_prepareWaitStartedAt == 0) _prepareWaitStartedAt = DateTime.UtcNow.Ticks;
+        EditorApplication.update -= ContinueExportAfterPrepare;
+        EditorApplication.update += ContinueExportAfterPrepare;
+        PersistSession();
     }
 
     /// <summary>上一帧已经 DeInit。本帧先让已排队的场景回调跑完，再 DeInit 一次并继续。</summary>
@@ -1063,9 +1276,65 @@ public static class LayoutEditorSetExporter
     {
         if (!_exportYielding)
             return;
+        var waitExpired = DateTime.UtcNow.Ticks - _prepareWaitStartedAt > TimeSpan.TicksPerMinute * 5;
+        if (!waitExpired)
+        {
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating
+                || EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                _prepareReadyAt = EditorApplication.timeSinceStartup + 0.5;
+                return;
+            }
+            if (EditorApplication.timeSinceStartup < _prepareReadyAt) return;
+        }
+        EditorApplication.update -= ContinueExportAfterPrepare;
         _exportYielding = false;
+        _prepareWaitStartedAt = 0;
         try
         {
+            if (waitExpired)
+                throw new Exception("等待 Unity 导入/编译结束超时（5 分钟），已停止导出，请检查 Unity Console。");
+            if (_prepareReopen)
+            {
+                var invalid = ValidatePrepareResume();
+                if (invalid != null)
+                    throw new Exception("导出准备检查点无效，已停止自动恢复：" + invalid);
+            }
+            if (_prepareResume != null && _prepareResume.next == "preflight")
+            {
+                _prepareReopen = false;
+                RunExportCore(new List<string>(_setNames), _selectedLevels);
+                return;
+            }
+            if (_prepareResume != null && _prepareResume.next == "scenes")
+            {
+                _prepareReopen = false;
+                _emptyOptionalBundles = new HashSet<string>(_prepareResume.emptyOptionalBundles, StringComparer.OrdinalIgnoreCase);
+                BeginScenePreparation(new List<string>(_setNames), _selectedLevels);
+                return;
+            }
+            if (_prepareReopen && _prepareResume != null)
+            {
+                RestorePrepareCursor();
+                _prepareReopen = false;
+                if (_prepareIndex < _prepareSteps.Count)
+                {
+                    OpenAndPrimeCurrentScene();
+                    ScheduleExportContinuation();
+                    return;
+                }
+                if (_prepareResume.next == "prepare")
+                {
+                    SavePreparedAssetsAndWait();
+                    return;
+                }
+            }
+            if (_prepareResume != null && _prepareResume.next == "build-ready")
+            {
+                FinishPreparedExport();
+                FinishExportSession();
+                return;
+            }
             bool yielded;
             if (_depsYield)
             {
@@ -1082,10 +1351,12 @@ public static class LayoutEditorSetExporter
             if (yielded)
                 return;
         }
+        catch (System.Threading.ThreadAbortException) { throw; }
         catch (Exception ex)
         {
             Debug.LogException(ex);
             RecordExportError(ex.Message, false);
+            if (_prepareReopen) RecoverSetInfoBackups(true);
         }
         if (_exportYielding)
             return;
@@ -1094,6 +1365,11 @@ public static class LayoutEditorSetExporter
 
     private static void FinishExportSession()
     {
+        EditorApplication.update -= ContinueExportAfterPrepare;
+        _exportYielding = false;
+        _prepareWaitStartedAt = 0;
+        _prepareReopen = false;
+        _prepareResume = null;
         SetPhase("restore", "恢复导出前场景与预览…");
         try
         {
@@ -1105,6 +1381,7 @@ public static class LayoutEditorSetExporter
                 EditorSceneManager.OpenScene(_resumePrevActive);
             LayoutEditorPseudoReload.ReloadPseudoAssetsFull();
         }
+        catch (System.Threading.ThreadAbortException) { throw; }
         catch (Exception ex)
         {
             RecordExportError("恢复场景失败：" + ex.Message, false);
@@ -1396,8 +1673,20 @@ public static class LayoutEditorSetExporter
             return true;
         }
 
+        if (_prepareStartedAt == 0) _prepareStartedAt = DateTime.UtcNow.Ticks;
         SetPhase("preflight", "导出预检：检查可选空包与实际引用…");
+        CommitPrepareResume("preflight");
         _emptyOptionalBundles = LayoutEditorOptionalBundlePreflight.Run(setNames);
+        CommitPrepareResume("scenes");
+        ScheduleExportContinuation();
+        return true;
+    }
+
+    private static void BeginScenePreparation(List<string> setNames, List<string> selectedLevels)
+    {
+        var joinedName = string.Join("+", setNames.ToArray());
+        HashSet<string> includedSceneNames = selectedLevels == null || selectedLevels.Count == 0 ? null
+            : new HashSet<string>(selectedLevels, StringComparer.Ordinal);
 
         // ---- 1. prepare：逐集逐场景 Open → 清临时物体 → 重打 stub tag → Save ----
         var perSetScenes = new List<KeyValuePair<string, List<string>>>();
@@ -1445,6 +1734,7 @@ public static class LayoutEditorSetExporter
                 if (!string.IsNullOrEmpty(orphanSummary))
                     Debug.Log("[SetExporter] 导出前孤儿脚本清理:\n" + orphanSummary);
             }
+            catch (System.Threading.ThreadAbortException) { throw; }
             catch (LayoutEditorExportPrepareException)
             {
                 throw;
@@ -1469,6 +1759,7 @@ public static class LayoutEditorSetExporter
                 if (!string.IsNullOrEmpty(dualStubSummary))
                     Debug.Log("[SetExporter] 导出前双 stub 修复:\n" + dualStubSummary);
             }
+            catch (System.Threading.ThreadAbortException) { throw; }
             catch (LayoutEditorExportPrepareException)
             {
                 throw;
@@ -1502,9 +1793,10 @@ public static class LayoutEditorSetExporter
         if (_prepareSteps.Count == 0)
             throw new Exception("没有可导出的场景。");
         _prepareIndex = 0;
+        _prepareReopen = false;
+        CommitPrepareResume("prepare");
         OpenAndPrimeCurrentScene();
         ScheduleExportContinuation();
-        return true;
     }
 
 
@@ -1523,7 +1815,7 @@ public static class LayoutEditorSetExporter
         if (nativeInfo != null && nativeInfo.levelType != LevelInfoSO.LevelType.Campaign)
         {
             var nativeError = LayoutEditorNativeModeValidation.ValidateScene(scene, nativeInfo);
-            if (nativeError != null) throw new Exception("原生模式场景校验失败：" + nativeError);
+            if (nativeError != null) throw new Exception(nativeError);
         }
         PrepareCheckpoint("CommonW6Dependencies.SyncForScene begin");
         LayoutEditorCommonW6Dependencies.SyncForScene(
@@ -1553,14 +1845,25 @@ public static class LayoutEditorSetExporter
         SettleCurrentScene();
         _prepareIndex++;
         SetStageProgress(_prepareIndex, _prepareSteps.Count);
+        CommitPrepareResume("prepare");
         if (_prepareIndex < _prepareSteps.Count)
         {
             OpenAndPrimeCurrentScene();
             ScheduleExportContinuation();
             return true;
         }
-        FinishPreparedExport();
-        return false;
+        SavePreparedAssetsAndWait();
+        return true;
+    }
+
+    private static void SavePreparedAssetsAndWait()
+    {
+        // Keep the completed prepare cursor recoverable while SaveAssets may import.
+        PrepareCheckpoint("SaveAssets before build begin");
+        AssetDatabase.SaveAssets();
+        PrepareCheckpoint("SaveAssets before build complete");
+        CommitPrepareResume("build-ready");
+        ScheduleExportContinuation();
     }
 
     private static void SettleCurrentScene()
@@ -1591,11 +1894,13 @@ public static class LayoutEditorSetExporter
             if (modeError != null)
                 throw new Exception("模式配置同步失败：" + modeError);
             var nativeError = LayoutEditorNativeModeValidation.ValidateScene(scene, modeInfo);
-            if (nativeError != null) throw new Exception("原生模式场景校验失败：" + nativeError);
+            if (nativeError != null) throw new Exception(nativeError);
         }
         PrepareCheckpoint("ForcePrepareForExportStrict begin");
         LayoutEditorPseudoReload.ForcePrepareForExportStrict(true);
         PrepareCheckpoint("ForcePrepareForExportStrict complete");
+        var superError = LayoutEditorHordeSuperBake.BakeSavedScene(scene);
+        if (superError != null) throw new Exception("超级门烘焙失败：" + superError);
         PrepareCheckpoint("HudOrderLimits.BakeActiveScene begin");
         var hudWarn = LayoutEditorHudOrderLimits.BakeActiveScene();
         PrepareCheckpoint("HudOrderLimits.BakeActiveScene complete");
@@ -1616,6 +1921,7 @@ public static class LayoutEditorSetExporter
                     throw new Exception(orderSeqWarn);
             }
         }
+        catch (System.Threading.ThreadAbortException) { throw; }
         catch (Exception e)
         {
             throw new Exception("订单顺序烘焙失败，已停止导出：" + e.Message, e);
@@ -1669,8 +1975,9 @@ public static class LayoutEditorSetExporter
 
     private static void FinishPreparedExport()
     {
-        AssetDatabase.SaveAssets();
-
+        // From here onward a reload must fail closed: filtering/building is not replayable.
+        _prepareResume = null;
+        PersistSession();
         // ---- 1.5 逐关卡导出：levelInfos 临时过滤（info_<set> 构建产物随之为部分集；
         //      构建完成后在 finally 还原源资产，崩溃自愈见 RecoverSetInfoBackups）----
         if (_prepareIncluded != null)

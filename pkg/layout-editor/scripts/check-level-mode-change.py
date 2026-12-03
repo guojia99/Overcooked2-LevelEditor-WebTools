@@ -44,7 +44,10 @@ using LevelEditorStub;
 using GameModes.Horde;
 public static class Application { public static string dataPath; }
 namespace UnityEngine {
-    public class Object { public static int Destroyed;public static void DestroyImmediate(Object o){Destroyed++;} }
+    public class Object {
+        public static int Destroyed;public static void DestroyImmediate(Object o){Destroyed++;}
+        public static T Instantiate<T>(T o) where T:Object{return (T)o.MemberwiseClone();}
+    }
     public class ScriptableObject:Object { public static T CreateInstance<T>() where T:new(){return new T();} }
     public class Component:Object {
         public GameObject gameObject;
@@ -115,14 +118,34 @@ public class PartLevelDto { public bool enabled; }
 public class PartLevelStoreDto { public PartLevelDto partLevel; }
 public class OrderSequenceConfigDto { public bool enabled;public OrderSequenceGroupDto[] groups; }
 public class OrderSequenceGroupDto { public string[] recipeGuids; }
+public class LevelModeConfigDto { public string gameMode,source; }
+public static class LayoutEditorLevelTemplate {
+    public static string ConfigPath(string mode,int player){return mode+"/"+player;}
+}
 public static class LayoutEditorLevelAdminApi {
     public static OrderSequenceConfigDto Saved;public static bool FailRead;public static string ReadPath;
     public static OrderSequenceConfigDto LoadLevelOrderSequence(string p){ReadPath=p;if(FailRead)throw new InvalidDataException("unreadable sequence");return Saved;}
 }
 public static class LayoutEditorLevelModeStore {
+    public static LevelModeConfigDto Saved;
+    public static LevelInfoSO Original;
+    public static string ReadPath,ReadMode;
+    public static int NativeReads;
+    public static bool SidecarFail,NativeFail,NativeInvalid,TemplateInvalid;
     public static ScriptableObject[] CollectAllRecipes(LevelInfoSO info){return info.recipes;}
+    public static LevelModeConfigDto LoadModeChangeSidecar(string path,LevelInfoSO info,string mode){
+        if(!ReferenceEquals(info,Original))throw new Exception("sidecar requires original persistent info");
+        ReadPath=path;ReadMode=mode;if(SidecarFail)throw new InvalidDataException("invalid mode sidecar");return Saved;
+    }
+    public static LevelModeConfigDto LoadFromAssets(string path,LevelInfoSO info){
+        NativeReads++;if(ReferenceEquals(info,Original))throw new Exception("native import must use projection");
+        if(NativeReads==1&&NativeFail)throw new InvalidDataException("no target native graph");
+        return new LevelModeConfigDto{gameMode=info.levelType.ToString(),source=NativeReads==1?(NativeInvalid?"invalid":"native"):(TemplateInvalid?"invalid":"template")};
+    }
+    public static string Validate(LevelModeConfigDto dto){return dto.source=="invalid"?"invalid target mode":null;}
 }
 static class Checks {
+    class Template {public LevelInfoSO info;}
 __METHODS__
     static int count;
     static void Check(bool value,string name) { count++;if(!value)throw new Exception(name); }
@@ -185,15 +208,16 @@ __METHODS__
         var targetObject=new GameObject();var targetStub=targetObject.Add(new PseudoPrefabServingStationHordeStub { pseudoPrefabSO=new PseudoPrefabSO() });
         var sceneWithTarget=new Scene { Roots=new[]{targetObject} };
         ValidateHordeObjects(sceneWithTarget,"Horde");Check(true,"horde target stub accepted");
-        Reject(delegate{ValidateHordeObjects(new Scene{Roots=new GameObject[0]},"Horde");},"horde requires target");
-        targetObject.activeInHierarchy=false;Reject(delegate{ValidateHordeObjects(sceneWithTarget,"Horde");},"inactive horde target insufficient");targetObject.activeInHierarchy=true;
+        ValidateHordeObjects(new Scene{Roots=new GameObject[0]},"Horde");Check(true,"empty Horde layout can be authored");
+        targetObject.activeInHierarchy=false;ValidateHordeObjects(sceneWithTarget,"Horde");Check(true,"inactive Horde target does not block editing");targetObject.activeInHierarchy=true;
         Reject(delegate{ValidateHordeObjects(sceneWithTarget,"Campaign");},"cannot retain horde stub in campaign");
-        targetStub.pseudoPrefabSO=null;Reject(delegate{ValidateHordeObjects(sceneWithTarget,"Horde");},"horde stub must have SO");targetStub.pseudoPrefabSO=new PseudoPrefabSO();
+        targetStub.pseudoPrefabSO=null;ValidateHordeObjects(sceneWithTarget,"Horde");Check(true,"Horde SO detection does not gate editing");targetStub.pseudoPrefabSO=new PseudoPrefabSO();
         var normal=new GameObject();normal.Add(new PseudoPrefabServingStationStub());
-        Reject(delegate{ValidateHordeObjects(new Scene{Roots=new[]{targetObject,normal}},"Horde");},"normal delivery stub cannot mix with horde");
+        ValidateHordeObjects(new Scene{Roots=new[]{targetObject,normal}},"Horde");Check(true,"normal delivery stub does not block Horde authoring");
         var raw=new GameObject();raw.Add(new PlateStation());
-        Reject(delegate{ValidateHordeObjects(new Scene{Roots=new[]{targetObject,raw}},"Horde");},"plain PlateStation cannot mix with horde");
-        raw.Add(new HordeTarget());Reject(delegate{ValidateHordeObjects(new Scene{Roots=new[]{raw}},"Horde");},"target requires Interactable");
+        ValidateHordeObjects(new Scene{Roots=new[]{targetObject,raw}},"Horde");Check(true,"plain PlateStation does not block Horde authoring");
+        raw.Add(new HordeTarget());ValidateHordeObjects(new Scene{Roots=new[]{raw}},"Horde");Check(true,"incomplete preview components do not gate Horde authoring");
+        Reject(delegate{ValidateHordeObjects(new Scene{Roots=new[]{raw}},"Dynamic");},"raw HordeTarget still requires conversion when switching out");
         raw.Add(new Interactable());ValidateHordeObjects(new Scene{Roots=new[]{raw}},"Horde");Check(true,"complete native HordeTarget accepted");
         var locked=new GameObject();locked.Add(new HordeLockable());Reject(delegate{ValidateHordeObjects(new Scene{Roots=new[]{locked}},"Dynamic");},"lockable cannot survive switch out");
         ValidateHordeObjects(new Scene{Roots=new[]{normal}},"Campaign");Check(true,"normal campaign scene accepted");
@@ -244,6 +268,34 @@ __METHODS__
         LayoutEditorLevelAdminApi.FailRead=true;
         Reject(delegate{ValidateTargetOrderSequence(info,new LevelInfoSO(),"Dynamic");},"unreadable Web sequence rejects before mutation");
         LayoutEditorLevelAdminApi.FailRead=false;
+        foreach(var mode in new[]{"Dynamic","Horde"})foreach(var scenario in new[]{"saved","native","missing-native","invalid-native","bad-sidecar","bad-template","missing-template"}){
+            var original=new LevelInfoSO{levelType=LevelInfoSO.LevelType.Campaign,recipes=new[]{recipe},enableRespawnBounds=true};
+            var template=new Template{info=new LevelInfoSO{levelType=(LevelInfoSO.LevelType)Enum.Parse(typeof(LevelInfoSO.LevelType),mode)}};
+            var saved=new LevelModeConfigDto{gameMode=mode,source="saved"};
+            LayoutEditorLevelModeStore.Original=original;
+            LayoutEditorLevelModeStore.Saved=scenario=="saved"?saved:null;
+            LayoutEditorLevelModeStore.NativeReads=0;LayoutEditorLevelModeStore.ReadPath=LayoutEditorLevelModeStore.ReadMode=null;
+            LayoutEditorLevelModeStore.SidecarFail=scenario=="bad-sidecar";
+            LayoutEditorLevelModeStore.NativeFail=scenario=="missing-native"||scenario=="bad-template"||scenario=="missing-template";
+            LayoutEditorLevelModeStore.NativeInvalid=scenario=="invalid-native";
+            LayoutEditorLevelModeStore.TemplateInvalid=scenario=="bad-template";
+            AssetDatabase.Assets.Clear();
+            if(scenario!="missing-template")for(int p=1;p<=4;p++)AssetDatabase.Assets.Add(LayoutEditorLevelTemplate.ConfigPath(mode,p),new LevelConfigSetupPerPlayerCountSO());
+            int destroyed=UnityEngine.Object.Destroyed;
+            if(scenario=="bad-sidecar"||scenario=="bad-template"||scenario=="missing-template")
+                Reject(delegate{BuildModeData(info,original,template,mode);},"mode data fails closed "+mode+" "+scenario);
+            else {
+                var data=BuildModeData(info,original,template,mode);
+                Check(data.gameMode==mode&&data.source==(scenario=="saved"?"saved":scenario=="native"?"native":"template"),"mode data selects history/native/template "+mode+" "+scenario);
+                if(scenario=="saved")Check(ReferenceEquals(data,saved)&&LayoutEditorLevelModeStore.NativeReads==0,"history wins without native fallback");
+            }
+            Check(LayoutEditorLevelModeStore.ReadPath==info&&LayoutEditorLevelModeStore.ReadMode==mode,"sidecar receives persistent path and target mode");
+            Check(original.levelType==LevelInfoSO.LevelType.Campaign&&original.recipes[0]==recipe&&original.enableRespawnBounds,"mode data preserves source info");
+            bool fallback=scenario=="missing-native"||scenario=="invalid-native"||scenario=="bad-template"||scenario=="missing-template";
+            Check(UnityEngine.Object.Destroyed==destroyed+(fallback?2:1),"all mode projections disposed "+scenario);
+        }
+        int beforeCampaign=UnityEngine.Object.Destroyed;
+        Check(BuildModeData(info,null,null,"Campaign")==null&&UnityEngine.Object.Destroyed==beforeCampaign,"Campaign skips sidecar and projection");
         Console.WriteLine("PASS "+count+" production template/sidecar guard checks; no Unity scene writes.");
     }
 }
@@ -274,8 +326,9 @@ def main():
     assert conversions.index('Undo.RegisterFullObjectHierarchyUndo') < conversions.index('Undo.DestroyObjectImmediate')
     assert 'PrefabUtility.ConnectGameObjectToPrefab' in conversions
     assert 'PrefabUtility.GetPrefabParent' in extract(source, 'ValidateStationConversions')
+    assert 'activeTargets' not in extract(source, 'PlanStationConversions'), 'optional station conversion must not impose a Horde target count'
     methods = '\n'.join(extract(source, name) for name in
-                        ('ReadTemplateManager', 'TemplatePrefabGuid', 'RejectPartLevel', 'RejectLinkPath', 'Absolute', 'CopyFlow', 'Require', 'ValidateHordeObjects', 'IsNativeStationSO', 'ValidateTargetOrderSequence'))
+                        ('ReadTemplateManager', 'TemplatePrefabGuid', 'RejectPartLevel', 'RejectLinkPath', 'Absolute', 'CopyFlow', 'Require', 'ValidateHordeObjects', 'IsNativeStationSO', 'ValidateTargetOrderSequence', 'BuildModeData'))
     methods += '\n' + extract(source.replace('internal static GameObject ResolveStationPrefab', 'private static GameObject ResolveStationPrefab'), 'ResolveStationPrefab')
     unity = Path('/Applications/Unity/Hub/Editor/2017.4.8f1/Unity.app/Contents/Managed/UnityEditor.dll')
     if not unity.is_file():

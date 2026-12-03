@@ -22,6 +22,55 @@ func writeTree(t *testing.T, base string, names []string) {
 	}
 }
 
+func TestInstallTestLevel(t *testing.T) {
+	pkg, target := t.TempDir(), t.TempDir()
+	writeTree(t, pkg, []string{"LayoutEditor", "layout-editor", "WebCustomStubRuntime", "WebCustomStubRuntime.meta", "Plugins", "commonW1", "commonW1.meta", "LevelSets", "LevelSets/web_tester2", "LevelSets/web_tester2.meta"})
+	for _, name := range pluginFiles {
+		if err := os.WriteFile(filepath.Join(pkg, "Plugins", name), nil, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := VerifyPkg(pkg); err != nil {
+		t.Fatal(err)
+	}
+	levelRoot := filepath.Join(target, "Assets", "LevelSets")
+	writeTree(t, levelRoot, []string{"web_tester2", "other_set"})
+	for path, contents := range map[string]string{
+		filepath.Join(pkg, "LevelSets", "web_tester2", "new.asset"): "new",
+		filepath.Join(pkg, "LevelSets", "web_tester2.meta"):         "new meta",
+		filepath.Join(levelRoot, "web_tester2", "stale.asset"):      "stale",
+		filepath.Join(levelRoot, "other_set", "keep.asset"):         "keep",
+	} {
+		if err := os.WriteFile(path, []byte(contents), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := Install(target, pkg, "", nil); err != nil {
+		t.Fatal(err)
+	}
+	for path, want := range map[string]string{
+		filepath.Join(levelRoot, "web_tester2", "new.asset"): "new",
+		filepath.Join(levelRoot, "web_tester2.meta"):         "new meta",
+		filepath.Join(levelRoot, "other_set", "keep.asset"):  "keep",
+	} {
+		got, err := os.ReadFile(path)
+		if err != nil || string(got) != want {
+			t.Fatalf("%s: got %q, error %v, want %q", path, got, err, want)
+		}
+	}
+	if PathExists(filepath.Join(levelRoot, "web_tester2", "stale.asset")) {
+		t.Fatal("stale test level file was not removed")
+	}
+	for _, name := range []string{"LevelSets/web_tester2.meta", "LevelSets/web_tester2"} {
+		if err := os.RemoveAll(filepath.Join(pkg, name)); err != nil {
+			t.Fatal(err)
+		}
+		if err := VerifyPkg(pkg); err == nil {
+			t.Fatalf("expected missing %s to fail verification", name)
+		}
+	}
+}
+
 func TestFindCommonW(t *testing.T) {
 	t.Run("discovers all and sorts naturally", func(t *testing.T) {
 		base := t.TempDir()

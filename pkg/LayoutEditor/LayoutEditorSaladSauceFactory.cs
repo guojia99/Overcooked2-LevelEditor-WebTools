@@ -45,16 +45,16 @@ public static class LayoutEditorSaladSauceFactory
         {
             if (old == null || !old.name.StartsWith(Prefix + "Optional_", StringComparison.Ordinal)) merged.Add(old);
         }
-        foreach (string g in AssetDatabase.FindAssets("t:CustomRecipeSO", new string[] { Root.TrimEnd('/') }))
-        {
-            string p = AssetDatabase.GUIDToAssetPath(g);
-            string id = Path.GetFileNameWithoutExtension(p);
-            if ((story && id.StartsWith(Prefix + "Optional_Story_", StringComparison.Ordinal))
-                || (dlc && id.StartsWith(Prefix + "Optional_DLC11_", StringComparison.Ordinal)))
-                merged.Add(AssetDatabase.LoadAssetAtPath<CustomRecipeSO>(p));
-        }
         if (story || dlc)
         {
+            foreach (string g in AssetDatabase.FindAssets("t:CustomRecipeSO", new string[] { Root.TrimEnd('/') }))
+            {
+                string p = AssetDatabase.GUIDToAssetPath(g);
+                string id = Path.GetFileNameWithoutExtension(p);
+                if ((story && id.StartsWith(Prefix + "Optional_Story_", StringComparison.Ordinal))
+                    || (dlc && id.StartsWith(Prefix + "Optional_DLC11_", StringComparison.Ordinal)))
+                    merged.Add(AssetDatabase.LoadAssetAtPath<CustomRecipeSO>(p));
+            }
             // Pure-node sauces are deliberately excluded from allIngredients by the
             // generic filler. Register them here for network UID deserialization.
             List<string> nodes = new List<string>();

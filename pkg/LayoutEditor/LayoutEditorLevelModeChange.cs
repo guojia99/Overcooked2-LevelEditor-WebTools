@@ -69,7 +69,9 @@ public static class LayoutEditorLevelModeChange
 
         LevelInfoSO backup = null;
         byte[] sceneBytes = null, infoBytes = null, sidecarBytes = null;
+        byte[] hordeSidecarBytes = null;
         string sidecarPath = null;
+        string hordeSidecarPath = null;
         var group = -1;
         var diskTouched = false;
         var committed = false;
@@ -138,6 +140,10 @@ public static class LayoutEditorLevelModeChange
             if (File.Exists(sidecarPath) && new FileInfo(sidecarPath).Length > LayoutEditorLevelModeStore.MaxJsonBytes)
                 throw new InvalidDataException("模式 sidecar 超过大小上限，不能安全捕获。");
             sidecarBytes = File.Exists(sidecarPath) ? File.ReadAllBytes(sidecarPath) : null;
+            hordeSidecarPath = LayoutEditorLevelModeStore.HordeSidecarPath(dto.assetPath);
+            if (File.Exists(hordeSidecarPath) && new FileInfo(hordeSidecarPath).Length > LayoutEditorLevelModeStore.MaxJsonBytes)
+                throw new InvalidDataException("Horde 历史 sidecar 超过大小上限，不能安全捕获。");
+            hordeSidecarBytes = File.Exists(hordeSidecarPath) ? File.ReadAllBytes(hordeSidecarPath) : null;
             backup = UnityEngine.Object.Instantiate(info);
             backup.name = info.name;
             Undo.IncrementCurrentGroup();
@@ -239,6 +245,10 @@ public static class LayoutEditorLevelModeChange
                     throw new InvalidDataException("迁移意外修改了原场景物件的层级或变换。");
             if (info.enableRespawnBounds != backup.enableRespawnBounds)
                 throw new InvalidDataException("迁移意外修改了用户的重生边界设置。");
+            // Use the target DTO, not Load() while the sidecar still describes the source mode.
+            var bakeError = LayoutEditorHordeSuperBake.BakeScene(scene, info,
+                mode ?? new LevelModeConfigDto { gameMode = dto.gameMode });
+            if (bakeError != null) throw new InvalidDataException(bakeError);
             AssetDatabase.SaveAssets();
             if (!EditorSceneManager.SaveScene(scene)) throw new IOException("保存切换后的场景失败。");
             if (dto.gameMode != "Campaign") LayoutEditorLevelModeStore.CommitModeSidecar(dto.assetPath, mode);
@@ -267,6 +277,12 @@ public static class LayoutEditorLevelModeChange
                     else File.WriteAllBytes(sidecarPath, sidecarBytes);
                 }
                 catch (Exception restore) { failures.Add("模式 sidecar：" + restore.Message); }
+                try
+                {
+                    if (hordeSidecarBytes == null) { if (File.Exists(hordeSidecarPath)) File.Delete(hordeSidecarPath); }
+                    else File.WriteAllBytes(hordeSidecarPath, hordeSidecarBytes);
+                }
+                catch (Exception restore) { failures.Add("Horde 历史 sidecar：" + restore.Message); }
             }
             try
             {
@@ -397,7 +413,6 @@ public static class LayoutEditorLevelModeChange
             throw new InvalidDataException("原生站台转换模板或 SO 绑定缺失：" + prefabPath);
         if (target.asset == null && (string.IsNullOrEmpty(target.bundleName) || !LayoutEditorCatalogApi.BundleFileExists(target.bundleName)))
             throw new InvalidDataException("原生站台运行资源 bundle 缺失：" + target.bundleName);
-        var activeTargets = 0;
         foreach (var root in scene.GetRootGameObjects())
         {
             if (!horde && (root.GetComponentInChildren<PseudoPrefabLockableStub>(true) != null
@@ -423,7 +438,6 @@ public static class LayoutEditorLevelModeChange
                     throw new InvalidDataException("站台 SO 不属于受支持的上游原生站台，拒绝更改外观：" + station.name);
                 if (station.GetComponent<PlateStation>() != null || station.GetComponent<HordeTarget>() != null)
                     throw new InvalidDataException("站台 wrapper 本体混有 full-game 组件，拒绝自动转换：" + station.name);
-                if (station.gameObject.activeInHierarchy) activeTargets++;
                 if (isHorde == horde) continue;
                 var tag = station.GetComponent<SpecificPseudoPrefabTag>();
                 if (tag != null && !string.IsNullOrEmpty(tag.prefabTag) && tag.prefabTag != "ServingStation")
@@ -441,7 +455,6 @@ public static class LayoutEditorLevelModeChange
                     name = station.gameObject.name, active = station.gameObject.activeSelf, horde = horde });
             }
         }
-        if (horde && activeTargets == 0) throw new InvalidDataException("切入 Horde 需要至少一个激活的原生站台 wrapper，转换不会自动新增站台。");
         // Component references cannot silently become missing when a subtype is replaced.
         foreach (var root in scene.GetRootGameObjects())
             foreach (var component in root.GetComponentsInChildren<Component>(true))
@@ -587,39 +600,22 @@ public static class LayoutEditorLevelModeChange
 
     private static void ValidateHordeObjects(Scene scene, string mode)
     {
-        var targets = 0;
+        // Horde layouts are authored incrementally; preview component detection must not gate editing.
+        if (mode == "Horde") return;
         foreach (var root in scene.GetRootGameObjects())
         {
-            if (mode != "Horde" && (root.GetComponentInChildren<PseudoPrefabLockableStub>(true) != null
-                || root.GetComponentInChildren<HordeLockable>(true) != null))
+            if (root.GetComponentInChildren<PseudoPrefabLockableStub>(true) != null
+                || root.GetComponentInChildren<HordeLockable>(true) != null)
                 throw new InvalidDataException("场景仍有 Horde 金币解锁门，请先移除或替换后再切出 Horde。");
-            if (mode == "Horde")
-            {
-                foreach (var station in root.GetComponentsInChildren<PseudoPrefabServingStationStub>(true))
-                    if (!(station is PseudoPrefabServingStationHordeStub))
-                        throw new InvalidDataException("切入 Horde 前请将普通交付口替换为敌群交付门；普通 PlateStation 会导致原生 Horde 投递索引越界。");
-                foreach (var station in root.GetComponentsInChildren<PlateStation>(true))
-                    if (station.GetComponentInParent<LevelEditor.PseudoPrefab>() == null && station.GetComponent<HordeTarget>() == null)
-                        throw new InvalidDataException("存在未绑定 HordeTarget 的原生 PlateStation，不能切入 Horde。");
-            }
-            foreach (var stub in root.GetComponentsInChildren<PseudoPrefabServingStationHordeStub>(true))
-            {
-                if (mode != "Horde") throw new InvalidDataException("场景仍有 Horde 专用交付门；请先移除或替换后再切出 Horde。");
-                if (stub.pseudoPrefabSO == null) throw new InvalidDataException("Horde 交付门缺少原生 SO。");
-                if (stub.gameObject.activeInHierarchy) targets++;
-            }
+            if (root.GetComponentInChildren<PseudoPrefabServingStationHordeStub>(true) != null)
+                throw new InvalidDataException("场景仍有 Horde 专用交付门；请先移除或替换后再切出 Horde。");
             foreach (var target in root.GetComponentsInChildren<HordeTarget>(true))
             {
                 // Ignore runtime preview descendants; the persistent Horde stub was counted above.
                 if (target.GetComponentInParent<LevelEditor.PseudoPrefab>() != null) continue;
-                if (mode != "Horde") throw new InvalidDataException("场景仍有原生 HordeTarget，不能保留该组件切入 Campaign/Dynamic。");
-                if (target.GetComponent<PlateStation>() == null || target.GetComponent<Interactable>() == null)
-                    throw new InvalidDataException("HordeTarget 缺少 PlateStation/Interactable。");
-                if (target.gameObject.activeInHierarchy) targets++;
+                throw new InvalidDataException("场景仍有原生 HordeTarget，不能保留该组件切入 Campaign/Dynamic。");
             }
         }
-        if (mode == "Horde" && targets == 0)
-            throw new InvalidDataException("切入 Horde 前请先摆放至少一个原生敌群交付门（HordeTarget）；普通交付口不能作为敌人目标。");
     }
 
     private static List<LevelEditor.Debugger> FindDebuggers(Scene scene, FlowControllerBase flow)
@@ -675,11 +671,6 @@ public static class LayoutEditorLevelModeChange
     internal static void ValidateNativePartLevel(string infoPath, string scenePath)
     {
         RejectPartLevel(infoPath, scenePath);
-    }
-
-    internal static void ValidateNativeHordeObjects(Scene scene)
-    {
-        ValidateHordeObjects(scene, "Horde");
     }
 
     private static Template ReadTemplate(string mode)
@@ -741,13 +732,16 @@ public static class LayoutEditorLevelModeChange
         try
         {
             preview.levelType = (LevelInfoSO.LevelType)Enum.Parse(typeof(LevelInfoSO.LevelType), mode);
-            LevelModeConfigDto dto = null;
-            try
+            var dto = LayoutEditorLevelModeStore.LoadModeChangeSidecar(path, info, mode);
+            if (dto == null)
             {
-                dto = LayoutEditorLevelModeStore.LoadFromAssets(path, preview);
-                if (LayoutEditorLevelModeStore.Validate(dto) != null) dto = null;
+                try
+                {
+                    dto = LayoutEditorLevelModeStore.LoadFromAssets(path, preview);
+                    if (LayoutEditorLevelModeStore.Validate(dto) != null) dto = null;
+                }
+                catch (InvalidDataException) { }
             }
-            catch (InvalidDataException) { }
             if (dto == null)
             {
                 var defaults = UnityEngine.Object.Instantiate(template.info);

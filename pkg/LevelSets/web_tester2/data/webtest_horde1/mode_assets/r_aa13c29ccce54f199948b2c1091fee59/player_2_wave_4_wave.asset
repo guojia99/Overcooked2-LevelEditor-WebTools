@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 447f23bb9d8f16049bdceaecb508cacd, type: 3}
+  m_Name: player_2_wave_4_wave
+  m_EditorClassIdentifier: 
+  recipeListSO: {fileID: 11400000, guid: 2a58852b0308f1147a57fbed67f401a8, type: 2}
+  intervalSeconds: 18
+  enemies:
+  - {fileID: 11400000, guid: c9d50a79716f8c84f990d6c36c8ca5cf, type: 2}
+  - {fileID: 11400000, guid: c9d50a79716f8c84f990d6c36c8ca5cf, type: 2}
+  - {fileID: 11400000, guid: c9d50a79716f8c84f990d6c36c8ca5cf, type: 2}
+  - {fileID: 11400000, guid: c9d50a79716f8c84f990d6c36c8ca5cf, type: 2}
+  - {fileID: 11400000, guid: c9d50a79716f8c84f990d6c36c8ca5cf, type: 2}
+  - {fileID: 11400000, guid: c9d50a79716f8c84f990d6c36c8ca5cf, type: 2}
+  - {fileID: 11400000, guid: c9d50a79716f8c84f990d6c36c8ca5cf, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: c9d50a79716f8c84f990d6c36c8ca5cf, type: 2}
+  - {fileID: 11400000, guid: c9d50a79716f8c84f990d6c36c8ca5cf, type: 2}
+  - {fileID: 11400000, guid: c9d50a79716f8c84f990d6c36c8ca5cf, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  - {fileID: 11400000, guid: c9d50a79716f8c84f990d6c36c8ca5cf, type: 2}
+  - {fileID: 11400000, guid: c9d50a79716f8c84f990d6c36c8ca5cf, type: 2}
+  - {fileID: 11400000, guid: c9d50a79716f8c84f990d6c36c8ca5cf, type: 2}
+  - {fileID: 11400000, guid: c9d50a79716f8c84f990d6c36c8ca5cf, type: 2}
+  - {fileID: 11400000, guid: c9d50a79716f8c84f990d6c36c8ca5cf, type: 2}
+  - {fileID: 11400000, guid: c9d50a79716f8c84f990d6c36c8ca5cf, type: 2}
+  - {fileID: 11400000, guid: 665f525a4078ed6419ad063d67556adc, type: 2}
+  spawnTimes: 090000001e00000033000000480000000d00000022000000370000004c0000006100000010000000250000003a0000004f00000064000000050000001a0000002f00000044000000070000001c00000031000000

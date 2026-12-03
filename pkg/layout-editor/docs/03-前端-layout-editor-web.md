@@ -1,5 +1,9 @@
 ﻿# 03 · 前端 layout-editor
 
+**菜谱加载优化（2026-11-23）**：`api.fetchRecipeCatalog` 按关卡集共享进行中的请求，动态接口成功后缓存 30 秒，最多保留 6 集；每位调用方取得独立深拷贝。静态降级结果不保留，下一次重试动态接口。本关已选菜谱不缓存。菜谱、相关素材、组装定义和场景写回的请求开始及结束（包括失败）均清缓存；窗口重新获得焦点、pageshow 和页面恢复可见也清缓存，Unity/其他窗口改动最多受短期缓存影响。选择菜谱默认页不预取其他标签；Optional/已选共享预设，Matchlist 建议和订单顺序首次进入各标签时加载，旧弹窗请求不会重绘新弹窗。保存意面时按需等待预设，订单顺序读取中禁止保存，避免未加载数据覆盖磁盘配置。锅具管理先检查当前阶段是否有锅具，再通过同一目录缓存读取。行为回归：`node --test layout-editor/scripts/check-recipe-catalog-cache.mjs layout-editor/scripts/check-recipe-dialog-loading.mjs`。
+
+**模式菜单与自动填充（2026-11-25）**：锅具管理「按菜谱自动填充」及随机箱/生成器的本关需求读取共用 `levelRecipeUsage.fetchLevelRecipeUsage`。先由原始菜谱 GET 解析 LevelInfo 路径，再读取模式：Horde 汇总全部 1P–4P 所有波次，Dynamic 汇总全部阶段，Campaign 沿用后端普通菜单与四人数原生序列的并集。并集仅供食材/设备需求推导，不修改原菜单、重复权重或人数/波次配置；Horde/Dynamic 不读取休眠普通菜单及其 ID。锅具填充读取失败、目录缺菜或读取期间场景切换时保留原锅具；空 Horde 菜单提示先在 Horde 编辑器保存。筛选仍作用于该有效菜单，填充仍只改当前前端锅具草稿，写回后读回 `cookingUtensil.allowedIngredientGuids` 确认。回归见 `web/tests/level-recipe-usage.test.mjs`、`utensil-mode-fill.test.mjs`、`recipe-usage-consumer.test.mjs`。
+
 > 目录：`layout-editor/`（主体在 `web/`，Vite + TypeScript；配套 `scripts/` 资源工具链）
 > 一句话定位：Overcooked2 关卡编辑器的 Web 前端——俯视图画布编排 + 关卡管理 + 菜谱清单 + 自定义菜谱工作台，由 Unity 桥（:8765）托管静态资源并提供 API。
 > 返回 [00-架构总览.md](00-架构总览.md)
@@ -171,6 +175,14 @@ flowchart LR
 | **ui/decor3dPreview.ts** | 打开统一预览并切到 3D 页签（模型未导出时返回 false） |
 | **ui/decorPreviewLightbox.ts** | 装饰统一预览弹窗：正面/背面/3D 页签，默认正面；2D 优先 `detail` 高清图（回退 192），3D 点击时才加载 OBJ/MTL；图片/模型请求显示加载动画与进度条；2D 支持缩放/平移，3D 用 OrbitControls |
 | **decorPreviewCache.ts** | 装饰缩略图缓存中枢：`/api/web-assets/decor/manifest.json`（guid→front/back + version）、后台并发预热正面图到浏览器 HTTP 缓存、按 guid+视图记录成功/失败；卡片 `<img loading=lazy>` 命中缓存，缺失时回退食材/菜谱图标或占位字 |
+
+**中文名 / 装饰预览 / 网页 3D 高度修复**
+
+普通物件在 `itemBounds.ts` 与 `scene3d/meshItems.ts` 中对 `height/baseY` 应用 `scale.y`；地板、surface、water、airwall 等保留专有逻辑。木梯目录高度/底偏移为 `7.798/-3.899`，不再用矮占位高度显示。中文名补齐、OBJ 实测同步及导出取景/缺失诊断规则见 [素材库 §2.1c](04-素材库-Assets-common系列.md#21c-中文名装饰预览与实测高度修复)。
+
+场景对象与预览产物分别核对：缺图不代表对象不存在，需读取 `GET /api/web-assets/decor/manifest.json` 并与源 guid 对应；真正无 mesh 的资源不能伪造模型。8 项运行时生成的食物外观已补临时预览，源对象不变；本轮结果及剩余原因见 [装饰物清查记录](2026-11-20-装饰物显示与中文名清查.md)。
+
+本轮既有验证：Web build 已通过，C# 4.0 / net35 编译 0 errors；真实 canvas 浏览器检查 39 项通过，四个梯子节点可见，目标 `(3)` 可拾取且坐标未变。以上为已有验证结果，文档同步无需重跑构建。无新增 API、MCP 工具或 API schema。
 
 **交互**
 
@@ -376,6 +388,8 @@ LayoutDocument {
 **核心生成器**
 - `build-catalog.mjs`（2462 行）：★ 单入口扫描 `Assets/common01/02` 生成全部 public JSON；`SCHEMA_VERSION=5`；FOOTPRINT_OVERRIDES / NEEDS_STUB_PREFAB_IDS（**三处镜像**之一）
 - `scaffold-dictionary.mjs`：为新 ID 生成草稿翻译
+
+**名称与尺寸定向同步**：`node layout-editor/scripts/build-catalog.mjs --names-only [--dry-run]` 仅补无中文名条目的 `nameZh/nameEn`，其他字段不变；`node layout-editor/scripts/sync-decor-bounds.mjs [--apply]` 从 Unity 导出 OBJ 补缺失 Y 高度/底偏移，保留已有实测与 footprint，同步 measured-bounds 及 public/dist 目录数据（详见素材库 §2.1c）。
 
 **图标提取（Python + UnityPy）**：`extract-icons.py`（三级优先：自动匹配 → ingredient-icons.json → icon-overrides.json）、`dump-all-sprites.py`、`dump-bundle-all.py`
 

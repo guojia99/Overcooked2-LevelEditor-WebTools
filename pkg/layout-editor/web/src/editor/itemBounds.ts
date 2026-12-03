@@ -2,10 +2,13 @@
  * 物件世界空间包围盒（写回校验等与 3D itemBoxOf 口径对齐，但不依赖 three.js）。
  */
 
-import { catalogItemForGuidOrPath } from "./catalog";
+import { catalogItemForGuidOrPath, isBackgroundPlaneCat } from "./catalog";
 import { EditorItem } from "./state";
+import { isSurfaceItem } from "../floorColors";
+import { isCollisionItem, isAirWallItem, isAirSlopeItem } from "./stubControls";
 import {
   FALLBACK_ITEM_HEIGHT,
+  FALLBACK_DECOR_HEIGHT,
   MAX_ITEM_HEIGHT,
   MAX_PIVOT_OFFSET,
   MIN_ITEM_HEIGHT,
@@ -22,10 +25,18 @@ function pivotOffset(baseY: number | undefined, clamped: boolean): number {
 export function itemWorldYExtents(item: EditorItem): { minY: number; maxY: number } {
   const cat = catalogItemForGuidOrPath(item.prefabGuid, item.prefabAssetPath);
   const itemY = item.localPosition?.y ?? 0;
-  const rawH = cat?.height ?? cat?.footprint?.sizeY ?? FALLBACK_ITEM_HEIGHT;
+  // Plane/surface and collision helpers retain their dedicated sizing conventions.
+  const normal = !isSurfaceItem(cat) && !isBackgroundPlaneCat(cat) &&
+    !isCollisionItem(item) && !isAirWallItem(item) && !isAirSlopeItem(item);
+  const sy = item.localScale?.y;
+  const scaleY = normal && sy != null && Number.isFinite(sy) && sy > 0 ? sy : 1;
+  const decorish = cat?.layoutTier === "decor" || cat?.category === "art" ||
+    (cat?.category ?? "").startsWith("decor/");
+  const fallback = normal && decorish ? FALLBACK_DECOR_HEIGHT : FALLBACK_ITEM_HEIGHT;
+  const rawH = (cat?.height ?? cat?.footprint?.sizeY ?? fallback) * scaleY;
   const h = Math.min(MAX_ITEM_HEIGHT, Math.max(MIN_ITEM_HEIGHT, rawH));
   const clamped = rawH > MAX_ITEM_HEIGHT;
-  const baseY = itemY + pivotOffset(cat?.baseY, clamped);
+  const baseY = itemY + pivotOffset(cat?.baseY == null ? undefined : cat.baseY * scaleY, clamped);
   return { minY: baseY, maxY: baseY + h };
 }
 

@@ -4,6 +4,24 @@
   "itemCount": 200,
   "items": [
     {
+      "id": "p_dlc5_road_centreline_01",
+      "guid": "8784bd3360a18836b936823175e16987",
+      "assetPath": "Assets/commonW2/prefabs/dlc05/art/dlc05_camping/p_dlc5_road_centreline_01.prefab",
+      "category": "art",
+      "theme": "dlc05_camping",
+      "defaultParent": "Art",
+      "footprint": {
+        "cellsX": 1,
+        "cellsZ": 1
+      },
+      "layoutTier": "decor",
+      "nameZh": "DLC5 路中心线 1",
+      "nameEn": "dlc5 road centreline 1",
+      "typeKind": "ground",
+      "usage": "flooring",
+      "icon": false
+    },
+    {
       "id": "p_dlc5_road_white_line_01",
       "guid": "bf4ae7a5611ba77b09e35ad8b2fa787f",
       "assetPath": "Assets/commonW2/prefabs/dlc05/art/dlc05_camping/p_dlc5_road_white_line_01.prefab",
@@ -94,7 +112,9 @@
       "nameEn": "dlc5 rock 1",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 4.109,
+      "baseY": -1.443
     },
     {
       "id": "p_dlc5_rock_02",
@@ -154,7 +174,9 @@
       "nameEn": "dlc5 rock 3",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.608,
+      "baseY": -0.139
     },
     {
       "id": "p_dlc5_rock_04",
@@ -1384,7 +1406,9 @@
       "nameEn": "dlc5 small rock 1",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.224,
+      "baseY": -0.015
     },
     {
       "id": "p_dlc5_small_rock_02",
@@ -1422,7 +1446,8 @@
       "nameEn": "dlc5 small rock 2",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.13
     },
     {
       "id": "p_dlc5_small_rock_03",
@@ -1460,7 +1485,8 @@
       "nameEn": "dlc5 small rock 3",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.05
     },
     {
       "id": "p_dlc5_small_rock_04",
@@ -3449,7 +3475,9 @@
       "nameEn": "dlc7 city bench 1",
       "typeKind": "furniture",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.872,
+      "baseY": -0.035
     },
     {
       "id": "p_dlc7_city_RubbishBin_01",
@@ -4047,27 +4075,6 @@
       "id": "p_dlc7_courtyard_cobble_edge_05",
       "guid": "cf536450db1cfa7478b131ca2adfd96b",
       "assetPath": "Assets/common03/prefabs/art/dlc07_horde/courtyard/p_dlc7_courtyard_cobble_edge_05.prefab",
-      "category": "art",
-      "theme": "dlc07_horde",
-      "defaultParent": "Art",
-      "footprint": {
-        "cellsX": 1,
-        "cellsZ": 1,
-        "sizeY": 0.5761011838912964
-      },
-      "height": 0.576,
-      "baseY": -0.288,
-      "layoutTier": "decor",
-      "nameZh": "DLC7 庭院卵石边缘 5",
-      "nameEn": "dlc7 courtyard cobble edge 5",
-      "typeKind": "ground",
-      "usage": "flooring",
-      "icon": false
-    },
-    {
-      "id": "p_dlc7_courtyard_cobble_edge_05",
-      "guid": "4b191086286f7de314f356d81384e456",
-      "assetPath": "Assets/commonW2/prefabs/dlc07/art/dlc07_horde/p_dlc7_courtyard_cobble_edge_05.prefab",
       "category": "art",
       "theme": "dlc07_horde",
       "defaultParent": "Art",

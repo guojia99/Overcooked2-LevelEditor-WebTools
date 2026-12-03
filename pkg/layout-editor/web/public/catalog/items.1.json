@@ -4,6 +4,26 @@
   "itemCount": 200,
   "items": [
     {
+      "id": "Citywall_wallpaper_01",
+      "guid": "c6c521d9aeaba7a419fd3460e825490b",
+      "assetPath": "Assets/common02/prefabs/art/dlc02_beach/Citywall_wallpaper_01.prefab",
+      "category": "art",
+      "theme": "dlc02_beach",
+      "defaultParent": "Art",
+      "footprint": {
+        "cellsX": 1,
+        "cellsZ": 1,
+        "sizeY": 2
+      },
+      "height": 2,
+      "layoutTier": "decor",
+      "nameZh": "城市墙纸墙",
+      "nameEn": "Citywall wallpaper 1",
+      "typeKind": "building",
+      "usage": "enclosure",
+      "icon": false
+    },
+    {
       "id": "Citywall_wallpaper_corner_in_01",
       "guid": "ab4a6db3087a62e44966390c1f442745",
       "assetPath": "Assets/common02/prefabs/art/dlc02_beach/Citywall_wallpaper_corner_in_01.prefab",
@@ -36,11 +56,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "close water edge_abb2a10f",
-      "nameEn": "close water edge_abb2a10f",
+      "nameZh": "近侧水面边缘",
+      "nameEn": "Near Water Edge",
       "typeKind": "water",
       "usage": "waterscape",
-      "icon": false
+      "icon": false,
+      "height": 0.552,
+      "baseY": -0.03
     },
     {
       "id": "cobble_01",
@@ -140,8 +162,8 @@
       "layoutTier": "floor",
       "surfaceTier": "floor",
       "surfaceKind": "solid",
-      "nameZh": "Combined Floor Black Tile_68d9c5b4",
-      "nameEn": "Combined Floor Black Tile_68d9c5b4",
+      "nameZh": "黑色地砖组合",
+      "nameEn": "Combined Black Floor Tiles",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false
@@ -160,8 +182,8 @@
       "layoutTier": "floor",
       "surfaceTier": "floor",
       "surfaceKind": "solid",
-      "nameZh": "Combined Floor Blue Tile_53f0af90",
-      "nameEn": "Combined Floor Blue Tile_53f0af90",
+      "nameZh": "蓝色地砖组合",
+      "nameEn": "Combined Blue Floor Tiles",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false
@@ -180,8 +202,8 @@
       "layoutTier": "floor",
       "surfaceTier": "floor",
       "surfaceKind": "solid",
-      "nameZh": "Combined Floor White Tile_7152053a",
-      "nameEn": "Combined Floor White Tile_7152053a",
+      "nameZh": "白色地砖组合",
+      "nameEn": "Combined White Floor Tiles",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false
@@ -259,11 +281,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "countertop_03_standard_medieval_corner",
-      "nameEn": "countertop_03_standard_medieval_corner",
+      "nameZh": "中世纪标准台面 03（转角）",
+      "nameEn": "Medieval Standard Countertop 03 (Corner)",
       "typeKind": "other",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.62,
+      "baseY": -0.048
     },
     {
       "id": "crate_raft_01",
@@ -1130,13 +1154,14 @@
         "cellsZ": 17,
         "sizeY": 1.1920928955078125e-7
       },
-      "height": 0,
+      "height": 1,
       "layoutTier": "decor",
       "nameZh": "DLC8 地面",
       "nameEn": "dlc08 ground",
       "typeKind": "ground",
       "usage": "flooring",
-      "icon": false
+      "icon": false,
+      "baseY": -0.5
     },
     {
       "id": "dlc08_npc_firebreather01",
@@ -1595,11 +1620,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "dlc09_workstation_01_sink_circus",
-      "nameEn": "dlc09_workstation_01_sink_circus",
+      "nameZh": "DLC09 马戏团水槽台 01",
+      "nameEn": "DLC09 Circus Sink Station 01",
       "typeKind": "other",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 1.356,
+      "baseY": -0.044
     },
     {
       "id": "dlc09_workstation_mixer_04",
@@ -1613,11 +1640,12 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "dlc09_workstation_mixer_04",
-      "nameEn": "dlc09_workstation_mixer_04",
+      "nameZh": "DLC09 搅拌台 04",
+      "nameEn": "DLC09 Mixer Station 04",
       "typeKind": "other",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 1.588
     },
     {
       "id": "dlc09_workstation_mixer_camping",
@@ -1631,11 +1659,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "dlc09_workstation_mixer_camping",
-      "nameEn": "dlc09_workstation_mixer_camping",
+      "nameZh": "DLC09 露营搅拌台",
+      "nameEn": "DLC09 Camping Mixer Station",
       "typeKind": "other",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 1.629,
+      "baseY": -0.041
     },
     {
       "id": "dlc09_workstation_mixer_circus",
@@ -1649,11 +1679,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "dlc09_workstation_mixer_circus",
-      "nameEn": "dlc09_workstation_mixer_circus",
+      "nameZh": "DLC09 马戏团搅拌台",
+      "nameEn": "DLC09 Circus Mixer Station",
       "typeKind": "other",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 1.629,
+      "baseY": -0.041
     },
     {
       "id": "dlc09_workstation_sink_01_wood",
@@ -3977,7 +4009,9 @@
       "nameEn": "exterior grass 1",
       "typeKind": "vegetation",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.428,
+      "baseY": -0.214
     },
     {
       "id": "exterior_man_hole_01",
@@ -4057,27 +4091,6 @@
       "layoutTier": "decor",
       "nameZh": "人行道转角",
       "nameEn": "exterior path corner 1",
-      "typeKind": "ground",
-      "usage": "flooring",
-      "icon": false
-    },
-    {
-      "id": "exterior_path_side_01",
-      "guid": "c0e141a09aca5ab46a5b25cdc684a189",
-      "assetPath": "Assets/common01/prefabs/art/city_sushi/exterior_path_side_01.prefab",
-      "category": "art",
-      "theme": "city_sushi",
-      "defaultParent": "Art",
-      "footprint": {
-        "cellsX": 2,
-        "cellsZ": 2,
-        "sizeY": 0.11048725247383118
-      },
-      "height": 0.11,
-      "baseY": -0.094,
-      "layoutTier": "decor",
-      "nameZh": "人行道边缘",
-      "nameEn": "exterior path side 1",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false

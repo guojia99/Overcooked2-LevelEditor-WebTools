@@ -4,6 +4,26 @@
   "itemCount": 200,
   "items": [
     {
+      "id": "p_dlc07_large_window_01",
+      "guid": "e78cc93d4b6724244891481c47b24dca",
+      "assetPath": "Assets/common03/prefabs/art/dlc07_horde/battlements/p_dlc07_large_window_01.prefab",
+      "category": "art",
+      "theme": "dlc07_horde",
+      "defaultParent": "Art",
+      "footprint": {
+        "cellsX": 3,
+        "cellsZ": 1,
+        "sizeY": 5.328586578369141
+      },
+      "height": 5.329,
+      "layoutTier": "decor",
+      "nameZh": "DLC7 大窗 1",
+      "nameEn": "dlc07 large window 1",
+      "typeKind": "building",
+      "usage": "enclosure",
+      "icon": false
+    },
+    {
       "id": "p_dlc07_large_window_stainglass_01",
       "guid": "6178dcec65c75e44bb44315fdee7852c",
       "assetPath": "Assets/common03/prefabs/art/dlc07_horde/throne/p_dlc07_large_window_stainglass_01.prefab",
@@ -309,7 +329,9 @@
       "nameEn": "dlc07 path corner in 1",
       "typeKind": "ground",
       "usage": "flooring",
-      "icon": false
+      "icon": false,
+      "height": 0.11,
+      "baseY": -0.094
     },
     {
       "id": "p_dlc07_path_side_01",
@@ -369,7 +391,9 @@
       "nameEn": "dlc07 path side 1",
       "typeKind": "ground",
       "usage": "flooring",
-      "icon": false
+      "icon": false,
+      "height": 0.11,
+      "baseY": -0.094
     },
     {
       "id": "p_dlc07_pavement_01",
@@ -2654,7 +2678,8 @@
       "nameEn": "dlc07 stone block 2 d",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.885
     },
     {
       "id": "p_dlc07_stone_block_03_a",
@@ -2731,7 +2756,8 @@
       "nameEn": "dlc07 stone block 4 b",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.88
     },
     {
       "id": "p_dlc07_stone_block_04_c",
@@ -3131,7 +3157,9 @@
       "nameEn": "dlc07 stone kerb 1",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 1.123,
+      "baseY": -0.746
     },
     {
       "id": "p_dlc07_stone_tall_block_01_a",
@@ -4046,26 +4074,6 @@
       "layoutTier": "decor",
       "nameZh": "DLC07 墙窗",
       "nameEn": "dlc07 wallwindow",
-      "typeKind": "building",
-      "usage": "enclosure",
-      "icon": false
-    },
-    {
-      "id": "p_dlc07_WallWindow",
-      "guid": "3d3043c4ab9063742a674ec9a9cddd4c",
-      "assetPath": "Assets/common03/prefabs/art/dlc07_horde/city/p_dlc07_WallWindow.prefab",
-      "category": "art",
-      "theme": "dlc07_horde",
-      "defaultParent": "Art",
-      "footprint": {
-        "cellsX": 2,
-        "cellsZ": 1,
-        "sizeY": 2
-      },
-      "height": 2,
-      "layoutTier": "decor",
-      "nameZh": "DLC7 墙窗",
-      "nameEn": "dlc07 Wall Window",
       "typeKind": "building",
       "usage": "enclosure",
       "icon": false

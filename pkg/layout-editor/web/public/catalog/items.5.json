@@ -4,6 +4,28 @@
   "itemCount": 200,
   "items": [
     {
+      "id": "mi_floor_01_1x10",
+      "guid": "10cb2f40eaeb57b2b7da937afb756922",
+      "assetPath": "Assets/commonW1/prefabs/core/art/mine/mi_floor_01_1x10.prefab",
+      "category": "art",
+      "theme": "mine",
+      "defaultParent": "Art",
+      "footprint": {
+        "cellsX": 10,
+        "cellsZ": 1,
+        "sizeY": 2.664535364979494e-16
+      },
+      "height": 0,
+      "layoutTier": "floor",
+      "surfaceTier": "floor",
+      "surfaceKind": "solid",
+      "nameZh": "mi 地板 1 1x10",
+      "nameEn": "mi floor 1 1x10",
+      "typeKind": "ground",
+      "usage": "flooring",
+      "icon": false
+    },
+    {
       "id": "mi_floor_01_1x10_5ac84420",
       "guid": "5ac844205249fca2ea04a9e83b5809bf",
       "assetPath": "Assets/commonW6/prefabs/oc2dlc/art/mine/mi_floor_01_1x10_5ac84420.prefab",
@@ -469,11 +491,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "mi_stone_wall_02_13x8_c2d6dffe",
-      "nameEn": "mi_stone_wall_02_13x8_c2d6dffe",
+      "nameZh": "矿洞·石墙 02（13×8）",
+      "nameEn": "Mine Stone Wall 02 (13x8)",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 2.463,
+      "baseY": -2.399
     },
     {
       "id": "mi_stone_wall_02_2x5",
@@ -611,7 +635,8 @@
       "nameEn": "Mine Table 1",
       "typeKind": "furniture",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.61
     },
     {
       "id": "mi_torch",
@@ -820,7 +845,9 @@
       "nameEn": "mine rock 1",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 106.312,
+      "baseY": -53.156
     },
     {
       "id": "mine_rock_02",
@@ -859,7 +886,9 @@
       "nameEn": "mine rock 2",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 20.057,
+      "baseY": -10.028
     },
     {
       "id": "mine_rock_03",
@@ -898,7 +927,9 @@
       "nameEn": "mine rock 3",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 20.959,
+      "baseY": -10.479
     },
     {
       "id": "minecartparent_01",
@@ -995,7 +1026,9 @@
       "nameEn": "NB1 Road receive noCast Building",
       "typeKind": "ground",
       "usage": "landmark",
-      "icon": false
+      "icon": false,
+      "height": 9.06,
+      "baseY": -0.158
     },
     {
       "id": "NB1_Road_receive_noCast_Road_e95d7901_38aa8049",
@@ -1031,7 +1064,9 @@
       "nameEn": "NB4 Road receive noCast Building",
       "typeKind": "ground",
       "usage": "landmark",
-      "icon": false
+      "icon": false,
+      "height": 9.06,
+      "baseY": -0.158
     },
     {
       "id": "NB4_Road_receive_noCast_Road_dd454be6_dd944505",
@@ -4002,26 +4037,6 @@
       "layoutTier": "decor",
       "nameZh": "DLC7 拱门中段 3",
       "nameEn": "dlc07 arch middle 3",
-      "typeKind": "building",
-      "usage": "enclosure",
-      "icon": false
-    },
-    {
-      "id": "p_dlc07_arch_middle_04",
-      "guid": "f3acb6c6b4d804d42be8ef02a1a72b30",
-      "assetPath": "Assets/common03/prefabs/art/dlc07_horde/keep/p_dlc07_arch_middle_04.prefab",
-      "category": "art",
-      "theme": "dlc07_horde",
-      "defaultParent": "Art",
-      "footprint": {
-        "cellsX": 4,
-        "cellsZ": 1,
-        "sizeY": 5.1021223068237305
-      },
-      "height": 5.102,
-      "layoutTier": "decor",
-      "nameZh": "DLC7 拱门中段 4",
-      "nameEn": "dlc07 arch middle 4",
       "typeKind": "building",
       "usage": "enclosure",
       "icon": false

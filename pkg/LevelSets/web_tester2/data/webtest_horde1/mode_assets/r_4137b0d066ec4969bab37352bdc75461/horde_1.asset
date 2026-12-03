@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b59e25b79535f4141866eef7c57cd225, type: 3}
+  m_Name: horde_1
+  m_EditorClassIdentifier: 
+  targetRepairCostMax: 100
+  hordeWaveDataSOs:
+  - {fileID: 11400000, guid: 291512dc04918f04094303af157cc93f, type: 2}
+  - {fileID: 11400000, guid: ddad37f333e0ef443ab354951eacacc0, type: 2}
+  - {fileID: 11400000, guid: ae54f1b2653d3a54eacd610cd71b28fd, type: 2}
+  - {fileID: 11400000, guid: c25593b3201a07c4296f47c9fc0265ec, type: 2}
+  - {fileID: 11400000, guid: a919a08f90b401742960840c5a3e085e, type: 2}
+  - {fileID: 11400000, guid: 05006fc9bac326445b0a3ae3b06bee67, type: 2}
+  - {fileID: 11400000, guid: 1dc777817c3dbab4691afe9648b12a6a, type: 2}
+  - {fileID: 11400000, guid: 6c8fdc1a3e95cbf4d9ff147df33b95d2, type: 2}
+  - {fileID: 11400000, guid: 82e4dcd3ff2c2cd48827013b26d1564a, type: 2}

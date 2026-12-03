@@ -1,5 +1,15 @@
 # 02 · 后端 Assets/Editor/LayoutEditor
 
+**自定义锅具 Start 缓存竞态修复（2026-11-25）**：`SetupCustomPrefab.Start → SetupCustomUtensil.Setup` 不经过 `PseudoPrefab.ResetChild`，导入或域重载期间可能在 bundle 缓存恢复前读取 UI SO。控制台 14:21:00 的 `bundleDict` 索引异常发生在 14:21:34 开始的 destroyed-manifest 恢复之前；`bundle47`、`bundle46` 依赖已有声明，`bundle37` 随闭包加载，不能据此判断缺少资源包。`LayoutEditorDependencyRepair` 为每个自定义派生类的 `Setup` / `LateSetup` 安装编辑器守卫，`LayoutEditorAssetBundleLifetime` 去重保存待处理对象，缓存恢复后先完成 Setup 再补 LateSetup；长导入不消耗两次实际恢复预算，失败对象保留有界重试，宿主原异常不被吞掉。额外 SO 依赖只在延后恢复中通过现有加载器加载磁盘已有 bundle，不在 Setup 前缀中递归 Init、不改 LevelInfo 依赖、共享资产或宿主源码。Play 保留原路径，构建期间不执行恢复；回归脚本为 `check-preview-bundle-lifetime.py`，离线验证不代替真实 Unity 域重载验收。
+
+本次离线验证：99 个行为场景、798 项断言、20 项源码契约通过，完整编辑器程序集用 Unity 2017 引用做 C#4/net35 编译 0 errors（临时检查工程补入 Unity 自带 UI DLL，不修改项目配置）。`check-native-dependencies.py` 通过。Bridge `10.211.55.3:8765` 连接超时，未执行真实 Unity 域重载、场景重开或 Play 验收。
+
+**自定义订单图标修复（2026-11-23）**：`LayoutEditorRecipeGuiRepair` 在新建/编辑菜谱时为空的加工图标补已知步骤默认值；依赖整理（菜单保存、写回、导出准备共用）递归修复当前关卡集 `custom_recipes` 内引用的菜谱，保留已有 Sprite/SO，不改共享库或其他集。Mixed 未指定步骤时采用 Mixer，未知步骤不猜。依赖按内存图标引用即时登记，仍受 bundle 存在性过滤。普通 CustomRecipeSO 同时登记为正式订单和 Optional 时，仅在四人数菜单均包含它时移除重复 Optional；保留组装定义、中间产物以及其他人数仍需的条目。此数据侧修复覆盖 Star 的四饼与汉堡共存样本；仅部分人数出单且仍保留同 UID Optional 的情形需要宿主逐人数注册修复，当前未改宿主或新增运行时钩子。两套模式事务均快照本集菜谱，后续保存失败恢复内存与磁盘。行为回归：`check-recipe-gui-repair.py`；回滚回归：`check-mode-recipe-transaction.py`。不改变 API 字段、发布版本或构建 runtime。
+
+**菜谱 IO 优化（2026-11-23）**：目录扫描改为每目录一轮递归、每个 `.asset` 打开一次，同时匹配四类自定义菜谱和原版菜谱，保持原脚本类型优先级、GUID 去重和读取失败容忍；不引入后端跨请求缓存。W2/W3/W5 名称表按请求惰性各读一次。自定义菜谱名称序列化后字节内容未变时跳过写盘和 `AssetDatabase.Refresh`。保存无酱沙拉菜单时不再查询沙拉 Optional 目录，历史沙拉 Optional 的清理仍执行；食材、烹饪步骤、匹配表、依赖及锅具同步仍保留。回归：`check-recipe-scan-io.py` 和 `check-salad-optional-scan.py` 执行提取的生产方法及 IO 计数，分别编译 C#4/net35、在 net8 验证行为；不代替 Unity 写回/Play 验收。
+
+本轮验证：完整当前宿主/后端 C#4/net35 编译通过；目录 IO 92 项、沙拉同步 9 场景/88 断言、元数据 93 项、Optional 编辑保护 217 项、Web 缓存/弹窗 112 用例、MCP 41 用例通过，Web 生产构建已更新。全项目 `tsc --noEmit` 仍有其他文件的 40 项诊断，本轮修改文件无诊断。在线重编译前空集目录 GET 为 HTTP 200、377904 字节、10.894 秒；随后请求 `/api/compile` 成功，服务短暂恢复后又出现空响应及连接超时，未取得可比较的编译后数据，未写关卡、未验收 Play，不据此宣称实际加速倍数。
+
 **写回缓存判定修复（2026-11-18）**：`PrepareSceneForApply → DeInit` 会按设计清空 manifest/bundleDict。`LayoutEditorCookingUtensilGuard` 的食材可生成、锅具容器及盘子网格三项探针改为仅查询 SO 直接引用或 manager 已加载缓存，不再调用会隐式加载的 `GetAssetBundle`。缓存未就绪仍按原策略“无法判定则放行”，不把未初始化误报为 bundle47 文件缺失，也不在写回中途 Init 重建预览。专项 `check-cooking-guard-cache.py` 执行生产方法，1,227 断言通过；生命周期原回归 68 场景/567 断言通过，完整当前源码 C#4/net35 编译通过。真实 Unity 写回复测另行记录。
 
 首次 QA 写回（9 个食材箱）返回 ok，日志确认 CookingUtensilGuard/bundle47 原报错未再出现，但另发现烹饪步骤索引及食材补全在 Prepare 中调用运行时 getter。后续修复为名称索引只读 SO、UID 索引仅缓存就绪时补全且失败不封存；移除食材补全中未使用的运行时匹配表加载。收集不完整保留旧 allIngredients/allCookingSteps，Dynamic/Horde 继续按全部有效菜单聚合。`check-recipe-metadata-cache.py` 93 项、模式消费端 27 项及完整当前源码编译通过。该第二批修复尚无新 Unity 写回日志：Bridge 不可连接，Windows VM 中未检测到 Unity 进程。
@@ -194,7 +204,7 @@ flowchart TD
 | `POST /api/level/create \| info \| config \| audio \| delete \| delete-batch \| reorder \| rename` | 关卡操作（create 起 sceneName=levelId 不再加 s_ 前缀；rename 以 newSceneName 为场景文件 / sceneName / bundle 后缀，可保留 s_。目录：场景原本是 s_+目录或等于目录时，新目录去掉一层 s_；否则目录不动。旧 bundle 名若已无资产则删除。delete-batch body `{setName, levelIds}`：先全量校验，任一关卡不存在则不删任何文件；统一删场景 + `data/<level>`、LevelSetInfo 只剔除成功删除条目、末尾仅一次 SaveAssets/Refresh/ReloadPseudo；当前打开场景在待删批内时先切到批外场景） |
 | `GET /api/level/mode-config?assetPath=` | LevelInfoSO 路径，返回 LevelModeConfigDto：gameMode、phases、hordeConfigs[4]、生命/修复/订单参数及 common04 六种只读 enemies；GET 不写入 |
 | `POST /api/level/mode-config` | 完整 LevelModeConfigDto body，2 MiB UTF-8 上限；保存 `mode_config~/mode_config.json` 并同步本关专属原生 SO，不切控制器；成功后必须 GET 读回 |
-| `POST /api/level/mode` | `{assetPath,gameMode,convertHordeObjects?}` 原生控制器迁移。bool flag 默认 false，仅用户明确同意 true 后原子双向转换已支持普通 ServingStation/Horde Service_Window wrapper，保留原 GO/位置/名称/回收绑定，外观及组件改变；切出勿预删最后 Horde 窗，交给事务转换。金币 gate 不转换，切出须先删除，正常 Horde 可无金币 gate。目标场景打开激活、所有场景干净、唯一有效 Manager；Horde 最终需激活窗且无普通口；Dynamic 需 N−1 原生有效 transition；Web partLevel.enabled 拒切 Dynamic/Horde；读回模式及详情 |
+| `POST /api/level/mode` | `{assetPath,gameMode,convertHordeObjects?}` 原生控制器迁移。bool flag 默认 false，仅用户明确同意 true 后原子双向转换已支持普通 ServingStation/Horde Service_Window wrapper，保留原 GO/位置/名称/回收绑定，外观及组件改变；切出可保留受支持窗由获授权的事务转换，或先删除并保存（含最后一窗），残留 Horde 原生专属对象仍拒绝切出。金币 gate 不转换，切出须先删除。目标场景打开激活、所有场景干净、唯一有效 Manager；Horde 交付门布置由作者控制，不作门具拦截；Dynamic 需 N−1 原生有效 transition；Web partLevel.enabled 拒切 Dynamic/Horde；读回模式及详情 |
 | `POST /api/level/image-upload`（贴图地板）、`POST /api/level/screenshot-upload`、`POST /api/level/screenshot-capture`（当前 Unity 场景游戏相机渲染为 JPEG base64）、`GET /api/level/data-file` | 上传/预览 |
 | `POST /api/level/summary-bg-upload`、`POST /api/level/summary-bg-clear` | 汇总页导出背景图：写进关卡 data 目录的 `summary_bg~/bg.*` + `meta.json{dim}`。`~` 结尾目录 Unity 完全忽略 → 不被关卡集 folder 级 `assetBundleName`（`<set>/info_<set>`）打进玩家分发包，但随 git 跟关卡版本管理；读取复用 `GET /api/level/data-file`。空 fileName/base64 = 只改遮罩浓度 |
 | `GET /api/level/assignment?assetPath=`、`POST /api/level/assignment-save \| assignment-clear` | 菜谱分工配置：读写关卡 data 目录 `assignment~/assignment.json`（2p/3p/4p 三套玩家→菜谱 guid 列表）。后端不解析 JSON 内部结构（前端唯一读写方），只做 LevelSets 路径守卫 + `{` 开头轻校验 + 512KB 上限；同 `~` 目录范式不进 AssetBundle |
@@ -203,6 +213,10 @@ flowchart TD
 | `GET /api/level/group?assetPath=`、`POST /api/level/group-save` | 关卡分组（4.0.0.19，原 4.8.0）：读写每关 `group~/group.json`（`{schemaVersion, group}`，仅存组名；"" = 未分组即删除目录）。`group-save` body `{setName, items:[{levelId, assetPath, group}]}` 批量写（前端只传变更项）；16KB 上限；同 `~` 目录范式不进 AssetBundle。`ScanLevels` 已顺带把组名填进 `LevelSummaryDto.group`（列表一次带回，免 N 次请求）。接口本身只改 group.json；「分组看板」保存时由前端按分区阅读序调用 `/api/level/reorder` 写回 `levelInfos`（分组即分区排序） |
 
 **原生模式补充**：`POST /api/level/create` 的 `gameMode` 可选、默认 Campaign，支持 Dynamic/Horde 专用模板。`LayoutEditorLevelModeStore` 负责 sidecar、独立 SO 图和全部阶段/人数波次依赖同步；`LayoutEditorLevelModeChange` 负责原生迁移。Web 分 P 与 native Dynamic/Horde 分离，不能互用 transition。门具布局 DTO 新增 `items[].lockable.unlockCost` 和 `items[].servingStation.orderUIOffset/healthUIOffset`（各 `{x,y,z}`）；写回后另读布局。字段与约束见[模式指南](14-Horde与Dynamic原生模式指南.md)及[MCP 模式接口](mcp/10-原生模式接口.md)。stdio 已通过 REST 接入；原生 HTTP MCP 注册/args 的主代理接入项见后者，不能仅更新本地清单即宣称在线 RPC 已支持。
+
+Horde 进入、保存、场景写回和导出不因交付门数量、激活状态、混入普通交付口、门的原生 SO 或 PlateStation/Interactable 等组件识别而阻断；`NativeModeValidation` 不再调用 Horde 门具检查。其他原生结构、Dynamic 转场及 partLevel 约束保留，放行不保证运行时可玩。
+
+**创建前自动保存（2026-11-20）**：`SaveOpenScenesBeforeCreate` 先预检所有 dirty 场景的文件路径和原生模式，再走 `SaveScenePrepared(scene,false)` 与 `SaveAssets`；保存失败中止，无路径场景仍需用户选择位置，多伪 prefab 场景保护保留。失败恢复预览只在实际尝试保存且仅一个场景加载时调用，纯预检拒绝不触发全局 DeInit。自动保存后重新查找关卡集并建快照，防止回滚覆盖保存回调的更新。`OpenScene` 后重新加载本关 LevelInfoSO，Manager 绑定缺失或不一致明确拒绝；不再使用场景切换前可能失效的旧句柄。真实 Horde 创建与列表／模式回读记录见模式指南。
 
 **创建模板完整复制（2026-11-19）**：`LayoutEditorLevelTemplate` 预读所选 `Assets/Template/campaign|dynamic|horde` 目录中的 YAML 私有资产，校验文件、GUID、唯一场景及 LevelInfo 绑定和外部引用；未知格式、缺失引用、跨模式/其他关卡私有引用均在创建前拒绝。四个人数配置以所选模式显式文件名为准，在内存计划中覆盖上游 Dynamic levelinfo 错指 Horde 的引用，不修改模板、不扩张复制 Horde 依赖。私有材质/controller/clip 等复制到 `data/<level>/template_assets/`，四份 config 与 LevelInfo 使用本关路径；全部 GUID 映射写盘后才显式导入副本，绝不开源模板场景。Campaign 保留模板 recipes 并补菜单元数据；Dynamic/Horde 保留阶段/波次/参数，再由模式 store 生成独立 SO 图，仅清理本次复制且已不可达的被替代模式 SO。新关卡非场景文件/目录清空显式 bundle 名和 variant，继承关卡集 info；场景独占 `<set>/<levelId>`。关卡集根 bundle 异常时先拒绝，不借创建改动旧集资产。目录创建、setup/backup 和登记均纳入错误处理，失败恢复登记并清理本次新路径；DeleteAsset 返回 false、抛错或磁盘残留会附在返回错误中。生产 helper 的真实 YAML/替身行为测试与 CreateLevel 故障注入测试不替代真实 Unity 导入、场景恢复、Play/导出验收，本轮未调用真实 Unity 创建或导出。
 
@@ -485,9 +499,11 @@ LayoutEditor 不直接修改它，但其编译产物提供编辑器 Play 期运�
 
 ### 6.2 prepare 与选择性导出
 
+**准备阶段域重载恢复（2026-11-23）**：levels/all 在预检、清理和逐场景 prepare 阶段持久化检查点。域重载后保留 exportId、入选场景、已提交清单、预检结果和累计耗时，从未完成场景重新打开并准备；保存与校验全部成功后才推进游标。最后一关成功后保留检查点执行 SaveAssets，等待 Unity 连续空闲至少0.5秒后，才清除检查点、临时过滤 levelInfos 并构建。同版本重复导出和原生测试集首次导出均走同一路径，不要求改关卡集版本或已有 bundle。最多恢复3次，总恢复窗口30分钟；单次导入/编译等待5分钟且等待起点跨域保留。无兼容快照、快照损坏、场景列表变化或超限时明确失败并恢复场景、预览和备份。build/package/zip/restore 不自动重放；不改变 HTTP/MCP schema 或发布版本。
+
 **当前原生归属规则**：`LayoutEditorOptionalBundlePreflight.Run` 首先调用 `LayoutEditorSetBundleOwnership.Normalize`，将本次目标集根目录规范为 `<set>/info_<set>`，`scenes/` 下每个 `.unity` 各自设置 `<set>/<sceneName>`；其余本集目录和文件清除显式 bundle 名与 variant（包括 custom 内容、模式 SO 版本目录和旧 runtime 标签）。不改集外共享资产。目录改名遗留根标签一并纠正，仅无资产旧注册名被移除；磁盘旧产物保留为缓存，不作为交付来源。准备可能创建资产，构建收集前再次规范。部分导出也规范整集，但只构建交付 info 与入选场景。`CollectBuildOwnership` 继续扩展共享依赖归属，交付 roots 不随之扩张。
 
-规范标签前检查磁盘资产依赖闭包的 `bundleName` / `m_bundleName` 字符串；指向旧 `*/custom_recipes` 或 `*/custom_content` 时报告资产路径并阻断，须修复为有效直接引用，不能猜测目标或仅清字符串。场景不在 `scenes/`、同集场景 basename 重复也在标签写入前拒绝。CustomContent 创建、更新、图标/模型上传不再写独立 bundle，复制模板的显式标签和 variant 会清除以继承 info。Config 的空显式标签同样继承 info，不等于排除打包。
+规范标签前检查资产依赖闭包的 `bundleName` / `m_bundleName` 字符串。对本次集内已知 `PseudoPrefabSO`（含子资产）指向旧 `*/custom_recipes` / `*/custom_content` 的引用，保留有效且与旧路径不冲突的持久 `asset`；否则按完整 `assetPath` 解析本集内真实资产。全部可确定后才转为直接 `asset` 并清旧 `bundleName/assetPath`，记录 Undo 和修复日志，由正常导出保存屏障持久化，不为迁移额外全局 SaveAssets。缺失、冲突、歧义、未知结构或需修改集外资产仍报告路径并阻断，不能仅删字符串。prefab 的嵌入层级组件不构成歧义，但 Sprite/Mesh 等存在多种可加载子资产时不猜消费类型。标签重导入后按路径与 localID 重取并再次核对对象；磁盘验证仅对同一 YAML localID 的已确认迁移字段使用当前内存状态，其他字段继续核验。内存扫描同样阻断未知对象中指向旧集名的 custom 包别名，并报告资产路径和字段。场景不在 `scenes/`、同集场景 basename 重复也在标签写入前拒绝。CustomContent 创建、更新、图标/模型上传不再写独立 bundle，复制模板的显式标签和 variant 会清除以继承 info。Config 的空显式标签同样继承 info，不等于排除打包。
 
 以下空包预检段落描述保留的引用校验与陈旧声明清理机制；其中独立 custom 包承载属于历史输入，当前导出先执行上述统一归属，不再保留有内容的独立 custom 包。统一 `webcustomstub_runtime` 与集外 common/commonW 仍独立分发。
 
@@ -504,6 +520,8 @@ LayoutEditor 不直接修改它，但其编译产物提供编辑器 Play 期运�
 `LevelInfoSO.dependencies` 仅允许严格匹配 `^bundle[0-9]+$`。统一入口 `LayoutEditorNativeDependencies.IsNativeBundle/Validate/Filter/Clean` 分别负责校验、报错、过滤去重和迁移脏资产；新提交非法项整体拒绝，历史值在迁移、读回、分析、自动同步及保存准备时清理。`EnsureWebDependencies` 不再登记 commonW/custom_recipes/custom_content，LevelAdmin 不再给新建 custom_recipes 目录创建独立标签。`NeedsDedicatedBundle` 仅服务打包预检，不再决定此字段。共享包分发闭包、`bundle_dependencies.txt` 与该字段是不同契约，不能套用原生 bundle 过滤。编辑器 Edit/Play 在原生 manifest 就绪后由 `LayoutEditorDependencyRepair` 独立收集 SO/资产引用并加载存在的 common 包，过程不改写 dependencies。
 
 all/levels 对本次场景先运行孤儿脚本/双 Stub 修复，再逐关 `OpenScene`、迁移和补派生运行时、严格 Prepare/DeInit，让出一帧后再次严格 Prepare，再烘焙 HUD/订单/tag、收集特征。只有脏场景或 tag 有变化才走保存；保存后提交迁移标记。构建调用前再次严格 Prepare，并以 `ExportBuildInProgress` 守住构建窗口；deps 不遍历关卡，但仍清理当前打开场景的临时预览并跨帧确认准备状态。
+
+超级门导出钩子按 Manager 的实际 `levelType` 判断：非 Horde 不加载超级门配置，只删除明确传入场景里的 `HordeSuper|` 残留 tag，保留其他 tag 和对象。Horde 仍要求已加载的正确目标场景、唯一 Manager 和有效门绑定；场景路径允许大小写与斜杠的等价形式，真实错配报告当前和配置目标路径，不自动打开其他场景或改绑。`ThreadAbortException` 继续交由域重载恢复处理。
 
 **持久 Stub/SO 特征识别**：Prepare 会移除预览 child，不能只靠临时 `Terminal` 组件或可被用户改名的 GameObject。`CollectActiveSceneStubFeatures` 保留 tag/组件/名字等通道，同时读取持久 `PseudoPrefabStub.pseudoPrefabSO.prefabName`：大锅加入 `hotpot`，可移动锅加入 `hotpot,pushable`。终端身份由 typed `PseudoPrefabTerminalStub` 独立成立，或由 SO 名含 `ControlTerminal` 且不含 `_Marker` 回退识别；确认未绑定（无 typed Stub，或其 `pilotableObject` 为空）才加入 `terminal`，不要求 typed Stub 的 SO 也叫 ControlTerminal。该持久扫描块先要求 Stub 和 SO 非空。场景和 LevelInfo 的 commonW 引用另补 `web` 特征；实际游戏行为仍需 Play/真机确认。
 
@@ -562,7 +580,7 @@ flowchart TD
 
 `GetStatus()` 在 `_lock` 内创建新 DTO、列表和每个阶段行对象，返回线程安全深拷贝；只读取锁内托管状态和计时器，不依赖 Unity 主线程 API，因此监听线程状态 fast-path 可用。前端按每行真实快照显示 progress/elapsed：`total>0` 使用 `completed/total`，`total=0` 表示不可计数、运行时用不确定条。prepare 的 `completed` 是成功完成准备的关卡数，完成一关后才递增；多集累计本次所有入选关卡，不使用当前正在处理的索引冒充完成。历史 preflight **23.36 秒**、orphan-clean **33.24 秒**不得用作预算、倒计时或模拟百分比。
 
-`SetPhase` 切换时输出 `[SetExporter] 阶段耗时 <phase>: <ms> ms`，同一阶段内消息/计数更新不重置累计时间。一般阶段使用 `Stopwatch`；compile 挂起时把参数、mode 和累计阶段快照保存到 `SessionState`，域重载后恢复，只有跨域期间无法保存计时器的 compile 缺口使用 UTC 墙钟差补入（负差按零），之后继续 Stopwatch，避免续跑丢失或重复累计。
+`SetPhase` 切换时输出 `[SetExporter] 阶段耗时 <phase>: <ms> ms`，同一阶段内消息/计数更新不重置累计时间。一般阶段使用 `Stopwatch`；compile 挂起和准备检查点把参数、mode 和累计阶段快照保存到 `SessionState`，域重载后恢复。只有跨域期间无法保存计时器的 compile/准备阶段缺口使用 UTC 墙钟差补入（负差按零），之后继续 Stopwatch，避免续跑丢失或重复累计。
 
 `FinishExportSession` 切入 `restore` 时记录上一段 zip 耗时，恢复/清理结束后记录 restore 耗时，最后才发布顶层 done/error。执行失败的原阶段保留 error、消息和耗时，restore 作为独立行运行并保存自身结果，成功恢复不能覆盖原错误；restore 自身失败也保留错误，最终 status=error。前端失败面板保留且可关闭，关闭不取消任务。不能凭 zip 文件存在或单行 error 判断会话已收尾，done 也不等同预览功能验收。旧后端缺 stages 时仅显示 phase/message 文字；idle、断网和域重载重连时保留已知行，不清空、不补完成、不外推耗时。阶段计时不是固定总时长或加速保证。
 

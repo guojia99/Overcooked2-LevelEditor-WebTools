@@ -85,7 +85,6 @@ public static class LayoutEditorNativeModeValidation
                 var template = manager.configTemplateSO.asset;
                 if (template != null && (!(template is HordeLevelConfig) || ((HordeLevelConfig)template).m_flowroutineData == null))
                     throw new InvalidDataException("Horde configTemplateSO 类型或 m_flowroutineData 无效。");
-                LayoutEditorLevelModeChange.ValidateNativeHordeObjects(scene);
             }
             else throw new InvalidDataException("未知的原生关卡模式。");
             return null;

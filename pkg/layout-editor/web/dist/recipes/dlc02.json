@@ -345,7 +345,7 @@
       "cookingStep": "FryingPan",
       "platingStep": "",
       "ingredients": [
-        "DLC08_ChoppedBun",
+        "DLC02_ChoppedBun",
         "BurgerPineapple",
         "MeatSO",
         "MeatSO"
@@ -362,7 +362,7 @@
           "step": "",
           "utensils": [],
           "ingredients": [
-            "DLC08_ChoppedBun",
+            "DLC02_ChoppedBun",
             "BurgerPineapple"
           ]
         },

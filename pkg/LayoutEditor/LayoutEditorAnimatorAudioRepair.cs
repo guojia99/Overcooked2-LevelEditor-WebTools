@@ -74,6 +74,10 @@ public static class LayoutEditorAnimatorAudioRepair
                 continue;
             if (go.GetComponent<AnimatorAudioComponent>() != null)
                 continue;
+            // 热水器自带 AudioTrigger 接收器和音源，DLC100 音效名由它处理。
+            var kettleType = LayoutEditorStubIO.FindCustomStubType(go, "Kettle");
+            if (kettleType != null && go.GetComponent(kettleType) != null)
+                continue;
             if (!ControllerNeedsAudioReceiver(animator.runtimeAnimatorController))
                 continue;
             missing.Add(go);

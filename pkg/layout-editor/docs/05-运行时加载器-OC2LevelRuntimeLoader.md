@@ -1,6 +1,6 @@
 ﻿# 05 · 运行时加载器 OC2LevelRuntimeLoader
 
-> 目录：`Assets/WebCustomStubRuntime/Loader~/`（生产源码 `Loader.cs`，当前发布号 `4.1.0`；后续修复并入该版本并记录内部修订号，`~` 后缀 Unity 忽略，dotnet 单独编译）
+> `Assets/WebCustomStubRuntime/Loader~/Loader.cs` 的当前发布号为 `4.2.0`，配套 Web `v0.11.2`。Unity 忽略带 `~` 后缀的目录，Loader 由 dotnet 单独编译。
 > 一句话定位：「Overcooked2 关卡代码分发」体系的**游戏侧运行时注入端**：加载依赖包中的统一运行时与模块 DLL，汇总关卡清单，在场景加载前提供程序集和资源。
 > **当前支持边界**：新版 Loader 支持所有带有效 `stub_levels.txt` 的旧集，至少覆盖 3.10.x；无清单不支持。该方向不表示新导出兼容旧 3.10 Runtime。空清单文件也会激活依赖加载；无任何获准清单集才整体休眠，逐场景玩法仍按清单闸门执行。详见 §3.1。
 > 返回 [00-架构总览.md](00-架构总览.md)
@@ -45,7 +45,7 @@ Assets/WebCustomStubRuntime/
 
 要点：
 - Loader.dll 自身不嵌入资源；commonW 和 hash 等依赖 bundle 随依赖包分发，由 Loader 加载，基础 common/common01–04 由预装前置提供。
-- `Loader~/build.sh` 构建 Release 后同步 Loader.dll / version.txt 到 `layout-editor/web/public/` 和 `web/dist/`；all/deps 导出还会校验构建产物。Loader 当前固定发布号 `4.1.0`，与 Runtime `4.0.0` 不要求相等，只要求 Loader 不低于关卡 `requires.txt`；该同步不构建 Runtime Unity bundle，发布号相同也不表示 Runtime 字节已更新。
+- `Loader~/build.sh` 构建 Release 后同步 Loader.dll 和 version.txt 到 `layout-editor/web/public/` 和 `web/dist/`。all/deps 导出校验构建产物，要求 Loader 发布号至少达到当前 Runtime `4.2.0`。Runtime Unity bundle 由 Unity 单独构建，产物新鲜度需独立核对。
 
 ## 2. 项目定位：解决什么问题
 
@@ -60,7 +60,7 @@ Assets/WebCustomStubRuntime/
 
 | 项 | 内容 |
 |---|---|
-| 命名空间/类 | `OC2LevelRuntimeLoader.LevelRuntimeLoader : BaseUnityPlugin`，PluginGuid=`oc2.oc2diylevelruntimewloader`，PluginVersion=`4.1.0` |
+| 命名空间/类 | `OC2LevelRuntimeLoader.LevelRuntimeLoader : BaseUnityPlugin`，PluginGuid=`oc2.oc2diylevelruntimewloader`，PluginVersion=`4.2.0` |
 
 **类内状态**：`_log`（BepInEx 日志）、`PendingRaw`（Load 失败暂存字节，供 AssemblyResolve 兜底）、`LoadedNames`（程序集名去重）、`LoadedBundles`（bundle 路径去重，忽略大小写）、`_startupScanDone`/`_filesystemScanDone`/`_resolveHooked`（幂等闸门）、**`_depLoadState`/`_queueRunning`/`_pendingOps`/`_instance`**（v3.5.2 异步加载队列状态机，替代旧布尔位 `_depsLoaded`）、**`WebManifest`**（web stub 关卡清单，`public static string[]`，stub 侧 EntryPoint 反射读取）、`ReportedResolveMisses`（解析失败只报一次防刷屏）。
 
@@ -93,6 +93,10 @@ BepInEx Chainloader 实例化插件
 **依赖清单和加载顺序**：新依赖包的 `bundle_dependencies.txt` 为严格 UTF-8、每行一个依赖包目录内文件名，按导出器拓扑顺序消费（传递依赖先于引用者，包含 hash 包）。统一运行时不在此清单，单独优先入队。非法/重复文件名、缺文件、读取失败或非法 UTF-8 会拒绝整份依赖清单、标记失败且不回退扫描，避免掩盖坏包。**仅真正缺少该文件时**走旧包发现：忽略大小写识别 `commonW`+正整数及历史 `common0N`（N≥4），按数字序发现；此历史规则不表示新导出会分发基础 common04。
 
 **异步加载与进图收口**：队列逐个 `LoadFromFileAsync`，`Assembly.Load` / `EntryPoint.Install` 仍在主线程；不承诺固定帧数完成。激活态 `AssetBundleManager.LoadLevelAsync` 前缀在进图前用 `DrainPendingSync` 收口在途/待处理操作，协程通过接管标志让位。`RunSafe` 捕获协程异常，依赖失败保留失败状态及告警，不能把队列结束等同全部依赖成功。已加载与在途路径均有去重。
+
+v4.2.0 在 Loader 启动时挂接 `OC2DIYLevel.DIYLevelAssetBundleManager.Initialize`。`MetaGameProgress.ByteLoad` 触发 DIY 初始化时先消费后台扫描结果，若扫描尚未返回就同步检查一次清单，再在 DIY 读取关卡集信息前收口依赖。每个依赖加载完成后登记游戏 `AssetBundleManager.m_LoadedAssetBundles`，使 DIY 按 `bundleName` 访问同一实例。文件名、内部名及小写别名共享条目，Loader 保留一个常驻引用，重复登记幂等。缺项恢复沿用有效常驻实例，并清理该次恢复对应的历史错误。
+
+同轮意面修复在场景准备时生成共享的盘内组合模型查找表并缓存原版模型，装盘时复用准备结果。缓存以 `Scene` 身份切换，在新场景 `Awake` 首次使用时清理旧表，同场景的 `sceneLoaded` 保留已绑定的表，退出场景释放克隆表和回落模板。回归运行 `python3 layout-editor/scripts/check-community-runtime-regressions.py`，游戏内复测鱼虾意面反复装盘与重开关卡的帧耗时。
 
 **info bundle 预载（v3.5.8 引入，v3.5.9 整体回退——不可行，教训入档）**：根因（v3.5.6/3.5.7 资产跟踪实锤）= OC2DIYLevel 进关卡选择时对**每个**关卡集做主线程同步 `LoadFromFile`+`LoadAsset`（info bundle 为 LZMA 整包解压，实测 11 条慢调用合计 ~15s = 看门狗的 14.3s 冻结）。v3.5.8 曾尝试启动期异步预载 info_*，真机翻车：**Unity 2017.4 对同一 bundle 文件的二次 `LoadFromFile` 不返回缓存实例，而是报错 "can't be loaded because another AssetBundle with the same files is already loaded" 并返回 null** → OC2DIYLevel 全部 `failed loading file` → 关卡列表全空。结论：该卡顿**只能由上游 OC2DIYLevel 修**（启动时自己异步预载 / 加载前先查 `GetAllLoadedAssetBundles` / 改异步）。⚠ 铁律：**loader 绝不预载外部模组自己会 `LoadFromFile` 的 bundle 文件**——我们的 commonW* 预载成立仅因 OC2DIYLevel 对 commonW 系不加载（各自管各自的包）。
 
@@ -215,7 +219,9 @@ BepInEx Chainloader 实例化插件
 | ≤1.6.0 | 早期：`.dll.bytes` 路径匹配修复、日志桥、EntryPoint 引导、移除探针回归纯加载器 |
 | 2.x | 统一运行时体系：`requires.txt` semver 门控、commonW 动态发现、扫描挪后台线程、Verbose 配置 |
 | 3.0–3.2.1 | 扫描启动一次化；同名程序集冲突诊断；旧包兼容护栏（RecipeHelper 空节点） |
-| **4.0.0（当前，2026-11-10 首个发布版）** | 收敛内部迭代 4.0.1–4.8.0：订单顺序（4.0.0.18，原 4.7.0）、上游 sandwich/optional（4.0.0.17，原 4.6.0）、清单键改名免疫 + 屏幕点探针（4.0.0.16，原 4.5.0）、动画组 fade（4.0.0.15，原 4.3.0）、多镜头分屏（4.0.0.11，原 4.1.0）、互锁按钮修复、传送带方向/停稳系列；Loader 仅同步版本号。继承 3.5.0 零介入铁律 + 严格 `stub_levels.txt` 清单；v4.0.0 起关闭 legacy 兼容条目 |
+| **4.2.0（2026-12-03）** | 配套 Web v0.11.2，在 DIY 读取关卡集前收口依赖队列并登记已加载的 bundle |
+| 4.1.0（2026-11-20） | 依赖包移除上游已提供的 `common01_textures`，避免重复加载 |
+| 4.0.0（2026-11-10 首个发布版） | 收敛内部迭代 4.0.1–4.8.0：订单顺序（4.0.0.18，原 4.7.0）、上游 sandwich/optional（4.0.0.17，原 4.6.0）、清单键改名免疫 + 屏幕点探针（4.0.0.16，原 4.5.0）、动画组 fade（4.0.0.15，原 4.3.0）、多镜头分屏（4.0.0.11，原 4.1.0）、互锁按钮修复、传送带方向/停稳系列；Loader 仅同步版本号。继承 3.5.0 零介入铁律 + 严格 `stub_levels.txt` 清单；v4.0.0 起关闭 legacy 兼容条目 |
 | 3.5.0 | **零介入铁律**：① 删除兼容护栏（不主动 hook 非 web 关卡路径的函数；旧集混装崩溃=重导出解决）；② `stub_levels.txt` 逐关卡清单 + `WebManifest` 注入 + EntryPoint 逐关卡闸门（未命中场景零扫描/零探测/零补丁）；③ 按特征挂载（KillPlane 仅 pushable、ticker 子系统按特征）；④ 清单为空=加载器整体休眠；⑤ 兼容期（3.5.0≤v<4.0.0）旧版导出集走 `"集|*|legacy"` 条目；⑥ 新导出集的真机路径不再依赖 TickProbe 名字子串探测 |
 | 3.3.x–3.4.0 | 随统一运行时功能同步版本号（按钮联动/传送带/开关初始色，loader 侧无改动） |
 

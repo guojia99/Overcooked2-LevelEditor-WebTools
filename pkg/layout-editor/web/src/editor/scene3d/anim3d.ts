@@ -8,7 +8,8 @@
 
 import * as THREE from "three";
 import { S, CELL } from "../state";
-import { previewMemberPositions } from "../animControl";
+import { previewMemberPositions, previewItemVisualCenterXZ } from "../animControl";
+import { nativeHordeStubKind } from "../hordeStub";
 import { floorWalkY } from "../floorHeight";
 import { ORDER } from "./constants";
 import { Scene3DCtx, clearGroup, tagPickable } from "./ctx";
@@ -361,9 +362,20 @@ function addPreviewGhosts(root: THREE.Group): void {
       new THREE.BoxGeometry(b.w * psc, b.h * psc, b.d * psc),
       new THREE.MeshLambertMaterial({ color: 0xf9ab00, transparent: true, opacity: 0.42 * pac })
     );
-    ghost.position.set(pose.x, (pose.y ?? b.baseY) + (b.h * psc) / 2, toSceneZ(pose.z));
-    const ry = pose.rotY != null ? pose.rotY : b.rotDeg;
-    applySceneEuler(ghost, pose.tiltX ?? 0, ry, pose.tiltZ ?? 0);
+    const center = previewItemVisualCenterXZ(it, pose);
+    ghost.position.set(center.x, (pose.y ?? b.baseY) + (b.h * psc) / 2, toSceneZ(center.z));
+    if (nativeHordeStubKind(it) === "Lockable") {
+      applySceneEuler(ghost, b.rotXDeg, b.rotDeg, b.rotZDeg);
+      // 当前 three 基础姿态包含 X 轴镜像；局部动画增量在该镜像下 Y/Z 取负。
+      const radians = Math.PI / 180;
+      const delta = new THREE.Quaternion().setFromEuler(new THREE.Euler(
+        (pose.tiltX ?? 0) * radians, -(pose.rotY ?? 0) * radians, -(pose.tiltZ ?? 0) * radians, "YXZ"
+      ));
+      ghost.quaternion.multiply(delta);
+    } else {
+      const ry = pose.rotY != null ? pose.rotY : b.rotDeg;
+      applySceneEuler(ghost, pose.tiltX ?? 0, ry, pose.tiltZ ?? 0);
+    }
     ghost.renderOrder = ORDER.item;
     ghost.userData.noPick = true;
     root.add(ghost);

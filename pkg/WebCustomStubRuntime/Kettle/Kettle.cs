@@ -90,6 +90,8 @@ namespace CustomStub
         private bool m_uiInjected;
         private bool m_noSwitchWarned;
         private bool m_resetLogged;
+        private bool m_switchResetPending;
+        private Component m_switchResetTarget;
         // 进度条 UI（CookingUIController，反射持有：CustomStub 不能编译期引用宿主类型）
         private Component m_cookUi;
         private MethodInfo m_uiSetState;
@@ -127,6 +129,13 @@ namespace CustomStub
 
         private void OnEnable()
         {
+            // 编辑预览的按钮 child 会在 Play 初始化时重建，每次启用重新取活引用。
+            m_switchScript = null;
+            m_switchDisable = null;
+            m_switchEnableTrigger = null;
+            m_switchBound = false;
+            m_switchLastEnabled = true;
+            m_noSwitchWarned = false;
             s_all.Add(this);
             StartCoroutine(SafeRunner(Drive()));
         }
@@ -178,37 +187,43 @@ namespace CustomStub
             InjectCookingUi();
 
             float waited = 0f;
-            while (!m_switchBound)
-            {
-                TryBindSwitch();
-                if (m_switchBound)
-                    break;
-                waited += 0.25f;
-                if (waited > 8f && !m_noSwitchWarned)
-                {
-                    m_noSwitchWarned = true;
-                    // 无开关 = 永远烧不了水（UI 计时器也无人触发）：配置问题，
-                    // 置警告后继续低频等（写回补链后立即生效）。
-                    StubLog.LogWarn("[Kettle] " + name + " 未绑定联动开关（switchLinks 目标为本热水器？），暂时无法烧水");
-                }
-                yield return new WaitForSeconds(0.25f);
-            }
-            StubLog.Dbg("[Kettle] " + name + " 就绪（heat=" + m_heatSeconds.ToString("0.#") +
-                "s switch=" + (m_switch != null ? m_switch.name : "无") + "）");
-
-            // ---- 主循环：按压沿 / 计时 / 复位沿
+            float bindRetry = 0f;
+            // ---- 主循环：按钮重绑 / 按压沿 / 计时 / 接水复位
             while (true)
             {
-                if (m_switchScript == null)
+                if (m_switchScript == null || m_switchDisable == null)
                 {
-                    // 开关被销毁（关卡切换竞态）：静默退出，自愈重建
-                    yield break;
+                    // 伪预制体 child 重建时引用会失效，只重扫配置的开关子树。
+                    m_switchBound = false;
+                    bindRetry -= Time.unscaledDeltaTime;
+                    if (bindRetry <= 0f)
+                    {
+                        TryBindSwitch();
+                        bindRetry = 0.25f;
+                    }
+                    if (!m_switchBound)
+                    {
+                        waited += Time.unscaledDeltaTime;
+                        if (waited > 8f && !m_noSwitchWarned)
+                        {
+                            m_noSwitchWarned = true;
+                            StubLog.LogWarn("[Kettle] " + name + " 联动开关尚未就绪（switchLinks 目标为本热水器？），继续等待绑定");
+                        }
+                    }
                 }
-                bool enabledNow = m_switchScript.enabled;
-                if (m_switchLastEnabled && !enabledNow)
-                    OnPress();
-                m_switchLastEnabled = enabledNow;
+                if (m_switchBound)
+                {
+                    waited = 0f;
+                    bindRetry = 0f;
+                    if (m_switchResetPending)
+                        ResetSwitchAfterFill();
+                    bool enabledNow = m_switchScript.enabled;
+                    if (!m_switchResetPending && m_switchLastEnabled && !enabledNow)
+                        OnPress();
+                    m_switchLastEnabled = enabledNow;
+                }
 
+                // 开关临时缺失时，已经开始的烧水仍按原计时完成。
                 if (m_state == State.Loading)
                 {
                     m_countdown -= Time.deltaTime;
@@ -250,8 +265,12 @@ namespace CustomStub
                     : null;
                 if (string.IsNullOrEmpty(m_switchEnableTrigger))
                     m_switchEnableTrigger = "Reset";
-                m_switchLastEnabled = script.enabled;
+                // 冷壶首次观察到新按钮已按下时补入加热，等待接水复位时保持冷却。
+                if (m_state == State.Inactive && !m_switchResetPending)
+                    m_switchLastEnabled = true;
                 m_switchBound = true;
+                StubLog.Dbg("[Kettle] " + name + " 就绪（heat=" + m_heatSeconds.ToString("0.#") +
+                    "s switch=" + m_switch.name + "）");
                 return;
             }
         }
@@ -406,21 +425,37 @@ namespace CustomStub
         /// 白丢水；开关已启用时跳过，避免多壶连续冷却重复投递。</summary>
         private void ResetSwitchAfterFill()
         {
-            if (m_switchScript == null)
-                return;
-            if (!GameApi.IsServerMachine())
+            // 等实际观察到按钮回绿才结束复位，网络事件可能下一帧才应用。
+            m_switchResetPending = true;
+            if (!m_switchBound || m_switchScript == null)
                 return;
             if (m_switchScript.enabled)
+            {
+                m_switchResetPending = false;
+                m_switchResetTarget = null;
+                m_switchLastEnabled = true;
                 return;
-            var target = m_switchDisable != null
-                ? m_switchDisable.gameObject
-                : m_switchScript.gameObject;
+            }
+            if (!GameApi.IsServerMachine())
+                return;
+            var resetTarget = m_switchDisable != null ? m_switchDisable : m_switchScript;
+            // 同一按钮实例只发一次，child 重建后才向新实例补发。
+            if (m_switchResetTarget == resetTarget)
+                return;
+            var target = resetTarget.gameObject;
             if (target == null)
                 return;
             var trigger = m_switchEnableTrigger;
             if (string.IsNullOrEmpty(trigger))
                 trigger = "Reset";
             GameApi.SendTrigger(target, trigger);
+            m_switchResetTarget = resetTarget;
+            m_switchLastEnabled = m_switchScript.enabled;
+            if (m_switchLastEnabled)
+            {
+                m_switchResetPending = false;
+                m_switchResetTarget = null;
+            }
             if (!m_resetLogged)
             {
                 m_resetLogged = true;
@@ -441,6 +476,7 @@ namespace CustomStub
             if (m_state != State.Active)
                 return;
             Cooldown(true);
+            ResetSwitchAfterFill();
         }
 
         /// <summary>动画事件入口：KettleHeating 剪辑 t=0 发 AudioTrigger

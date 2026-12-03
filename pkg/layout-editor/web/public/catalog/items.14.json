@@ -4,6 +4,27 @@
   "itemCount": 200,
   "items": [
     {
+      "id": "p_dlc7_courtyard_cobble_edge_05",
+      "guid": "4b191086286f7de314f356d81384e456",
+      "assetPath": "Assets/commonW2/prefabs/dlc07/art/dlc07_horde/p_dlc7_courtyard_cobble_edge_05.prefab",
+      "category": "art",
+      "theme": "dlc07_horde",
+      "defaultParent": "Art",
+      "footprint": {
+        "cellsX": 1,
+        "cellsZ": 1,
+        "sizeY": 0.5761011838912964
+      },
+      "height": 0.576,
+      "baseY": -0.288,
+      "layoutTier": "decor",
+      "nameZh": "DLC7 庭院卵石边缘 5",
+      "nameEn": "dlc7 courtyard cobble edge 5",
+      "typeKind": "ground",
+      "usage": "flooring",
+      "icon": false
+    },
+    {
       "id": "p_dlc7_courtyard_cobble_edge_06",
       "guid": "25f80e51b59345746bc20a1d80f57c85",
       "assetPath": "Assets/common03/prefabs/art/dlc07_horde/courtyard/p_dlc7_courtyard_cobble_edge_06.prefab",
@@ -2036,7 +2057,9 @@
       "nameEn": "plants 2",
       "typeKind": "vegetation",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 3.73,
+      "baseY": -0.171
     },
     {
       "id": "plants_03",
@@ -4115,27 +4138,6 @@
       "layoutTier": "decor",
       "nameZh": "屋顶瓦转角 2",
       "nameEn": "rooftiles corner 2",
-      "typeKind": "ground",
-      "usage": "flooring",
-      "icon": false
-    },
-    {
-      "id": "rooftiles_corner_03",
-      "guid": "82452ac572e8bb7928aa6fc9d8b942d8",
-      "assetPath": "Assets/common03/prefabs/art/dlc11_summer/rooftiles_corner_03.prefab",
-      "category": "art",
-      "theme": "dlc11_summer",
-      "defaultParent": "Art",
-      "footprint": {
-        "cellsX": 1,
-        "cellsZ": 1,
-        "sizeY": 1.0455152988433838
-      },
-      "height": 1.046,
-      "baseY": -0.523,
-      "layoutTier": "decor",
-      "nameZh": "屋顶瓦转角 3",
-      "nameEn": "rooftiles corner 3",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false

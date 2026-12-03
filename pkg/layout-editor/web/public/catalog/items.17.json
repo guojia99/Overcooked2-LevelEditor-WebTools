@@ -4,6 +4,22 @@
   "itemCount": 200,
   "items": [
     {
+      "id": "web_sink_teacup",
+      "guid": "a3317be9863ceee026507136dfcce9e2",
+      "assetPath": "Assets/commonW5/prefabs/counters/web_sink_teacup.prefab",
+      "category": "counters/sinks",
+      "theme": null,
+      "defaultParent": "Design/Counters",
+      "footprint": {
+        "cellsX": 2,
+        "cellsZ": 1
+      },
+      "layoutTier": "core",
+      "nameZh": "洗茶杯水槽",
+      "nameEn": "Teacup Sink",
+      "icon": false
+    },
+    {
       "id": "workstation_mug_return",
       "guid": "f88b1d0679b4473778fb38035edb4c8c",
       "assetPath": "Assets/commonW1/prefabs/dlc03/counters/workstation_mug_return.prefab",
@@ -426,7 +442,9 @@
       "nameEn": "Chopped Bun",
       "typeKind": "food_model",
       "usage": "dressing",
-      "icon": true
+      "icon": true,
+      "height": 0.364,
+      "baseY": -0.008
     },
     {
       "id": "corn",
@@ -489,7 +507,9 @@
       "nameEn": "Chopped Bun (DLC2)",
       "typeKind": "food_model",
       "usage": "dressing",
-      "icon": true
+      "icon": true,
+      "height": 0.364,
+      "baseY": -0.008
     },
     {
       "id": "dlc03_chocolate",
@@ -661,7 +681,8 @@
       "nameEn": "Crackers (DLC5)",
       "typeKind": "food_model",
       "usage": "dressing",
-      "icon": true
+      "icon": true,
+      "height": 0.094
     },
     {
       "id": "DLC05_Dough",
@@ -877,7 +898,9 @@
       "nameEn": "dlc08 choppedbun",
       "typeKind": "food_model",
       "usage": "dressing",
-      "icon": true
+      "icon": true,
+      "height": 0.364,
+      "baseY": -0.008
     },
     {
       "id": "dlc08_onion",
@@ -2788,7 +2811,8 @@
       "nameEn": "Tortilla",
       "typeKind": "food_model",
       "usage": "dressing",
-      "icon": true
+      "icon": true,
+      "height": 0.344
     },
     {
       "id": "TurkeySO",
@@ -3569,7 +3593,9 @@
       "nameEn": "Hot Chocolate (DLC9)",
       "typeKind": "food_model",
       "usage": "dressing",
-      "icon": true
+      "icon": true,
+      "height": 0.421,
+      "baseY": 0.611
     },
     {
       "id": "dlc09_pancake_strawberry",
@@ -3699,7 +3725,9 @@
       "nameEn": "Chips & Chicken",
       "typeKind": "food_model",
       "usage": "dressing",
-      "icon": true
+      "icon": true,
+      "height": 0.457,
+      "baseY": -0.067
     },
     {
       "id": "Fry_Chicken_SO",
@@ -3763,7 +3791,9 @@
       "nameEn": "Hot Chocolate",
       "typeKind": "food_model",
       "usage": "dressing",
-      "icon": true
+      "icon": true,
+      "height": 0.421,
+      "baseY": 0.611
     },
     {
       "id": "hotchocolatecream",
@@ -4310,28 +4340,6 @@
       "recipeGuid": "06a3032d794545b303608ac69e4ff34f",
       "nameZh": "番茄意面",
       "nameEn": "Pasta Tomato",
-      "typeKind": "food_model",
-      "usage": "dressing",
-      "icon": true
-    },
-    {
-      "id": "Pizza_Chicken_SO",
-      "guid": "376edf844b45c57610c0ed18dc35c11d",
-      "assetPath": "Assets/commonW1/prefabs/core/decor/recipes/Pizza_Chicken_SO.prefab",
-      "category": "decor/recipes",
-      "theme": null,
-      "defaultParent": "Art",
-      "footprint": {
-        "cellsX": 1,
-        "cellsZ": 1
-      },
-      "height": 0.137,
-      "baseY": -0.007,
-      "layoutTier": "decor",
-      "recipeDecor": true,
-      "recipeGuid": "fbd107281a4092b4f9f24f7bce2f75de",
-      "nameZh": "鸡肉披萨",
-      "nameEn": "Chicken Pizza",
       "typeKind": "food_model",
       "usage": "dressing",
       "icon": true

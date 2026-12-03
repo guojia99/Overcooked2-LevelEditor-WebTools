@@ -92,6 +92,37 @@ namespace CustomStub
             StubLog.LogWarn("[TeacupSinkRebuilder] 等待原版水槽子体超时，茶杯化未执行");
         }
 
+#if UNITY_EDITOR
+        private static void RebuildBeforeEntityScan()
+        {
+            // 编辑器 Play 的 PseudoPrefabManager.Init 可在 Start 之后重建水槽子体。
+            // 扫描前对最终实例重接烘干位与脏杯模型，已处理的子体由 TryRebuild 跳过。
+            foreach (var sink in UnityEngine.Object.FindObjectsOfType<TeacupSinkRebuilder>())
+            {
+                if (!sink.isActiveAndEnabled)
+                    continue;
+                try
+                {
+                    if (!sink.TryRebuild())
+                        StubLog.LogWarn("[TeacupSinkRebuilder] 实体扫描前未找到水槽子体: " + sink.name);
+                }
+                catch (Exception ex)
+                {
+                    StubLog.LogWarn("[TeacupSinkRebuilder] 实体扫描前重建失败: " + sink.name + " " + ex);
+                }
+            }
+        }
+
+        internal static MethodInfo RebuildBeforeEntityScanMethod
+        {
+            get
+            {
+                return typeof(TeacupSinkRebuilder).GetMethod("RebuildBeforeEntityScan",
+                    BindingFlags.NonPublic | BindingFlags.Static);
+            }
+        }
+#endif
+
         /// <summary>子体已生成且未茶杯化时执行；返回是否已处于完成状态。</summary>
         private bool TryRebuild()
         {

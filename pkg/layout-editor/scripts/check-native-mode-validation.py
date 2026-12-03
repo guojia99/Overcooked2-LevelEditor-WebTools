@@ -328,7 +328,12 @@ static class Checks {
         var directUI=new GameObject(scene);uiSO.asset=directUI;Bad(scene,info,"UI controller required");directUI.Add(new UIControllerBase());Good(scene,info,"direct Horde UI valid");
         directUI.components.Add(null);Bad(scene,info,"Horde UI missing script");directUI.components.RemoveAt(1);
         waveSO.asset=directUI;Bad(scene,info,"wave text required");directUI.Add(new T17Text());Good(scene,info,"wave text valid");
-        scene.roots[0].components.Remove(target);Bad(scene,info,"Horde target required");scene.roots[0].components.Add(target);
+        scene.roots[0].components.Remove(target);Good(scene,info,"missing Horde target does not block save/apply/export");
+        var normalStation=scene.roots[0].Add(new PseudoPrefabServingStationStub());Good(scene,info,"normal serving stub does not gate Horde authoring");scene.roots[0].components.Remove(normalStation);
+        var inactiveObject=new GameObject(scene);inactiveObject.activeInHierarchy=false;
+        inactiveObject.Add(new PseudoPrefabServingStationHordeStub{pseudoPrefabSO=Pseudo()});scene.roots[0].children.Add(inactiveObject);
+        Good(scene,info,"inactive Horde station accepted");scene.roots[0].children.Remove(inactiveObject);scene.roots[0].components.Add(target);
+        var stationSO=target.pseudoPrefabSO;target.pseudoPrefabSO=null;Good(scene,info,"station SO detection does not gate Horde save");target.pseudoPrefabSO=stationSO;
         info.config_4p=null;Bad(scene,info,"missing player config");info.config_4p=new Player();
         scene.roots[0].components.Add(null);Bad(scene,info,"Horde missing script rejected");scene.roots[0].components.RemoveAt(scene.roots[0].components.Count-1);
         info.levelType=LevelInfoSO.LevelType.Campaign;
@@ -360,6 +365,10 @@ def main():
     assert 'LayoutEditorNativeModeValidation.FindTransitions(' in extract(change, 'FindTransitions')
     assert '禁用分 P' not in change
     assert 'FindObjectsOfType' not in source and 'GetActiveScene' not in source
+    assert 'ValidateNativeHordeObjects' not in source, 'save/apply/export must not run the Horde station gate'
+    for name in ('SceneLayoutApplier.cs', 'LayoutEditorSetExporter.cs'):
+        caller = (EDITOR / name).read_text(encoding='utf-8-sig')
+        assert '"原生模式场景校验失败：" + nativeError' not in caller, 'do not duplicate validator error prefix'
     assert not re.search(r'Destroy|RemoveMissingScripts|ApplyModifiedProperties|SetDirty|SaveScene\(', source)
     host = ROOT / 'Assets/Scripts/Assembly-CSharp'
     # Verify names against the real runtime consumers, not only the API doubles.

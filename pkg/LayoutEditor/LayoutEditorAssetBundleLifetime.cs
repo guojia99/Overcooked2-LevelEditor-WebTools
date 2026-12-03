@@ -17,11 +17,14 @@ internal static class LayoutEditorAssetBundleLifetime
         "assetBundleManifest", BindingFlags.Instance | BindingFlags.NonPublic);
     private static readonly MethodInfo LoadBundlesMethod = typeof(PseudoPrefabManager).GetMethod(
         "EnsureLoadAllAssetBundles", BindingFlags.Instance | BindingFlags.NonPublic);
+    private static readonly MethodInfo LoadBundleMethod = typeof(PseudoPrefabManager).GetMethod(
+        "LoadAssetBundle", BindingFlags.Instance | BindingFlags.NonPublic);
     private static bool _recovering;
     private static bool _rebuildPending;
     private static double _deadline;
     private static double _nextCheck;
     private static int _attempts;
+    private static readonly HashSet<SetupCustomPrefab> PendingCustomSetups = new HashSet<SetupCustomPrefab>();
 
     static LayoutEditorAssetBundleLifetime()
     {
@@ -141,6 +144,107 @@ internal static class LayoutEditorAssetBundleLifetime
         return false;
     }
 
+    // SetupCustomPrefab.Start is independent of PseudoPrefab.ResetChild and can
+    // run while import/domain-reload has deferred SafeInit. Keep the actual
+    // derived Setup pending so its assignments are replayed after bundles return.
+    internal static bool CanSetupCustomPrefab(SetupCustomPrefab custom)
+    {
+        if (Application.isPlaying) return true;
+        if (custom == null) return false;
+        var manager = PseudoPrefabManager.Instance;
+        if (CanRepair(manager) && HasManifest(manager))
+        {
+            if (InvalidStateReason(manager, CustomSetupDependencies(custom, manager)) == null)
+            {
+                PendingCustomSetups.Remove(custom);
+                return true;
+            }
+        }
+        PendingCustomSetups.Add(custom);
+        QueueRecovery();
+        return false;
+    }
+
+    internal static bool CanLateSetupCustomPrefab(SetupCustomPrefab custom)
+    {
+        if (Application.isPlaying) return true;
+        return custom != null && !PendingCustomSetups.Contains(custom) && CanSetupCustomPrefab(custom);
+    }
+
+    internal static void QueueFailedCustomSetup(SetupCustomPrefab custom)
+    {
+        if (Application.isPlaying || custom == null) return;
+        PendingCustomSetups.Add(custom);
+        QueueRecovery();
+    }
+
+    private static string[] CustomSetupDependencies(SetupCustomPrefab custom, PseudoPrefabManager manager)
+    {
+        var required = new HashSet<string>(StringComparer.Ordinal);
+        var managerStub = manager.stub != null ? manager.stub : manager.GetComponent<PseudoPrefabManagerStub>();
+        if (managerStub != null && managerStub.levelInfo != null && managerStub.levelInfo.dependencies != null)
+            foreach (var name in managerStub.levelInfo.dependencies)
+                if (!string.IsNullOrEmpty(name)) required.Add(name);
+        var stub = custom.GetComponent<SetupCustomPrefabStub>();
+        if (stub != null)
+            foreach (var field in stub.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public))
+            {
+                var so = field.GetValue(stub) as PseudoPrefabSO;
+                if (so != null && so.asset == null && !string.IsNullOrEmpty(so.bundleName))
+                    required.Add(so.bundleName);
+            }
+        var result = new string[required.Count];
+        required.CopyTo(result);
+        return result;
+    }
+
+    private static void LoadPendingCustomBundles(SetupCustomPrefab custom)
+    {
+        var manager = PseudoPrefabManager.Instance;
+        if (!CanRepair(manager) || !HasManifest(manager) || LoadBundleMethod == null || BundleField == null) return;
+        var bundles = BundleField.GetValue(manager) as Dictionary<string, AssetBundle>;
+        if (bundles == null) return;
+        foreach (var name in CustomSetupDependencies(custom, manager))
+        {
+            AssetBundle bundle;
+            if (bundles.TryGetValue(name, out bundle) && bundle != null) continue;
+            // Only the deferred recovery loads. Never Init inside a Setup prefix,
+            // invent a dependency, or register a bundle absent from disk.
+            if (LayoutEditorCatalogApi.BundleFileExists(name))
+                LoadBundleMethod.Invoke(manager, new object[] { name, false });
+        }
+    }
+
+    private static List<SetupCustomPrefab> ReplayPendingCustomSetups(out HashSet<SetupCustomPrefab> skipped)
+    {
+        var restored = new List<SetupCustomPrefab>();
+        skipped = new HashSet<SetupCustomPrefab>();
+        var pending = new List<SetupCustomPrefab>(PendingCustomSetups);
+        PendingCustomSetups.Clear();
+        foreach (var custom in pending)
+        {
+            if (custom == null) continue;
+            try
+            {
+                LoadPendingCustomBundles(custom);
+                if (!CanSetupCustomPrefab(custom))
+                {
+                    skipped.Add(custom);
+                    continue;
+                }
+                custom.Setup();
+                restored.Add(custom);
+            }
+            catch (Exception ex)
+            {
+                skipped.Add(custom);
+                PendingCustomSetups.Add(custom);
+                LayoutEditorLog.LogWarning("[bundle-lifetime] Custom Setup failed: " + custom.name + ": " + ex.Message);
+            }
+        }
+        return restored;
+    }
+
     private static void OnPlayModeChanged(PlayModeStateChange state)
     {
         if (state == PlayModeStateChange.EnteredEditMode)
@@ -150,7 +254,10 @@ internal static class LayoutEditorAssetBundleLifetime
             QueueRecovery();
         }
         else
+        {
             EditorApplication.update -= Recover;
+            PendingCustomSetups.Clear();
+        }
     }
 
     internal static void QueueRecovery()
@@ -170,6 +277,14 @@ internal static class LayoutEditorAssetBundleLifetime
     private static void Recover()
     {
         double now = EditorApplication.timeSinceStartup;
+        var manager = PseudoPrefabManager.Instance;
+        if (PendingCustomSetups.Count > 0 && manager != null && !CanRepair(manager))
+        {
+            // Import/compile/export can outlast the active retry window. Wait
+            // without consuming attempts, then use the normal bounded recovery.
+            _deadline = now + 15.0;
+            return;
+        }
         if (now > _deadline)
         {
             EditorApplication.update -= Recover;
@@ -178,7 +293,6 @@ internal static class LayoutEditorAssetBundleLifetime
         if (now < _nextCheck)
             return;
         _nextCheck = now + 0.5;
-        var manager = PseudoPrefabManager.Instance;
         if (!CanRepair(manager) || LayoutEditorPseudoReload.CallingOriginalInit || _recovering)
             return;
         _recovering = true;
@@ -213,6 +327,8 @@ internal static class LayoutEditorAssetBundleLifetime
                 LayoutEditorPseudoReload.RepairPseudoPrefabChildren();
                 LayoutEditorPseudoReload.RepairMissingPseudoMaterials();
                 LayoutEditorPseudoReload.RepairBrokenPressureSwitchChildren();
+                HashSet<SetupCustomPrefab> skipped;
+                ReplayPendingCustomSetups(out skipped);
                 // ResetChild replaces objects referenced by other previews. Restore
                 // cross-object links only after every replacement has completed.
                 foreach (var pseudo in UnityEngine.Object.FindObjectsOfType<PseudoPrefab>())
@@ -225,19 +341,46 @@ internal static class LayoutEditorAssetBundleLifetime
                 }
                 foreach (var custom in UnityEngine.Object.FindObjectsOfType<SetupCustomPrefab>())
                 {
+                    if (skipped.Contains(custom)) continue;
                     try { custom.LateSetup(); }
                     catch (Exception ex)
                     {
+                        PendingCustomSetups.Add(custom);
                         LayoutEditorLog.LogWarning("[bundle-lifetime] Custom LateSetup failed: " + custom.name + ": " + ex.Message);
                     }
                 }
                 LayoutEditorPushablePotPreview.Arm();
-                LayoutEditorLog.Log("[bundle-lifetime] Preview bundle recovery completed.");
+                if (PendingCustomSetups.Count == 0)
+                    LayoutEditorLog.Log("[bundle-lifetime] Preview bundle recovery completed.");
             }
             if (!rebuilt)
             {
                 LayoutEditorPseudoReload.RepairMissingPseudoMaterials();
                 LayoutEditorPseudoReload.RepairBrokenPressureSwitchChildren();
+                // An import can defer custom Setup even with an otherwise
+                // healthy cache. It still needs Setup, then LateSetup, once.
+                HashSet<SetupCustomPrefab> skipped;
+                var restored = ReplayPendingCustomSetups(out skipped);
+                foreach (var custom in restored)
+                {
+                    if (custom == null) continue;
+                    try { custom.LateSetup(); }
+                    catch (Exception ex)
+                    {
+                        PendingCustomSetups.Add(custom);
+                        LayoutEditorLog.LogWarning("[bundle-lifetime] Custom LateSetup failed: " + custom.name + ": " + ex.Message);
+                    }
+                }
+            }
+            if (PendingCustomSetups.Count > 0)
+            {
+                if (!needsInit) _attempts++;
+                if (_attempts >= 2)
+                {
+                    LayoutEditorLog.LogWarning("[bundle-lifetime] Custom Setup still requires unavailable bundles after two recovery attempts; stopped.");
+                    EditorApplication.update -= Recover;
+                }
+                return;
             }
             EditorApplication.update -= Recover;
         }

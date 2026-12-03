@@ -219,7 +219,8 @@ public static class LayoutEditorSwitchLinkPatch
             var t = targets[i];
             if (t == null)
                 continue;
-            if (LayoutEditorStubIO.FindCustomStubType(t, "Kettle") != null)
+            var kettleType = LayoutEditorStubIO.FindCustomStubType(t, "Kettle");
+            if (kettleType != null && t.GetComponent(kettleType) != null)
                 return true;
             var tags = t.GetComponents<SpecificPseudoPrefabTag>();
             for (int j = 0; j < tags.Length; j++)

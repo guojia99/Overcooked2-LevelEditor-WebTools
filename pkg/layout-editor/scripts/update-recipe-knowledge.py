@@ -215,7 +215,6 @@ ING_NAME_FIX = {
     "Noodles": "noodles",
     "DLC04Meat": "dlc04_meat",
     "DLC04Prawn": "dlc04_prawn",
-    "Bun": "dlc08_choppedbun",
     "HotDogBun": "hotdogbun",
     "Frankfurter": "frankfurter",
     "Turkey": "TurkeySO",
@@ -232,6 +231,16 @@ ING_NAME_FIX = {
     "PastaTomato": "PastaTomatoSO",
     "Melon": "Melon",
     "Banana": "Banana",
+}
+
+# 游戏提取数据只把汉堡面包写作通用名 Bun。资产来源由菜谱的 DLC 决定，
+# 因此不能在全局 ING_NAME_FIX 中把它固定到单一 DLC 的食材。
+INGREDIENT_NAME_FIX_BY_DLC = {
+    "bun": {
+        "core": "ChoppedBunSO",
+        "dlc02": "DLC02_ChoppedBun",
+        "dlc08": "DLC08_ChoppedBun",
+    },
 }
 
 
@@ -310,6 +319,14 @@ def map_name(name, name_map, dlc, label):
     return name_map["by_norm"].get(key)
 
 
+def map_ingredient_name(name, name_map, dlc):
+    """用菜谱 DLC 上下文解析游戏提取时缺少来源前缀的食材名。"""
+    source_fixes = INGREDIENT_NAME_FIX_BY_DLC.get(norm(name))
+    if source_fixes and dlc in source_fixes:
+        return source_fixes[dlc]
+    return map_name(name, name_map, dlc, "食材")
+
+
 def main():
     dry = "--dry" in sys.argv
     # 默认只更新已收录条目；--add-missing 才把提取数据里的新菜谱补进 knowledge。
@@ -344,7 +361,7 @@ def main():
         ing_ids = []
         skip_recipe = False
         for i in ext["leaves"]:
-            mapped = map_name(i, ing_map, dlc, "食材")
+            mapped = map_ingredient_name(i, ing_map, dlc)
             if mapped is None:
                 unmapped_ings.add(i)
                 skip_recipe = True

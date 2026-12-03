@@ -4,6 +4,27 @@
   "itemCount": 200,
   "items": [
     {
+      "id": "p_dlc13_flyinglanternsgroup_1",
+      "guid": "8874b07991c4976ed88312d63df3aed2",
+      "assetPath": "Assets/common03/prefabs/art/dlc13_moonfestival/p_dlc13_flyinglanternsgroup_1.prefab",
+      "category": "art",
+      "theme": "dlc13",
+      "defaultParent": "Art",
+      "footprint": {
+        "cellsX": 21,
+        "cellsZ": 9,
+        "sizeY": 1.0235280990600586
+      },
+      "height": 1.024,
+      "baseY": 7.089,
+      "layoutTier": "decor",
+      "nameZh": "DLC13 飞天灯笼组 1",
+      "nameEn": "dlc13 flyinglanternsgroup 1",
+      "typeKind": "lighting",
+      "usage": "ambience",
+      "icon": false
+    },
+    {
       "id": "p_dlc13_grass_02",
       "guid": "ae981fd0e1f0af11088c8f64d7358c1f",
       "assetPath": "Assets/commonW2/prefabs/dlc13/art/dlc13/p_dlc13_grass_02.prefab",
@@ -1532,13 +1553,14 @@
         "cellsZ": 1,
         "sizeY": 1.4305119577784353e-7
       },
-      "height": 0,
+      "height": 1,
       "layoutTier": "decor",
       "nameZh": "DLC4 碎拼石板 1",
       "nameEn": "dlc4 crazypaving 1",
       "typeKind": "ground",
       "usage": "flooring",
-      "icon": false
+      "icon": false,
+      "baseY": -0.5
     },
     {
       "id": "p_dlc4_fence_01",
@@ -1664,13 +1686,14 @@
         "cellsZ": 1,
         "sizeY": 1.4305119577784353e-7
       },
-      "height": 0,
+      "height": 1,
       "layoutTier": "decor",
       "nameZh": "DLC4 草 1",
       "nameEn": "dlc4 grass 1",
       "typeKind": "vegetation",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "baseY": -0.5
     },
     {
       "id": "p_dlc4_grass_card_a",
@@ -1933,13 +1956,14 @@
         "cellsZ": 1,
         "sizeY": 1.4305119577784353e-7
       },
-      "height": 0,
+      "height": 1,
       "layoutTier": "decor",
       "nameZh": "DLC4 泥地 1",
       "nameEn": "dlc4 mud 1",
       "typeKind": "ground",
       "usage": "flooring",
-      "icon": false
+      "icon": false,
+      "baseY": -0.5
     },
     {
       "id": "p_dlc4_mudmound_01",
@@ -4119,24 +4143,6 @@
       "layoutTier": "decor",
       "nameZh": "DLC5 路 1",
       "nameEn": "dlc5 road 1",
-      "typeKind": "ground",
-      "usage": "flooring",
-      "icon": false
-    },
-    {
-      "id": "p_dlc5_road_centreline_01",
-      "guid": "8784bd3360a18836b936823175e16987",
-      "assetPath": "Assets/commonW2/prefabs/dlc05/art/dlc05_camping/p_dlc5_road_centreline_01.prefab",
-      "category": "art",
-      "theme": "dlc05_camping",
-      "defaultParent": "Art",
-      "footprint": {
-        "cellsX": 1,
-        "cellsZ": 1
-      },
-      "layoutTier": "decor",
-      "nameZh": "DLC5 路中心线 1",
-      "nameEn": "dlc5 road centreline 1",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false

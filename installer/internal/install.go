@@ -115,6 +115,7 @@ func VerifyPkg(pkg string) error {
 		"layout-editor",
 		"WebCustomStubRuntime", "WebCustomStubRuntime.meta",
 		"Plugins",
+		"LevelSets/web_tester2", "LevelSets/web_tester2.meta",
 	}
 	for _, r := range required {
 		if !PathExists(filepath.Join(pkg, r)) {
@@ -150,7 +151,7 @@ func Install(target, pkg, asmSrc string, log Logger) error {
 	if err != nil {
 		return err
 	}
-	totalSteps := 5 + len(commonDirs)
+	totalSteps := 6 + len(commonDirs)
 	step := 0
 	next := func() string {
 		step++
@@ -222,6 +223,21 @@ func Install(target, pkg, asmSrc string, log Logger) error {
 	if err := ReplaceFile(
 		filepath.Join(pkg, "WebCustomStubRuntime.meta"),
 		filepath.Join(assets, "WebCustomStubRuntime.meta"),
+	); err != nil {
+		return err
+	}
+
+	// Step: bundled test level (+ meta), preserving other level sets.
+	log(next() + "替换 Assets/LevelSets/web_tester2 ...")
+	if err := ReplaceDir(
+		filepath.Join(pkg, "LevelSets", "web_tester2"),
+		filepath.Join(assets, "LevelSets", "web_tester2"),
+	); err != nil {
+		return err
+	}
+	if err := ReplaceFile(
+		filepath.Join(pkg, "LevelSets", "web_tester2.meta"),
+		filepath.Join(assets, "LevelSets", "web_tester2.meta"),
 	); err != nil {
 		return err
 	}

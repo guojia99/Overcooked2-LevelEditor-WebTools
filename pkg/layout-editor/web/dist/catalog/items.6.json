@@ -5,6 +5,26 @@
   "items": [
     {
       "id": "p_dlc07_arch_middle_04",
+      "guid": "f3acb6c6b4d804d42be8ef02a1a72b30",
+      "assetPath": "Assets/common03/prefabs/art/dlc07_horde/keep/p_dlc07_arch_middle_04.prefab",
+      "category": "art",
+      "theme": "dlc07_horde",
+      "defaultParent": "Art",
+      "footprint": {
+        "cellsX": 4,
+        "cellsZ": 1,
+        "sizeY": 5.1021223068237305
+      },
+      "height": 5.102,
+      "layoutTier": "decor",
+      "nameZh": "DLC7 拱门中段 4",
+      "nameEn": "dlc07 arch middle 4",
+      "typeKind": "building",
+      "usage": "enclosure",
+      "icon": false
+    },
+    {
+      "id": "p_dlc07_arch_middle_04",
       "guid": "c207d07c723099599110d6b6cae5e7b2",
       "assetPath": "Assets/commonW2/prefabs/dlc07/art/dlc07_horde/p_dlc07_arch_middle_04.prefab",
       "category": "art",
@@ -1287,11 +1307,12 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "p_dlc07_battlements_stone_block_01_c 1",
-      "nameEn": "p_dlc07_battlements_stone_block_01_c 1",
+      "nameZh": "DLC07 城垛石块 01 C 1",
+      "nameEn": "DLC07 Battlements Stone Block 01 C 1",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 0.879
     },
     {
       "id": "p_dlc07_battlements_stone_block_01_d 1",
@@ -1305,11 +1326,12 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "p_dlc07_battlements_stone_block_01_d 1",
-      "nameEn": "p_dlc07_battlements_stone_block_01_d 1",
+      "nameZh": "DLC07 城垛石块 01 D 1",
+      "nameEn": "DLC07 Battlements Stone Block 01 D 1",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 0.879
     },
     {
       "id": "p_dlc07_battlements_stone_block_02_a 1",
@@ -1363,11 +1385,12 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "p_dlc07_battlements_stone_block_02_b 1",
-      "nameEn": "p_dlc07_battlements_stone_block_02_b 1",
+      "nameZh": "DLC07 城垛石块 02 B 1",
+      "nameEn": "DLC07 Battlements Stone Block 02 B 1",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 0.885
     },
     {
       "id": "p_dlc07_battlements_stone_block_02_c 1",
@@ -1381,11 +1404,12 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "p_dlc07_battlements_stone_block_02_c 1",
-      "nameEn": "p_dlc07_battlements_stone_block_02_c 1",
+      "nameZh": "DLC07 城垛石块 02 C 1",
+      "nameEn": "DLC07 Battlements Stone Block 02 C 1",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 0.885
     },
     {
       "id": "p_dlc07_battlements_stone_block_03_a 1",
@@ -1439,11 +1463,12 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "p_dlc07_battlements_stone_block_03_b 1",
-      "nameEn": "p_dlc07_battlements_stone_block_03_b 1",
+      "nameZh": "DLC07 城垛石块 03 B 1",
+      "nameEn": "DLC07 Battlements Stone Block 03 B 1",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 0.894
     },
     {
       "id": "p_dlc07_battlements_stone_block_04_a 1",
@@ -1477,11 +1502,12 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "p_dlc07_battlements_stone_block_04_b 1",
-      "nameEn": "p_dlc07_battlements_stone_block_04_b 1",
+      "nameZh": "DLC07 城垛石块 04 B 1",
+      "nameEn": "DLC07 Battlements Stone Block 04 B 1",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 0.88
     },
     {
       "id": "p_dlc07_battlements_stone_block_05_a 1",
@@ -1535,11 +1561,12 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "p_dlc07_battlements_stone_block_05_c 1",
-      "nameEn": "p_dlc07_battlements_stone_block_05_c 1",
+      "nameZh": "DLC07 城垛石块 05 C 1",
+      "nameEn": "DLC07 Battlements Stone Block 05 C 1",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 0.89
     },
     {
       "id": "p_dlc07_battlements_stone_block_06_a 1",
@@ -1573,11 +1600,12 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "p_dlc07_battlements_stone_block_06_b 1",
-      "nameEn": "p_dlc07_battlements_stone_block_06_b 1",
+      "nameZh": "DLC07 城垛石块 06 B 1",
+      "nameEn": "DLC07 Battlements Stone Block 06 B 1",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 0.878
     },
     {
       "id": "p_dlc07_battlements_stone_block_06_d 1",
@@ -1591,11 +1619,12 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "p_dlc07_battlements_stone_block_06_d 1",
-      "nameEn": "p_dlc07_battlements_stone_block_06_d 1",
+      "nameZh": "DLC07 城垛石块 06 D 1",
+      "nameEn": "DLC07 Battlements Stone Block 06 D 1",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 0.878
     },
     {
       "id": "p_dlc07_battlements_stone_block_07_a 1",
@@ -1651,11 +1680,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "p_dlc07_battlements_stone_block_07_b 1",
-      "nameEn": "p_dlc07_battlements_stone_block_07_b 1",
+      "nameZh": "DLC07 城垛石块 07 B 1",
+      "nameEn": "DLC07 Battlements Stone Block 07 B 1",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 0.884,
+      "baseY": -0.008
     },
     {
       "id": "p_dlc07_battlements_stone_block_07_c 1",
@@ -1669,11 +1700,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "p_dlc07_battlements_stone_block_07_c 1",
-      "nameEn": "p_dlc07_battlements_stone_block_07_c 1",
+      "nameZh": "DLC07 城垛石块 07 C 1",
+      "nameEn": "DLC07 Battlements Stone Block 07 C 1",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 0.884,
+      "baseY": -0.008
     },
     {
       "id": "p_dlc07_battlements_stone_block_07_d 1",
@@ -1687,11 +1720,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "p_dlc07_battlements_stone_block_07_d 1",
-      "nameEn": "p_dlc07_battlements_stone_block_07_d 1",
+      "nameZh": "DLC07 城垛石块 07 D 1",
+      "nameEn": "DLC07 Battlements Stone Block 07 D 1",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 0.884,
+      "baseY": -0.008
     },
     {
       "id": "p_dlc07_battlements_stone_block_trip_04",
@@ -1808,11 +1843,12 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "p_dlc07_battlements_stone_half_block_01_b 1",
-      "nameEn": "p_dlc07_battlements_stone_half_block_01_b 1",
+      "nameZh": "DLC07 城垛半石块 01 B 1",
+      "nameEn": "DLC07 Battlements Stone Half Block 01 B 1",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 0.878
     },
     {
       "id": "p_dlc07_battlements_stone_half_block_01_d 1",
@@ -1826,11 +1862,12 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "p_dlc07_battlements_stone_half_block_01_d 1",
-      "nameEn": "p_dlc07_battlements_stone_half_block_01_d 1",
+      "nameZh": "DLC07 城垛半石块 01 D 1",
+      "nameEn": "DLC07 Battlements Stone Half Block 01 D 1",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 0.878
     },
     {
       "id": "p_dlc07_battlements_stone_half_block_02_a 1",
@@ -1884,11 +1921,12 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "p_dlc07_battlements_stone_half_block_02_b 1",
-      "nameEn": "p_dlc07_battlements_stone_half_block_02_b 1",
+      "nameZh": "DLC07 城垛半石块 02 B 1",
+      "nameEn": "DLC07 Battlements Stone Half Block 02 B 1",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 0.882
     },
     {
       "id": "p_dlc07_battlements_stone_half_block_02_c 1",
@@ -1902,11 +1940,12 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "p_dlc07_battlements_stone_half_block_02_c 1",
-      "nameEn": "p_dlc07_battlements_stone_half_block_02_c 1",
+      "nameZh": "DLC07 城垛半石块 02 C 1",
+      "nameEn": "DLC07 Battlements Stone Half Block 02 C 1",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 0.882
     },
     {
       "id": "p_dlc07_battlements_stone_half_block_03_a 1",
@@ -3758,7 +3797,9 @@
       "nameEn": "dlc07 courtyard prefab 1",
       "typeKind": "other",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 3.835,
+      "baseY": 9.507
     },
     {
       "id": "p_dlc07_courtyard_prefab_02",
@@ -3776,7 +3817,9 @@
       "nameEn": "dlc07 courtyard prefab 2",
       "typeKind": "other",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 12.856,
+      "baseY": 7.647
     },
     {
       "id": "p_dlc07_courtyard_sconce_01",
@@ -4038,26 +4081,6 @@
       "layoutTier": "decor",
       "nameZh": "DLC07 庭院石块 2 b 1",
       "nameEn": "dlc07 courtyard stone block 2 b 1",
-      "typeKind": "rock",
-      "usage": "dressing",
-      "icon": false
-    },
-    {
-      "id": "p_dlc07_courtyard_stone_block_03_a 1",
-      "guid": "2ca6f8279d4942d4f839895ba2265106",
-      "assetPath": "Assets/common03/prefabs/art/dlc07_horde/courtyard/p_dlc07_courtyard_stone_block_03_a 1.prefab",
-      "category": "art",
-      "theme": "dlc07_horde",
-      "defaultParent": "Art",
-      "footprint": {
-        "cellsX": 1,
-        "cellsZ": 1,
-        "sizeY": 0.8938923478126526
-      },
-      "height": 0.894,
-      "layoutTier": "decor",
-      "nameZh": "DLC07 庭院石块 3 a 1",
-      "nameEn": "dlc07 courtyard stone block 3 a 1",
       "typeKind": "rock",
       "usage": "dressing",
       "icon": false

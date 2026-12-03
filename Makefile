@@ -1,6 +1,6 @@
 all: run
 
-ZIP_NAME := OC2-Web-v0.11.1.zip
+ZIP_NAME := OC2-Web-v0.11.2.zip
 INSTALLER_ZIP := OC2-Installer.zip
 
 .PHONY: all build run installer installer-zip
@@ -22,6 +22,7 @@ build:
 run:
 	rm -rf ./pkg/*
 	mkdir ./pkg/Plugins/
+	mkdir ./pkg/LevelSets/
 	cp -r ../Overcooked2-LevelEditor/Assets/Plugins/Mono.Cecil.dll ./pkg/Plugins/
 	cp -r ../Overcooked2-LevelEditor/Assets/Plugins/Mono.Cecil.dll.meta ./pkg/Plugins/
 	cp -r ../Overcooked2-LevelEditor/Assets/Plugins/MonoMod.RuntimeDetour.dll ./pkg/Plugins/
@@ -35,6 +36,8 @@ run:
 	cp -r ../Overcooked2-LevelEditor/layout-editor ./pkg/
 	cp -r ../Overcooked2-LevelEditor/Assets/commonW* ./pkg/
 	cp -r ../Overcooked2-LevelEditor/Assets/Editor/LayoutEditor ./pkg/
+	cp -r ../Overcooked2-LevelEditor/Assets/LevelSets/web_tester2 ./pkg/LevelSets/
+	cp -r ../Overcooked2-LevelEditor/Assets/LevelSets/web_tester2.meta ./pkg/LevelSets/
 
 	## 清理layout残余脚本
 	rm -rf ./pkg/layout-editor/mcp/node_modules/

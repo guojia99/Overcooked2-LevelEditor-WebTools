@@ -30,9 +30,10 @@ import {
   type UtensilFillEntry
 } from "../recipeKnowledge";
 import {
-  fetchRecipeCatalog,
-  fetchLevelRecipes
+  fetchRecipeCatalog
 } from "../../api";
+import { fetchLevelRecipeUsage } from "../../levelRecipeUsage";
+import type { LevelRecipeUsage } from "../../levelRecipeUsage";
 import {
   UTENSIL_KIND_BY_ID,
   UTENSIL_KIND_ZH
@@ -267,15 +268,6 @@ function patchUtensilRowDom(it: EditorItem): void {
 }
 
 async function showUtensilManagerModal(opts?: UtensilManagerModalOpts) {
-  if (S.currentLevelSet && !opts?.skipCatalogRefresh) {
-    try {
-      const catalog = await fetchRecipeCatalog(S.currentLevelSet);
-      S.intermediatesCache = utensilIntermediateRecipes(catalog);
-    } catch (e) {
-      setStatus(`刷新中间产物目录失败，使用缓存：${(e as Error).message}`, false);
-    }
-  }
-
   // 锅具 = CookingUtensil stub + 可移动火锅（含锅 child，有 IngredientContainer，
   //  食材配置同样有效，但 stubKind 保持空由后端载体组装，不挂 CookingUtensil stub）
   //  食材配置同样有效，但 stubKind 保持空由后端载体组装，不挂 CookingUtensil stub）
@@ -289,6 +281,15 @@ async function showUtensilManagerModal(opts?: UtensilManagerModalOpts) {
   if (!utensils.length) {
     setStatus(partLevelActive() ? "当前阶段没有锅具（其他阶段的锅具不参与填充）" : "当前关卡没有锅具", false);
     return;
+  }
+
+  if (S.currentLevelSet && !opts?.skipCatalogRefresh) {
+    try {
+      const catalog = await fetchRecipeCatalog(S.currentLevelSet);
+      S.intermediatesCache = utensilIntermediateRecipes(catalog);
+    } catch (e) {
+      setStatus(`刷新中间产物目录失败，使用缓存：${(e as Error).message}`, false);
+    }
   }
 
   const groups = new Map<string, EditorItem[]>();
@@ -326,7 +327,7 @@ async function showUtensilManagerModal(opts?: UtensilManagerModalOpts) {
   const autofillCookSteps = collectUtensilCookStepChips(S.intermediatesCache);
   const autofillFilterBar = utensilRecipeFilterBarHtml(utmSharedRecipeFilters, autofillCookSteps, {
     barId: "utm-autofill-recipe-filters",
-    hint: "仅影响「按菜谱自动填充」：在关卡已选菜谱中筛选参与推导的条目（与额外食材选择器共用筛选状态）",
+    hint: "仅影响「按菜谱自动填充」：从已保存菜单筛选；敌群汇总全部 1P–4P 波次，动态模式汇总全部阶段（与额外食材选择器共用筛选状态）",
   });
 
   openModal(
@@ -362,34 +363,50 @@ async function showUtensilManagerModal(opts?: UtensilManagerModalOpts) {
       setStatus("未选择场景，无法读取关卡菜谱", false);
       return;
     }
+    const scenePath = S.scenePath;
+    const levelSet = S.currentLevelSet;
     showBusy("按菜谱自动填充…");
     try {
       let recipes: RecipeEntry[] | null = null;
-      let guids: string[] = [];
+      let usage: LevelRecipeUsage;
       try {
-        const [catalog, level] = await Promise.all([
-          fetchRecipeCatalog(S.currentLevelSet),
-          fetchLevelRecipes(S.scenePath),
+        const [catalog, selected] = await Promise.all([
+          fetchRecipeCatalog(levelSet),
+          fetchLevelRecipeUsage(scenePath),
         ]);
         recipes = catalog;
-        guids = level?.recipeGuids ?? [];
+        usage = selected;
       } catch (e) {
         setStatus(`读取关卡菜谱失败：${(e as Error).message}`, false);
         return;
       }
-      const byGuid = new Map(recipes.map((r) => [r.guid, r]));
-      const allSelected = guids.map((g) => byGuid.get(g)).filter((r): r is RecipeEntry => !!r);
-      if (!allSelected.length) {
-        setStatus("当前关卡未选择菜谱，先在「选择菜谱」里勾选", false);
+      if (S.scenePath !== scenePath || S.currentLevelSet !== levelSet) {
+        setStatus("关卡已切换，请重新执行按菜谱自动填充", false);
         return;
       }
+      const source = usage.gameMode === "Horde" ? "敌群全部 1P–4P 波次"
+        : usage.gameMode === "Dynamic" ? "动态模式全部阶段" : "关卡已保存菜单";
+      if (!usage.recipeGuids.length) {
+        setStatus(usage.gameMode === "Horde"
+          ? "敌群波次尚未保存菜谱，请先在「Horde 编辑器」的「统一菜谱」或波次菜单中选择并保存"
+          : usage.gameMode === "Dynamic" ? "动态阶段尚未保存菜谱，请先在模式配置中选择并保存阶段菜单"
+            : "当前关卡未选择菜谱，先在「选择菜谱」里勾选并保存", false);
+        return;
+      }
+      const byGuid = new Map(recipes.map((r) => [(r.guid ?? "").toLowerCase(), r]));
+      const missing = usage.recipeGuids.filter(g => !byGuid.has(g.toLowerCase()));
+      if (missing.length) {
+        setStatus(`${source}中有 ${missing.length} 道菜谱未在目录中找到，请刷新菜谱目录并检查菜谱资产后重试；未修改锅具`, false);
+        return;
+      }
+      const allSelected = usage.recipeGuids.map(g => byGuid.get(g.toLowerCase())!);
       S.intermediatesCache = utensilIntermediateRecipes(recipes);
 
       const recs = allSelected.filter((r) =>
         matchesUtensilRecipeFilters(r, utmSharedRecipeFilters, allSelected)
       );
       if (!recs.length) {
-        setStatus("当前筛选下没有参与自动填充的关卡菜谱，请调整「菜谱筛选」或先在「选择菜谱」里勾选", false);
+        setStatus(`当前筛选下没有参与自动填充的${source}，请调整「菜谱筛选」`, false);
         return;
       }
 
@@ -418,7 +435,7 @@ async function showUtensilManagerModal(opts?: UtensilManagerModalOpts) {
       });
       setStatus(
         touched
-          ? `已按 ${recs.length} 道菜谱填充 ${touched} 个锅具（${parts.join("、")}${pastaPans > 0 ? `；${pastaPans} 个煎锅已挂煎寿司鱼/虾中间产物与锅内模型` : ""}；写回后生效）`
+          ? `已按${source}的 ${recs.length} 道菜谱填充 ${touched} 个锅具（${parts.join("、")}${pastaPans > 0 ? `；${pastaPans} 个煎锅已挂煎寿司鱼/虾中间产物与锅内模型` : ""}；写回后生效）`
           : `场景中没有匹配的锅具（需要：${parts.join("、")}）——可先用菜谱弹窗「自动补全道具」放置缺失锅具`,
         touched > 0
       );

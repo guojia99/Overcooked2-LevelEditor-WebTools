@@ -4,6 +4,27 @@
   "itemCount": 200,
   "items": [
     {
+      "id": "rooftiles_corner_03",
+      "guid": "82452ac572e8bb7928aa6fc9d8b942d8",
+      "assetPath": "Assets/common03/prefabs/art/dlc11_summer/rooftiles_corner_03.prefab",
+      "category": "art",
+      "theme": "dlc11_summer",
+      "defaultParent": "Art",
+      "footprint": {
+        "cellsX": 1,
+        "cellsZ": 1,
+        "sizeY": 1.0455152988433838
+      },
+      "height": 1.046,
+      "baseY": -0.523,
+      "layoutTier": "decor",
+      "nameZh": "屋顶瓦转角 3",
+      "nameEn": "rooftiles corner 3",
+      "typeKind": "ground",
+      "usage": "flooring",
+      "icon": false
+    },
+    {
       "id": "rooftiles_corner_04",
       "guid": "9ab4f048ae465fa0446672be67dfab93",
       "assetPath": "Assets/common03/prefabs/art/dlc11_summer/rooftiles_corner_04.prefab",
@@ -453,7 +474,9 @@
       "nameEn": "SB2 Road receive noCast Building",
       "typeKind": "ground",
       "usage": "landmark",
-      "icon": false
+      "icon": false,
+      "height": 9.06,
+      "baseY": -0.158
     },
     {
       "id": "SB2_Road_receive_noCast_Road_38f24a64_fa960498",
@@ -489,7 +512,9 @@
       "nameEn": "SB3 Road receive noCast Building 01",
       "typeKind": "ground",
       "usage": "landmark",
-      "icon": false
+      "icon": false,
+      "height": 9.06,
+      "baseY": -0.158
     },
     {
       "id": "SB3_Road_receive_noCast_Building_02_e77fac53_dc3eccfa",
@@ -507,7 +532,9 @@
       "nameEn": "SB3 Road receive noCast Building 02",
       "typeKind": "ground",
       "usage": "landmark",
-      "icon": false
+      "icon": false,
+      "height": 9.06,
+      "baseY": -0.158
     },
     {
       "id": "SB3_Road_receive_noCast_Road_7a833d21_46decb67",
@@ -809,7 +836,9 @@
       "nameEn": "Service Window (Horde)",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 3.731,
+      "baseY": -0.194
     },
     {
       "id": "shark_01",
@@ -1990,7 +2019,9 @@
       "nameEn": "sp cliff corner out 1",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 2.399,
+      "baseY": -2.399
     },
     {
       "id": "sp_cliff_edge_01",
@@ -2071,7 +2102,9 @@
       "nameEn": "sp cliff edge 3",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 2.399,
+      "baseY": -2.399
     },
     {
       "id": "sp_cliff_edge_05",
@@ -2191,7 +2224,9 @@
       "nameEn": "sp rock 2",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 2.226,
+      "baseY": -0.131
     },
     {
       "id": "sp_rock_03",
@@ -2272,7 +2307,9 @@
       "nameEn": "space chair 1",
       "typeKind": "furniture",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 1.409,
+      "baseY": -0.704
     },
     {
       "id": "space_chairs_01",
@@ -2916,11 +2953,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "street_bench_1d763d55",
-      "nameEn": "street_bench_1d763d55",
+      "nameZh": "街边长椅",
+      "nameEn": "Street Bench",
       "typeKind": "vegetation",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 3.124,
+      "baseY": -1.562
     },
     {
       "id": "sunbed_01",
@@ -3994,7 +4033,9 @@
       "nameEn": "tent roof placeholder b",
       "typeKind": "building",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 4.116,
+      "baseY": -1.281
     },
     {
       "id": "throne room",
@@ -4076,26 +4117,6 @@
       "layoutTier": "decor",
       "nameZh": "王座书 1",
       "nameEn": "throne book 1",
-      "typeKind": "other",
-      "usage": "landmark",
-      "icon": false
-    },
-    {
-      "id": "throne_gamesconsole_01",
-      "guid": "5808c7a0ce7b7dacfb13e87b6e1e8b81",
-      "assetPath": "Assets/commonW1/prefabs/core/art/throne/throne_gamesconsole_01.prefab",
-      "category": "art",
-      "theme": "throne",
-      "defaultParent": "Art",
-      "footprint": {
-        "cellsX": 1,
-        "cellsZ": 1,
-        "sizeY": 1.0076818466186523
-      },
-      "height": 1.008,
-      "layoutTier": "decor",
-      "nameZh": "王座游戏机 1",
-      "nameEn": "throne gamesconsole 1",
       "typeKind": "other",
       "usage": "landmark",
       "icon": false

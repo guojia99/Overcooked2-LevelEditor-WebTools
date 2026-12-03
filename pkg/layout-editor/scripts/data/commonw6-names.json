@@ -2,6 +2,11 @@
   "comment": "oc2_dlc_story commonW6 装饰中文名（按去掉双 hash 的 base id 索引）",
   "names": [
     {
+      "id": "Service_Window_Super",
+      "zh": "超级服务窗门",
+      "en": "Super Service Window Door"
+    },
+    {
       "id": "1_2_Float_Eggplant",
       "zh": "夏日·茄子浮筒",
       "en": "1 2 Float Eggplant"
@@ -1140,6 +1145,141 @@
       "id": "Water_Bottom_Combined Floor Tile",
       "zh": "水底地砖",
       "en": "Water Bottom Combined Floor Tile"
+    },
+    {
+      "id": "close water edge",
+      "zh": "近侧水面边缘",
+      "en": "Near Water Edge"
+    },
+    {
+      "id": "Combined Floor Black Tile",
+      "zh": "黑色地砖组合",
+      "en": "Combined Black Floor Tiles"
+    },
+    {
+      "id": "Combined Floor Blue Tile",
+      "zh": "蓝色地砖组合",
+      "en": "Combined Blue Floor Tiles"
+    },
+    {
+      "id": "Combined Floor White Tile",
+      "zh": "白色地砖组合",
+      "en": "Combined White Floor Tiles"
+    },
+    {
+      "id": "far water edge",
+      "zh": "远侧水面边缘",
+      "en": "Far Water Edge"
+    },
+    {
+      "id": "fence_pillar_01",
+      "zh": "围栏立柱 01",
+      "en": "Fence Pillar 01"
+    },
+    {
+      "id": "floor_carpet_purple_h3_01",
+      "zh": "紫色地毯 H3 01",
+      "en": "Purple Carpet H3 01"
+    },
+    {
+      "id": "floor_carpet_purple_h3_02",
+      "zh": "紫色地毯 H3 02",
+      "en": "Purple Carpet H3 02"
+    },
+    {
+      "id": "m_city_grass_01",
+      "zh": "城市草地 01",
+      "en": "City Grass 01"
+    },
+    {
+      "id": "m_city_wall_right_angle_top",
+      "zh": "城市墙体右转角顶部",
+      "en": "City Wall Right Corner Top"
+    },
+    {
+      "id": "m_city_wall_window_02_inside1",
+      "zh": "城市墙窗 02（内侧1）",
+      "en": "City Wall Window 02 (Interior 1)"
+    },
+    {
+      "id": "m_dlc07_water_01",
+      "zh": "DLC07 水面 01",
+      "en": "DLC07 Water 01"
+    },
+    {
+      "id": "m_dlc07_water_02",
+      "zh": "DLC07 水面 02",
+      "en": "DLC07 Water 02"
+    },
+    {
+      "id": "m_sp_wall_straight_panel_01",
+      "zh": "太空直墙面板 01",
+      "en": "Space Straight Wall Panel 01"
+    },
+    {
+      "id": "mi_cliff_corner_out_01_outside_NewName_02",
+      "zh": "矿洞·悬崖外转角 01 外侧（变体02）",
+      "en": "Mine Cliff Outer Corner 01 Exterior (NewName 02)"
+    },
+    {
+      "id": "mi_cliff_corner_out_01_outside_NewName_03",
+      "zh": "矿洞·悬崖外转角 01 外侧（变体03）",
+      "en": "Mine Cliff Outer Corner 01 Exterior (NewName 03)"
+    },
+    {
+      "id": "mi_cliff_edge_01_outside renamed1",
+      "zh": "矿洞·悬崖边缘 01 外侧（重命名1）",
+      "en": "Mine Cliff Edge 01 Exterior (Renamed 1)"
+    },
+    {
+      "id": "mi_cliff_edge_01_outside_NewName_04",
+      "zh": "矿洞·悬崖边缘 01 外侧（变体04）",
+      "en": "Mine Cliff Edge 01 Exterior (NewName 04)"
+    },
+    {
+      "id": "mi_cliff_edge_01_outside_NewName_05",
+      "zh": "矿洞·悬崖边缘 01 外侧（变体05）",
+      "en": "Mine Cliff Edge 01 Exterior (NewName 05)"
+    },
+    {
+      "id": "mi_cliff_edge_01_outsiderenamed2",
+      "zh": "矿洞·悬崖边缘 01 外侧（重命名2）",
+      "en": "Mine Cliff Edge 01 Exterior (Renamed 2)"
+    },
+    {
+      "id": "mi_cliff_edge_02_outside_81",
+      "zh": "矿洞·悬崖边缘 02 外侧 81",
+      "en": "Mine Cliff Edge 02 Exterior 81"
+    },
+    {
+      "id": "mi_cliff_edge_02_outside_NewName_01",
+      "zh": "矿洞·悬崖边缘 02 外侧（变体01）",
+      "en": "Mine Cliff Edge 02 Exterior (NewName 01)"
+    },
+    {
+      "id": "mi_cliff_edge_02_outside_renamed",
+      "zh": "矿洞·悬崖边缘 02 外侧（重命名）",
+      "en": "Mine Cliff Edge 02 Exterior (Renamed)"
+    },
+    {
+      "id": "mi_stone_wall_02_13x8",
+      "zh": "矿洞·石墙 02（13×8）",
+      "en": "Mine Stone Wall 02 (13x8)"
+    },
+    {
+      "id": "street_bench",
+      "zh": "街边长椅",
+      "en": "Street Bench"
+    },
+    {
+      "id": "water edge",
+      "zh": "水面边缘",
+      "en": "Water Edge"
+    },
+    {
+      "id": "Water_Bottom",
+      "zh": "水底",
+      "en": "Water Bottom"
     }
   ]
 }

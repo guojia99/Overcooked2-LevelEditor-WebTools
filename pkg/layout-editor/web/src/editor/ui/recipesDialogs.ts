@@ -81,7 +81,6 @@ import {
   crateIngredientId,
   equivalentCrateIds,
   BUN_CORE_ID,
-  BUN_DLC8_ID,
   groupSalads,
 } from "../../recipeGroups";
 import { rlCardHtml, rlCompactCardHtml, STEP_ICON_SRC } from "../../recipeCard";
@@ -108,6 +107,13 @@ export interface RecipesDialogOptions {
   openTab?: RecipeTab;
   /** 关卡集（缺省用当前场景关卡集）。 */
   setName?: string;
+  /** Reuse the full picker for a native wave/phase draft without writing Campaign recipes. */
+  menu?: {
+    title: string;
+    recipes: RecipeEntry[];
+    recipeGuids: string[];
+    onConfirm: (guids: string[]) => void;
+  };
 }
 
 const TAB_META: Record<RecipeTab, { label: string; emoji: string; needScene: boolean }> = {
@@ -127,22 +133,25 @@ export function openRecipesDialog(opts: RecipesDialogOptions = {}): Promise<void
 }
 
 async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
-  const health = await fetchHealthInfo();
-  if (!health.recipeApi) {
-    setStatus(STALE_BRIDGE_MSG, false);
-    return;
+  const menu = opts.menu;
+  if (!menu) {
+    const health = await fetchHealthInfo();
+    if (!health.recipeApi) {
+      setStatus(STALE_BRIDGE_MSG, false);
+      return;
+    }
   }
-  const hasScene = !!S.scenePath;
+  const hasScene = !!menu || !!S.scenePath;
 
-  let activeTab: RecipeTab = opts.openTab ?? "select";
+  let activeTab: RecipeTab = menu ? "select" : opts.openTab ?? "select";
 
   // ---------- 选择/已选 数据 ----------
-  let recipes: RecipeEntry[] = [];
+  let recipes: RecipeEntry[] = menu?.recipes ?? [];
   let level: LevelRecipes | null = null;
-  if (hasScene) {
+  if (hasScene && !menu) {
     try {
       [recipes, level] = await Promise.all([
-        fetchRecipeCatalog(S.currentLevelSet),
+        fetchRecipeCatalog(opts.setName ?? S.currentLevelSet),
         fetchLevelRecipes(S.scenePath),
       ]);
     } catch (e) {
@@ -155,7 +164,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
     }
   }
 
-  const selected = new Set<string>(level?.recipeGuids ?? []);
+  const selected = new Set<string>(menu?.recipeGuids ?? level?.recipeGuids ?? []);
   // ---------- Optional / Matchlist 手动管理状态 ----------
   // optionalRecipeMatchListItems / includeRecipeMatchLists 不再随「保存菜谱」自动
   // 重建，由这两个 tab 单独配置、单独写回（覆盖式；取消勾选/删除只影响对应数组）。
@@ -167,45 +176,63 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
   // 能抓到自定义菜谱深层嵌套的官方 DLC 节点（如 Burger大全早餐堡里的 dlc05
   // Breakfast_Bacon_Egg）。保存菜谱时后端会自动补入 missing，这里只做展示与手动补全。
   let mlSuggestion: MatchlistSuggestion | null = null;
-  if (level?.levelInfoAssetPath) {
-    void fetchMatchlistSuggestion(level.levelInfoAssetPath)
-      .then((s) => {
-        mlSuggestion = s;
-        if (activeTab === "matchlist" && document.getElementById("rw-content")) render();
-      })
-      .catch(() => {
-        // 旧桥无该端点：静默降级，tab 仍可手动勾选。
-      });
-  }
-  // 一键填充候选（hotdog 两套 / 披萨部件）懒加载：进 optional tab 前预取。
+  let mlSuggestionRequest: Promise<void> | null = null;
+  let mlSuggestionFailed = false;
+  // Optional 与已选页共享元数据；首次使用时加载，不阻塞弹窗打开。
   let presets: OptionalPresets | null = null;
-  void fetchOptionalPresets()
-    .then((p) => {
-      presets = p;
-      optionalItems = enrichOptionalItems(optionalItems);
-      // 弹窗已关闭时跳过重渲染（rw-content 已不在 DOM）。
-      if (activeTab === "optional" && document.getElementById("rw-content")) render();
-    })
-    .catch(() => {
-      // 候选不可用（旧桥）时 tab 内提示，已保存条目仍可查看/删除。
-    });
+  let presetsRequest: Promise<void> | null = null;
+  let presetsLoaded = false;
   // ---------- 订单顺序状态（order_seq~/order_seq.json，懒加载） ----------
   let orderSeq: LevelOrderSequence | null = null;
+  let orderSeqRequest: Promise<void> | null = null;
   let orderSeqLoaded = false;
+  let orderSeqFailed = false;
   let orderSeqDirty = false;
-  if (level?.levelInfoAssetPath) {
-    void fetchLevelOrderSequence(level.levelInfoAssetPath)
-      .then((s) => {
-        orderSeq = s ?? { enabled: false, endBehavior: "loop", groups: [] };
-        orderSeqLoaded = true;
-        if (activeTab === "orderseq" && document.getElementById("rw-content")) render();
+  let dialogContent: HTMLElement | null = null;
+
+  const refreshLoadedTab = (...tabs: RecipeTab[]) => {
+    // 旧弹窗的请求不得重绘后来打开、恰好使用相同 id 的弹窗。
+    if (dialogContent && document.getElementById("rw-content") === dialogContent && tabs.includes(activeTab)) render();
+  };
+
+  const loadOptionalPresets = (): Promise<void> => {
+    if (menu || !hasScene) return Promise.resolve();
+    return presetsRequest ??= fetchOptionalPresets()
+      .then((p) => {
+        presets = p;
+        // 只补全当前草稿的元数据，不恢复已删除条目或清除 dirty 状态。
+        optionalItems = enrichOptionalItems(optionalItems);
       })
       .catch(() => {
-        orderSeq = { enabled: false, endBehavior: "loop", groups: [] };
-        orderSeqLoaded = true;
-        if (activeTab === "orderseq" && document.getElementById("rw-content")) render();
+        // 旧桥降级：保留用户草稿，已保存条目仍可查看/删除/写回。
+      })
+      .finally(() => {
+        presetsLoaded = true;
+        refreshLoadedTab("optional", "selected");
       });
-  }
+  };
+
+  const loadTabData = () => {
+    if (menu || !hasScene) return;
+    if (activeTab === "optional" || activeTab === "selected") void loadOptionalPresets();
+    if (activeTab === "matchlist" && level?.levelInfoAssetPath && !mlSuggestionRequest) {
+      mlSuggestionRequest = fetchMatchlistSuggestion(level.levelInfoAssetPath)
+        .then((s) => { mlSuggestion = s; })
+        .catch(() => { mlSuggestionFailed = true; })
+        .finally(() => refreshLoadedTab("matchlist"));
+    }
+    if (activeTab === "orderseq" && level?.levelInfoAssetPath && !orderSeqRequest) {
+      orderSeqRequest = fetchLevelOrderSequence(level.levelInfoAssetPath)
+        .then((s) => {
+          if (!orderSeqDirty) orderSeq = s;
+        })
+        .catch(() => { orderSeqFailed = true; })
+        .finally(() => {
+          orderSeqLoaded = true;
+          refreshLoadedTab("orderseq");
+        });
+    }
+  };
   // 默认屏蔽重复 DLC 换皮（同一道菜的多个 DLC 皮肤只保留首选一版，已选的不隐藏）。
   let blockDupDlc = true;
   let pickerFilters: RecipePickerFilterState = emptyRecipePickerFilters();
@@ -220,7 +247,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
   let levelSetRecipes: RecipeEntry[] = [];
   let officialBurgerRecipes: RecipeEntry[] = [];
   let coreRecipes: RecipeEntry[] = [];
-  S.intermediatesCache = utensilIntermediateRecipes(recipes);
+  if (!menu) S.intermediatesCache = utensilIntermediateRecipes(recipes);
 
   /** 官方原生汉堡：type==burger 且非 commonW2（group!="burger"）、非本关（group!="levelset"）。
    *  单独成一个顶层分类，与 commonW2「🍔 Burger大全」区分。 */
@@ -246,7 +273,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
         r.optionalKind !== "sandwich" &&
         !(r.intermediate && (r.assetPath ?? "").includes("/commonW2/")),
     );
-    S.intermediatesCache = utensilIntermediateRecipes(recipes);
+    if (!menu) S.intermediatesCache = utensilIntermediateRecipes(recipes);
     const vis = visibleRecipes(orderable);
     levelSetRecipes = orderable.filter((r) => r.group === "levelset");
     // 官方原生汉堡（非 commonW2）单独成组；其余非本关归 core。
@@ -380,6 +407,16 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
 
   /** 按当前勾选的菜谱 id 解析 guid（覆盖写回，不保留未勾选项）。 */
   function guidsForSave(): string[] {
+    if (menu) {
+      // Keep native menu ordering, repeated entries and unlisted saved GUIDs.
+      const out = menu.recipeGuids.filter(guid => selected.has(guid));
+      const includedIds = new Set(out.map(guid => byGuid.get(guid)?.id ?? guid));
+      for (const guid of selected) {
+        const id = byGuid.get(guid)?.id ?? guid;
+        if (!includedIds.has(id)) { out.push(guid); includedIds.add(id); }
+      }
+      return out;
+    }
     const out: string[] = [];
     const seenId = new Set<string>();
     for (const id of selectedIds) {
@@ -650,9 +687,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
       if (it.stubKind === "Dispenser") {
         const id = ingredientIdByGuid(it.dispenser?.spawnerItemPrefabGuid);
         if (!id) continue;
-        // 等价形态互通（uID 相同的换皮/核心版）：dlc10 箱算 dlc04 需求已满足
-        // （反之亦然），DLC8 面皮箱与核心汉堡面包箱互认（uID 16088）——避免误报
-        // 缺失、重复建箱。
+        // 仅对需要转换为实体食材的节点型食材接受映射后的箱体。
         for (const e of equivalentCrateIds(id)) s.add(e);
       }
     }
@@ -678,11 +713,10 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
       // 组成项里的中间产物（煎肉排/炸洋葱圈等）展开为叶食材（MeatSO/dlc08_onion_ring）
       // 进食材箱清单——半成品本身无实体食材条目，不能建箱（此前报「目录中找不到
       // 对应食材资产」），改由锅具装填（computeUtensilIngredientFill）分配到对应锅具。
-      // crateIngredientId 同时做建箱等价替换，且**带菜谱上下文**：汉堡大全
-      // （commonW2，group="burger"）的成品推荐 DLC8 面皮 DLC08_ChoppedBun，其余
-      // 菜谱（官方汉堡/DLC8 套餐）的面皮归一到核心 ChoppedBunSO（uID 16088 等价）。
+      // crateIngredientId 只把节点型食材转换为能由食材箱生成的实体食材。
+      // 汉堡面包皮和披萨面团保留菜谱的原始 ingredient id。
       (r.ingredients ?? []).forEach((i) =>
-        leafIngredientIds(i).forEach((leaf) => reqIngs.add(crateIngredientId(leaf, r)))
+        leafIngredientIds(i).forEach((leaf) => reqIngs.add(crateIngredientId(leaf)))
       );
       if (r.cookingStep) steps.add(r.type === "sushi" && r.cookingStep === "Steamer" ? "Pot" : r.cookingStep);
       // 套餐等无主步骤的菜谱：加工步骤在 cookingGroups 里（FryingPan 煎肉 /
@@ -697,8 +731,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
     const haveDisp = existingDispenserIngIds();
     const havePref = existingPrefabIds();
     // node 型匹配节点（如沙拉洋葱 dlc11onion_salad）由其整食材食材箱覆盖。
-    // 防御性二次归一：reqIngs 已由 crateIngredientId 带上下文归一过，这里只兜
-    // node 型；面皮不在 NODE_INGREDIENT_SOURCES 内，不会被回退改写成核心面包。
+    // 防御性二次归一只兜节点型食材，面包皮和面团保持原始 id。
     const crateIngId = (i: string) => NODE_INGREDIENT_SOURCES[i] ?? i;
     // 汽水是 node 型，由汽水机产出（需求体现在「锅具/道具」区），不进食材箱清单
     const fromSodaMachine = (i: string) => SODA_MACHINE_INGREDIENT_IDS.includes(i);
@@ -794,13 +827,6 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
     const cbs = document.querySelectorAll<HTMLInputElement>(".rw-ing-cb:checked");
     const selectedIngs = new Set<string>();
     for (const cb of cbs) selectedIngs.add(cb.value);
-    if (S.fillIncludeMainDough) {
-      if (selectedIngs.has("DLC05_Dough")) selectedIngs.add("DoughSO");
-      if (selectedIngs.has("DLC02_ChoppedBun")) selectedIngs.add(BUN_CORE_ID);
-      // 汉堡大全推荐的 DLC8 面皮同理：勾选该选项时额外补一个主线核心面包
-      // （uID 16088 等价，两种订单都能接；不勾则只建 DLC8 一种）。
-      if (selectedIngs.has(BUN_DLC8_ID)) selectedIngs.add(BUN_CORE_ID);
-    }
     if (selectedIngs.size === 0) return;
     const cat = catalogItemById("Dispenser");
     if (!cat) return;
@@ -819,8 +845,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
       )
         continue;
       // node 型匹配节点 → 食材箱生成其整食材（如沙拉洋葱节点 → 整个沙拉洋葱）。
-      // 面皮不在本表内：reqIngs 已按菜谱上下文定好（汉堡大全 = DLC8 面皮），
-      // 此处不得再回退到核心面包。
+      // 其余食材使用上方需求清单中的原始 id。
       const crateId = NODE_INGREDIENT_SOURCES[ing] ?? ing;
       const guid = ingredientGuidById(crateId);
       if (!guid) {
@@ -1197,6 +1222,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
       orderseq: orderSeq?.groups.length ?? 0,
     };
     return (Object.keys(TAB_META) as RecipeTab[])
+      .filter(k => !menu || k === "select" || k === "selected")
       .map((k) => {
         const m = TAB_META[k];
         const cnt = ` <span class="rw-tab-cnt">${counts[k]}${k === "optional" && optionalDirty ? "*" : ""}${k === "matchlist" && matchlistDirty ? "*" : ""}${k === "orderseq" && orderSeqDirty ? "*" : ""}</span>`;
@@ -1207,6 +1233,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
   };
 
   const render = (opts: { preserveScroll?: boolean } = {}) => {
+    loadTabData();
     // 订单顺序内的增删/切组/改模式只重绘局部内容，保留滚动位置与搜索焦点，
     // 避免每次点选都跳回弹窗顶部。
     const panelBody = document.querySelector<HTMLElement>(".modal-panel.rw-recipes .modal-body");
@@ -1466,7 +1493,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
   const renderFooter = () => {
     const el = footerEl();
     if (activeTab === "select" || activeTab === "selected") {
-      el.innerHTML = `${cancelBtnHtml()} ${modalBtnHtml("清空已选", "modal-btn", { id: "rw-clear-all" })} ${primaryBtnHtml("保存菜谱")}`;
+      el.innerHTML = `${cancelBtnHtml()} ${modalBtnHtml("清空已选", "modal-btn", { id: "rw-clear-all" })} ${primaryBtnHtml(menu ? "确认菜谱" : "保存菜谱")}<span id="rw-save-status" role="alert"></span>`;
       document.querySelector("[data-cancel]")?.addEventListener("click", closeModal);
       document.getElementById("rw-clear-all")?.addEventListener("click", () => {
         selected.clear();
@@ -1476,6 +1503,12 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
       document.querySelector("[data-ok]")?.addEventListener("click", async () => {
         try {
           const guids = guidsForSave();
+          if (menu) {
+            if (guids.length < 1 || guids.length > 256) throw new Error("每份菜单须选 1–256 道菜谱。");
+            menu.onConfirm(guids);
+            closeModal();
+            return;
+          }
           console.debug(`[recipes] 保存菜谱（覆盖）: levelInfo=${level!.levelInfoAssetPath}, 共 ${guids.length} 个 guid:`);
           for (const g of guids) {
             const r = byGuid.get(g);
@@ -1495,7 +1528,9 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
           closeModal();
           setStatus(`菜谱已覆盖写入 LevelInfo（${guids.length} 道）${saveNote ? `；${saveNote}` : ""}${pastaNote}`);
         } catch (e) {
-          setStatus((e as Error).message, false);
+          const status = document.getElementById("rw-save-status");
+          if (status) status.textContent = (e as Error).message;
+          if (!menu) setStatus((e as Error).message, false);
         }
       });
     } else if (activeTab === "optional") {
@@ -1507,7 +1542,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
       document.querySelector("[data-cancel]")?.addEventListener("click", closeModal);
       document.getElementById("rw-save-matchlist")?.addEventListener("click", doSaveMatchlist);
     } else if (activeTab === "orderseq") {
-      el.innerHTML = `${cancelBtnHtml("关闭")} ${modalBtnHtml(`保存订单顺序${orderSeqDirty ? "*" : ""}`, "modal-btn primary", { id: "rw-save-orderseq" })}`;
+      el.innerHTML = `${cancelBtnHtml("关闭")} ${modalBtnHtml(`保存订单顺序${orderSeqDirty ? "*" : ""}`, "modal-btn primary", { id: "rw-save-orderseq", ...(!orderSeqLoaded ? { disabled: "" } : {}) })}`;
       document.querySelector("[data-cancel]")?.addEventListener("click", closeModal);
       document.getElementById("rw-save-orderseq")?.addEventListener("click", doSaveOrderSeq);
     } else {
@@ -1629,12 +1664,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
       .sort()
       .map((i) => {
         const ok = !info.missingIngs.includes(i);
-        let checked = !ok;
-        if (i === "DoughSO" && info.reqIngs.has("DLC05_Dough")) checked = false;
-        if (i === BUN_CORE_ID && info.reqIngs.has("DLC02_ChoppedBun")) checked = false;
-        // 同关同时需要 DLC8 面皮（汉堡大全）与核心面包（官方汉堡）时，核心面包
-        // 默认不勾：二者 uID 16088 等价，一个 DLC8 面皮箱即可同时满足两种订单。
-        if (i === BUN_CORE_ID && info.reqIngs.has(BUN_DLC8_ID)) checked = false;
+        const checked = !ok;
         const iName = ingredientEntryById(i)?.nameZh ?? byRecipeId.get(i)?.nameZh ?? i;
         return `<label class="rw-row ${ok ? "" : "miss"}"><input type="checkbox" class="rw-ing-cb" value="${i}" ${checked ? "checked" : ""}/> <span>${escHtml(iName)}</span> <span class="muted">${escHtml(i)}</span></label>`;
       })
@@ -1659,7 +1689,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
              <button type="button" class="rw-sel-none" id="rw-sel-none-ing">全不选</button>
              <button type="button" class="modal-btn primary rw-fill" id="rw-fill-ing">一键补齐选中食材</button>
            </div>
-           <label class="ctx-stub-row" style="display:block;margin-top:6px"><input type="checkbox" id="rw-include-main-dough" ${S.fillIncludeMainDough ? "checked" : ""}/> 同时补齐主线面团/面包皮（DoughSO / ChoppedBunSO，DLC 面团/DLC8 面皮之外再加一个核心版）</label>`
+           `
         : `<p class="modal-hint ok">食材箱已齐全</p>`}
       ${info.ignoredUtIds?.length
         ? `<div class="rw-warn">⚠ 以下需求 id 不在道具目录中（资产缺失或未翻译），已忽略：${info.ignoredUtIds.map((u) => escHtml(u)).join("、")}</div>`
@@ -1678,8 +1708,6 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
   };
 
   const wireAutofill = () => {
-    const cbEl = document.getElementById("rw-include-main-dough") as HTMLInputElement | null;
-    if (cbEl) cbEl.onchange = () => { S.fillIncludeMainDough = cbEl.checked; };
     const autoCb = document.getElementById("an-auto-intermediates") as HTMLInputElement | null;
     if (autoCb) {
       autoCb.onchange = () => {
@@ -1908,6 +1936,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
       return comps.includes("Web_Seafood_Pasta_FishNode") || comps.includes("Web_Seafood_Pasta_PrawnNode");
     });
     if (!hasPasta) return "";
+    await loadOptionalPresets();
     const toppings = pastaToppingGuidList();
     if (toppings.length === 0)
       return "；⚠️ 意面菜谱已保存，但意面料 guid 解析失败（刷新菜谱目录后重存可补注册）";
@@ -1945,17 +1974,11 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
     return (r.compositionIds ?? []).some((id) => isBurgerBunId(id));
   };
 
-  /** 一键填充时替换的汉堡 optional：本关 BurgerOptional + 遗留 assembly/_filler +
-   *  填充加入的中间产物（score=0 的自定义菜谱）。不含用户手动加入的成品（score>0）。
-   *  中间产物只可能来自填充（添加面板候选不含它们），重填时必须整体替换，否则每次累积。 */
+  /** 一键填充只替换汉堡组装定义。中间产物可能同时供其他菜谱使用。 */
   const isAutoManagedBurgerOptional = (it: LevelOptionalItem): boolean => {
     const r = byGuid.get(it.guid);
     if (r && (r.score ?? 0) > 0) return false;
-    if (r && r.isCustom) return true;
-    if (it.id === "BurgerOptional") return true;
     if (/(_filler|_夹心)$/i.test(it.id)) return true;
-    if (/burgerassembly/i.test(it.id)) return true;
-    if (it.kind === "burger-optional") return true;
     return isBurgerAssemblyEntry(it);
   };
 
@@ -2030,49 +2053,12 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
     render();
   };
 
-  // ---------- 无效 optional 检测（历史自动填充残留清理） ----------
-  // 现行设计：自定义菜谱不写入 optional（子菜谱由运行时递归展开匹配）；已在
-  // recipes 中的菜谱重复注册只会污染匹配表（optional 节点插在订单菜谱之前，
-  // uID=0/无 platingStep/无模型的条目会影响 GetOrderPlatingPrefab 缓存匹配与
-  // IsValidRecipe）。检测两类无效条目并给出一键清理：
-  //  1. guid 已在所选 recipes 中（重复注册，运行时本就按引用去重，条目无意义）；
-  //  2. score<=0 的自定义菜谱（非汉堡/披萨组装定义），且不在所选汉堡的组成树
-  //     上（汉堡填充注册的夹心中间产物是合法的，不误伤）。
-  /** 所选汉堡菜谱组成树上的全部子菜谱 id（递归）：汉堡填充的中间产物白名单。 */
-  const burgerSubRecipeIds = (): Set<string> => {
-    const legit = new Set<string>();
-    const walk = (id: string) => {
-      const r = byRecipeId.get(id);
-      if (!r) return;
-      for (const cid of r.compositionIds ?? []) {
-        if (legit.has(cid)) continue;
-        legit.add(cid);
-        walk(cid);
-      }
-    };
-    for (const g of selected) {
-      const r = byGuid.get(g);
-      if (r && isBurgerRecipe(r)) walk(r.id);
-    }
-    return legit;
-  };
-
-  const isInvalidOptionalItem = (it: LevelOptionalItem, legitBurgerSubs: Set<string>): boolean => {
-    const ng = normalizeGuid(it.guid);
-    for (const g of selected) if (normalizeGuid(g) === ng) return true;
-    const r = byGuid.get(it.guid) ?? [...byGuid.values()].find((x) => normalizeGuid(x.guid) === ng);
-    if (!r || !r.isCustom) return false;
-    if (r.optionalKind === "burger" || r.optionalKind === "pizza" || r.optionalKind === "sandwich") return false;
-    if ((r.score ?? 0) > 0) return false;
-    if (legitBurgerSubs.has(r.id)) return false;
-    return true;
-  };
-
+  // Only a duplicate of a selected recipe can be identified from these lists.
   const invalidOptionalIndexes = (): Set<number> => {
-    const legit = burgerSubRecipeIds();
+    const recipeGuids = new Set([...selected].map(normalizeGuid));
     const idx = new Set<number>();
     optionalItems.forEach((it, i) => {
-      if (isInvalidOptionalItem(it, legit)) idx.add(i);
+      if (recipeGuids.has(normalizeGuid(it.guid))) idx.add(i);
     });
     return idx;
   };
@@ -2085,7 +2071,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
     }
     optionalItems = optionalItems.filter((_, i) => !invalid.has(i));
     optionalDirty = true;
-    setStatus(`已移除 ${invalid.size} 条无效 optional（重复注册/自定义菜谱），请「写回 Optional」保存`);
+    setStatus(`已移除 ${invalid.size} 条重复注册的 Optional，请「写回 Optional」保存`);
     render();
   };
 
@@ -2277,9 +2263,9 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
       ${choppedBunAssemblyConflict()
         ? '<div class="rw-warn">⚠ 检测到多个 ChoppedBun 组装定义——运行时仅第一个生效，请重新「汉堡夹心」填充或移除多余 assembly。</div>'
         : ""}
-      ${presets ? "" : '<div class="rw-warn">⚠ 一键填充候选加载失败或旧桥不支持——已保存条目仍可查看/删除/写回。</div>'}
+      ${presets ? "" : presetsLoaded ? '<div class="rw-warn">⚠ 一键填充候选加载失败或旧桥不支持——已保存条目仍可查看/删除/写回。</div>' : '<p class="modal-hint">一键填充候选加载中…</p>'}
       ${invalid.size
-        ? `<div class="rw-warn">⚠ 检测到 <b>${invalid.size}</b> 条无效 optional：已在所选菜谱中重复注册，或为不应注册的中间产物。建议清理后写回。</div>`
+        ? `<div class="rw-warn">⚠ 有 <b>${invalid.size}</b> 条 Optional 已在所选菜谱中登记。可移除重复条目后写回。</div>`
         : ""}
       <div class="rw-opt-section">
         <div class="rw-opt-section-title">快捷填充</div>
@@ -2377,6 +2363,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
 
   /** 服务端推断提示条：还缺什么 / 什么补不了。 */
   const matchlistSuggestHtml = (): string => {
+    if (mlSuggestionFailed) return '<p class="modal-hint">服务端推断不可用或旧桥不支持，仍可手动勾选或按已选菜谱一键填充。</p>';
     if (!mlSuggestion) return "";
     const miss = mlSuggestion.missing.filter((k) => !matchlistKeys.has(k));
     const rows: string[] = [];
@@ -2795,7 +2782,8 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
     const seq = ensureOrderSeq();
     if (osActiveGroup >= seq.groups.length) osActiveGroup = Math.max(0, seq.groups.length - 1);
     const preview = osPreviewTokens();
-    return `<div class="rw-toolbar os-top">`
+    return (orderSeqFailed ? '<p class="modal-hint">订单顺序配置加载失败或旧桥不支持，保留当前编辑内容；未配置时使用空配置，可手动编辑后保存。</p>' : "")
+      + `<div class="rw-toolbar os-top">`
       + `<label class="os-enable"><input type="checkbox" id="rw-os-enabled"${seq.enabled ? " checked" : ""}> 启用自定义订单顺序</label>`
       + `<label class="os-end">全部播完后 <select id="rw-os-end">`
       + `<option value="loop"${seq.endBehavior === "loop" ? " selected" : ""}>循环重播</option>`
@@ -3068,6 +3056,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
   };
 
   const wireOrderSeq = () => {
+    if (!orderSeqLoaded) return;
     document.getElementById("rw-os-enabled")?.addEventListener("change", (e) => {
       ensureOrderSeq().enabled = (e.target as HTMLInputElement).checked;
       orderSeqDirty = true;
@@ -3167,7 +3156,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
   };
 
   const doSaveOrderSeq = async () => {
-    if (!level?.levelInfoAssetPath) return;
+    if (!level?.levelInfoAssetPath || !orderSeqLoaded) return;
     const seq = ensureOrderSeq();
     if (seq.enabled) {
       if (seq.groups.length === 0) { setStatus("启用订单顺序至少需要 1 个菜单组", false); return; }
@@ -3193,12 +3182,13 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
   };
 
   openModal(
-    `菜谱${hasScene && level ? " · " + (level.levelName || "未命名") : ""}`,
+    menu ? escHtml(menu.title) : `菜谱${hasScene && level ? " · " + (level.levelName || "未命名") : ""}`,
     `<div class="rw-tabs" id="rw-tabs">${tabsHtml()}</div>
      <div class="rw-content" id="rw-content"></div>`,
     `<div class="rw-footer" id="rw-footer"></div>`
   );
   document.querySelector(".modal-panel")?.classList.add("wide", "rw-recipes");
+  dialogContent = document.getElementById("rw-content");
 
   render();
 }

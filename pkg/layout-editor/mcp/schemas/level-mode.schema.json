@@ -2,81 +2,868 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$ref": "#/$defs/modeConfig",
   "$defs": {
-    "gameMode": { "type": "string", "enum": ["Campaign", "Dynamic", "Horde"] },
+    "gameMode": {
+      "type": "string",
+      "enum": [
+        "Campaign",
+        "Dynamic",
+        "Horde"
+      ]
+    },
     "convertHordeObjects": {
-      "type": "boolean", "default": false,
+      "type": "boolean",
+      "default": false,
       "description": "Explicit user opt-in to atomically convert supported ordinary ServingStation wrappers and Horde Service_Window wrappers in either direction. Preserves the original GameObject, position, name and return bindings; changes appearance and components. Does not convert coin gates; remove gates before leaving Horde. Never enable automatically."
     },
-    "assetPath": { "type": "string", "minLength": 1, "maxLength": 1024 },
-    "guids": {
-      "type": "array", "minItems": 1, "maxItems": 256,
-      "items": { "type": "string", "pattern": "^[0-9a-fA-F]{32}$" }
+    "assetPath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
     },
-    "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^(?=.*\\S)[^\\u0000-\\u001f\\u007f-\\u009f]+$" },
+    "guids": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-fA-F]{32}$"
+      }
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^(?=.*\\S)[^\\u0000-\\u001f\\u007f-\\u009f]+$"
+    },
     "phase": {
-      "type": "object", "additionalProperties": false,
-      "required": ["id", "durationSeconds", "recipeGuids"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "durationSeconds",
+        "recipeGuids"
+      ],
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "durationSeconds": { "type": "integer", "minimum": 1, "maximum": 86400 },
-        "recipeGuids": { "$ref": "#/$defs/guids" }
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        },
+        "recipeGuids": {
+          "$ref": "#/$defs/guids"
+        }
       }
     },
     "wave": {
-      "type": "object", "additionalProperties": false,
-      "required": ["id", "intervalSeconds", "recipeGuids", "enemyGuids", "spawnTimes"],
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Save additionally rejects a two-dish first enemy. For queues inspect each nonzero door first tier in ordinal door order whenever startTimeSeconds is a strict prefix-time minimum (wave UI delay can make an earlier array entry spawn first); for random events inspect strict prefix-low spawn-time candidates in native array order, accounting for periodic replacement predecessors and actual super recipeCount. GET can read older double-dish openings without migration.",
+      "required": [
+        "id",
+        "intervalSeconds",
+        "recipeGuids"
+      ],
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "intervalSeconds": { "type": "integer", "minimum": 0, "maximum": 86400 },
-        "recipeGuids": { "$ref": "#/$defs/guids" },
-        "enemyGuids": { "$ref": "#/$defs/guids" },
-        "spawnTimes": { "type": "array", "minItems": 1, "maxItems": 256, "items": { "type": "integer", "minimum": 0, "maximum": 86400 } }
-      }
-    },
-    "player": {
-      "type": "object", "additionalProperties": false,
-      "required": ["targetRepairCostMax", "waves"],
-      "properties": {
-        "targetRepairCostMax": { "type": "integer", "minimum": 0, "maximum": 1000000 },
-        "waves": { "type": "array", "minItems": 1, "maxItems": 128, "items": { "$ref": "#/$defs/wave" } }
-      }
-    },
-    "modeConfig": {
-      "type": "object", "additionalProperties": false,
-      "description": "GET LevelModeConfigDto. enemies is read-only; remove it before saving. Campaign uses the existing recipe API. POST UTF-8 JSON and saved sidecar each have a 2 MiB limit.",
-      "required": ["assetPath", "gameMode", "targetHealth", "targetRepairSpeed", "targetRepairThreshold", "kitchenHealth", "minOrderCount", "maxOrderCount"],
-      "properties": {
-        "assetPath": { "$ref": "#/$defs/assetPath" },
-        "gameMode": { "$ref": "#/$defs/gameMode" },
-        "phases": { "type": ["array", "null"], "maxItems": 64, "items": { "$ref": "#/$defs/phase" } },
-        "hordeConfigs": { "type": ["array", "null"], "maxItems": 4, "items": { "$ref": "#/$defs/player" } },
-        "targetHealth": { "type": "integer", "minimum": 1, "maximum": 1000000 },
-        "targetRepairSpeed": { "type": "number", "minimum": 0, "maximum": 1000000 },
-        "targetRepairThreshold": { "type": "number", "minimum": 0, "maximum": 1000000 },
-        "kitchenHealth": { "type": "integer", "minimum": 1, "maximum": 1000000 },
-        "minOrderCount": { "type": "integer", "minimum": 1, "maximum": 10 },
-        "maxOrderCount": { "type": "integer", "minimum": 1, "maximum": 10 },
-        "enemies": {
-          "type": ["array", "null"], "maxItems": 6, "readOnly": true,
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "intervalSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400,
+          "description": "Rest after this wave has been cleared, independent of door spawn intervals."
+        },
+        "recipeGuids": {
+          "$ref": "#/$defs/guids",
+          "description": "One random menu shared by every door in this wave. Preserve order and duplicate GUIDs (selection weights). A unified menu operation copies this array into all expanded waves in all four player configs."
+        },
+        "enemyGuids": {
+          "type": "array",
+          "maxItems": 256,
           "items": {
-            "type": "object", "required": ["guid", "id", "nameZh", "nameEn", "assetPath"],
-            "properties": {
-              "guid": { "type": "string", "pattern": "^[0-9a-fA-F]{32}$" },
-              "id": { "type": "string", "enum": ["horde_biscuit_a", "horde_candy_b", "horde_puddin_c", "unbread_a", "unbread_b", "unbread_c"] },
-              "nameZh": { "type": "string" }, "nameEn": { "type": ["string", "null"] },
-              "assetPath": { "type": "string", "pattern": "^Assets/common04/game_environment/horde/enemies/(horde_biscuit_a|horde_candy_b|horde_puddin_c|unbread_a|unbread_b|unbread_c)\\.asset$" }
-            }
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{32}$"
           }
+        },
+        "spawnTimes": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 86400
+          }
+        },
+        "superEnemyCount": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 256,
+          "default": 0,
+          "description": "0 inherits periodic rules; -1 disables this wave; positive overrides each bound door. Must be 0 with nonempty doorQueues."
+        },
+        "doorQueues": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/doorQueue"
+          },
+          "description": "Nonempty is the complete wave plan: ordinal doors, normal -> level2 -> super (1/2/configured dishes), with unbread_a for normal and unbread_c for level2/super. GET accepts legacy all-unbread_c arrays without rewriting them. Save compiles enemyGuids/spawnTimes on a clone, replacing supplied legacy arrays. Missing/null/[] preserves legacy behavior. Requires hordeSuper and superEnemyCount=0."
+        },
+        "spawnAfterIntro": {
+          "type": "boolean",
+          "default": false,
+          "description": "True only for explicit door queues: schedule begins after the wave-title intro; actual door-head gaps are preserved."
         }
       },
       "allOf": [
         {
-          "if": { "properties": { "gameMode": { "const": "Dynamic" } } },
-          "then": { "required": ["phases"], "properties": { "phases": { "type": "array", "minItems": 2 }, "hordeConfigs": { "maxItems": 0 } } }
+          "if": {
+            "required": [
+              "doorQueues"
+            ],
+            "properties": {
+              "doorQueues": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "superEnemyCount": {
+                "const": 0
+              }
+            }
+          },
+          "else": {
+            "required": [
+              "enemyGuids",
+              "spawnTimes"
+            ],
+            "properties": {
+              "enemyGuids": {
+                "minItems": 1
+              },
+              "spawnTimes": {
+                "minItems": 1
+              }
+            }
+          }
         },
         {
-          "if": { "properties": { "gameMode": { "const": "Horde" } } },
-          "then": { "required": ["hordeConfigs"], "properties": { "hordeConfigs": { "type": "array", "minItems": 4 }, "phases": { "maxItems": 0 } } }
+          "if": {
+            "required": [
+              "spawnAfterIntro"
+            ],
+            "properties": {
+              "spawnAfterIntro": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "doorQueues"
+            ],
+            "properties": {
+              "doorQueues": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "doorQueue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "doorPath",
+        "normalCount",
+        "level2Count",
+        "superCount",
+        "intervalSeconds",
+        "startTimeSeconds"
+      ],
+      "properties": {
+        "doorPath": {
+          "$ref": "#/$defs/superDoorRule/properties/doorPath"
+        },
+        "normalCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "level2Count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "superCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "intervalSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        "startTimeSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        }
+      },
+      "description": "Zero-count door rows are retained and emit no events. Only nonzero rows have a last spawn time; the complete wave must still total 1..256 events."
+    },
+    "hordeSuper": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "description": "Horde opt-in only. Missing/null preserves legacy levels; defaults describe explicit settings, never enable or migrate an old level automatically. Send all six fields when enabled.",
+      "required": [
+        "targetHealth",
+        "repairCost",
+        "recipeCount",
+        "scale",
+        "targetDamage",
+        "kitchenDamage"
+      ],
+      "properties": {
+        "targetHealth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000,
+          "default": 300
+        },
+        "repairCost": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "default": 450
+        },
+        "recipeCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256,
+          "default": 5
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100,
+          "default": 2
+        },
+        "targetDamage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000,
+          "default": 90
+        },
+        "kitchenDamage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000,
+          "default": 14
+        }
+      }
+    },
+    "superDoorRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "doorPath",
+        "firstWave",
+        "everyNWaves",
+        "count",
+        "intervalSeconds"
+      ],
+      "properties": {
+        "doorPath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^(?!.*[\\\\\u0000-\u001f-])(?!(?:[^/]+/)*\\.{1,2}(?:/|$))(?!\\s)(?!.*(?:\\s/|/\\s))(?!.*\\s$)[^/]+(?:/[^/]+)*$",
+          "description": "Unique full scene hierarchy path. Periodic rules require Service_Window_Super; queues require a Horde door and superCount>0 requires a super door. No empty, dot, whitespace-padded or control-character segments. Backend confirms existence and type in the target scene."
+        },
+        "firstWave": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        },
+        "everyNWaves": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "intervalSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        }
+      }
+    },
+    "player": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "targetRepairCostMax",
+        "waves"
+      ],
+      "properties": {
+        "targetRepairCostMax": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "waves": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "items": {
+            "$ref": "#/$defs/wave"
+          }
+        },
+        "superDoorRules": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "maxItems": 256
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "waves"
+            ],
+            "properties": {
+              "waves": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "required": [
+                    "doorQueues"
+                  ],
+                  "properties": {
+                    "doorQueues": {
+                      "type": "array",
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "superDoorRules": {
+                "items": {
+                  "$ref": "#/$defs/idleSuperDoorRule"
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "superDoorRules": {
+                "items": {
+                  "$ref": "#/$defs/superDoorRule"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "idleSuperDoorRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "All waves have queues: preserve dormant rules without checking path semantics, uniqueness or scheduling ranges. JSON structure and C# int types still apply.",
+      "required": [
+        "doorPath",
+        "firstWave",
+        "everyNWaves",
+        "count",
+        "intervalSeconds"
+      ],
+      "properties": {
+        "doorPath": {
+          "type": "string"
+        },
+        "firstWave": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "everyNWaves": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "count": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "intervalSeconds": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        }
+      }
+    },
+    "modeConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "GET LevelModeConfigDto. enemies is read-only; remove it before saving. Campaign uses the existing recipe API. POST UTF-8 JSON and saved sidecar each have a 2 MiB limit.",
+      "required": [
+        "assetPath",
+        "gameMode",
+        "targetHealth",
+        "targetRepairSpeed",
+        "targetRepairThreshold",
+        "kitchenHealth",
+        "minOrderCount",
+        "maxOrderCount"
+      ],
+      "properties": {
+        "assetPath": {
+          "$ref": "#/$defs/assetPath"
+        },
+        "gameMode": {
+          "$ref": "#/$defs/gameMode"
+        },
+        "phases": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/phase"
+          }
+        },
+        "hordeConfigs": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/player"
+          },
+          "description": "Complete 1P,2P,3P,4P configs in this order. The client expands 9/6/3-wave adaptation into all four arrays: low difficulty for 1P, medium for 2P, high for 3P/4P, with independently authored rest and spawn intervals; there is no preset field or partial-update behavior. Queue plans require an explicitly enabled complete hordeSuper; Web preset confirmation adds defaults only when previously disabled, while MCP callers must send the enablement object themselves."
+        },
+        "hordeSuper": {
+          "$ref": "#/$defs/hordeSuper"
+        },
+        "targetHealth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "targetRepairSpeed": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "targetRepairThreshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "kitchenHealth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "minOrderCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "maxOrderCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "enemies": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "maxItems": 6,
+          "readOnly": true,
+          "items": {
+            "type": "object",
+            "required": [
+              "guid",
+              "id",
+              "nameZh",
+              "nameEn",
+              "assetPath"
+            ],
+            "properties": {
+              "guid": {
+                "type": "string",
+                "pattern": "^[0-9a-fA-F]{32}$"
+              },
+              "id": {
+                "type": "string",
+                "enum": [
+                  "horde_biscuit_a",
+                  "horde_candy_b",
+                  "horde_puddin_c",
+                  "unbread_a",
+                  "unbread_b",
+                  "unbread_c"
+                ]
+              },
+              "nameZh": {
+                "type": "string"
+              },
+              "nameEn": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "assetPath": {
+                "type": "string",
+                "pattern": "^Assets/common04/game_environment/horde/enemies/(horde_biscuit_a|horde_candy_b|horde_puddin_c|unbread_a|unbread_b|unbread_c)\\.asset$"
+              }
+            }
+          }
+        },
+        "hordeSmartConfig": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/hordeSmartConfig"
+            },
+            {
+              "$ref": "#/$defs/hordeSmartLegacyShell"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "hordeConfigs"
+            ],
+            "properties": {
+              "hordeConfigs": {
+                "type": "array",
+                "contains": {
+                  "required": [
+                    "waves"
+                  ],
+                  "properties": {
+                    "waves": {
+                      "type": "array",
+                      "contains": {
+                        "required": [
+                          "doorQueues"
+                        ],
+                        "properties": {
+                          "doorQueues": {
+                            "type": "array",
+                            "minItems": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "hordeSuper"
+            ],
+            "properties": {
+              "hordeSuper": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "gameMode": {
+                "enum": [
+                  "Campaign",
+                  "Dynamic"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "hordeSuper": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "gameMode": {
+                "const": "Dynamic"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "phases"
+            ],
+            "properties": {
+              "phases": {
+                "type": "array",
+                "minItems": 2
+              },
+              "hordeConfigs": {
+                "maxItems": 0
+              },
+              "hordeSmartConfig": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "gameMode": {
+                "const": "Horde"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "hordeConfigs"
+            ],
+            "properties": {
+              "hordeConfigs": {
+                "type": "array",
+                "minItems": 4
+              },
+              "phases": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "hordeSmartConfig": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "waveCount": {
+          "type": "integer",
+          "enum": [
+            3,
+            6,
+            9
+          ]
+        },
+        "firstSpawnDelaySeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        "staggerMinSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        },
+        "staggerMaxSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        },
+        "players": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "difficulty": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "waves": {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "waveId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "difficultyOffset": {
+                      "type": "integer",
+                      "minimum": -25,
+                      "maximum": 25
+                    },
+                    "overrideTiming": {
+                      "type": "boolean"
+                    },
+                    "firstSpawnDelaySeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 86400
+                    },
+                    "staggerMinSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 86400
+                    },
+                    "staggerMaxSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 86400
+                    },
+                    "authoringHash": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^(?:[0-9a-f]{64})?$"
+                    },
+                    "sourceHash": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^(?:[0-9a-f]{64})?$"
+                    }
+                  },
+                  "required": [
+                    "waveId"
+                  ],
+                  "allOf": [
+                    {
+                      "if": {
+                        "required": [
+                          "overrideTiming"
+                        ],
+                        "properties": {
+                          "overrideTiming": {
+                            "const": true
+                          }
+                        }
+                      },
+                      "then": {
+                        "required": [
+                          "firstSpawnDelaySeconds",
+                          "staggerMinSeconds",
+                          "staggerMaxSeconds"
+                        ],
+                        "properties": {
+                          "staggerMinSeconds": {
+                            "minimum": 1
+                          },
+                          "staggerMaxSeconds": {
+                            "minimum": 1
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "required": [
+              "difficulty",
+              "waves"
+            ]
+          }
+        }
+      },
+      "required": [
+        "version",
+        "waveCount",
+        "firstSpawnDelaySeconds",
+        "staggerMinSeconds",
+        "staggerMaxSeconds",
+        "players"
+      ]
+    },
+    "hordeSmartLegacyShell": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "waveCount": {
+          "const": 9
+        },
+        "firstSpawnDelaySeconds": {
+          "const": 5
+        },
+        "staggerMinSeconds": {
+          "const": 2
+        },
+        "staggerMaxSeconds": {
+          "const": 5
+        },
+        "players": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "maxItems": 0
+        }
+      },
+      "anyOf": [
+        {
+          "maxProperties": 0
+        },
+        {
+          "required": [
+            "version",
+            "waveCount",
+            "firstSpawnDelaySeconds",
+            "staggerMinSeconds",
+            "staggerMaxSeconds"
+          ]
         }
       ]
     }

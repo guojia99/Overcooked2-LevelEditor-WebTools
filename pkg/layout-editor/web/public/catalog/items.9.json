@@ -4,6 +4,26 @@
   "itemCount": 200,
   "items": [
     {
+      "id": "p_dlc07_WallWindow",
+      "guid": "3d3043c4ab9063742a674ec9a9cddd4c",
+      "assetPath": "Assets/common03/prefabs/art/dlc07_horde/city/p_dlc07_WallWindow.prefab",
+      "category": "art",
+      "theme": "dlc07_horde",
+      "defaultParent": "Art",
+      "footprint": {
+        "cellsX": 2,
+        "cellsZ": 1,
+        "sizeY": 2
+      },
+      "height": 2,
+      "layoutTier": "decor",
+      "nameZh": "DLC7 墙窗",
+      "nameEn": "dlc07 Wall Window",
+      "typeKind": "building",
+      "usage": "enclosure",
+      "icon": false
+    },
+    {
       "id": "p_dlc07_weapon_stand_01",
       "guid": "655cb43ae8f792045b423c92df91bff8",
       "assetPath": "Assets/common03/prefabs/art/dlc07_horde/dressing_assets/p_dlc07_weapon_stand_01.prefab",
@@ -1095,7 +1115,9 @@
       "nameEn": "dlc08 city bench 1",
       "typeKind": "furniture",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.872,
+      "baseY": -0.035
     },
     {
       "id": "p_dlc08_city_h18_broken_floor_01",
@@ -4187,27 +4209,6 @@
       "layoutTier": "decor",
       "nameZh": "DLC9 气球 1",
       "nameEn": "dlc09 balloon 1",
-      "typeKind": "building",
-      "usage": "dressing",
-      "icon": false
-    },
-    {
-      "id": "p_dlc09_balloon_02",
-      "guid": "6a0c7cf9f15a927621f4b4ff92e3a8f3",
-      "assetPath": "Assets/common03/prefabs/art/dlc09_festivemashup/dlc09_circus/p_dlc09_balloon_02.prefab",
-      "category": "art",
-      "theme": "dlc09_festivemashup",
-      "defaultParent": "Art",
-      "footprint": {
-        "cellsX": 1,
-        "cellsZ": 1,
-        "sizeY": 6.101938724517822
-      },
-      "height": 6.102,
-      "baseY": -0.179,
-      "layoutTier": "decor",
-      "nameZh": "DLC9 气球 2",
-      "nameEn": "dlc09 balloon 2",
       "typeKind": "building",
       "usage": "dressing",
       "icon": false

@@ -1,5 +1,6 @@
 ﻿// Run with node layout-editor/scripts/build-catalog.mjs.
 // Use --horde-only [--dry-run] to patch existing catalogs without rebuilding other data.
+// Use --names-only [--dry-run] to fill untranslated catalog names without rescanning assets.
 /**
  * Scans common01/common02 assets and 使用手册.md for Chinese names.
  * Outputs (layout-editor/web/public/, synced to web/dist/):
@@ -34,6 +35,7 @@ const DIST_DIR = path.join(repoRoot, "layout-editor/web/dist");
 const DRY_RUN = process.argv.includes("--dry-run");
 const HORDE_PREFABS = {
   Service_Window: { nameZh: "Horde 服务窗口", kind: "ServingStation", category: "horde" },
+  Service_Window_Super: { nameZh: "超级服务窗门", nameEn: "Super Service Window Door", kind: "ServingStation", category: "horde", root: "Assets/commonW6/prefabs/horde" },
   gate: { nameZh: "Horde 铁门", kind: "Lockable", category: "horde" },
 };
 const HORDE_PREFAB_ROOT = "Assets/common04/game_environment/horde/prefabs";
@@ -56,6 +58,7 @@ const SCHEMA_VERSION = 12;
  */
 const NEEDS_STUB_PREFAB_IDS = new Set([
   "RandomDispenser", // RandomCrate| 随机食材箱
+  "Service_Window_Super", // HordeSuperDoor|；真实 child 的 2x 缩放由 runtime 实现，根保持 1。
   "web_backpack_storage_01", // WebBackpack| 储物背包
   "RatHeist", // RatHeist| 老鼠偷食材（藏身工作台下定时偷台面物品）
   // 火锅家族 · Web 版（commonW1 web/hotpot/，2026-09-03 起与 common03 原版并存双轨）：
@@ -111,6 +114,7 @@ const SCRIPT_GUID = {
 const FOOTPRINT_OVERRIDES = {
   ServingStation: { cellsX: 2, cellsZ: 1 },
   Service_Window: { cellsX: 2, cellsZ: 1 },
+  Service_Window_Super: { cellsX: 4, cellsZ: 2 },
   gate: { cellsX: 2, cellsZ: 1 },
   // 所有水槽 2×1（含马克杯水槽 / 洗杯槽 / 各 DLC 水槽）
   Sink: { cellsX: 2, cellsZ: 1 },
@@ -909,7 +913,7 @@ function parseManualTable(md) {
 
 function categorize(assetPath) {
   const hordeId = path.basename(assetPath, ".prefab");
-  if (assetPath === `${HORDE_PREFAB_ROOT}/${hordeId}.prefab` && HORDE_PREFABS[hordeId]) {
+  if (HORDE_PREFABS[hordeId] && assetPath === `${HORDE_PREFABS[hordeId].root || HORDE_PREFAB_ROOT}/${hordeId}.prefab`) {
     return { category: HORDE_PREFABS[hordeId].category, theme: null };
   }
   // 归一化：通用内容源库（common03）与旧关卡集 custom_web / custom_ingredients 副本 → 只保留分类段。
@@ -1156,6 +1160,8 @@ function walkPrefabs(dir, baseAssetsPath, out, measuredFootprints, onlyIds) {
         .join(baseAssetsPath, path.relative(baseAbs, path.resolve(full)))
         .replace(/\\/g, "/");
       const id = name.replace(/\.prefab$/, "");
+      const horde = HORDE_PREFABS[id];
+      const isHorde = horde && assetPath === `${horde.root || HORDE_PREFAB_ROOT}/${id}.prefab`;
       const guid = readGuid(full + ".meta");
       if (!guid) continue;
       const { category, theme } = categorize(assetPath);
@@ -1164,7 +1170,7 @@ function walkPrefabs(dir, baseAssetsPath, out, measuredFootprints, onlyIds) {
         category === "art" || category === "other" || category === "decor/food" || category === "decor/recipes";
       const measured = isDecorCategory ? measuredFootprints.get(id) : undefined;
       const fp =
-        (HORDE_PREFABS[id] && baseAssetsPath !== HORDE_PREFAB_ROOT ? undefined : FOOTPRINT_OVERRIDES[id]) ||
+        (horde && !isHorde ? undefined : FOOTPRINT_OVERRIDES[id]) ||
         measured ||
         { cellsX: 1, cellsZ: 1 };
       out.push({
@@ -1178,9 +1184,9 @@ function walkPrefabs(dir, baseAssetsPath, out, measuredFootprints, onlyIds) {
         // Intrinsic model height (measured bounds size Y) for the height-range
         // palette filter AND the 3D view's box extrusion; baseY is the bottom
         // face offset from the pivot (centre-pivoted pots are negative).
-        ...(baseAssetsPath === HORDE_PREFAB_ROOT ? {} : heightFieldsFor(id, measured)),
+        ...(isHorde ? {} : heightFieldsFor(id, measured)),
         ...layoutMetaFor(id, category),
-        ...(baseAssetsPath === HORDE_PREFAB_ROOT ? { customStubKind: HORDE_PREFABS[id].kind } : {}),
+        ...(isHorde ? { customStubKind: horde.kind } : {}),
         // CustomStub 依赖标签（web 打标 + 真机按需载入依据）
         ...(needsStubFor(id, assetPath) ? { needsStub: true } : {}),
         ...(category === "decor/food"
@@ -1462,7 +1468,9 @@ function lookupName(dictionary, idToRow, id) {
   for (let i = 0; i < bases.length; i++) {
     const key = bases[i];
     const low = key.toLowerCase();
-    const dict = dictionary.get(key) || dictionary.get(low) || dictionary.get(key.replace(/SO$/, ""));
+    const alias = key.replace(/\s+/g, "_");
+    const dict = dictionary.get(key) || dictionary.get(low) || dictionary.get(key.replace(/SO$/, ""))
+      || dictionary.get(alias) || dictionary.get(alias.toLowerCase());
     if (dict?.zh) {
       let zh = dict.zh;
       const suffix = key.match(/\s*\((\d+)\)$/);
@@ -2653,17 +2661,19 @@ function writeCounterAppearances(dictionary, idToRow) {
 
 function updateHordeOnly() {
   const nativeItems = [];
-  walkPrefabs(path.join(repoRoot, HORDE_PREFAB_ROOT), HORDE_PREFAB_ROOT, nativeItems, new Map(), new Set(Object.keys(HORDE_PREFABS)));
+  for (const root of new Set(Object.values(HORDE_PREFABS).map((spec) => spec.root || HORDE_PREFAB_ROOT))) {
+    walkPrefabs(path.join(repoRoot, root), root, nativeItems, new Map(), new Set(Object.keys(HORDE_PREFABS)));
+  }
   for (const [id, spec] of Object.entries(HORDE_PREFABS)) {
     const item = nativeItems.find((it) => it.id === id);
     if (!item || !/^[a-f0-9]{32}$/.test(item.guid) || item.layoutTier !== "core") {
       throw new Error(`Missing or invalid native Horde prefab: ${id}`);
     }
     item.nameZh = spec.nameZh;
-    item.nameEn = id === "gate" ? "Horde Lockable Gate" : "Horde Service Window";
+    item.nameEn = spec.nameEn || (id === "gate" ? "Horde Lockable Gate" : "Horde Service Window");
   }
   const targetGuids = new Set(nativeItems.map((it) => it.guid));
-  if (nativeItems.length !== 2 || targetGuids.size !== 2) throw new Error("Expected exactly two native Horde GUIDs");
+  if (nativeItems.length !== Object.keys(HORDE_PREFABS).length || targetGuids.size !== nativeItems.length) throw new Error("Expected one unique GUID per Horde prefab");
 
   // Plan both mirrors before writing; retain all unrelated entries and metadata.
   const updates = [];
@@ -2693,7 +2703,7 @@ function updateHordeOnly() {
     const replacements = nativeItems.map((native) => {
       const previous = before.find((it) => it.guid === native.guid);
       const item = { ...previous, ...native, icon: previous?.icon ?? false };
-      delete item.needsStub;
+      if (!native.needsStub) delete item.needsStub;
       return item;
     });
     const items = [...replacements, ...before.filter((it) => !targetGuids.has(it.guid))];
@@ -2750,7 +2760,45 @@ function updateHordeOnly() {
   console.log(`Horde only: ${writes.length} catalog files ${DRY_RUN ? "would change; no files written" : "changed"}`);
 }
 
+function updateNamesOnly() {
+  const dictionary = loadDictionary();
+  const manual = fs.existsSync(MANUAL_PATH) ? fs.readFileSync(MANUAL_PATH, "utf8") : "";
+  const idToRow = parseManualTable(manual);
+  const writes = [];
+  for (const dir of [OUT_DIR, DIST_DIR]) {
+    if (!fs.existsSync(dir)) continue;
+    const index = JSON.parse(fs.readFileSync(path.join(dir, "catalog.json"), "utf8"));
+    let changed = 0;
+    for (const file of index.itemChunks) {
+      if (!/^catalog\/items\.\d+\.json$/.test(file)) throw new Error(`Invalid catalog chunk: ${file}`);
+      const dest = path.join(dir, file);
+      const original = fs.readFileSync(dest, "utf8");
+      const chunk = JSON.parse(original);
+      let dirty = false;
+      for (const item of chunk.items) {
+        if (/[\u3400-\u9fff]/.test(item.nameZh || "")) continue;
+        const names = lookupName(dictionary, idToRow, item.id);
+        if (!/[\u3400-\u9fff]/.test(names.nameZh)) throw new Error(`Missing Chinese name: ${item.id}`);
+        Object.assign(item, names);
+        dirty = true;
+        changed++;
+      }
+      if (dirty) writes.push({ dest, original, text: JSON.stringify(chunk, null, 2) + (original.endsWith("\n") ? "\n" : "") });
+    }
+    console.log(`Names only (${path.basename(dir)}): ${changed} untranslated names repaired`);
+  }
+  for (const { dest, original } of writes) {
+    if (fs.readFileSync(dest, "utf8") !== original) throw new Error(`Catalog changed during update: ${dest}`);
+  }
+  if (!DRY_RUN) for (const { dest, text } of writes) fs.writeFileSync(dest, text, "utf8");
+  console.log(`Names only: ${writes.length} files ${DRY_RUN ? "would change; no files written" : "changed"}`);
+}
+
 function main() {
+  if (process.argv.includes("--names-only")) {
+    updateNamesOnly();
+    return;
+  }
   if (process.argv.includes("--horde-only")) {
     updateHordeOnly();
     return;
@@ -2816,7 +2864,9 @@ function main() {
     const dir = path.join(common04Root, sub);
     if (fs.existsSync(dir)) walkPrefabs(dir, `Assets/common04/${sub}`, items, measuredFootprints);
   }
-  walkPrefabs(path.join(repoRoot, HORDE_PREFAB_ROOT), HORDE_PREFAB_ROOT, items, measuredFootprints, new Set(Object.keys(HORDE_PREFABS)));
+  for (const root of new Set(Object.values(HORDE_PREFABS).map((spec) => spec.root || HORDE_PREFAB_ROOT))) {
+    walkPrefabs(path.join(repoRoot, root), root, items, measuredFootprints, new Set(Object.keys(HORDE_PREFABS)));
+  }
   const commonW4PrefabRoot = path.join(repoRoot, "Assets/commonW4/prefabs");
   if (fs.existsSync(commonW4PrefabRoot)) {
     walkPrefabs(commonW4PrefabRoot, "Assets/commonW4/prefabs", items, measuredFootprints);
@@ -2879,9 +2929,10 @@ function main() {
     const names = lookupName(dictionary, idToRow, item.id);
     item.nameZh = names.nameZh;
     item.nameEn = names.nameEn;
-    if (item.assetPath === `${HORDE_PREFAB_ROOT}/${item.id}.prefab`) {
+    const horde = HORDE_PREFABS[item.id];
+    if (horde && item.assetPath === `${horde.root || HORDE_PREFAB_ROOT}/${item.id}.prefab`) {
       item.nameZh = HORDE_PREFABS[item.id].nameZh;
-      item.nameEn = item.id === "gate" ? "Horde Lockable Gate" : "Horde Service Window";
+      item.nameEn = horde.nameEn || (item.id === "gate" ? "Horde Lockable Gate" : "Horde Service Window");
     }
     // 装饰层双维度分类（调色板「按类型 / 按用途」分组视图）
     if (item.layoutTier === "decor" || item.layoutTier === "floor") {
@@ -2892,8 +2943,8 @@ function main() {
 
   items.sort((a, b) => {
     // Frontend catalogById keeps the first entry; native Horde wins over old decor.
-    const nativeA = a.assetPath === `${HORDE_PREFAB_ROOT}/${a.id}.prefab`;
-    const nativeB = b.assetPath === `${HORDE_PREFAB_ROOT}/${b.id}.prefab`;
+    const nativeA = a.category === "horde";
+    const nativeB = b.category === "horde";
     if (nativeA !== nativeB) return nativeA ? -1 : 1;
     const c = a.category.localeCompare(b.category);
     if (c !== 0) return c;
@@ -2914,9 +2965,10 @@ function main() {
     for (const [id, spec] of Object.entries(HORDE_PREFABS)) {
       const matches = items.filter((item) => item.id === id);
       const item = matches[0];
-      if (!item || item.assetPath !== `${HORDE_PREFAB_ROOT}/${id}.prefab`
-        || item.layoutTier !== "core" || item.customStubKind !== spec.kind || item.needsStub
-        || item.footprint.cellsX !== 2 || item.footprint.cellsZ !== 1 || !/^[a-f0-9]{32}$/.test(item.guid)) {
+      const fp = FOOTPRINT_OVERRIDES[id];
+      if (!item || item.assetPath !== `${spec.root || HORDE_PREFAB_ROOT}/${id}.prefab`
+        || item.layoutTier !== "core" || item.customStubKind !== spec.kind || !!item.needsStub !== needsStubFor(id, item.assetPath)
+        || item.footprint.cellsX !== fp.cellsX || item.footprint.cellsZ !== fp.cellsZ || !/^[a-f0-9]{32}$/.test(item.guid)) {
         throw new Error(`Invalid native Horde catalog entry: ${id}`);
       }
       console.log(JSON.stringify(item));

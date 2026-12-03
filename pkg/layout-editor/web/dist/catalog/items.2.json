@@ -4,6 +4,27 @@
   "itemCount": 200,
   "items": [
     {
+      "id": "exterior_path_side_01",
+      "guid": "c0e141a09aca5ab46a5b25cdc684a189",
+      "assetPath": "Assets/common01/prefabs/art/city_sushi/exterior_path_side_01.prefab",
+      "category": "art",
+      "theme": "city_sushi",
+      "defaultParent": "Art",
+      "footprint": {
+        "cellsX": 2,
+        "cellsZ": 2,
+        "sizeY": 0.11048725247383118
+      },
+      "height": 0.11,
+      "baseY": -0.094,
+      "layoutTier": "decor",
+      "nameZh": "人行道边缘",
+      "nameEn": "exterior path side 1",
+      "typeKind": "ground",
+      "usage": "flooring",
+      "icon": false
+    },
+    {
       "id": "exterior_road_01",
       "guid": "edea3814fed09f74f8df7abc7f2e619c",
       "assetPath": "Assets/common01/prefabs/art/city_sushi/exterior_road_01.prefab",
@@ -178,11 +199,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "far water edge_99bbe28d",
-      "nameEn": "far water edge_99bbe28d",
+      "nameZh": "远侧水面边缘",
+      "nameEn": "Far Water Edge",
       "typeKind": "water",
       "usage": "waterscape",
-      "icon": false
+      "icon": false,
+      "height": 0.552,
+      "baseY": -0.03
     },
     {
       "id": "fence_pillar_01_3872901c",
@@ -196,11 +219,12 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "fence_pillar_01_3872901c",
-      "nameEn": "fence_pillar_01_3872901c",
+      "nameZh": "围栏立柱 01",
+      "nameEn": "Fence Pillar 01",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 3.608
     },
     {
       "id": "fence_pillar_lantern_01",
@@ -258,7 +282,8 @@
       "nameEn": "fence straight 1",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 1.917
     },
     {
       "id": "fence_straight_short_01",
@@ -523,8 +548,8 @@
       "layoutTier": "floor",
       "surfaceTier": "floor",
       "surfaceKind": "carpet",
-      "nameZh": "floor_carpet_purple_h3_01_c4982f3b",
-      "nameEn": "floor_carpet_purple_h3_01_c4982f3b",
+      "nameZh": "紫色地毯 H3 01",
+      "nameEn": "Purple Carpet H3 01",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false
@@ -543,8 +568,8 @@
       "layoutTier": "floor",
       "surfaceTier": "floor",
       "surfaceKind": "carpet",
-      "nameZh": "floor_carpet_purple_h3_02_0feb732d",
-      "nameEn": "floor_carpet_purple_h3_02_0feb732d",
+      "nameZh": "紫色地毯 H3 02",
+      "nameEn": "Purple Carpet H3 02",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false
@@ -1409,7 +1434,9 @@
       "nameEn": "grave brokentiles 2",
       "typeKind": "ground",
       "usage": "flooring",
-      "icon": false
+      "icon": false,
+      "height": 0.125,
+      "baseY": -0.062
     },
     {
       "id": "grave_brokentiles_03",
@@ -1762,7 +1789,8 @@
       "nameEn": "grave fence pillar 1",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 2.934
     },
     {
       "id": "grave_gate_closed_01",
@@ -3448,7 +3476,9 @@
       "nameEn": "Ice StraightB 15",
       "typeKind": "other",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 240.049,
+      "baseY": -240
     },
     {
       "id": "iceberg_01",
@@ -4126,27 +4156,6 @@
       "nameEn": "kitchen tile sushi 1 outer 14x9",
       "typeKind": "ground",
       "usage": "flooring",
-      "icon": false
-    },
-    {
-      "id": "ladder_01",
-      "guid": "ced655e6dbd77ec498353603288e2746",
-      "assetPath": "Assets/common02/prefabs/art/dlc02_beach/ladder_01.prefab",
-      "category": "art",
-      "theme": "dlc02_beach",
-      "defaultParent": "Art",
-      "footprint": {
-        "cellsX": 1,
-        "cellsZ": 2,
-        "sizeY": 3.0805649757385254
-      },
-      "height": 3.081,
-      "baseY": -1.665,
-      "layoutTier": "decor",
-      "nameZh": "梯子 1",
-      "nameEn": "ladder 1",
-      "typeKind": "building",
-      "usage": "dressing",
       "icon": false
     }
   ]

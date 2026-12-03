@@ -23,17 +23,39 @@ using System;
 using System.IO;
 using System.Collections.Generic;
 using UnityEditor;
+using LevelEditorStub;
+namespace UnityEngine {
+ public class Object { public int id; public int GetInstanceID() { return id; } }
+ public class GameObject : Object { }
+ public class Component : Object { }
+ public class Mesh : Object { }
+ public class Texture2D : Object { }
+ public class Sprite : Object { }
+ public static class Debug { public static void Log(string message) {} }
+}
+namespace LevelEditorStub {
+ public class PseudoPrefabSO : UnityEngine.Object { public string bundleName,assetPath; public UnityEngine.Object asset; }
+}
 namespace UnityEditor {
+ public static class Unsupported { public static long GetLocalIdentifierInFile(int id) { return id; } }
+ public static class Undo { public static int Writes; public static void RecordObject(UnityEngine.Object o,string label) { Writes++; } }
+ public static class EditorUtility { public static HashSet<UnityEngine.Object> Dirty=new HashSet<UnityEngine.Object>(); public static void SetDirty(UnityEngine.Object o) { Dirty.Add(o); } }
  public class AssetImporter {
   public string assetBundleName = "", assetBundleVariant = "";
   public static Dictionary<string, AssetImporter> Items = new Dictionary<string, AssetImporter>();
   public static int Writes;
+  public static Action OnReimport;
   public static AssetImporter GetAtPath(string p) { AssetImporter i; return Items.TryGetValue(p, out i) ? i : null; }
   public void SetAssetBundleNameAndVariant(string n, string v) { assetBundleName=n; assetBundleVariant=v; }
-  public void SaveAndReimport() { Writes++; }
+  public void SaveAndReimport() { Writes++; if(OnReimport!=null) OnReimport(); }
  }
  public static class AssetDatabase {
   public static Dictionary<string,string[]> Deps = new Dictionary<string,string[]>();
+  public static Dictionary<string,UnityEngine.Object[]> Objects = new Dictionary<string,UnityEngine.Object[]>(StringComparer.OrdinalIgnoreCase);
+  public static Dictionary<string,UnityEngine.Object> MainAssets = new Dictionary<string,UnityEngine.Object>(StringComparer.OrdinalIgnoreCase);
+  public static UnityEngine.Object[] LoadAllAssetsAtPath(string path) { UnityEngine.Object[] value; return Objects.TryGetValue(path,out value)?value:new UnityEngine.Object[0]; }
+  public static UnityEngine.Object LoadMainAssetAtPath(string path) { UnityEngine.Object main; if(MainAssets.TryGetValue(path,out main)) return main; var all=LoadAllAssetsAtPath(path); return all.Length>0?all[0]:null; }
+  public static string GetAssetPath(UnityEngine.Object asset) { foreach(var pair in Objects) foreach(var item in pair.Value) if(item==asset) return pair.Key; return ""; }
   public static List<string> Removed = new List<string>();
   public static bool IsValidFolder(string p) { return Directory.Exists(p); }
   public static string[] GetAllAssetPaths() { var a=new string[AssetImporter.Items.Count]; AssetImporter.Items.Keys.CopyTo(a,0); return a; }
@@ -53,6 +75,21 @@ class Program {
   if(folder) Directory.CreateDirectory(p); else { Directory.CreateDirectory(Path.GetDirectoryName(p)); File.WriteAllText(p, ""); }
   UnityEditor.AssetImporter.Items[p]=new UnityEditor.AssetImporter { assetBundleName=n,assetBundleVariant=v };
  }
+ static string Doc(int id,string body) { return "--- !u!114 &"+id+"\nMonoBehaviour:\n"+body; }
+ static PseudoPrefabSO Wrapper(string path,int id,string bundle,string target,UnityEngine.Object direct) {
+  Asset(path,"","",false);
+  var so=new PseudoPrefabSO {id=id,bundleName=bundle,assetPath=target,asset=direct};
+  AssetDatabase.Objects[path]=new UnityEngine.Object[]{so};
+  File.WriteAllText(path,Doc(id,"  bundleName: "+bundle+"\n  assetPath: "+target+"\n  asset: {fileID: 0}\n"));
+  return so;
+ }
+ static void Reject(Action action,string expected) {
+  int labels=AssetImporter.Writes,undo=Undo.Writes;
+  Exception caught=null; try {action();} catch(InvalidOperationException ex) {caught=ex;}
+  Check(caught!=null && caught.Message.Contains(expected));
+  Check(labels==AssetImporter.Writes && undo==Undo.Writes);
+ }
+ static void Remove(string path) {AssetDatabase.Objects.Remove(path);AssetImporter.Items.Remove(path);File.Delete(path);}
  static void Main() {
   var root="Assets/LevelSets/alpha";
   Asset(root,"old/info_old","variant",true);
@@ -108,6 +145,97 @@ class Program {
   rejected=false; try { LayoutEditorSetBundleOwnership.Normalize("alpha"); } catch(InvalidOperationException) { rejected=true; }
   Check(rejected); Check(writes==UnityEditor.AssetImporter.Writes);
   File.WriteAllText(root+"/custom_recipes/recipe.asset","");
+  // Exact paths are repaired into persistent direct references. Saving belongs
+  // to the export barrier; validation observes the current known SO meanwhile.
+  var modelPath=root+"/custom_content/model.prefab";
+  var model=new UnityEngine.GameObject{id=100}; AssetDatabase.Objects[modelPath]=new UnityEngine.Object[]{model};
+  var legacyPath=root+"/custom_content/model_SO.asset";
+  var legacy=Wrapper(legacyPath,11400000,"old/custom_content",modelPath.ToLowerInvariant(),null);
+  LayoutEditorSetBundleOwnership.Normalize("alpha");
+  Check(legacy.asset==model && legacy.bundleName=="" && legacy.assetPath=="");
+  Check(EditorUtility.Dirty.Contains(legacy));
+  Check(File.ReadAllText(legacyPath).Contains("old/custom_content"));
+  Check(!LayoutEditorSetBundleOwnership.ReadValidatedBundleReferenceText(legacyPath).Contains("old/custom_content"));
+  int undos=Undo.Writes;
+  LayoutEditorSetBundleOwnership.Normalize("alpha"); Check(undos==Undo.Writes);
+  // Dirty current SO fields are checked even when disk has no legacy string.
+  legacy.bundleName="alpha/custom_content";legacy.assetPath="";
+  File.WriteAllText(legacyPath,Doc(11400000,"  bundleName: common01\n"));
+  LayoutEditorSetBundleOwnership.Normalize("alpha");Check(legacy.bundleName=="" && legacy.asset==model);
+  // Preserve a valid existing direct reference, including shared targets.
+  var sharedPath="Assets/commonW5/shared.asset";
+  var shared=new UnityEngine.Object{id=101};AssetDatabase.Objects[sharedPath]=new[]{shared};
+  legacy.bundleName="alpha/custom_content";legacy.assetPath=root+"/missing.prefab";legacy.asset=shared;
+  Reject(delegate{LayoutEditorSetBundleOwnership.Normalize("alpha");},"conflicts");
+  Check(legacy.bundleName=="alpha/custom_content" && legacy.asset==shared);
+  legacy.assetPath=sharedPath.ToLowerInvariant();
+  LayoutEditorSetBundleOwnership.Normalize("alpha");Check(legacy.asset==shared && legacy.bundleName=="");
+  legacy.bundleName="alpha/custom_content";legacy.assetPath="";
+  LayoutEditorSetBundleOwnership.Normalize("alpha");Check(legacy.asset==shared && legacy.bundleName=="");
+  // Validate all candidates before mutating any wrapper or importer label.
+  var brokenPath=root+"/custom_content/broken_SO.asset";
+  var broken=Wrapper(brokenPath,11400001,"alpha/custom_content",root+"/missing.prefab",null);
+  legacy.bundleName="alpha/custom_content";legacy.asset=model;
+  Reject(delegate{LayoutEditorSetBundleOwnership.Normalize("alpha");},"missing");
+  Check(legacy.bundleName=="alpha/custom_content" && broken.asset==null);
+  broken.assetPath=sharedPath;
+  Reject(delegate{LayoutEditorSetBundleOwnership.Normalize("alpha");},"inside the target set");
+  broken.assetPath=modelPath;AssetDatabase.Objects[modelPath]=new UnityEngine.Object[]{model,new UnityEngine.Component{id=102}};
+  AssetDatabase.MainAssets[modelPath]=null;
+  Reject(delegate{LayoutEditorSetBundleOwnership.Normalize("alpha");},"ambiguous");
+  AssetDatabase.MainAssets.Remove(modelPath);
+  LayoutEditorSetBundleOwnership.Normalize("alpha");Check(broken.asset==model && broken.bundleName=="");
+  // A generic SO does not encode whether a PNG/FBX consumer needs a Sprite or
+  // Mesh. A main asset must never silently replace these typed subasset loads.
+  foreach(var extension in new[]{"png","fbx"}) {
+   var typedPath=root+"/custom_content/typed."+extension;Asset(typedPath,"","",false);
+   AssetDatabase.Objects[typedPath]=extension=="png"
+    ? new UnityEngine.Object[]{new UnityEngine.Texture2D{id=201},new UnityEngine.Sprite{id=202}}
+    : new UnityEngine.Object[]{new UnityEngine.GameObject{id=203},new UnityEngine.Mesh{id=204}};
+   broken.bundleName="alpha/custom_content";broken.assetPath=typedPath;broken.asset=null;
+   Reject(delegate{LayoutEditorSetBundleOwnership.Normalize("alpha");},"ambiguous");
+   Remove(typedPath);
+  }
+  broken.asset=model;
+  AssetDatabase.Objects[modelPath]=new[]{model};Remove(brokenPath);
+  // Subassets are associated with their own Unity YAML local IDs.
+  var second=new PseudoPrefabSO{id=11400002,bundleName="alpha/custom_recipes",assetPath=modelPath};
+  AssetDatabase.Objects[legacyPath]=new UnityEngine.Object[]{legacy,second};
+  File.WriteAllText(legacyPath,Doc(11400000,"  bundleName: alpha/custom_content\n")
+   +Doc(11400002,"  bundleName: alpha/custom_recipes\n"));
+  LayoutEditorSetBundleOwnership.Normalize("alpha");Check(legacy.asset==model && second.asset==model);
+  Check(!LayoutEditorSetBundleOwnership.ReadValidatedBundleReferenceText(legacyPath).Contains("custom_"));
+  // Unknown fields and wrong IDs must not be hidden by another valid SO.
+  foreach(var body in new[]{"    bundleName: alpha/custom_content\n","  m_bundleName: alpha/custom_content\n",
+    "  bundleName: alpha/custom_content\n  bundleName: alpha/custom_content\n"}) {
+   File.WriteAllText(legacyPath,Doc(11400000,body));
+   Reject(delegate{LayoutEditorSetBundleOwnership.Normalize("alpha");},"requires direct asset reference repair");
+  }
+  File.WriteAllText(legacyPath,Doc(999,"  bundleName: alpha/custom_content\n"));
+  Reject(delegate{LayoutEditorSetBundleOwnership.Normalize("alpha");},"requires direct asset reference repair");
+  File.WriteAllText(legacyPath,Doc(11400000,"  bundleName: alpha/custom_content\n"));
+  // Referenced wrappers owned by another set remain untouched, even if dirty.
+  var outsidePath="Assets/LevelSets/beta/legacy.asset";
+  var outside=Wrapper(outsidePath,11400003,"beta/custom_content",modelPath,model);
+  File.WriteAllText(outsidePath,Doc(11400003,"  bundleName: common01\n"));
+  Reject(delegate{LayoutEditorSetBundleOwnership.Normalize("alpha");},"outside the target set");
+  Check(outside.bundleName=="beta/custom_content" && outside.asset==model);Remove(outsidePath);
+  Remove(legacyPath);
+  // Label reimports can replace persistent object instances. Use local IDs to
+  // repair the reloaded SO and target, rather than writing to stale instances.
+  legacy=Wrapper(legacyPath,11400000,"alpha/custom_content",modelPath,null);
+  var staleWrapper=legacy;var staleModel=model;
+  AssetImporter.Items[modelPath].assetBundleName="stale/model";
+  AssetImporter.OnReimport=delegate {
+   model=new UnityEngine.GameObject{id=100};AssetDatabase.Objects[modelPath]=new UnityEngine.Object[]{model};
+   legacy=new PseudoPrefabSO{id=11400000,bundleName="alpha/custom_content",assetPath=modelPath};
+   AssetDatabase.Objects[legacyPath]=new UnityEngine.Object[]{legacy};
+   AssetImporter.OnReimport=null;
+  };
+  LayoutEditorSetBundleOwnership.Normalize("alpha");
+  Check(legacy!=staleWrapper && model!=staleModel && legacy.asset==model && legacy.bundleName=="");
+  Check(staleWrapper.asset==null && staleWrapper.bundleName=="alpha/custom_content");
+  Remove(legacyPath);writes=AssetImporter.Writes;
   Asset(root+"/scenes/other/s_one.unity","duplicate","",false);
   rejected=false; try { LayoutEditorSetBundleOwnership.Normalize("alpha"); } catch(InvalidOperationException) { rejected=true; }
   Check(rejected); Check(writes==UnityEditor.AssetImporter.Writes);

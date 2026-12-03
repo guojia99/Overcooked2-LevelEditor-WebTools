@@ -105,7 +105,11 @@ namespace LevelEditorStub
 {
     public class PseudoPrefabManagerStub { public LevelInfoSO levelInfo; }
     public class PseudoPrefabSO : ScriptableObject { public string bundleName; }
-    public class CustomRecipeSO : ScriptableObject { public PseudoPrefabSO platingStepSO; }
+    public class CustomRecipeSO : ScriptableObject
+    {
+        public PseudoPrefabSO platingStepSO, cookingStepIconSO, mixingIconSO;
+        public ScriptableObject[] compositionSOs, optionalSOs;
+    }
     public class LevelInfoSO : ScriptableObject
     {
         public string[] dependencies;
@@ -258,6 +262,7 @@ namespace UnityEditor
     public class SerializedProperty
     {
         public string name, stringValue;
+        public string propertyPath { get { return name; } }
         public SerializedPropertyType propertyType;
         readonly List<SerializedProperty> entries;
         int index = -1;
@@ -341,10 +346,13 @@ static class LayoutEditorSaladSauceFactory
 }
 static class LayoutEditorPancakeFill
 { public static bool HasPlainPancake(LevelInfoSO info) { return false; } }
+static class LayoutEditorRecipeGuiRepair
+{ public static void SyncLevel(LevelInfoSO info) { } }
 static class LayoutEditorSetBundleOwnership
 {
     public static readonly List<string> Calls = new List<string>();
     public static void Normalize(string set) { Calls.Add(set); }
+    public static string ReadValidatedBundleReferenceText(string path) { return File.ReadAllText(path); }
 }
 static class LayoutEditorLevelModeStore
 {
@@ -692,6 +700,23 @@ class OptionalBundleContracts
     }
     static void MemoryChecks()
     {
+        foreach (var field in new[] { "bundleName", "m_bundleName" })
+          foreach (var renamed in new[] { "old/custom_content", "OLD/CUSTOM_RECIPES", "custom_content" })
+            Case("dirty unknown renamed-set alias blocks: " + field + "/" + renamed, delegate {
+                Set("alpha"); var info = Info("alpha", "alpha/custom_content", "keep");
+                var external = "Assets/shared/UnknownRuntime.asset";
+                var unknown = new ScriptableObject();Register(external, unknown, null);
+                Write(external, "MonoBehaviour:\n  bundleName: common01\n");
+                AssetDatabase.Edges[AssetDatabase.GetAssetPath(info)] = new[] { external };
+                AssetDatabase.DirtyAssets.Add(unknown);
+                SerializedObject.Properties[unknown] = new List<SerializedProperty> {
+                    new SerializedProperty { name = field, stringValue = renamed, propertyType = SerializedPropertyType.String }
+                };
+                Exception caught=null;try {Run("alpha");} catch(Exception ex) {caught=ex;}
+                Check(caught!=null && caught.Message.Contains(renamed) && caught.Message.Contains(external)
+                    && caught.Message.Contains(field), "renamed dirty field reports exact source");
+                NoWrites("unknown renamed alias remains untouched");
+            });
         foreach (var subAsset in new[] { false, true })
             Case("changed runtime bundleName blocks despite old disk: subasset=" + subAsset, delegate {
                 Set("alpha"); Set("beta");
@@ -1194,17 +1219,21 @@ def main():
     ingredients = (EDITOR / "LayoutEditorCustomIngredients.cs").read_text(encoding="utf-8")
     reload = (EDITOR / "LayoutEditorPseudoReload.cs").read_text(encoding="utf-8")
     core = extract(exporter, r"    private static bool RunExportCore\(")
-    finish = extract(exporter, r"    private static void FinishPreparedExport\(")
+    preparation = extract(exporter, r"    private static void BeginScenePreparation\(")
+    save = extract(exporter, r"    private static void SavePreparedAssetsAndWait\(")
+    continuation = extract(exporter, r"    private static void ContinueExportAfterPrepare\(")
     call = "_emptyOptionalBundles = LayoutEditorOptionalBundlePreflight.Run(setNames);"
     contracts = [
         (core.count(call) == 1, "export preflight receives all current sets once"),
-        (call in core and core.index(call) < core.index("scenes.RemoveAll("),
+        (call in core and 'CommitPrepareResume("scenes");' in core and "scenes.RemoveAll(" in preparation
+         and "BeginScenePreparation(new List<string>(_setNames), _selectedLevels);" in continuation,
          "preflight precedes selected-level filtering (full-set protection)"),
-        (call in core and core.index(call) < core.index("OrphanCleanHook != null"),
+        (call in core and "OrphanCleanHook != null" in preparation,
          "preflight precedes destructive scene preparation"),
-        ("AssetDatabase.SaveAssets();" in finish
-         and finish.index("AssetDatabase.SaveAssets();") < finish.index("BuildListedBundles("),
-         "normal FinishPreparedExport persists staged cleanup before bundle build (source contract)"),
+        ("AssetDatabase.SaveAssets();" in save
+         and save.index("AssetDatabase.SaveAssets();") < save.index('CommitPrepareResume("build-ready");')
+         and "SavePreparedAssetsAndWait();" in continuation and "FinishPreparedExport();" in continuation,
+         "export SaveAssets barrier persists staged cleanup before bundle build (source contract)"),
     ]
     contract_failures = 0
     for ok, label in contracts:

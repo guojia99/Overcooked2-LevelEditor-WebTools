@@ -100,6 +100,7 @@ public static class LayoutEditorPseudoReload
                 }
             }
         }
+        LayoutEditorHordeOrderUIBake.PrepareScene(scene);
         LayoutEditorLog.Log("[SetExporter] strict prepare ClearCleanPlateStackPreviews begin scene=" + scenePath);
         ClearCleanPlateStackPreviews();
         LayoutEditorLog.Log("[SetExporter] strict prepare ClearCleanPlateStackPreviews complete scene=" + scenePath);
@@ -145,6 +146,7 @@ public static class LayoutEditorPseudoReload
             if (!EditorSceneManager.SaveScene(scene))
                 throw new LayoutEditorExportPrepareException("SaveScene failed: " + scene.path);
         }
+        catch (System.Threading.ThreadAbortException) { throw; }
         catch (LayoutEditorExportPrepareException)
         {
             throw;
@@ -209,6 +211,7 @@ public static class LayoutEditorPseudoReload
                 + " manager=" + GetHierarchyPath(manager.transform)
                 + " prepareForBuilding=" + manager.prepareForBuilding);
         }
+        catch (System.Threading.ThreadAbortException) { throw; }
         catch (Exception ex)
         {
             manager.prepareForBuilding = false;

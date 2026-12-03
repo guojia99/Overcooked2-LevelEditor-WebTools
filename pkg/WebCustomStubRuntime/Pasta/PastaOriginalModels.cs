@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace CustomStub
 {
@@ -32,6 +33,94 @@ namespace CustomStub
 
         static bool s_patched;
         bool m_hasPairEntries;
+        static readonly Dictionary<UnityEngine.Object, PreparedLookup> s_preparedLookups =
+            new Dictionary<UnityEngine.Object, PreparedLookup>();
+        static readonly Dictionary<string, GameObject> s_originalModels = new Dictionary<string, GameObject>();
+        static readonly List<GameObject> s_pairTemplates = new List<GameObject>();
+        static bool s_prepareWarned;
+        static Scene s_preparedScene;
+        static bool s_hasPreparedScene;
+
+        sealed class PreparedLookup
+        {
+            internal UnityEngine.Object Lookup;
+            internal bool HasPairEntries;
+        }
+
+        internal static void OnSceneChanged(Scene scene)
+        {
+            if (s_hasPreparedScene && s_preparedScene == scene) return;
+            s_preparedScene = scene;
+            s_hasPreparedScene = true;
+            foreach (var prepared in s_preparedLookups.Values)
+                if (prepared.Lookup != null) UnityEngine.Object.Destroy(prepared.Lookup);
+            foreach (var template in s_pairTemplates)
+                if (template != null) UnityEngine.Object.Destroy(template);
+            s_preparedLookups.Clear();
+            s_originalModels.Clear();
+            s_pairTemplates.Clear();
+            s_prepareWarned = false;
+        }
+
+        // Loaded recipe prefabs are available before entity synchronization. Prepare
+        // their cosmetic tables here so serving a plate only assigns the shared table.
+        internal static void PrepareForScene(Scene scene)
+        {
+            OnSceneChanged(scene);
+            var prefabs = Resources.FindObjectsOfTypeAll<PastaOriginalModels>();
+            foreach (var prefab in prefabs)
+            {
+                if (prefab == null) continue;
+                var prefabScene = prefab.gameObject.scene;
+                if (prefabScene.IsValid() && prefabScene != scene) continue;
+                foreach (var component in prefab.GetComponents<Component>())
+                {
+                    if (component == null) continue;
+                    var field = FindField(component.GetType(), "m_comboPrefabLookup");
+                    if (field == null) continue;
+                    var source = field.GetValue(component) as UnityEngine.Object;
+                    if (source == null) continue;
+                    try { PrepareLookup(source); }
+                    catch (Exception ex) { WarnPreparation(ex); }
+                }
+            }
+        }
+
+        static PreparedLookup PrepareLookup(UnityEngine.Object source)
+        {
+            PreparedLookup prepared;
+            if (s_preparedLookups.TryGetValue(source, out prepared) && prepared.Lookup != null)
+                return prepared;
+            foreach (var existing in s_preparedLookups.Values)
+                if (existing.Lookup == source) return existing;
+            var clone = UnityEngine.Object.Instantiate(source);
+            try
+            {
+                ReplaceCombo(clone);
+                prepared = new PreparedLookup();
+                prepared.Lookup = clone;
+                try { prepared.HasPairEntries = AppendToppingsEntries(clone); }
+                catch (Exception ex) { WarnPreparation(ex); }
+                var cached = FindField(clone.GetType(), "m_cachedAssembledOrderNodes");
+                if (cached != null) cached.SetValue(clone, false);
+                var cache = clone.GetType().GetMethod("CacheAssembledOrderNodes", BindingFlags.Public | BindingFlags.Instance);
+                if (cache != null) cache.Invoke(clone, null);
+                s_preparedLookups[source] = prepared;
+                return prepared;
+            }
+            catch
+            {
+                UnityEngine.Object.Destroy(clone);
+                throw;
+            }
+        }
+
+        static void WarnPreparation(Exception error)
+        {
+            if (s_prepareWarned) return;
+            s_prepareWarned = true;
+            StubLog.LogWarn("[Pasta] 盘内模型准备失败: " + error.Message);
+        }
 
         /// <summary>组合体模板根名（状态克隆按名识别，见 Update 的激活兜底）。</summary>
         const string PairTemplateName = "pasta_toppings_pair";
@@ -145,6 +234,7 @@ namespace CustomStub
 
         void Awake()
         {
+            OnSceneChanged(gameObject.scene);
             Component[] all = GetComponents<Component>();
             for (int i = 0; i < all.Length; i++)
             {
@@ -153,18 +243,15 @@ namespace CustomStub
                 if (lookupField == null) continue;
                 UnityEngine.Object src = lookupField.GetValue(all[i]) as UnityEngine.Object;
                 if (src == null) continue;
-                // 克隆后再改，避免把运行时原版 prefab 写回工程里的查找表资产。
-                UnityEngine.Object clone = UnityEngine.Object.Instantiate(src);
-                ReplaceCombo(clone);
-                // 先提交（含四态原版模型替换），再防御性追加拼盘三态——
-                // 追加失败绝不能把整条 Awake 炸掉（否则连基础四态都回退本地黑块）。
-                lookupField.SetValue(all[i], clone);
                 try
                 {
-                    AppendToppingsEntries(clone, this);
+                    PreparedLookup prepared = PrepareLookup(src);
+                    lookupField.SetValue(all[i], prepared.Lookup);
+                    m_hasPairEntries |= prepared.HasPairEntries;
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
+                    WarnPreparation(ex);
                 }
             }
         }
@@ -177,17 +264,17 @@ namespace CustomStub
         /// 条目内容复用表内现有的熟鱼/熟虾克隆节点（uID 语义一致）。
         /// 真机 bundle47 不可达时跳过（保持原表）。
         /// </summary>
-        static void AppendToppingsEntries(UnityEngine.Object clone, PastaOriginalModels self)
+        static bool AppendToppingsEntries(UnityEngine.Object clone)
         {
-            if (clone == null) return;
+            if (clone == null) return false;
             FieldInfo arrField = FindField(clone.GetType(), "m_lookupArray");
-            if (arrField == null) return;
+            if (arrField == null) return false;
             Array arr = arrField.GetValue(clone) as Array;
-            if (arr == null || arr.Length == 0) return;
+            if (arr == null || arr.Length == 0) return false;
             Type entryType = arr.GetValue(0).GetType();
             FieldInfo contentField = FindField(entryType, "m_content");
             FieldInfo prefabField = FindField(entryType, "m_prefab");
-            if (contentField == null || prefabField == null) return;
+            if (contentField == null || prefabField == null) return false;
 
             UnityEngine.Object fishClone = null;
             UnityEngine.Object prawnClone = null;
@@ -206,11 +293,11 @@ namespace CustomStub
                     else if (kind == "prawn" && prawnClone == null) prawnClone = node;
                 }
             }
-            if (fishClone == null || prawnClone == null) return;
+            if (fishClone == null || prawnClone == null) return false;
 
             GameObject fishGo = LoadPanStandIn("fish");
             GameObject prawnGo = LoadPanStandIn("prawn");
-            if (fishGo == null || prawnGo == null) return;
+            if (fishGo == null || prawnGo == null) return false;
 
             // [鱼+虾] 混合装盘优先原版海鲜意面整盘造型（鱼+虾的原版摆盘）。
             GameObject pairPrefab = LoadOriginal("assets/prefabs/meals/recipe_seafood_pasta_01.prefab");
@@ -227,19 +314,20 @@ namespace CustomStub
                 // 模板必须隐藏（查找表条目是模板而非场景物体，激活会变成世界原点幽灵）。
                 // 部分实例化路径不会激活克隆体——Update 里按名兜底激活。
                 pair.SetActive(false);
+                s_pairTemplates.Add(pair);
             }
 
             object fishEntry = MakeLookupEntry(entryType, contentField, prefabField, new UnityEngine.Object[] { fishClone }, fishGo);
             object prawnEntry = MakeLookupEntry(entryType, contentField, prefabField, new UnityEngine.Object[] { prawnClone }, prawnGo);
             object pairEntry = MakeLookupEntry(entryType, contentField, prefabField, new UnityEngine.Object[] { fishClone, prawnClone }, pair);
-            if (fishEntry == null || prawnEntry == null || pairEntry == null) return;
-            self.m_hasPairEntries = true;
+            if (fishEntry == null || prawnEntry == null || pairEntry == null) return false;
             Array newArr = Array.CreateInstance(entryType, arr.Length + 3);
             Array.Copy(arr, newArr, arr.Length);
             newArr.SetValue(fishEntry, arr.Length);
             newArr.SetValue(prawnEntry, arr.Length + 1);
             newArr.SetValue(pairEntry, arr.Length + 2);
             arrField.SetValue(clone, newArr);
+            return true;
         }
 
         /// <summary>激活兜底：组合体模板是 inactive（防世界原点幽灵），若盘内状态的
@@ -447,16 +535,15 @@ namespace CustomStub
 
         static GameObject LoadOriginal(string assetPath)
         {
+            GameObject cached;
+            if (s_originalModels.TryGetValue(assetPath, out cached) && cached != null)
+                return cached;
             try
             {
-                Type mgr = FindType("LevelEditor.PseudoPrefabManager");
-                if (mgr == null) return null;
-                MethodInfo getBundle = mgr.GetMethod("GetAssetBundle", BindingFlags.Public | BindingFlags.Static);
-                if (getBundle == null) return null;
-                AssetBundle bundle = getBundle.Invoke(null, new object[] { BundleName }) as AssetBundle;
+                AssetBundle bundle = GameApi.GetAssetBundle(BundleName);
                 if (bundle == null) return null;
                 GameObject go = bundle.LoadAsset<GameObject>(assetPath);
-                if (go == null) go = bundle.LoadAsset<GameObject>(assetPath.ToLowerInvariant());
+                if (go != null) s_originalModels[assetPath] = go;
                 return go;
             }
             catch (Exception)

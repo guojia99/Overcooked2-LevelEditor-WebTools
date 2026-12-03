@@ -316,7 +316,8 @@ public static class LayoutEditorCatalogApi
     }
 
     public static RecipeCatalogDto ScanRecipes(string levelSet)
-    {        var list = new List<RecipeEntryDto>();
+    {
+        var list = new List<RecipeEntryDto>();
         var folders = new List<string>
         {
             "Assets/common01/food/Recipes",
@@ -356,19 +357,20 @@ public static class LayoutEditorCatalogApi
         if (LayoutEditorLevelAdminApi.AssetFolderExists(LayoutEditorLevelAdminApi.CommonW5RecipesDir))
             folders.Add(LayoutEditorLevelAdminApi.CommonW5RecipesDir);
 
+        Dictionary<string, string> sharedNames = null;
+        Dictionary<string, string> w3Names = null;
+        Dictionary<string, string> w5Names = null;
         var seen = new HashSet<string>();
         for (int f = 0; f < folders.Count; f++)
         {
             if (!LayoutEditorLevelAdminApi.AssetFolderExists(folders[f]))
                 continue;
 
-            // 自定义菜谱（CustomRecipeSO + Optional 子类）与原始菜谱（PseudoPrefabSORecipe）
-            // 分别按脚本 guid 扫描（不依赖 AssetDatabase 索引）。
-            var customAssets = LayoutEditorLevelAdminApi.ScanCustomRecipeAssets(folders[f]);
-            var originalAssets = LayoutEditorLevelAdminApi.ScanAssetsByScript(folders[f], LayoutEditorLevelAdminApi.OriginalRecipeScriptGuid);
-            for (int i = 0; i < customAssets.Count + originalAssets.Count; i++)
+            // 同轮扫描自定义四类型与原版，保持自定义类型优先级（不依赖 AssetDatabase 索引）。
+            var assets = LayoutEditorLevelAdminApi.ScanCustomRecipeAssets(folders[f], true);
+            for (int i = 0; i < assets.Count; i++)
             {
-                var asset = i < customAssets.Count ? customAssets[i] : originalAssets[i - customAssets.Count];
+                var asset = assets[i];
                 if (!seen.Add(asset.guid))
                     continue;
 
@@ -396,7 +398,8 @@ public static class LayoutEditorCatalogApi
                 {
                     // commonW2 共享库（汉堡大全 burger/ 与其余分类 fry/、pasta/…）：
                     // 一律按 recipeName 查共享库 names.json（两个 group 同一份字典）。
-                    var sharedNames = LayoutEditorLevelAdminApi.LoadCustomRecipeZhMap(LayoutEditorLevelAdminApi.CommonW2RecipesDir);
+                    if (sharedNames == null)
+                        sharedNames = LayoutEditorLevelAdminApi.LoadCustomRecipeZhMap(LayoutEditorLevelAdminApi.CommonW2RecipesDir);
                     var nameKey = custom != null && !string.IsNullOrEmpty(custom.recipeName) ? custom.recipeName : id;
                     if (!sharedNames.TryGetValue(nameKey, out zh) || string.IsNullOrEmpty(zh))
                         zh = id;
@@ -405,7 +408,8 @@ public static class LayoutEditorCatalogApi
                 else if (group == CommonW3Group)
                 {
                     // commonW3 Web 扩展菜谱：查本库自己的 names.json（Web 前缀命名）。
-                    var w3Names = LayoutEditorLevelAdminApi.LoadCustomRecipeZhMap(LayoutEditorLevelAdminApi.CommonW3RecipesDir);
+                    if (w3Names == null)
+                        w3Names = LayoutEditorLevelAdminApi.LoadCustomRecipeZhMap(LayoutEditorLevelAdminApi.CommonW3RecipesDir);
                     var nameKey = custom != null && !string.IsNullOrEmpty(custom.recipeName) ? custom.recipeName : id;
                     if (!w3Names.TryGetValue(nameKey, out zh) || string.IsNullOrEmpty(zh))
                         zh = id;
@@ -414,7 +418,8 @@ public static class LayoutEditorCatalogApi
                 else if (group == CommonW5Group)
                 {
                     // commonW5 卷饼菜谱：查本库自己的 names.json。
-                    var w5Names = LayoutEditorLevelAdminApi.LoadCustomRecipeZhMap(LayoutEditorLevelAdminApi.CommonW5RecipesDir);
+                    if (w5Names == null)
+                        w5Names = LayoutEditorLevelAdminApi.LoadCustomRecipeZhMap(LayoutEditorLevelAdminApi.CommonW5RecipesDir);
                     var nameKey = custom != null && !string.IsNullOrEmpty(custom.recipeName) ? custom.recipeName : id;
                     if (!w5Names.TryGetValue(nameKey, out zh) || string.IsNullOrEmpty(zh))
                         zh = id;
@@ -1098,18 +1103,28 @@ public static class LayoutEditorCatalogApi
                 return true;
             }
         }
-        if (!CacheReady())
-            return false;
-        OrderDefinitionNode order = null;
+        var order = ReadAvailableRecipeMetadata<OrderDefinitionNode>(recipe);
+        return order != null && CollectCookingStepsFromOrder(order, steps, new HashSet<int>());
+    }
+
+    // The host's LoadAsset retries a missing asset by calling DeInit/Init on
+    // the entire scene. Metadata fallback can use local or already loaded assets.
+    private static T ReadAvailableRecipeMetadata<T>(PseudoPrefabSO so) where T : UnityEngine.Object
+    {
+        var direct = so.asset as T;
+        if (direct != null)
+            return direct;
+        if (!CacheReady() || string.IsNullOrEmpty(so.bundleName) || string.IsNullOrEmpty(so.assetPath))
+            return null;
         try
         {
-            order = LevelEditor.RecipeHelper.GetOrderDefinitionNode(recipe);
+            var bundle = LevelEditor.PseudoPrefabManager.GetAssetBundle(so.bundleName);
+            return bundle != null ? bundle.LoadAsset<T>(so.assetPath) : null;
         }
         catch (Exception)
         {
-            return false;
+            return null;
         }
-        return order != null && CollectCookingStepsFromOrder(order, steps, new HashSet<int>());
     }
 
     /// <summary>兜底：遍历官方菜谱 OrderDefinitionNode 树，按 uID 收集烹饪步骤。</summary>
@@ -1188,15 +1203,7 @@ public static class LayoutEditorCatalogApi
         var complete = s_cookingStepWrappersByName.Count > 0;
         foreach (var so in new HashSet<PseudoPrefabSO>(s_cookingStepWrappersByName.Values))
         {
-            // A host lookup may invalidate the manager while recovering a missing asset.
-            if (!CacheReady())
-            {
-                complete = false;
-                break;
-            }
-            CookingStepData data = null;
-            try { data = LevelEditor.RecipeHelper.GetCookingStepData(so); }
-            catch (Exception) { }
+            var data = ReadAvailableRecipeMetadata<CookingStepData>(so);
             if (data == null)
                 complete = false;
             else if (!byUid.ContainsKey(data.m_uID))
@@ -1251,21 +1258,56 @@ public static class LayoutEditorCatalogApi
         return note;
     }
 
-    private static string SyncBurgerOptionalsForSavedRecipes(        string levelInfoAssetPath,
+    internal static bool UsesCookedMixedBatter(LevelInfoSO info)
+    {
+        if (info == null)
+            return false;
+        var visited = new HashSet<ScriptableObject>();
+        return ContainsCookedMixedBatter(LayoutEditorLevelModeStore.CollectAllRecipes(info), visited)
+            || ContainsCookedMixedBatter(info.optionalRecipeMatchListItems, visited);
+    }
+
+    private static bool ContainsCookedMixedBatter(ScriptableObject[] recipes, HashSet<ScriptableObject> visited)
+    {
+        foreach (var source in recipes ?? new ScriptableObject[0])
+        {
+            var recipe = source as CustomRecipeSO;
+            if (recipe == null || !visited.Add(recipe))
+                continue;
+            if (recipe.type == CustomRecipeSO.RecipeType.Cooked && recipe.compositionSOs != null)
+                foreach (var ingredient in recipe.compositionSOs)
+                {
+                    var mixed = ingredient as CustomRecipeSO;
+                    if (mixed != null && mixed.type == CustomRecipeSO.RecipeType.Mixed)
+                        return true;
+                    var original = ingredient as PseudoPrefabSORecipe;
+                    if (original != null && !string.IsNullOrEmpty(original.assetPath)
+                        && original.assetPath.Replace('\\', '/').IndexOf("/orderdefinitions/mixedingredients/",
+                            StringComparison.OrdinalIgnoreCase) >= 0)
+                        return true;
+                }
+            if (ContainsCookedMixedBatter(recipe.compositionSOs, visited)
+                || ContainsCookedMixedBatter(recipe.optionalSOs, visited))
+                return true;
+        }
+        return false;
+    }
+
+    private static string SyncBurgerOptionalsForSavedRecipes(
+        string levelInfoAssetPath,
         string levelSet,
         List<ScriptableObject> recipes,
         LevelInfoSO info)
     {
-        var burgers = new List<CustomRecipeSO>();
+        var burgers = new List<ScriptableObject[]>();
         var intermediates = new HashSet<ScriptableObject>();
-        var fillerGuids = new HashSet<string>(StringComparer.Ordinal);
         for (int i = 0; i < recipes.Count; i++)
         {
-            var cr = recipes[i] as CustomRecipeSO;
-            if (cr == null || !LayoutEditorBurgerApi.IsFinishedBurgerRecipe(cr))
+            var layers = BurgerLayersFromSelectedRecipe(recipes[i]);
+            if (layers == null)
                 continue;
-            burgers.Add(cr);
-            CollectCustomSubRecipesFromBurger(cr, intermediates, fillerGuids);
+            burgers.Add(layers);
+            CollectCustomSubRecipesFromBurger(layers, intermediates);
         }
         if (burgers.Count == 0)
             return null;
@@ -1505,14 +1547,13 @@ public static class LayoutEditorCatalogApi
     public static string[] ComputeBurgerOptionalFillGuids(string levelInfoAssetPath, string[] selectedRecipeGuids)
     {
         var intermediates = new HashSet<ScriptableObject>();
-        var fillerGuids = new HashSet<string>(StringComparer.Ordinal);
 
         string levelSet = null;
         var pathParts = (levelInfoAssetPath ?? "").Replace('\\', '/').Split('/');
         if (pathParts.Length > 2 && pathParts[1] == "LevelSets")
             levelSet = pathParts[2];
 
-        var selectedBurgers = new List<CustomRecipeSO>();
+        var selectedBurgers = new List<ScriptableObject[]>();
         if (selectedRecipeGuids != null)
         {
             for (int i = 0; i < selectedRecipeGuids.Length; i++)
@@ -1524,11 +1565,12 @@ public static class LayoutEditorCatalogApi
                     LayoutEditorLog.LogWarning("[Optional] 汉堡填充：菜谱 guid 无法解析: " + g);
                     continue;
                 }
-                var so = AssetDatabase.LoadAssetAtPath<CustomRecipeSO>(path);
-                if (so == null || !LayoutEditorBurgerApi.IsFinishedBurgerRecipe(so))
+                var so = AssetDatabase.LoadAssetAtPath<ScriptableObject>(path);
+                var layers = BurgerLayersFromSelectedRecipe(so);
+                if (layers == null)
                     continue;
-                selectedBurgers.Add(so);
-                CollectCustomSubRecipesFromBurger(so, intermediates, fillerGuids);
+                selectedBurgers.Add(layers);
+                CollectCustomSubRecipesFromBurger(layers, intermediates);
             }
         }
 
@@ -1552,7 +1594,7 @@ public static class LayoutEditorCatalogApi
     internal static List<ScriptableObject> SyncLevelBurgerOptionalAndGetItems(
         string levelInfoAssetPath,
         string levelSet,
-        List<CustomRecipeSO> selectedBurgers,
+        List<ScriptableObject[]> selectedBurgers,
         HashSet<ScriptableObject> intermediates)
     {
         if (selectedBurgers == null || selectedBurgers.Count == 0)
@@ -1567,7 +1609,7 @@ public static class LayoutEditorCatalogApi
             return null;
         }
 
-        var bunWarning = LayoutEditorBurgerApi.SyncLevelBurgerOptionalFromBurgers(levelOptional, selectedBurgers);
+        var bunWarning = LayoutEditorBurgerApi.SyncLevelBurgerOptionalFromLayers(levelOptional, selectedBurgers);
         if (!string.IsNullOrEmpty(bunWarning))
             LayoutEditorLog.LogWarning("[Optional] 汉堡填充：" + bunWarning);
 
@@ -1594,11 +1636,6 @@ public static class LayoutEditorCatalogApi
         return items;
     }
 
-    /// <summary>自动管理的汉堡 optional 条目（一键填充/保存菜谱自动同步时整体替换）：
-    ///  score=0 的 CustomRecipeSO 全部算——组装定义（本关 BurgerOptional / *Assembly / *_filler）
-    ///  与填充加入的中间产物（组成不含面包）。中间产物只能来自填充（手动候选不含它们），
-    ///  整体替换可避免换菜谱后陈旧条目滞留。用户手动加入的成品（score&gt;0）与非
-    ///  CustomRecipeSO 条目（hotdog/pizza 部件、DLC 菜谱等）不算。</summary>
     /// <summary>奶茶中间产物同步：所选含 Web_MilkTea_* 成品（score&gt;0）时，
     /// 把 Web_MilkTea_HotWater（热水，score=0）加进 optionalRecipeMatchListItems
     /// （幂等：已在 recipes/optional 中则跳过）。中间产物节点带内容物模型
@@ -1727,10 +1764,16 @@ public static class LayoutEditorCatalogApi
 
     internal static bool IsAutoManagedBurgerOptionalItem(ScriptableObject so)
     {
+        if (so is CustomRecipeOptionalBurgerSO)
+            return true;
         var cr = so as CustomRecipeSO;
-        if (cr == null)
+        if (cr == null || cr.score > 0)
             return false;
-        return cr.score <= 0;
+        var id = Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(cr)) ?? "";
+        return LayoutEditorBurgerApi.IsFinishedBurgerRecipe(cr)
+            || id.IndexOf("BurgerAssembly", StringComparison.OrdinalIgnoreCase) >= 0
+            || id.EndsWith("_filler", StringComparison.OrdinalIgnoreCase)
+            || id.EndsWith("_夹心", StringComparison.Ordinal);
     }
 
     private static void AppendOptionalGuid(ScriptableObject so, List<string> guids, HashSet<string> seenGuids)
@@ -2096,12 +2139,48 @@ public static class LayoutEditorCatalogApi
         return fallback;
     }
 
-    private static void CollectCustomSubRecipesFromBurger(
-        CustomRecipeSO recipe,
-        HashSet<ScriptableObject> resultSet,
-        HashSet<string> fillerGuids)
+    // DLC08 meal-deal nodes include sides and drinks alongside the burger. Only
+    // their bun and cooked patty belong in the bun's preparation restrictions.
+    internal static ScriptableObject[] BurgerLayersFromSelectedRecipe(ScriptableObject recipe)
     {
-        foreach (var c in recipe.compositionSOs ?? new ScriptableObject[0])
+        var custom = recipe as CustomRecipeSO;
+        if (custom != null)
+            return LayoutEditorBurgerApi.IsFinishedBurgerRecipe(custom) ? custom.compositionSOs : null;
+        var original = recipe as PseudoPrefabSORecipe;
+        if (original == null)
+            return null;
+        var id = Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(original));
+        if (id == null || !id.StartsWith("DLC08_MD_", StringComparison.Ordinal)
+            || id.IndexOf("_burger_", StringComparison.Ordinal) < 0)
+            return null;
+        string step, plating;
+        string[] ingredients, composition;
+        bool orderable;
+        if (!LayoutEditorRecipeKnowledge.TryGetOriginalEntry(id, out step, out ingredients,
+            out composition, out plating, out orderable))
+            return null;
+        var layers = new List<ScriptableObject>();
+        foreach (var part in composition ?? new string[0])
+        {
+            if (!LayoutEditorBurgerApi.IsBurgerBunId(part)
+                && part != "FriedMeat" && part != "DLC08_friedchickenburger")
+                continue;
+            var layer = LayoutEditorLevelAdminApi.FindPseudoPrefabOrCustomRecipe(part);
+            if (layer == null)
+            {
+                LayoutEditorLog.LogWarning("[Optional] 汉堡套餐组成无法解析: " + id + " -> " + part);
+                return null;
+            }
+            layers.Add(layer);
+        }
+        return layers.Count == 2 ? layers.ToArray() : null;
+    }
+
+    private static void CollectCustomSubRecipesFromBurger(
+        ScriptableObject[] layers,
+        HashSet<ScriptableObject> resultSet)
+    {
+        foreach (var c in layers ?? new ScriptableObject[0])
         {
             if (c == null)
                 continue;
@@ -2111,9 +2190,6 @@ public static class LayoutEditorCatalogApi
             var id = Path.GetFileNameWithoutExtension(cp);
             if (LayoutEditorBurgerApi.IsBurgerBunId(id))
                 continue;
-            var g = AssetDatabase.AssetPathToGUID(cp);
-            if (!string.IsNullOrEmpty(g))
-                fillerGuids.Add(g);
             var sub = c as CustomRecipeSO;
             if (sub == null)
                 continue;

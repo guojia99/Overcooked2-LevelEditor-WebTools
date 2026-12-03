@@ -643,6 +643,12 @@ export async function init() {
       hideBusy();
     }
   };
+  document.getElementById("btn-horde-editor")?.addEventListener("click", () =>
+    void withLevelDetail(async (detail) => {
+      const { openHordeEditorDialog } = await import("../hordeEditor");
+      await openHordeEditorDialog(detail, S.currentLevelSet);
+    })
+  );
   document.getElementById("btn-level-config")!.addEventListener("click", () =>
     void withLevelDetail((detail) =>
       openConfigTabsModal(detail, S.currentLevelSet, () => {}, {

@@ -31,7 +31,7 @@ const names = JSON.parse(read('Assets/commonW5/custom_recipes/names.json')).name
 assert.deepEqual(names, [{id, zh: '原味松饼面糊', en: 'Plain Pancake Batter'}]);
 
 const loadTs = (file, requireModule = name => { throw new Error('Unexpected import: ' + name); }, globals = {}) => {
-  const context = {exports: {}, require: requireModule, ...globals};
+  const context = {exports: {}, require: requireModule, structuredClone, ...globals};
   const js = ts.transpileModule(read(file), {
     compilerOptions: {target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS},
   }).outputText;
@@ -99,6 +99,7 @@ const rk = loadTs('layout-editor/web/src/editor/recipeKnowledge.ts', name => {
   if (name === '../autoScoreKnowledge') return {CHOP_INGREDIENT_PATTERN: /chopped/, CHOP_WHOLE_IDS: new Set()};
   if (name === '../ingredientLabels') return labels;
   if (name === '../api') return {};
+  if (name === '../levelRecipeUsage') return {};
   throw new Error('Unexpected recipeKnowledge import: ' + name);
 });
 assert.ok(rk.utensilIntermediateRecipes(recipes).some(r => r.id === id));
@@ -215,8 +216,12 @@ assert.deepEqual(plainJson(S.items[4].cookingUtensil), {allowedIngredientGuids: 
 S.intermediatesCache = fullCache;
 
 async function checkNames() {
+  const hordeModeLogic = loadTs('layout-editor/web/src/hordeModeLogic.ts');
   for (const dynamic of [true, false]) {
-    const api = loadTs('layout-editor/web/src/api.ts', undefined, {
+    const api = loadTs('layout-editor/web/src/api.ts', name => {
+      if (name === './hordeModeLogic') return hordeModeLogic;
+      throw new Error('Unexpected import: ' + name);
+    }, {
       URLSearchParams, console: {debug() {}},
       fetch: async url => {
         if (url.startsWith('/api/recipes?')) {

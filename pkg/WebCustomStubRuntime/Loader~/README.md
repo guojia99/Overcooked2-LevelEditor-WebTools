@@ -1,13 +1,18 @@
 ﻿# OC2LevelRuntimeLoader（Loader.dll）
 
-统一运行时加载器（BepInEx 插件，PluginGuid `oc2.oc2diylevelruntimewloader`，v4.1.0）。
+统一运行时加载器（BepInEx 插件，PluginGuid `oc2.oc2diylevelruntimewloader`，v4.2.0）。
 把依赖包 `webcustomstub_runtime` bundle 里的统一运行时程序集（`WebCustomStubRuntime`，
 含随机食材箱等自定义玩法）在**关卡场景加载之前**注入游戏 AppDomain——**代码随依赖包
 分发，不进 Assembly-CSharp / common 包**。
 
+## v4.2.0（2026-12-03，配套 Web v0.11.2）
+
+Loader 加载的依赖同时登记到游戏 `AssetBundleManager`，供 DIY 的 `PseudoPrefabManager.GetAssetBundle` 解析。文件名和 bundle 内部名的大小写别名共用一个条目，Loader 保留一个常驻引用。重复登记保持引用数，游戏借用的引用正常释放，登记表缺项时从有效常驻实例恢复。成功登记及缺项恢复会清理对应的历史加载错误。
+
+Loader 启动时挂接 DIY 初始化入口，覆盖 `MetaGameProgress.ByteLoad` 先于后台扫描结束的情况。DIY 读取 `info_*` 前先消费扫描结果，必要时同步检查清单，再收口依赖队列。更新后重新导出依赖包并重启游戏，通过 DIY 菜单进入原有关卡，检查存档关卡列表、场景资源和退出后再次进图。加载失败沿用队列失败日志，修复依赖包后重启重试。`check-community-runtime-regressions.py` 覆盖登记、引用计数、别名、错误恢复和意面模型的场景生命周期。
+
 ## v4.1.0（2026-11-20）
 
-- 发布号固定为 4.1.0；后续修复并入 4.1.0，只记录内部修订号，不自行递增发布号。
 - 汇总 4.0.0 的全部功能与兼容行为，并修复依赖包重复携带上游已提供的
   `common01_textures`，避免 Loader 与 OC2DIYLevel 重复加载同一 bundle。
 - 依赖包需重新导出并更新 Loader.dll；关卡包本身无需仅为该修复重导。

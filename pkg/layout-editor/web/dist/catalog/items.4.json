@@ -4,6 +4,27 @@
   "itemCount": 200,
   "items": [
     {
+      "id": "m_dlc3_icecliff_270",
+      "guid": "763374477ff7d764788ecd929ce9736f",
+      "assetPath": "Assets/common03/prefabs/art/dlc03_christmas/m_dlc3_icecliff_270.prefab",
+      "category": "art",
+      "theme": "dlc03_christmas",
+      "defaultParent": "Art",
+      "footprint": {
+        "cellsX": 1,
+        "cellsZ": 1,
+        "sizeY": 2.0651562213897705
+      },
+      "height": 2.065,
+      "baseY": -2.065,
+      "layoutTier": "decor",
+      "nameZh": "DLC3 冰崖转角 270°",
+      "nameEn": "dlc3 icecliff 270",
+      "typeKind": "rock",
+      "usage": "dressing",
+      "icon": false
+    },
+    {
       "id": "m_dlc3_icecliff_90",
       "guid": "a219a44b013140f4d9468fd3195ee012",
       "assetPath": "Assets/common01/prefabs/art/dlc03_christmas/m_dlc3_icecliff_90.prefab",
@@ -146,8 +167,8 @@
       "layoutTier": "floor",
       "surfaceTier": "floor",
       "surfaceKind": "ice",
-      "nameZh": "DLC3 icefloor 1 4",
-      "nameEn": "dlc3 icefloor 1 4",
+      "nameZh": "DLC03 冰面地板 1-4",
+      "nameEn": "DLC03 Ice Floor 1-4",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false
@@ -169,8 +190,8 @@
       "layoutTier": "floor",
       "surfaceTier": "floor",
       "surfaceKind": "ice",
-      "nameZh": "DLC3 icefloor ripples 1 4",
-      "nameEn": "dlc3 icefloor ripples 1 4",
+      "nameZh": "DLC03 冰面涟漪 1-4",
+      "nameEn": "DLC03 Ice Floor Ripples 1-4",
       "typeKind": "fx",
       "usage": "ambience",
       "icon": false
@@ -191,8 +212,8 @@
       "layoutTier": "floor",
       "surfaceTier": "floor",
       "surfaceKind": "ice",
-      "nameZh": "DLC3 level 2 icefloor",
-      "nameEn": "dlc3 level 2 icefloor",
+      "nameZh": "DLC03 第02关冰面地板",
+      "nameEn": "DLC03 Level 02 Ice Floor",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false
@@ -213,8 +234,8 @@
       "layoutTier": "floor",
       "surfaceTier": "floor",
       "surfaceKind": "ice",
-      "nameZh": "DLC3 level 2 icefloor 3",
-      "nameEn": "dlc3 level 2 icefloor 3",
+      "nameZh": "DLC03 第02关冰面地板 03",
+      "nameEn": "DLC03 Level 02 Ice Floor 03",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false
@@ -236,8 +257,8 @@
       "layoutTier": "floor",
       "surfaceTier": "floor",
       "surfaceKind": "snow",
-      "nameZh": "DLC3 level 2 snowfloor",
-      "nameEn": "dlc3 level 2 snowfloor",
+      "nameZh": "DLC03 第02关雪地地板",
+      "nameEn": "DLC03 Level 02 Snow Floor",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false
@@ -259,8 +280,8 @@
       "layoutTier": "floor",
       "surfaceTier": "floor",
       "surfaceKind": "snow",
-      "nameZh": "DLC3 level 2 snowfloor 2",
-      "nameEn": "dlc3 level 2 snowfloor 2",
+      "nameZh": "DLC03 第02关雪地地板 02",
+      "nameEn": "DLC03 Level 02 Snow Floor 02",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false
@@ -302,8 +323,8 @@
       "layoutTier": "floor",
       "surfaceTier": "floor",
       "surfaceKind": "ice",
-      "nameZh": "DLC3 level 5 icefloor 1",
-      "nameEn": "dlc3 level 5 icefloor 1",
+      "nameZh": "DLC03 第05关冰面地板 01",
+      "nameEn": "DLC03 Level 05 Ice Floor 01",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false
@@ -325,8 +346,8 @@
       "layoutTier": "floor",
       "surfaceTier": "floor",
       "surfaceKind": "snow",
-      "nameZh": "DLC3 level 5 snowfloor 1",
-      "nameEn": "dlc3 level 5 snowfloor 1",
+      "nameZh": "DLC03 第05关雪地地板 01",
+      "nameEn": "DLC03 Level 05 Snow Floor 01",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false
@@ -808,8 +829,8 @@
       "layoutTier": "floor",
       "surfaceTier": "floor",
       "surfaceKind": "solid",
-      "nameZh": "DLC4 lvl 7 crazyfloor 1",
-      "nameEn": "dlc4 lvl 7 crazyfloor 1",
+      "nameZh": "DLC04 第7关异形地板 01",
+      "nameEn": "DLC04 Level 7 Crazy Floor 01",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false
@@ -848,8 +869,8 @@
       "layoutTier": "floor",
       "surfaceTier": "floor",
       "surfaceKind": "solid",
-      "nameZh": "DLC4 lvl 7 squarefloor 1",
-      "nameEn": "dlc4 lvl 7 squarefloor 1",
+      "nameZh": "DLC04 第7关方形地板 01",
+      "nameEn": "DLC04 Level 7 Square Floor 01",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false
@@ -908,8 +929,8 @@
       "layoutTier": "floor",
       "surfaceTier": "floor",
       "surfaceKind": "solid",
-      "nameZh": "DLC4 mossfloor 2",
-      "nameEn": "dlc4 mossfloor 2",
+      "nameZh": "DLC04 苔藓地面 02",
+      "nameEn": "DLC04 Moss Floor 02",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false
@@ -928,8 +949,8 @@
       "layoutTier": "floor",
       "surfaceTier": "floor",
       "surfaceKind": "solid",
-      "nameZh": "DLC4 mossfloor 2",
-      "nameEn": "dlc4 mossfloor 2",
+      "nameZh": "DLC04 苔藓地面 02",
+      "nameEn": "DLC04 Moss Floor 02",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false
@@ -948,8 +969,8 @@
       "layoutTier": "floor",
       "surfaceTier": "floor",
       "surfaceKind": "solid",
-      "nameZh": "DLC4 mossfloor 3",
-      "nameEn": "dlc4 mossfloor 3",
+      "nameZh": "DLC04 苔藓地面 03",
+      "nameEn": "DLC04 Moss Floor 03",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false
@@ -968,8 +989,8 @@
       "layoutTier": "floor",
       "surfaceTier": "floor",
       "surfaceKind": "solid",
-      "nameZh": "DLC4 mossfloor 3",
-      "nameEn": "dlc4 mossfloor 3",
+      "nameZh": "DLC04 苔藓地面 03",
+      "nameEn": "DLC04 Moss Floor 03",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false
@@ -1187,7 +1208,9 @@
       "nameEn": "m dlc5 cliff 2 3",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 2.463,
+      "baseY": -2.399
     },
     {
       "id": "m_dlc5_cliffs_1_4_f6949f38_72237423",
@@ -1205,7 +1228,9 @@
       "nameEn": "m dlc5 cliffs 1 4",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 2.463,
+      "baseY": -2.399
     },
     {
       "id": "m_dlc5_forest_floor_1_4_4b6cfe29",
@@ -1266,8 +1291,8 @@
       "layoutTier": "floor",
       "surfaceTier": "floor",
       "surfaceKind": "solid",
-      "nameZh": "DLC5 forestfloor 1",
-      "nameEn": "dlc5 forestfloor 1",
+      "nameZh": "DLC05 森林地面 01",
+      "nameEn": "DLC05 Forest Floor 01",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false
@@ -1407,7 +1432,9 @@
       "nameEn": "m dlc5 small rock 01",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.224,
+      "baseY": -0.015
     },
     {
       "id": "m_dlc5_small_rock_02_4b4076dc",
@@ -1425,7 +1452,8 @@
       "nameEn": "m dlc5 small rock 02",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.13
     },
     {
       "id": "m_dlc5_small_rock_03_023ae601",
@@ -1443,7 +1471,8 @@
       "nameEn": "m dlc5 small rock 03",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.05
     },
     {
       "id": "m_dlc5_small_rock_04_e256e09e",
@@ -1461,7 +1490,8 @@
       "nameEn": "m dlc5 small rock 04",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.158
     },
     {
       "id": "m_dlc5_small_rock_05_c0cdcc4a",
@@ -1479,7 +1509,8 @@
       "nameEn": "m dlc5 small rock 05",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.191
     },
     {
       "id": "m_dlc5_small_rock_06_6d4d1daf",
@@ -1497,7 +1528,8 @@
       "nameEn": "m dlc5 small rock 06",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.109
     },
     {
       "id": "m_dlc5_small_rock_07_5ad7a658",
@@ -1515,7 +1547,8 @@
       "nameEn": "m dlc5 small rock 07",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.071
     },
     {
       "id": "m_dlc5_small_rock_08_324cc535",
@@ -1533,7 +1566,8 @@
       "nameEn": "m dlc5 small rock 08",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.159
     },
     {
       "id": "m_dlc5_small_rock_09_b516c187",
@@ -1551,7 +1585,9 @@
       "nameEn": "m dlc5 small rock 09",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.063,
+      "baseY": 0.015
     },
     {
       "id": "m_dlc5_small_rock_10_767d0227",
@@ -1569,7 +1605,9 @@
       "nameEn": "m dlc5 small rock 10",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.239,
+      "baseY": 0.006
     },
     {
       "id": "m_dlc5_stair_rope_03",
@@ -2048,7 +2086,9 @@
       "nameEn": "m grave tree 02",
       "typeKind": "vegetation",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 7.421,
+      "baseY": -3.71
     },
     {
       "id": "m_kitchen_firepit_02",
@@ -2419,7 +2459,9 @@
       "nameEn": "mine sign 1",
       "typeKind": "furniture",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 0.156,
+      "baseY": -0.078
     },
     {
       "id": "m_mine_turntable_01",
@@ -2722,11 +2764,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "m_sp_wall_straight_panel_01_ae1a9b76",
-      "nameEn": "m_sp_wall_straight_panel_01_ae1a9b76",
+      "nameZh": "太空直墙面板 01",
+      "nameEn": "Space Straight Wall Panel 01",
       "typeKind": "building",
       "usage": "enclosure",
-      "icon": false
+      "icon": false,
+      "height": 0.874,
+      "baseY": -0.437
     },
     {
       "id": "m_streetlamp_01",
@@ -2764,7 +2808,8 @@
       "nameEn": "streetlamp 1",
       "typeKind": "vegetation",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 3.334
     },
     {
       "id": "m_wizard_bookcase_02",
@@ -3072,7 +3117,9 @@
       "nameEn": "mi brokentiles 1",
       "typeKind": "ground",
       "usage": "flooring",
-      "icon": false
+      "icon": false,
+      "height": 0.153,
+      "baseY": -0.077
     },
     {
       "id": "mi_brokentiles_02",
@@ -3111,7 +3158,9 @@
       "nameEn": "mi brokentiles 2",
       "typeKind": "ground",
       "usage": "flooring",
-      "icon": false
+      "icon": false,
+      "height": 0.059,
+      "baseY": -0.03
     },
     {
       "id": "mi_brokentiles_03",
@@ -3150,7 +3199,9 @@
       "nameEn": "mi brokentiles 3",
       "typeKind": "ground",
       "usage": "flooring",
-      "icon": false
+      "icon": false,
+      "height": 0.059,
+      "baseY": -0.03
     },
     {
       "id": "mi_brokentiles_04",
@@ -3189,7 +3240,9 @@
       "nameEn": "mi brokentiles 4",
       "typeKind": "ground",
       "usage": "flooring",
-      "icon": false
+      "icon": false,
+      "height": 0.125,
+      "baseY": -0.062
     },
     {
       "id": "mi_brokentiles_05",
@@ -3228,7 +3281,9 @@
       "nameEn": "mi brokentiles 5",
       "typeKind": "ground",
       "usage": "flooring",
-      "icon": false
+      "icon": false,
+      "height": 0.16,
+      "baseY": -0.08
     },
     {
       "id": "mi_carrot_01",
@@ -3351,7 +3406,9 @@
       "nameEn": "mi cliff corner in 1",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 200,
+      "baseY": -200
     },
     {
       "id": "mi_cliff_corner_in_01_outside",
@@ -3390,7 +3447,9 @@
       "nameEn": "mi cliff corner in 1 outside",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 200,
+      "baseY": -200
     },
     {
       "id": "mi_cliff_corner_in_02",
@@ -3450,7 +3509,9 @@
       "nameEn": "mi cliff corner in 2",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 2.399,
+      "baseY": -2.399
     },
     {
       "id": "mi_cliff_corner_in_02_outside",
@@ -3510,7 +3571,9 @@
       "nameEn": "mi cliff corner out 1",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 200,
+      "baseY": -200
     },
     {
       "id": "mi_cliff_corner_out_01_outside",
@@ -3545,11 +3608,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "mi_cliff_corner_out_01_outside_NewName_02_e6486da4",
-      "nameEn": "mi_cliff_corner_out_01_outside_New Name_02_e6486da4",
+      "nameZh": "矿洞·悬崖外转角 01 外侧（变体02）",
+      "nameEn": "Mine Cliff Outer Corner 01 Exterior (NewName 02)",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 200,
+      "baseY": -200
     },
     {
       "id": "mi_cliff_corner_out_01_outside_NewName_03_3fc21f6a",
@@ -3563,11 +3628,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "mi_cliff_corner_out_01_outside_NewName_03_3fc21f6a",
-      "nameEn": "mi_cliff_corner_out_01_outside_New Name_03_3fc21f6a",
+      "nameZh": "矿洞·悬崖外转角 01 外侧（变体03）",
+      "nameEn": "Mine Cliff Outer Corner 01 Exterior (NewName 03)",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 200,
+      "baseY": -200
     },
     {
       "id": "mi_cliff_edge_01",
@@ -3606,7 +3673,9 @@
       "nameEn": "mi cliff edge 1",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 200,
+      "baseY": -200
     },
     {
       "id": "mi_cliff_edge_01_outside",
@@ -3641,11 +3710,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "mi_cliff_edge_01_outside renamed1_d34935a8",
-      "nameEn": "mi_cliff_edge_01_outside renamed1_d34935a8",
+      "nameZh": "矿洞·悬崖边缘 01 外侧（重命名1）",
+      "nameEn": "Mine Cliff Edge 01 Exterior (Renamed 1)",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 200,
+      "baseY": -200
     },
     {
       "id": "mi_cliff_edge_01_outside_NewName_04_68d32493",
@@ -3659,11 +3730,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "mi_cliff_edge_01_outside_NewName_04_68d32493",
-      "nameEn": "mi_cliff_edge_01_outside_New Name_04_68d32493",
+      "nameZh": "矿洞·悬崖边缘 01 外侧（变体04）",
+      "nameEn": "Mine Cliff Edge 01 Exterior (NewName 04)",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 200,
+      "baseY": -200
     },
     {
       "id": "mi_cliff_edge_01_outside_NewName_05_c49da36c",
@@ -3677,11 +3750,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "mi_cliff_edge_01_outside_NewName_05_c49da36c",
-      "nameEn": "mi_cliff_edge_01_outside_New Name_05_c49da36c",
+      "nameZh": "矿洞·悬崖边缘 01 外侧（变体05）",
+      "nameEn": "Mine Cliff Edge 01 Exterior (NewName 05)",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 200,
+      "baseY": -200
     },
     {
       "id": "mi_cliff_edge_01_outsiderenamed2_142d3421",
@@ -3695,11 +3770,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "mi_cliff_edge_01_outsiderenamed2_142d3421",
-      "nameEn": "mi_cliff_edge_01_outsiderenamed2_142d3421",
+      "nameZh": "矿洞·悬崖边缘 01 外侧（重命名2）",
+      "nameEn": "Mine Cliff Edge 01 Exterior (Renamed 2)",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 200,
+      "baseY": -200
     },
     {
       "id": "mi_cliff_edge_02",
@@ -3738,7 +3815,9 @@
       "nameEn": "mi cliff edge 2",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 200,
+      "baseY": -200
     },
     {
       "id": "mi_cliff_edge_02_outside",
@@ -3773,11 +3852,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "mi_cliff_edge_02_outside_81_39cf2756",
-      "nameEn": "mi_cliff_edge_02_outside_81_39cf2756",
+      "nameZh": "矿洞·悬崖边缘 02 外侧 81",
+      "nameEn": "Mine Cliff Edge 02 Exterior 81",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 200,
+      "baseY": -200
     },
     {
       "id": "mi_cliff_edge_02_outside_NewName_01_4caeaef1",
@@ -3791,11 +3872,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "mi_cliff_edge_02_outside_NewName_01_4caeaef1",
-      "nameEn": "mi_cliff_edge_02_outside_New Name_01_4caeaef1",
+      "nameZh": "矿洞·悬崖边缘 02 外侧（变体01）",
+      "nameEn": "Mine Cliff Edge 02 Exterior (NewName 01)",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 200,
+      "baseY": -200
     },
     {
       "id": "mi_cliff_edge_02_outside_renamed_68c51025",
@@ -3809,11 +3892,13 @@
         "cellsZ": 1
       },
       "layoutTier": "decor",
-      "nameZh": "mi_cliff_edge_02_outside_renamed_68c51025",
-      "nameEn": "mi_cliff_edge_02_outside_renamed_68c51025",
+      "nameZh": "矿洞·悬崖边缘 02 外侧（重命名）",
+      "nameEn": "Mine Cliff Edge 02 Exterior (Renamed)",
       "typeKind": "rock",
       "usage": "dressing",
-      "icon": false
+      "icon": false,
+      "height": 200,
+      "baseY": -200
     },
     {
       "id": "mi_crystal_02",
@@ -4042,28 +4127,6 @@
       "surfaceKind": "solid",
       "nameZh": "mi 地板 1 13x8",
       "nameEn": "mi floor 1 13x8",
-      "typeKind": "ground",
-      "usage": "flooring",
-      "icon": false
-    },
-    {
-      "id": "mi_floor_01_1x10",
-      "guid": "10cb2f40eaeb57b2b7da937afb756922",
-      "assetPath": "Assets/commonW1/prefabs/core/art/mine/mi_floor_01_1x10.prefab",
-      "category": "art",
-      "theme": "mine",
-      "defaultParent": "Art",
-      "footprint": {
-        "cellsX": 10,
-        "cellsZ": 1,
-        "sizeY": 2.664535364979494e-16
-      },
-      "height": 0,
-      "layoutTier": "floor",
-      "surfaceTier": "floor",
-      "surfaceKind": "solid",
-      "nameZh": "mi 地板 1 1x10",
-      "nameEn": "mi floor 1 1x10",
       "typeKind": "ground",
       "usage": "flooring",
       "icon": false

@@ -186,7 +186,7 @@ export function serializeItemForDoc({ _editorKey, _wx, _wz, _parentWx, _parentWz
   if (rest.airSlope && rest.slope) {
     rest.slope = { ...rest.slope, startY: ly };
   }
-  const unityXZ = editorItemUnityWorldXZ({ _wx, _wz, localRotationY: rest.localRotationY, prefabAssetPath: rest.prefabAssetPath, prefabGuid: rest.prefabGuid });
+  const unityXZ = editorItemUnityWorldXZ({ ...rest, _wx, _wz });
   // 分 P：enabled 时 partId 必填（缺省补 "base"，决策 §5.2）；普关剥离 part 字段。
   if (partLevelActive()) {
     // 玩家固定在场景（Chefs 根），不参与 P 替换：一律钉在 base。

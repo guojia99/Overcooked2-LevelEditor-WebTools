@@ -13,6 +13,14 @@ public static class LayoutEditorJson
         if (asString != null)
             return "\"" + Escape(asString) + "\"";
 
+        var mode = obj as LevelModeConfigDto;
+        if (mode != null)
+            return LayoutEditorLevelModeStore.ToAuthoringJson(mode);
+
+        var smartPreview = obj as HordeSmartPreviewResponseDto;
+        if (smartPreview != null)
+            return LayoutEditorHordeSmartConfig.ToPreviewJson(smartPreview);
+
         var doc = obj as LayoutDocumentDto;
         if (doc != null)
             return JsonUtility.ToJson(doc);

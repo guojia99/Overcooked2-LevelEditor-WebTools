@@ -2,7 +2,7 @@
   "generatedAt": "2026-11-10T14:59:19.416Z",
   "schemaVersion": 12,
   "gridCellSize": 1.2,
-  "itemCount": 3708,
+  "itemCount": 3709,
   "itemChunks": [
     "catalog/items.0.json",
     "catalog/items.1.json",
@@ -114,7 +114,7 @@
       "labelZh": "核心 · 敌群",
       "labelEn": "Horde",
       "layoutTier": "core",
-      "itemCount": 2
+      "itemCount": 3
     },
     {
       "key": "surface",
