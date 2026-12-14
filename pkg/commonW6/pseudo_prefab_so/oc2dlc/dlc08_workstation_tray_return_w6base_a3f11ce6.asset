@@ -9,7 +9,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0cff7c13895ab9e47a5e02d4619cc3b9, type: 3}
-  m_Name: dlc08_workstation_tray_return_w6base
+  m_Name: dlc08_workstation_tray_return_w6base_a3f11ce6
   m_EditorClassIdentifier: 
   prefabName: dlc08_workstation_tray_return
   bundleName: bundle359

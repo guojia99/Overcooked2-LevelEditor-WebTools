@@ -14,9 +14,9 @@ MonoBehaviour:
   levelSetName: Jia Tester
   levelSetNameZH: "\u5609\u6D4B\u8BD5\u5173\u5361"
   author: "\u5609"
-  uid: 6c93f387-7ccf-b78c-b23b-bea13330ac85
-  version: 1.1.1
+  uid: b248f8f4-94fa-c661-9acf-d0dea39dc66c
+  version: 1.1.2
   levelInfos:
   - {fileID: 11400000, guid: 8f8f7a32f5fefce43812d6fabe4576fc, type: 2}
-  lastVersion: 1.1.0
+  lastVersion: 1.1.1
   baseUID: f30d6886-9c38-4d60-ae4f-6e0be717eb11

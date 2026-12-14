@@ -9,9 +9,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0cff7c13895ab9e47a5e02d4619cc3b9, type: 3}
-  m_Name: mat_dlc2_poolwater_01b 1_w6mat
+  m_Name: mat_dlc2_poolwater_01b 1_w6mat_424614c1
   m_EditorClassIdentifier: 
   prefabName: mat_dlc2_poolwater_01b 1
   bundleName: bundle428
-  assetPath: assets/downloadablecontent/dlc11/dlc_assets/materials/mat_dlc2_poolwater_01b 1.mat
+  assetPath: assets/downloadablecontent/dlc11/dlc_assets/materials/mat_dlc2_poolwater_01b
+    1.mat
   asset: {fileID: 0}

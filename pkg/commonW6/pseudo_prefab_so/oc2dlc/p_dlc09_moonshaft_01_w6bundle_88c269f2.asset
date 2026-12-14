@@ -9,9 +9,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0cff7c13895ab9e47a5e02d4619cc3b9, type: 3}
-  m_Name: p_dlc09_moonshaft_01_w6bundle
+  m_Name: p_dlc09_moonshaft_01_w6bundle_88c269f2
   m_EditorClassIdentifier: 
   prefabName: p_dlc09_moonshaft_01
   bundleName: bundle250
-  assetPath: assets/downloadablecontent/dlc05/dlc_assets/prefabs/dressing/p_dlc5_moonshaft_01 (4).prefab
+  assetPath: assets/downloadablecontent/dlc05/dlc_assets/prefabs/dressing/p_dlc5_moonshaft_01
+    (4).prefab
   asset: {fileID: 0}

@@ -9,7 +9,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0cff7c13895ab9e47a5e02d4619cc3b9, type: 3}
-  m_Name: m_dlc5_camp_4_1_river_ripples_w6bundle
+  m_Name: m_dlc5_camp_4_1_river_ripples_w6bundle_66ad508b
   m_EditorClassIdentifier: 
   prefabName: m_dlc5_camp_4_1_river_ripples
   bundleName: bundle250

@@ -9,7 +9,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0cff7c13895ab9e47a5e02d4619cc3b9, type: 3}
-  m_Name: tent_roof_placeholder_b_w6bundle
+  m_Name: tent_roof_placeholder_b_w6bundle_456b526c
   m_EditorClassIdentifier: 
   prefabName: tent_roof_placeholder_b
   bundleName: bundle358
