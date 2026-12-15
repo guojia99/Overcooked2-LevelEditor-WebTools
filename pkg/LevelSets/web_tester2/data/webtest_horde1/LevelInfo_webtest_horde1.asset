@@ -82,10 +82,10 @@ MonoBehaviour:
   disableDynamicParenting: 1
   enableRespawnBounds: 0
   onDeathEffectSO: {fileID: 0}
-  config_1p: {fileID: 11400000, guid: 5b6f563051cb34145a7041e370c21410, type: 2}
-  config_2p: {fileID: 11400000, guid: 75ba4e433e58a244e9e312cc756dc8db, type: 2}
-  config_3p: {fileID: 11400000, guid: 5e343cd6baafa3e409147164d39fb33c, type: 2}
-  config_4p: {fileID: 11400000, guid: 1c811817404464446a0f7870266119f9, type: 2}
+  config_1p: {fileID: 11400000, guid: 26283ee0068e64f4b800f97d3626836d, type: 2}
+  config_2p: {fileID: 11400000, guid: f87c251c24d7a5b4088750bea5434bc4, type: 2}
+  config_3p: {fileID: 11400000, guid: 4407ddccca7db1f449ebc7b2de8ecb46, type: 2}
+  config_4p: {fileID: 11400000, guid: 7af37b5a149f4744291ea9cd2d020391, type: 2}
   dependencies:
   - bundle47
   - bundle297

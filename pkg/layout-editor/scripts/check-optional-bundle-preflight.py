@@ -493,7 +493,8 @@ class OptionalBundleContracts
                     var folder = Folder("alpha", kind);
                     if (mode != "missing") Directory.CreateDirectory(folder);
                     if (mode == "metadata")
-                        foreach (var name in new[] { "nested/file.meta", "names.json", "README.md", "notes.txt" })
+                        foreach (var name in new[] { "nested/file.meta", "names.json", "README.md", "notes.txt",
+                            "nested/Thumbs.db", "desktop.ini", ".DS_Store" })
                             Write(folder + "/" + name, "metadata");
                     if (mode == "config" || mode == "null-entries")
                     {
@@ -563,7 +564,7 @@ class OptionalBundleContracts
     {
         foreach (var kind in new[] { "custom_content", "custom_recipes" })
         {
-            foreach (var ext in new[] { ".asset", ".prefab", ".png", ".fbx", ".bytes" })
+            foreach (var ext in new[] { ".asset", ".prefab", ".png", ".fbx", ".bytes", ".obj", ".mat", ".db" })
                 Case("untagged payload fails early: " + kind + ext, delegate {
                     Set("alpha"); var path = Folder("alpha", kind) + "/nested/New" + ext;
                     Write(path, "new payload");
@@ -965,13 +966,24 @@ class OptionalBundleContracts
                     "real disk and memory path checks both exercised");
                 Check(AssetDatabase.Saves == 0 && AssetDatabase.Dirty.Count == 1, "preflight stages cleanup without saving");
             });
+            Case("info-owned model with unregistered import and OS sidecars: " + kind, delegate {
+                Set("alpha"); var name = "alpha/" + kind; var info = Info("alpha", name);
+                InfoOwnedSource("alpha", kind, info);
+                var model = Folder("alpha", kind) + "/models/Food.obj";
+                Write(model, "mtllib Food.mtl"); Write(Path.ChangeExtension(model, ".mtl"), "newmtl Food");
+                Write(Folder("alpha", kind) + "/models/THUMBS.DB", "cache");
+                var owned = new List<string>(AssetDatabase.Bundles["alpha/info_alpha"]); owned.Add(model);
+                AssetDatabase.Bundles["alpha/info_alpha"] = owned.ToArray();
+                Check(!LayoutEditorOptionalBundlePreflight.NeedsDedicatedBundle("alpha", kind), "sidecars are not build roots");
+                Check(Run("alpha").Contains(name), "model stays in info without a dedicated bundle");
+            });
             Case("mixed info-owned and unassigned payload fails: " + kind, delegate {
                 Set("alpha"); var info = Info("alpha", "alpha/" + kind, "keep");
                 var paths = InfoOwnedSource("alpha", kind, info); var before = info.dependencies;
                 AssetDatabase.Bundles["alpha/info_alpha"] = new[] { AssetDatabase.GetAssetPath(info), paths[0], paths[1], paths[2], paths[3], paths[4] };
                 Check(LayoutEditorOptionalBundlePreflight.HasSourceContent("alpha", kind)
                     && LayoutEditorOptionalBundlePreflight.NeedsDedicatedBundle("alpha", kind), "one uncovered model prevents info-only exemption");
-                Reject(delegate { Run("alpha"); }, "没有已登记的构建资产");
+                Reject(delegate { Run("alpha"); }, paths[5]);
                 Check(object.ReferenceEquals(before, info.dependencies), "mixed ownership preserves stale declarations on failure");
                 NoWrites("mixed ownership failure is read-only");
             });
@@ -998,6 +1010,13 @@ class OptionalBundleContracts
                     Check(AssetDatabase.Saves == 0, "daily registration never forces global save");
                 });
         }
+        Case("Windows path separators in legacy config still require the same info-owned prefab", delegate {
+            Set("alpha"); var info = Info("alpha", "alpha/custom_content");
+            var paths = InfoOwnedSource("alpha", "custom_content", info);
+            var config = AssetDatabase.LoadAssetAtPath<CustomContentConfigSO>(Folder("alpha", "custom_content") + "/Config.asset");
+            config.entries[0].prefabPath = paths[4].Replace('/', '\\');
+            Check(Run("alpha").Contains("alpha/custom_content"), "equivalent Windows path resolves");
+        });
         foreach (var invalid in new[] { "missing-prefab", "empty-prefab", "null-entry" })
             Case("nonempty config requires every prefab in info: " + invalid, delegate {
                 Set("alpha"); var info = Info("alpha", "alpha/custom_content", "keep");
@@ -1008,7 +1027,8 @@ class OptionalBundleContracts
                 } };
                 Check(LayoutEditorOptionalBundlePreflight.HasSourceContent("alpha", "custom_content")
                     && LayoutEditorOptionalBundlePreflight.NeedsDedicatedBundle("alpha", "custom_content"), "covered payload does not conceal invalid config entry");
-                Reject(delegate { Run("alpha"); }, "没有已登记的构建资产"); NoWrites("invalid config never gets info-only exemption");
+                Reject(delegate { Run("alpha"); }, invalid == "missing-prefab" ? "Missing.prefab" : "Config.asset entries[0]");
+                NoWrites("invalid config never gets info-only exemption");
             });
         Case("scene restore never re-adds info-carried recipes from old product", delegate {
             Set("alpha"); var info = Info("alpha", "alpha/custom_recipes", "keep");

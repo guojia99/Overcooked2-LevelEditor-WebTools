@@ -1,6 +1,5 @@
 import {
   S,
-  PickCandidate,
   EditorItem,
   PX_PER_UNIT
 } from "./state";
@@ -8,17 +7,12 @@ import { dom } from "./dom";
 import {
   uuid,
   normalizeRot,
-  prefabIdFromPath,
   canvasToWorld,
   snapValue
 } from "./coords";
-import { itemLabel } from "./labels";
 import { itemCategoryOf, isResizableBackgroundItem } from "./catalog";
 import { clampCanvasScale } from "./canvasZoom";
-import {
-  isSurfaceItem,
-  surfaceKindLabelZh
-} from "../floorColors";
+import { isSurfaceItem } from "../floorColors";
 import {
   isSelected,
   selectionKeys,
@@ -52,7 +46,6 @@ import {
   addAirFloorAt,
   dragFloor,
   finalizeFloor,
-  isThemedFloor,
   maybeSyncMaterialTilingOnResize,
 } from "./floors";
 import {
@@ -93,7 +86,6 @@ import { setStatus } from "./status";
 import { closeModal } from "../modals";
 import { hitTestAll, hitTestItemResizeHandle } from "./renderItems";
 import { hitTestFloorsAll, type FloorHit } from "./renderFloors";
-import { floorWalkY, floorLayerIndex } from "./floorHeight";
 import { updateMarqueeSelection } from "./render";
 import { hitTestWaypoints, waypointInfo, deleteWaypoint, activeGroup, updateAnimPickBar, exitAnimMode, removeSelectedMembers, toggleAnimPreview, hitTestOrbitCenter, hitTestCtrlPoint } from "./animControl";
 import { renderRightPanel, updatePanelTabButtons } from "./panels";
@@ -678,19 +670,8 @@ export function setupCanvas() {
       const fHit = keepFloor ?? (keepItem ? null : fHits[0]) ?? null;
       if (fHit) {
         S.dragSnapshot = snapshotState();
-        if (fHit.mode === "resize") {
-          clearSelection();
-          setFloorSelection([fHit.floor._key]);
-          S.dragFloorKey = fHit.floor._key;
-          S.dragFloorMode = fHit.mode;
-          S.dragFloorEdge = fHit.edge;
-          S.dragFloorAnchorX = fHit.anchorX;
-          S.dragFloorAnchorZ = fHit.anchorZ;
-          S.dragFloorGroupKeys = [];
-          S.dragFloorResizePrevW = fHit.floor._wCells;
-          S.dragFloorResizePrevD = fHit.floor._dCells;
-          if (fHit.mode === "resize") dom.canvas.style.cursor = "grabbing";
-        } else if (
+        if (
+          fHit.mode === "move" &&
           S.selectedFloorKeys.has(fHit.floor._key) &&
           (S.selectedFloorKeys.size > 1 || S.selectedKeys.size > 0)
         ) {
@@ -1089,7 +1070,7 @@ export function setupCanvas() {
           const dy = -(my - S.lightDragLastY) / (k || 1);
           l.position.y = Math.round((l.position.y + dy) * 1000) / 1000;
         } else {
-          const { x, z } = canvasToWorld(mx, my);
+          const { x: wx, z: wz } = canvasToWorld(mx, my);
           l.position.x = snapValue(wx, S.freeSnapStep);
           l.position.z = snapValue(wz, S.freeSnapStep);
         }

@@ -49,7 +49,7 @@ const toolDefinitions = [
     },
     {
         name: "oc2_get_level_recipe_context",
-        description: "读取关卡原始平面菜谱和完整菜谱目录。levelRecipes.recipeGuids/recipeIds 仅是原始 LevelInfoSO.recipes（Horde/Dynamic 可空或保留休眠 Campaign 菜单），不代表当前模式有效菜单。设备需求须另读 oc2_get_level_mode_config：Horde 合并全部四人数所有 waves，Dynamic 合并全部 phases；Campaign 另读 oc2_get_level_detail 的 configs[0..3].scriptedRecipes，与原始平面菜单取并集，镜像当前后端 CollectAllRecipes 的保守需求口径，不在此推断逐人数覆盖。需求并集只读去重，不得传回平面菜单保存；原生序列/波次的顺序和重复仍须保留。目录排除 Web_SauceSalad_Optional_ 内部锚点，保留 optional 登记；saladSubgroups 的 non_dlc11_official 独占剧情食材沙拉及其酱扩展，其余按互斥酱料组和可交叉的 official 来源组，按菜谱 id 去重计数。只读，无菜谱写工具；现有 HTTP/Web 保存原版 Cake_Plain_SO 时安全追加煎锅 Web_MixedFlourEgg，混选输入未核验则保留空表原生 lookup。完整混选用前端显式自动填充；另用 oc2_get_scene_layout 读回 cookingUtensil.allowedIngredientGuids，场景仍需写回落盘。后端合并目录扫描及请求内名称读取；MCP 每次直接读取，不使用 Web 的 30 秒目录缓存。HTTP/Web 保存菜单及按已选汉堡填充 Optional 支持 DLC08 牛肉/鸡肉汉堡套餐，BurgerOptional 登记面包和熟肉饼，首次生成时补建关卡集 CustomRecipeConfig，保留已有的非汉堡 Optional；GET levelRecipes.optionalItems 可读回。",
+        description: "读取关卡原始平面菜谱和完整菜谱目录。levelRecipes.recipeGuids/recipeIds 仅是原始 LevelInfoSO.recipes（Horde/Dynamic 可空或保留休眠 Campaign 菜单），不代表当前模式有效菜单。设备需求须另读 oc2_get_level_mode_config：Horde 合并全部四人数所有 waves，Dynamic 合并全部 phases；Campaign 另读 oc2_get_level_detail 的 configs[0..3].scriptedRecipes，与原始平面菜单取并集，镜像当前后端 CollectAllRecipes 的保守需求口径，不在此推断逐人数覆盖。需求并集只读去重，不得传回平面菜单保存；原生序列/波次的顺序和重复仍须保留。目录排除 Web_SauceSalad_Optional_ 内部锚点，保留 optional 登记；目录保留原有和 commonW6 新菜谱，Web 的统一、原生等范围只过滤展示。保存用实际 GUID，保留范围外已选项。saladSubgroups 的 non_dlc11_official 独占剧情食材沙拉及其酱扩展，其余按互斥酱料组和可交叉的 official 来源组，按菜谱 id 去重计数。只读，无菜谱写工具；现有 HTTP/Web 保存原版 Cake_Plain_SO 时安全追加煎锅 Web_MixedFlourEgg，混选输入未核验则保留空表原生 lookup。完整混选用前端显式自动填充；另用 oc2_get_scene_layout 读回 cookingUtensil.allowedIngredientGuids，场景仍需写回落盘。后端合并目录扫描及请求内名称读取；MCP 每次直接读取，不使用 Web 的 30 秒目录缓存。HTTP/Web 保存菜单及按已选汉堡填充 Optional 支持 DLC08 牛肉/鸡肉汉堡套餐，BurgerOptional 登记面包和熟肉饼，首次生成时补建关卡集 CustomRecipeConfig，保留已有的非汉堡 Optional；GET levelRecipes.optionalItems 可读回。",
         inputSchema: { type: "object", properties: { assetPath: { type: "string", minLength: 1 }, levelSet: { type: "string" } }, required: ["assetPath"], additionalProperties: false },
     },
     {
@@ -124,7 +124,7 @@ const toolDefinitions = [
     },
     {
         name: "oc2_start_export",
-        description: "启动增量导出，自动预检空可选包，能确认资产的旧custom引用自动转直接引用，缺失/歧义仍失败；非Horde仅清超级门残留。Horde交付窗烘焙屏内菜单标记与hordeui清单，需配套新版运行时。levels 仅交付关卡且不 staging 运行时；all/deps 携带依赖闭包。构建 map 保留可达共享资源归属。单集/多集/deps 共用 mode 与 stages 快照，deps 不适用阶段为 skipped。编译挂起和 levels/all 准备阶段域重载可自动续跑，exportId 不变；准备恢复最多3次、总窗口30分钟，导入/编译单次等待5分钟。build/package/zip 不自动重放；无需修改关卡集版本号。立即返回后轮询至 restore 收尾及 status=done/error；断线或启动响应不确定先读状态，不重复 POST；需要 confirm=true。",
+        description: "启动增量导出，自动预检空可选包，能确认资产的旧custom引用自动转直接引用，缺失/歧义仍失败，归属异常报告文件或配置项；非Horde仅清超级门残留。Horde交付窗烘焙屏内菜单标记与hordeui清单，需配套新版运行时。levels 仅交付关卡且不 staging 运行时；all/deps 携带依赖闭包。构建 map 保留可达共享资源归属。单集/多集/deps 共用 mode 与 stages 快照，deps 不适用阶段为 skipped。编译挂起和 levels/all 准备阶段域重载可自动续跑，exportId 不变；准备恢复最多3次、总窗口30分钟，导入/编译单次等待5分钟。build/package/zip 不自动重放；无需修改关卡集版本号。立即返回后轮询至 restore 收尾及 status=done/error；断线或启动响应不确定先读状态，不重复 POST；需要 confirm=true。",
         inputSchema: { type: "object", properties: { setNames: { type: "array", minItems: 1, items: { type: "string", minLength: 1 } }, mode: { type: "string", enum: ["all", "levels", "deps"] }, depsVersion: { type: "string" }, selectedLevels: { type: "array", items: { type: "string" } }, confirm: { type: "boolean", const: true } }, required: ["setNames", "confirm"], additionalProperties: false },
     },
     {

@@ -435,19 +435,6 @@ export interface UtensilFillEntry {
   clear: boolean;
 }
 
-/** 寿司食材不进蒸笼：米饭走煮锅，鱼/虾/海苔按菜谱生食或煎。 */
-const SUSHI_INGREDIENT_IDS = new Set([
-  "SushiRiceSO",
-  "RiceSO",
-  "SushiFishSO",
-  "SushiPrawnSO",
-  "SeaweedSO",
-]);
-
-function isSushiIngredient(id: string): boolean {
-  return SUSHI_INGREDIENT_IDS.has(id);
-}
-
 export function computeUtensilIngredientFill(
   recipes: RecipeEntry[]
 ): Map<string, UtensilFillEntry> {
@@ -485,8 +472,6 @@ export function computeUtensilIngredientFill(
     return e;
   };
   const addIng = (ut: string, iid: string) => {
-    // 寿司（米饭/寿司鱼/寿司虾/海苔）不是蒸笼菜：米饭进煮锅，鱼虾生食或进煎锅。
-    if (ut === "Steamer" && isSushiIngredient(iid)) return;
     const e = entry(ut);
     if (!e.ings.includes(iid)) e.ings.push(iid);
   };
@@ -614,7 +599,7 @@ export function computeUtensilIngredientFill(
     // 组成员是混合中间产物时——混合容器（搅拌碗）加其叶食材、加热容器加中间产物节点。
     // 容量按**单个分组**的件数取最大（炸物/汉堡的分锅组各自 1 件，汤锅一组 3 件）。
     for (const g of r.cookingGroups ?? []) {
-      // 寿司菜谱的步骤只认煮锅。历史分组若仍标 Steamer，米饭改写入煮锅，其余不进蒸笼。
+      // 只修正寿司菜谱的历史 Steamer 分组，蒸鱼与寿司可共用同一个鱼 ID。
       const sushiSteamer = r.type === "sushi" && g.step === "Steamer";
       const container = STEP_CONTAINER[sushiSteamer ? "Pot" : g.step];
       if (!container) continue;
@@ -671,7 +656,6 @@ export function computeUtensilIngredientFill(
 export function computeIntermediatesForUtensils(recipes: RecipeEntry[]): Map<string, string[]> {
   const result = new Map<string, string[]>();
   const add = (ut: string, iid: string) => {
-    if (ut === "Steamer" && isSushiIngredient(iid)) return;
     if (!result.has(ut)) result.set(ut, []);
     if (!result.get(ut)!.includes(iid)) result.get(ut)!.push(iid);
   };
@@ -720,7 +704,7 @@ export function computeIntermediatesForUtensils(recipes: RecipeEntry[]): Map<str
       if (inter.id === PLAIN_PANCAKE_BATTER_ID) continue;
       if (inter.group !== "levelset") continue;
       const container = inter.mixing ? "MixerBowl" : STEP_CONTAINER[inter.cookingStep ?? ""];
-      if (!container) continue;
+      if (!container || (r.type === "sushi" && container === "Steamer")) continue;
       const ings = inter.ingredients ?? [];
       if (ings.length === 0 || !ings.every((i) => leafs.has(i))) continue;
       for (const ing of ings) add(container, ing);

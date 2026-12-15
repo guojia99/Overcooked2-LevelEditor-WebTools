@@ -1,9 +1,13 @@
 ﻿# OC2LevelRuntimeLoader（Loader.dll）
 
-统一运行时加载器（BepInEx 插件，PluginGuid `oc2.oc2diylevelruntimewloader`，v4.2.0）。
+统一运行时加载器（BepInEx 插件，PluginGuid `oc2.oc2diylevelruntimewloader`，v5.0.0）。
 把依赖包 `webcustomstub_runtime` bundle 里的统一运行时程序集（`WebCustomStubRuntime`，
 含随机食材箱等自定义玩法）在**关卡场景加载之前**注入游戏 AppDomain——**代码随依赖包
 分发，不进 Assembly-CSharp / common 包**。
+
+## v5.0.0（2026-12-15，配套 Web v0.12-beta01）
+
+与 Web 统一运行时统一升级至 5.0.0。新导出的关卡集在 `requires.txt` 中记录运行时版本，加载时要求 Loader 发布号至少为 5.0.0。
 
 ## v4.2.0（2026-12-03，配套 Web v0.11.2）
 

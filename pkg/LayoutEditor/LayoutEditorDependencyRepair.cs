@@ -78,6 +78,7 @@ static class LayoutEditorDependencyRepair
             if (!string.IsNullOrEmpty(name) && name.StartsWith("common", StringComparison.OrdinalIgnoreCase)
                 && LayoutEditorCatalogApi.BundleFileExists(name))
                 load.Invoke(__instance, new object[] { name, false });
+        LayoutEditorAssetBundleLifetime.PreloadSummerSaladsModel(__instance);
     }
 
     private static bool ResetChildPrefix(PseudoPrefab __instance)

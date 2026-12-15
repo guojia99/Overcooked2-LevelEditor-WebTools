@@ -131,7 +131,7 @@ export function campaignConfigs(detail) {
   }));
 }
 
-export function verifyReadback(desired, actual) {
+export function verifyReadback(desired, actual, prefix) {
   assert(actual.sceneAssetPath === desired.sceneAssetPath, 'Readback scene mismatch');
   const wanted = [...desired.items, ...(desired.floors || [])], got = [...actual.items, ...(actual.floors || [])];
   assert(wanted.length === got.length, `Readback root count differs: wanted ${wanted.length}, got ${got.length}`);
@@ -195,7 +195,7 @@ export function verifyReadback(desired, actual) {
       w.sx >= floor.widthUnits - 0.03 && w.sz >= floor.depthUnits - 0.03), `Missing/undersized floor collision: ${floor.displayName}`);
   }
   // Validate the real readback. Never substitute desired floors or coordinates.
-  return validateLayout(actual);
+  return validateLayout(actual, prefix);
 }
 
 async function protectionSnapshot(api, levels) {

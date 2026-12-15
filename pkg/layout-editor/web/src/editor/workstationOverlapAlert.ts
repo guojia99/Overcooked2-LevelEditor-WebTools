@@ -3,7 +3,7 @@
  */
 
 import { S } from "./state";
-import { dom } from "./dom";
+import { draw } from "./render";
 import { setSelection } from "./selection";
 import { focusWorldBounds } from "./panels";
 import { scene3dHandle, scene3dInvalidate } from "./scene3dBridge";
@@ -14,7 +14,7 @@ let animFrame = 0;
 
 function requestPaint(): void {
   if (S.viewMode === "3d") scene3dInvalidate();
-  else void import("./render").then((m) => m.draw());
+  else queueMicrotask(draw);
 }
 
 export function workstationOverlapAlertActive(): boolean {

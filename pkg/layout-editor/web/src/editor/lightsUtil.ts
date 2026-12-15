@@ -44,6 +44,7 @@ export function syncDayLightForChefHeadlights(enabled: boolean): void {
     spotAngle: 30,
     enabled: true,
     positionEdited: false,
+    eulerAngles: { x: 0, y: 0, z: 0 },
     rotationEdited: false,
     shadows: 1,
     shadowStrength: 1,

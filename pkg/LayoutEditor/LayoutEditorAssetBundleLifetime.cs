@@ -19,6 +19,10 @@ internal static class LayoutEditorAssetBundleLifetime
         "EnsureLoadAllAssetBundles", BindingFlags.Instance | BindingFlags.NonPublic);
     private static readonly MethodInfo LoadBundleMethod = typeof(PseudoPrefabManager).GetMethod(
         "LoadAssetBundle", BindingFlags.Instance | BindingFlags.NonPublic);
+    private const string SummerSaladsPath =
+        "assets/downloadablecontent/dlc11/dlc_assets/models/ingredients/dlc11_summersalads_01.fbx";
+    private static AssetBundle _summerSaladsBundle;
+    private static GameObject _summerSaladsModel;
     private static bool _recovering;
     private static bool _rebuildPending;
     private static double _deadline;
@@ -118,6 +122,29 @@ internal static class LayoutEditorAssetBundleLifetime
         if (LoadBundlesMethod == null)
             throw new InvalidOperationException("Preview bundle loader was not found.");
         LoadBundlesMethod.Invoke(manager, null);
+    }
+
+    // In Unity 2017.4 loading DLC11_Tomato first can trigger "references runtime
+    // script ... Fixing!" and request a domain reload on every scene restore.
+    // Load the original model directly before ingredient lookups. DeInit unloads
+    // both native objects, so a replacement bundle must be warmed again.
+    internal static void PreloadSummerSaladsModel(PseudoPrefabManager manager)
+    {
+        if (BundleField == null || manager == null) return;
+        var bundles = BundleField.GetValue(manager) as Dictionary<string, AssetBundle>;
+        AssetBundle bundle;
+        if (bundles == null || !bundles.TryGetValue("bundle428", out bundle) || bundle == null) return;
+        if (ReferenceEquals(bundle, _summerSaladsBundle) && _summerSaladsModel != null) return;
+        try
+        {
+            if (!bundle.Contains(SummerSaladsPath)) return;
+            _summerSaladsModel = bundle.LoadAsset<GameObject>(SummerSaladsPath);
+            _summerSaladsBundle = bundle;
+        }
+        catch (Exception ex)
+        {
+            LayoutEditorLog.LogWarning("[bundle-lifetime] Could not preload DLC11_SummerSalads_01: " + ex.Message);
+        }
     }
 
     // Never nest a full Init inside ResetChild; the deferred pass rebuilds all

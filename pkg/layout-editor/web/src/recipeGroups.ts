@@ -62,12 +62,12 @@ export function deriveSaladSubgroups(r: RecipeLike & { group?: string; assetPath
   return groups;
 }
 
-export function groupSalads<T extends RecipeLike & { id: string; group?: string; assetPath?: string }>(items: T[]): [string, T[]][] {
+export function groupSalads<T extends RecipeLike & { id: string; group?: string; assetPath?: string }>(items: T[], exclusive = false): [string, T[]][] {
   const unique = [...new Map(items.map((r) => [r.id, r])).values()];
   const memberships = new Map(unique.map((r) => [r.id, deriveSaladSubgroups(r)]));
   return [
     ...SALAD_SUBGROUPS.map(({ id, label }): [string, T[]] =>
-      [label, unique.filter((r) => memberships.get(r.id)!.includes(id))]),
+      [label, unique.filter((r) => exclusive ? memberships.get(r.id)!.slice(-1)[0] === id : memberships.get(r.id)!.includes(id))]),
     ["本关沙拉", unique.filter((r) => memberships.get(r.id)!.length === 0)] as [string, T[]],
   ].filter(([, list]) => list.length > 0);
 }

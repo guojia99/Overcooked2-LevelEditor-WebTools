@@ -10,8 +10,9 @@ public static class LayoutEditorSteamerFill
     {
         if (info == null)
             return;
-        RemoveSushiFromSteamers(info);
-        ApplyIngredients(CollectSteamerInputs(info), delegate(PseudoPrefabStub stub) {
+        var steamerInputs = CollectSteamerInputs(info);
+        RemoveSushiFromSteamers(info, steamerInputs);
+        ApplyIngredients(steamerInputs, delegate(PseudoPrefabStub stub) {
             return IsSteamer(stub) && LayoutEditorLevelModeStore.OwnsRecipeConsumer(info, stub);
         }, 1);
         ApplyIngredients(CollectMixerInputs(info), delegate(PseudoPrefabStub stub) {
@@ -19,8 +20,8 @@ public static class LayoutEditorSteamerFill
         }, 4);
     }
 
-    /// <summary>寿司不是蒸笼菜。米饭走煮锅，寿司鱼/虾/海苔不进蒸笼；这里清掉历史自动填充写进蒸笼的寿司食材。</summary>
-    private static void RemoveSushiFromSteamers(LevelInfoSO info)
+    /// <summary>清理历史寿司误填项，保留实际蒸菜需要的共享食材（例如蒸鱼的 SushiFishSO）。</summary>
+    private static void RemoveSushiFromSteamers(LevelInfoSO info, List<ScriptableObject> required)
     {
         bool sceneDirty = false;
         foreach (var stub in Object.FindObjectsOfType<PseudoPrefabStub>())
@@ -40,7 +41,7 @@ public static class LayoutEditorSteamerFill
                     removed = true;
                     continue;
                 }
-                if (IsSushiNotForSteamer(so))
+                if (IsSushiNotForSteamer(so) && !required.Contains(so))
                 {
                     removed = true;
                     continue;
@@ -145,7 +146,7 @@ public static class LayoutEditorSteamerFill
                 if (comp == null)
                     continue;
                 if ((comp is CustomRecipeSO || comp is PseudoPrefabSO || comp is PseudoPrefabSORecipe)
-                    && !IsSushiNotForSteamer(comp) && seen.Add(comp))
+                    && seen.Add(comp))
                     result.Add(comp);
                 var sub = comp as CustomRecipeSO;
                 if (sub == null || sub.compositionSOs == null)
@@ -155,7 +156,7 @@ public static class LayoutEditorSteamerFill
                     if (subComp == null)
                         continue;
                     if ((subComp is CustomRecipeSO || subComp is PseudoPrefabSO || subComp is PseudoPrefabSORecipe)
-                        && !IsSushiNotForSteamer(subComp) && seen.Add(subComp))
+                        && seen.Add(subComp))
                         result.Add(subComp);
                 }
             }

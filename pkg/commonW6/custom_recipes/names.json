@@ -1,0 +1,390 @@
+{
+  "schemaVersion": 1,
+  "names": [
+    {
+      "id": "Web_Unified_Burrito_Chicken_SO",
+      "zh": "鸡肉卷饼",
+      "en": "Chicken Burrito"
+    },
+    {
+      "id": "Web_Unified_Burrito_Meat_SO",
+      "zh": "肉馅卷饼",
+      "en": "Meat Burrito"
+    },
+    {
+      "id": "Web_Unified_Burrito_Mushroom_SO",
+      "zh": "蘑菇卷饼",
+      "en": "Mushroom Burrito"
+    },
+    {
+      "id": "Web_Unified_Fry_All_SO",
+      "zh": "薯条炸鸡拼盘",
+      "en": "Chips & Chicken"
+    },
+    {
+      "id": "Web_Unified_Fry_Chicken_SO",
+      "zh": "炸鸡块",
+      "en": "Fried Chicken"
+    },
+    {
+      "id": "Web_Unified_Pasta_TomatoOnly_SO",
+      "zh": "番茄意面",
+      "en": "Pasta Tomato"
+    },
+    {
+      "id": "Web_Unified_Pizza_Chicken_SO",
+      "zh": "鸡肉披萨",
+      "en": "Chicken Pizza"
+    },
+    {
+      "id": "Web_Unified_Pizza_Peperoni_SO",
+      "zh": "辣香肠披萨",
+      "en": "Pepperoni Pizza"
+    },
+    {
+      "id": "Web_Unified_Pizza_Plain_SO",
+      "zh": "原味披萨",
+      "en": "Plain Pizza"
+    },
+    {
+      "id": "Web_Unified_Sushi_All_SO",
+      "zh": "什锦寿司",
+      "en": "Sushi All"
+    },
+    {
+      "id": "Web_Unified_Sushi_Cucumber_SO",
+      "zh": "黄瓜寿司",
+      "en": "Cucumber Sushi"
+    },
+    {
+      "id": "Web_Unified_Sushi_PlainPrawn_SO",
+      "zh": "生虾片",
+      "en": "Raw Prawn Sashimi"
+    },
+    {
+      "id": "Web_Unified_Pizza_Mushroom_80_SO",
+      "zh": "蘑菇披萨",
+      "en": "Mushroom Pizza"
+    },
+    {
+      "id": "Web_Unified_Soup_Onion_SO",
+      "zh": "洋葱汤",
+      "en": "Onion Soup"
+    },
+    {
+      "id": "Web_Unified_Soup_TomatoEgg_SO",
+      "zh": "番茄蛋汤",
+      "en": "Tomato Egg Soup"
+    },
+    {
+      "id": "Web_Unified_Soup_Tomato_SO",
+      "zh": "番茄汤",
+      "en": "Tomato Soup"
+    },
+    {
+      "id": "Web_Unified_Cake_StrawberryPancake",
+      "zh": "草莓松饼",
+      "en": "Strawberry Pancake"
+    },
+    {
+      "id": "Web_Unified_Kebob_ChickenMeatTomato",
+      "zh": "鸡肉肉排番茄烤串",
+      "en": "Chicken Meat Tomato Kebab"
+    },
+    {
+      "id": "Web_Unified_Kebob_ChickenTomato",
+      "zh": "鸡肉番茄烤串",
+      "en": "Chicken Tomato Kebab"
+    },
+    {
+      "id": "Web_Unified_Kebob_MeatMushroomPineapple",
+      "zh": "肉蘑菇菠萝烤串",
+      "en": "Meat Mushroom Pineapple Kebab"
+    },
+    {
+      "id": "Web_Unified_Kebob_MushroomPineappleTomato",
+      "zh": "蘑菇菠萝番茄烤串",
+      "en": "Mushroom Pineapple Tomato Kebab"
+    },
+    {
+      "id": "Web_Unified_Smoothie_BananaPineapple",
+      "zh": "香蕉菠萝果汁",
+      "en": "Banana Pineapple Smoothie"
+    },
+    {
+      "id": "Web_Unified_Smoothie_Mega",
+      "zh": "什锦果汁",
+      "en": "Mega Smoothie"
+    },
+    {
+      "id": "Web_Unified_Breakfast_Bacon_Egg",
+      "zh": "培根煎蛋早餐",
+      "en": "Bacon Egg Breakfast"
+    },
+    {
+      "id": "Web_Unified_Breakfast_Bacon_Egg_Sausage",
+      "zh": "培根煎蛋香肠早餐",
+      "en": "Bacon Egg Sausage Breakfast"
+    },
+    {
+      "id": "Web_Unified_Breakfast_Sausage_Beans_Egg",
+      "zh": "香肠焗豆煎蛋早餐",
+      "en": "Sausage Beans Egg Breakfast"
+    },
+    {
+      "id": "Web_Unified_Breakfast_Sausage_Beans_Egg_Bacon",
+      "zh": "全餐早餐",
+      "en": "Full Breakfast"
+    },
+    {
+      "id": "Web_Unified_Pizza_Olives",
+      "zh": "橄榄披萨",
+      "en": "Olive Pizza"
+    },
+    {
+      "id": "Web_Unified_Smores_Banana",
+      "zh": "香蕉棉花糖饼干",
+      "en": "Banana S'mores"
+    },
+    {
+      "id": "Web_Unified_Smores_Chocolate",
+      "zh": "巧克力棉花糖饼干",
+      "en": "Chocolate S'mores"
+    },
+    {
+      "id": "Web_Unified_Smores_Strawberry",
+      "zh": "草莓棉花糖饼干",
+      "en": "Strawberry S'mores"
+    },
+    {
+      "id": "Web_Unified_Smores_Strawberry_Banana",
+      "zh": "草莓香蕉棉花糖饼干",
+      "en": "Strawberry Banana S'mores"
+    },
+    {
+      "id": "Web_Unified_DLC03_Cake_christmaspuddingwithorange",
+      "zh": "圣诞布丁（橙子）",
+      "en": "Christmas Pudding & Orange (DLC03)"
+    },
+    {
+      "id": "Web_Unified_DLC03_Cocoa_hotchocolate",
+      "zh": "热可可",
+      "en": "Hot Chocolate (DLC03)"
+    },
+    {
+      "id": "Web_Unified_DLC03_Cocoa_hotchocolatecream",
+      "zh": "热可可（加奶油）",
+      "en": "Hot Chocolate & Cream (DLC03)"
+    },
+    {
+      "id": "Web_Unified_DLC03_Cocoa_hotchocolatemallow",
+      "zh": "热可可（加棉花糖）",
+      "en": "Hot Chocolate & Marshmallows (DLC03)"
+    },
+    {
+      "id": "Web_Unified_DLC03_Cocoa_hotchocolatemallowcream",
+      "zh": "热可可（奶油棉花糖）",
+      "en": "Hot Chocolate Cream & Mallows (DLC03)"
+    },
+    {
+      "id": "Web_Unified_DLC04_Hotpot_doublemeat",
+      "zh": "双肉片火锅",
+      "en": "Hotpot Double Meat"
+    },
+    {
+      "id": "Web_Unified_DLC04_Hotpot_doubleprawn",
+      "zh": "双虾仁火锅",
+      "en": "Hotpot Double Prawn"
+    },
+    {
+      "id": "Web_Unified_DLC04_Hotpot_meat",
+      "zh": "肉片火锅",
+      "en": "Hotpot Meat"
+    },
+    {
+      "id": "Web_Unified_DLC04_Hotpot_mixed",
+      "zh": "什锦火锅",
+      "en": "Hotpot Mixed"
+    },
+    {
+      "id": "Web_Unified_DLC04_Hotpot_prawn",
+      "zh": "虾仁火锅",
+      "en": "Hotpot Prawn"
+    },
+    {
+      "id": "Web_Unified_DLC07_Roast_beefpotatocarrotbroccoliroast",
+      "zh": "烤牛肉什锦",
+      "en": "Roast Beef Potato Carrot & Broccoli (DLC07)"
+    },
+    {
+      "id": "Web_Unified_DLC07_Roast_beefpotatocarrotroast",
+      "zh": "烤牛肉土豆胡萝卜",
+      "en": "Roast Beef Potato & Carrot (DLC07)"
+    },
+    {
+      "id": "Web_Unified_DLC07_Roast_chickenpotatocarrotbroccoliroast",
+      "zh": "烤鸡什锦",
+      "en": "Roast Chicken Potato Carrot & Broccoli (DLC07)"
+    },
+    {
+      "id": "Web_Unified_DLC07_Roast_chickenpotatocarrotroast",
+      "zh": "烤鸡土豆胡萝卜",
+      "en": "Roast Chicken Potato & Carrot (DLC07)"
+    },
+    {
+      "id": "Web_Unified_DLC07_Soup_onionbroccolicheesesoup",
+      "zh": "洋葱西兰花芝士汤",
+      "en": "Onion Broccoli & Cheese Soup (DLC07)"
+    },
+    {
+      "id": "Web_Unified_DLC07_Soup_onionpotatosoupleek",
+      "zh": "洋葱土豆西芹汤",
+      "en": "Onion Potato & Leek Soup (DLC07)"
+    },
+    {
+      "id": "Web_Unified_DLC08_Hotdog_Ketchup",
+      "zh": "番茄酱热狗",
+      "en": "Hot Dog & Ketchup (DLC08)"
+    },
+    {
+      "id": "Web_Unified_DLC08_Hotdog_Ketchup_Mustard",
+      "zh": "番茄酱芥末热狗",
+      "en": "Hot Dog Ketchup & Mustard (DLC08)"
+    },
+    {
+      "id": "Web_Unified_DLC08_Hotdog_Mustard",
+      "zh": "芥末热狗",
+      "en": "Hot Dog & Mustard (DLC08)"
+    },
+    {
+      "id": "Web_Unified_DLC08_Hotdog_Onions",
+      "zh": "洋葱热狗",
+      "en": "Hot Dog & Onions (DLC08)"
+    },
+    {
+      "id": "Web_Unified_DLC08_Hotdog_Onions_Ketchup",
+      "zh": "洋葱番茄酱热狗",
+      "en": "Hot Dog Onions & Ketchup (DLC08)"
+    },
+    {
+      "id": "Web_Unified_DLC08_Hotdog_Onions_Mustard",
+      "zh": "洋葱芥末热狗",
+      "en": "Hot Dog Onions & Mustard (DLC08)"
+    },
+    {
+      "id": "Web_Unified_DLC08_MD_burger_cheesesticks_drink03",
+      "zh": "汉堡+炸芝士条+饮料 3 套餐",
+      "en": "Burger & Cheese Sticks & Drink 3 Meal (DLC08)"
+    },
+    {
+      "id": "Web_Unified_DLC08_MD_burger_fries",
+      "zh": "汉堡+薯条 套餐",
+      "en": "Burger & Fries Meal (DLC08)"
+    },
+    {
+      "id": "Web_Unified_DLC08_MD_burger_fries_cheesesticks",
+      "zh": "汉堡+薯条+炸芝士条 套餐",
+      "en": "Burger & Fries & Cheese Sticks Meal (DLC08)"
+    },
+    {
+      "id": "Web_Unified_DLC08_MD_burger_fries_drink02",
+      "zh": "汉堡+薯条+饮料 2 套餐",
+      "en": "Burger & Fries & Drink 2 Meal (DLC08)"
+    },
+    {
+      "id": "Web_Unified_DLC08_MD_burger_onionrings",
+      "zh": "汉堡+炸洋葱圈 套餐",
+      "en": "Burger & Onion Rings Meal (DLC08)"
+    },
+    {
+      "id": "Web_Unified_DLC08_MD_burger_onionrings_cheesesticks",
+      "zh": "汉堡+炸洋葱圈+炸芝士条 套餐",
+      "en": "Burger & Onion Rings & Cheese Sticks Meal (DLC08)"
+    },
+    {
+      "id": "Web_Unified_DLC08_MD_burger_onionrings_drink01",
+      "zh": "汉堡+炸洋葱圈+饮料 1 套餐",
+      "en": "Burger & Onion Rings & Drink 1 Meal (DLC08)"
+    },
+    {
+      "id": "Web_Unified_DLC08_MD_c_burger_cheesesticks",
+      "zh": "鸡肉汉堡+炸芝士条 套餐",
+      "en": "Chicken Burger & Cheese Sticks Meal (DLC08)"
+    },
+    {
+      "id": "Web_Unified_DLC08_MD_c_burger_cheesesticks_drink02",
+      "zh": "鸡肉汉堡+炸芝士条+饮料 2 套餐",
+      "en": "Chicken Burger & Cheese Sticks & Drink 2 Meal (DLC08)"
+    },
+    {
+      "id": "Web_Unified_DLC08_MD_c_burger_drink03",
+      "zh": "鸡肉汉堡+饮料 3 套餐",
+      "en": "Chicken Burger & Drink 3 Meal (DLC08)"
+    },
+    {
+      "id": "Web_Unified_DLC08_MD_c_burger_fries_cheesesticks",
+      "zh": "鸡肉汉堡+薯条+炸芝士条 套餐",
+      "en": "Chicken Burger & Fries & Cheese Sticks Meal (DLC08)"
+    },
+    {
+      "id": "Web_Unified_DLC08_MD_c_burger_fries_drink03",
+      "zh": "鸡肉汉堡+薯条+饮料 3 套餐",
+      "en": "Chicken Burger & Fries & Drink 3 Meal (DLC08)"
+    },
+    {
+      "id": "Web_Unified_DLC08_MD_c_burger_fries_onionrings",
+      "zh": "鸡肉汉堡+薯条+炸洋葱圈 套餐",
+      "en": "Chicken Burger & Fries & Onion Rings Meal (DLC08)"
+    },
+    {
+      "id": "Web_Unified_DLC08_MD_c_burger_onionrings",
+      "zh": "鸡肉汉堡+炸洋葱圈 套餐",
+      "en": "Chicken Burger & Onion Rings Meal (DLC08)"
+    },
+    {
+      "id": "Web_Unified_DLC08_MD_c_burger_onionrings_drink01",
+      "zh": "鸡肉汉堡+炸洋葱圈+饮料 1 套餐",
+      "en": "Chicken Burger & Onion Rings & Drink 1 Meal (DLC08)"
+    },
+    {
+      "id": "Web_Unified_DLC13_Moonpie_chocolate",
+      "zh": "巧克力月饼",
+      "en": "Chocolate Moon Pie"
+    },
+    {
+      "id": "Web_Unified_DLC13_Moonpie_chocolatestrawberry",
+      "zh": "巧克力草莓月饼",
+      "en": "Chocolate & Strawberry Moon Pie"
+    },
+    {
+      "id": "Web_Unified_DLC13_Moonpie_strawberry",
+      "zh": "草莓月饼",
+      "en": "Strawberry Moon Pie"
+    },
+    {
+      "id": "Web_Unified_DLC13_Moonpie_watermelon",
+      "zh": "甜瓜月饼",
+      "en": "Melon Moon Pie"
+    },
+    {
+      "id": "Web_Unified_onionrings",
+      "zh": "炸洋葱圈",
+      "en": "Onion Rings"
+    },
+    {
+      "id": "Web_Unified_MilkTea_HotCocoa",
+      "zh": "热可可奶茶",
+      "en": "Hot Cocoa Milk Tea"
+    },
+    {
+      "id": "Web_Unified_MilkTea_HoneyHotCocoa",
+      "zh": "蜂蜜热可可奶茶",
+      "en": "Honey Hot Cocoa Milk Tea"
+    },
+    {
+      "id": "Web_Unified_MilkTea_DoubleHoney",
+      "zh": "双倍蜂蜜奶茶",
+      "en": "Double Honey Milk Tea"
+    }
+  ]
+}

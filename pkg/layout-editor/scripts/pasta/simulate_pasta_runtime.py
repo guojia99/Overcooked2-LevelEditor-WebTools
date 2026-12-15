@@ -93,7 +93,7 @@ def sim_final_order(asset_rel, comps):
 
 boiled = sim_cooked_node("orderdefinitions/Web_Seafood_Pasta_BoiledWrapper.asset", V["pastaNode"], V["potStep"])
 fish = sim_cooked_node("orderdefinitions/Web_Seafood_Pasta_FishNode.asset", V["sushiFishNode"], V["fryingPanStep"])
-prawn = sim_cooked_node("orderdefinitions/Web_Seafood_Pasta_PrawnNode.asset", V["sushiPrawnNode"], V["fryingPanStep"])
+prawn = sim_cooked_node("orderdefinitions/Web_Seafood_Pasta_PrawnNode.asset", V["prawnNode"], V["fryingPanStep"])
 
 seafood_order = sim_final_order("Web_Seafood_Pasta.asset", [boiled, fish, prawn])
 fish_order = sim_final_order("Web_Fish_Pasta.asset", [boiled, fish])
@@ -103,7 +103,7 @@ print("[1] RecipeHelper 仿真 OK：三道订单节点组成正确（uID 链全�
 # ── 2. ComboLookup.FindPrefab 仿真（lookup 克隆 → 桶内组合 → 本地模型） ──
 clone_boiled = Cooked([Ing(V["pastaNode"])], V["potStep"], 1)
 clone_fish = Cooked([Ing(V["sushiFishNode"])], V["fryingPanStep"], 1)
-clone_prawn = Cooked([Ing(V["sushiPrawnNode"])], V["fryingPanStep"], 1)
+clone_prawn = Cooked([Ing(V["prawnNode"])], V["fryingPanStep"], 1)
 lookup = [
     ([clone_boiled], "plated_pasta_01"),
     ([clone_boiled, clone_fish], "plated_pasta_fish_01"),

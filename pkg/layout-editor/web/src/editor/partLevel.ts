@@ -14,7 +14,7 @@ import { setStatus } from "./status";
 import { pushHistory, markDirty } from "./historyOps";
 import { clearSelection, clearFloorSelection } from "./selection";
 import { hideDetail, hideContextMenu } from "./ui/overlay";
-import { setLayer } from "./init";
+import { setLayer } from "./layerSwitch";
 import { modalFooterBtnsHtml, mBtnHtml, dangerBtnHtml } from "../ui/views/button";
 
 export const PART_BAR_ID = "part-bar";
@@ -112,6 +112,11 @@ function nextPartId(): string {
   return `p${n}`;
 }
 
+/** 旧档的 wave_wipe（海浪拍击）在 v3.4 下架，按 slide_cross 读取。 */
+function normalizeTransitionPreset(value: string | undefined): PartTransitionConfig["preset"] {
+  return value === "slide_cross" || value === "wave_wipe" ? "slide_cross" : "sink_then_rise";
+}
+
 /** 相邻 P 自动生成默认转场（线性链 N−1 段）。已存在的转场（含作者改过的参数）
  *  原样保留；只剔除引用已删阶段/非相邻对/重复的条目，再补齐缺失的相邻对。 */
 export function rebuildDefaultTransitions(pl: PartLevelConfig): void {
@@ -134,8 +139,7 @@ export function rebuildDefaultTransitions(pl: PartLevelConfig): void {
     kept.push(t);
   }
   pl.transitions = kept;
-  // wave_wipe（海浪拍击）已下架（v3.4，以后再做）——旧档残留按 slide_cross 归一。
-  const preset = pl.defaultTransitionPreset === "wave_wipe" ? "slide_cross" : (pl.defaultTransitionPreset ?? "sink_then_rise");
+  const preset = normalizeTransitionPreset(pl.defaultTransitionPreset);
   for (let i = 0; i + 1 < pl.parts.length; i++) {
     const from = pl.parts[i];
     const to = pl.parts[i + 1];
@@ -393,7 +397,7 @@ export function openManageModal(): void {
       const t = (pl.transitions ?? []).find((x) => x.id === card.dataset.tid);
       if (!t) return;
       const pv = card.querySelector<HTMLSelectElement>(".t-preset")?.value ?? t.preset;
-      t.preset = (pv === "wave_wipe" ? "slide_cross" : pv) as PartTransitionConfig["preset"];
+      t.preset = normalizeTransitionPreset(pv);
       t.stableSeconds = Math.max(1, Number(card.querySelector<HTMLInputElement>(".t-stable")?.value ?? 60) || 60);
       t.outSeconds = Math.max(0.5, Number(card.querySelector<HTMLInputElement>(".t-out")?.value ?? 2) || 2);
       t.inSeconds = Math.max(0.5, Number(card.querySelector<HTMLInputElement>(".t-in")?.value ?? 3) || 3);

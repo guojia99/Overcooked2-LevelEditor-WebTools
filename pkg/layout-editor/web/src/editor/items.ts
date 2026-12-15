@@ -88,8 +88,7 @@ import type {
 function migrateIngredientDecorToWrapper(raw: LayoutItem): void {
   if (raw.stubKind !== "IngredientDecor" && !raw.ingredientDecor) return;
   const ingGuid = raw.ingredientDecor?.ingredientGuid || raw.prefabGuid;
-  let ingId = prefabIdFromPath(raw.prefabAssetPath);
-  if (!ingId && ingGuid) ingId = ingredientIdByGuid(ingGuid);
+  const ingId = prefabIdFromPath(raw.prefabAssetPath) || ingredientIdByGuid(ingGuid);
   const wrapper = ingId ? catalogItemById(ingId) : undefined;
   if (wrapper?.category === "decor/food") {
     raw.prefabGuid = wrapper.guid;

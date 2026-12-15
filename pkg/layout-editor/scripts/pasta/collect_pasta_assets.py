@@ -184,7 +184,7 @@ def main():
 
     # 4) uids（来自 extract_report.json 提炼；若无则跑 extract_pasta.py）
     uids = {
-        "pastaNode": 26686, "sushiFishNode": 23600, "sushiPrawnNode": 21875,
+        "pastaNode": 26686, "sushiFishNode": 23600, "prawnNode": 21874,
         "potStep": 20068, "fryingPanStep": 20294,
         "boiledPastaNode": 14906,
     }

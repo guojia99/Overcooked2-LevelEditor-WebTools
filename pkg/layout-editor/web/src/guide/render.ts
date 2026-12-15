@@ -173,7 +173,7 @@ function renderBlock(block: GuideBlock, ctx: GuideRenderContext): string {
         case "ingredient-samples":
           return renderIngredientSamples(ctx.ingredients);
         case "recipe-samples":
-          return renderRecipeSamples(ctx.recipes);
+          return renderRecipeSamples(ctx.recipes, ctx.ingredients);
         case "utensil-icons":
           return renderUtensilIcons();
         case "changelog":

@@ -72,7 +72,7 @@ export function buildLightPalette(): void {
     });
   });
 
-  const origin = cats.querySelector("#light-add-origin");
+  const origin = cats.querySelector<HTMLElement>("#light-add-origin");
   const placeOrigin = () => {
     addNewLight(2, 0, 0);
     S.pendingNewLightType = null;

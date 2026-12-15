@@ -267,6 +267,21 @@ public static class LayoutEditorHotPotFill
         {
             if (r == null)
                 continue;
+            var custom = r as CustomRecipeSO;
+            if (custom != null)
+            {
+                if (LayoutEditorRecipeKnowledge.CustomCookingStep(custom) != "HotPot")
+                    continue;
+                // 自定义火锅的步骤与生、熟节点同包，食材本身可以来自其他包。
+                if (!string.IsNullOrEmpty(custom.cookingStepSO.bundleName))
+                    recipeBundles.Add(custom.cookingStepSO.bundleName);
+                var leaves = new List<PseudoPrefabSO>();
+                LayoutEditorAllIngredientsFill.CollectCustomRecipeIngredients(custom, leaves, new HashSet<CustomRecipeSO>());
+                foreach (var leaf in leaves)
+                    if (seen.Add(leaf))
+                        result.Add(leaf);
+                continue;
+            }
             var path = AssetDatabase.GetAssetPath(r);
             var id = string.IsNullOrEmpty(path) ? null : System.IO.Path.GetFileNameWithoutExtension(path);
             string step;

@@ -97,6 +97,11 @@ try {
   page.on("dialog", dialog => allowClose ? dialog.accept() : dialog.dismiss());
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/fixture.html`);
   await page.waitForFunction(() => window.diag);
+  const pickCustomRecipe = async () => {
+    await page.locator("#rw-scope").selectOption("local");
+    await page.locator("#rw-search").fill(custom.nameZh);
+    await page.locator(`.rw-recipe-pick input[value="${custom.guid}"]`).check();
+  };
   await page.evaluate(() => {
     window.clickedModeActions = new Set();
     document.addEventListener('click', event => {
@@ -154,14 +159,12 @@ try {
     cards: [...document.querySelectorAll('.rw-recipe-pick')].map(el => el.innerHTML.replace(/checked/g, '')),
   }));
   assert.deepEqual(horde, normal);
-  await page.locator("#rw-search").fill(custom.nameZh);
-  await page.locator(`.rw-recipe-pick input[value="${custom.guid}"]`).check();
+  await pickCustomRecipe();
   await page.locator("#rw-footer [data-cancel]").click();
   assert.equal(await page.locator("[data-menu-count]").innerText(), "2");
   assert.equal(await page.locator("[data-number='kitchenHealth']").inputValue(), "321");
   await page.locator("[data-action='menu-edit']").click();
-  await page.locator("#rw-search").fill(custom.nameZh);
-  await page.locator(`.rw-recipe-pick input[value="${custom.guid}"]`).check();
+  await pickCustomRecipe();
   await page.locator(".rw-tab[data-tab='selected']").click();
   assert.match(await page.locator("#rw-content").innerText(), /本关测试菜谱/);
   await page.locator("#rw-footer [data-ok]").click();
@@ -378,8 +381,7 @@ try {
   await page.locator('#rw-footer [data-cancel]').click();
   assert.equal(await main.locator('[data-shared-menu-count]').innerText(), '2', 'empty menu confirmation retains the current weighted menu');
   await action('shared-menu-edit').click();
-  await page.locator('#rw-search').fill(custom.nameZh);
-  await page.locator(`.rw-recipe-pick input[value="${custom.guid}"]`).check();
+  await pickCustomRecipe();
   await page.locator('#rw-footer [data-ok]').click();
   await action('shared-menu-apply').click();
   await saveDraft();
@@ -511,6 +513,8 @@ try {
   assert.equal(config.hordeConfigs[0].waves[0].doorQueues.length, 1);
   assert.equal(config.hordeConfigs[0].waves[0].doorQueues[0].doorPath, [...doors].sort()[0]);
   await currentWave().locator('[data-wave-kind]').selectOption('random');
+  // A valid single-dish opener disables the fix action. Exercise it with a two-dish opener.
+  await currentWave().locator('[data-enemy]').first().selectOption('apple');
   await section('menus');
   await action('opening-fix').click();
   await saveDraft();

@@ -21,11 +21,11 @@ MonoBehaviour:
   iconSO: {fileID: 0}
   icon: {fileID: 0}
   compositionSOs:
-  - {fileID: 11400000, guid: 45f00e942534da143a3e94855455b50b, type: 2}
+  - {fileID: 11400000, guid: a981e8745a1cda0a67d5b89c7dc72790, type: 2}
   - {fileID: 11400000, guid: 8cf3e1133127b27e4ebc774def772c13, type: 2}
   optionalSOs:
-  - {fileID: 11400000, guid: 8a928e5055585f34c89f8535c40fea3f, type: 2}
-  - {fileID: 11400000, guid: 09a8ff9ede819e14e9f89df70f935402, type: 2}
+  - {fileID: 11400000, guid: 8f92929d152f8c5d1148ad15a002b20c, type: 2}
+  - {fileID: 11400000, guid: 346c97285c09802fc24b95dd5ed2c4ed, type: 2}
   cookingStepSO: {fileID: 0}
   cookingStepIconSO: {fileID: 0}
   cookingStepIcon: {fileID: 0}

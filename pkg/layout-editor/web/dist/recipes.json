@@ -1,10 +1,13 @@
 {
-  "generatedAt": "2026-11-10T14:59:19.483Z",
-  "schemaVersion": 11,
-  "itemCount": 290,
+  "generatedAt": "2026-12-15T02:56:53.603Z",
+  "schemaVersion": 12,
+  "itemCount": 592,
   "groups": [
+    "burger",
+    "commonw2",
     "commonw3",
     "commonw5",
+    "commonw6",
     "core",
     "custom",
     "dlc02",
@@ -17,8 +20,11 @@
     "dlc13"
   ],
   "groupFiles": {
+    "burger": "recipes/burger.json",
+    "commonw2": "recipes/commonw2.json",
     "commonw3": "recipes/commonw3.json",
     "commonw5": "recipes/commonw5.json",
+    "commonw6": "recipes/commonw6.json",
     "core": "recipes/core.json",
     "custom": "recipes/custom.json",
     "dlc02": "recipes/dlc02.json",

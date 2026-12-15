@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 11,
+  "schemaVersion": 12,
   "group": "custom",
   "itemCount": 16,
   "recipes": [
@@ -538,6 +538,7 @@
       "id": "Pizza_Optional_Uncooked_SO",
       "nameZh": "自选披萨（生）",
       "nameEn": "Optional Pizza (Raw)",
+      "optionalKind": "pizza",
       "assetPath": "Assets/common01/food/CustomRecipes/Pizza/Pizza_Optional_Uncooked_SO.asset",
       "cookingStep": "OvenTray",
       "ingredients": [
@@ -571,6 +572,7 @@
       "id": "Pizza_Optional_Cooked_SO",
       "nameZh": "自选披萨（熟）",
       "nameEn": "Optional Pizza (Cooked)",
+      "optionalKind": "pizza",
       "assetPath": "Assets/common01/food/CustomRecipes/Pizza/Pizza_Optional_Cooked_SO.asset",
       "cookingStep": "OvenTray",
       "ingredients": [

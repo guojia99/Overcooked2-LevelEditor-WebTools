@@ -8,6 +8,7 @@ import {
   type DecorSourceLib
 } from "./state";
 import { dom, ROUTE } from "./dom";
+import { LAYER_LABEL, registerLayerSwitch } from "./layerSwitch";
 import { setStatus, setStatusTagged } from "./status";
 import { loadQuestionMarks } from "./iconCaches";
 import {
@@ -116,15 +117,6 @@ let layoutCatalog: Catalog = {
   itemCount: 0,
   items: [],
   byCategory: {},
-};
-
-const LAYER_LABEL: Record<LayerKey, string> = {
-  items: "核心层",
-  decor: "装饰层",
-  floor: "地板层",
-  background: "背景层",
-  anim: "动画层",
-  lights: "灯光层",
 };
 
 /** Reflect S.layerVisibility of the current layer into the popover checkboxes.
@@ -382,6 +374,8 @@ export function setLayer(layer: LayerKey): void {
   }
   draw();
 }
+
+registerLayerSwitch(setLayer);
 
 /** 分配器白名单自检（食材目录加载后跑一次）：把「机器可输出食材 id 清单」逐个解析成
  *  guid，一个都解析不到就报警。

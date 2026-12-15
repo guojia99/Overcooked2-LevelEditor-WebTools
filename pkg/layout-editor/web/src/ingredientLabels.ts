@@ -23,6 +23,7 @@ const FOOD_GROUP_ZH: Record<string, string> = {
   commonw3: "🥤 Web 扩展菜谱",
   // commonW5 Web 食材库（卷饼菜谱 + 辣椒/茶叶/葱 Web 食材）
   commonw5: "Web 食材库",
+  commonw6: "Web 统一菜谱",
 };
 
 export function foodGroupLabel(group: FoodGroup | undefined): string {

@@ -12,11 +12,66 @@ EDITOR = ROOT / 'Assets/Editor/LayoutEditor'
 HARNESS = r'''
 using System;
 using System.Collections.Generic;
-namespace LevelEditorStub { public class LevelInfoSO { public string[] dependencies; } }
+using LevelEditorStub;
+using UnityEditor;
+namespace LevelEditorStub {
+    public class LevelInfoSO {
+        public enum GameLoopingAudioTag { Rain, Missing }
+        public enum LevelType { Campaign, Dynamic, Horde }
+        public LevelType levelType;
+        public string[] dependencies;
+        public PseudoPrefabSO[] audioDirectorySOs = new[] { new PseudoPrefabSO() };
+        public GameLoopingAudioTag[] inLevelAmbiences = new[] { GameLoopingAudioTag.Rain };
+        public PseudoPrefabSO inLevelMusicSO, onDeathEffectSO;
+        public int id;
+        public int GetInstanceID() { return id; }
+    }
+    public class PseudoPrefabSO { public string bundleName; }
+    public class PseudoPrefabStub { public PseudoPrefabSO pseudoPrefabSO; }
+    public class PseudoPrefabSOArray { public PseudoPrefabSO[] pseudoPrefabSOs; }
+}
+namespace LevelEditor {
+    public class PseudoPrefabManager {
+        public static PseudoPrefabManager Instance;
+        public class Stub { public LevelInfoSO levelInfo; }
+        public Stub stub = new Stub();
+    }
+}
+namespace UnityEngine {
+    public class Object { public static T[] FindObjectsOfType<T>() { return new T[0]; } }
+    public static class Debug {
+        public static void Log(string message) { }
+        public static void LogWarning(string message) { throw new Exception(message); }
+    }
+}
+static class LayoutEditorLevelModeStore {
+    public static int validations;
+    public static bool blocked;
+    public static string ValidateLevelPath(string path, LevelInfoSO info) {
+        validations++;
+        return blocked ? "protected" : null;
+    }
+}
+static class LayoutEditorLevelAdminApi {
+    public static HashSet<string> GetAvailableAmbiences() { return new HashSet<string> { "Rain" }; }
+    public static List<string> StripInvalidAmbiences(LevelInfoSO info) { return null; }
+}
+static class LayoutEditorCatalogApi { public static bool BundleFileExists(string name) { return false; } }
 namespace UnityEditor {
+    public class InitializeOnLoadAttribute : Attribute { }
+    public static class EditorApplication {
+        public static Action delayCall, hierarchyWindowChanged;
+        public static bool isPlayingOrWillChangePlaymode;
+        public static double timeSinceStartup;
+    }
     public class AssetModificationProcessor { }
     public static class AssetDatabase {
         public static object asset; public static int loads;
+        public static int scans, saves;
+        public static string[] FindAssets(string filter) { scans++; return new[] { "guid" }; }
+        public static string GUIDToAssetPath(string guid) { return "Assets/LevelSets/test/info.asset"; }
+        public static string GetAssetPath(object target) { return GUIDToAssetPath("guid"); }
+        public static void SaveAssets() { saves++; }
         public static T LoadAssetAtPath<T>(string path) where T:class { loads++; return asset as T; }
     }
     public static class EditorUtility {
@@ -26,6 +81,39 @@ namespace UnityEditor {
 }
 class Checks {
     static void Assert(bool value, string label) { if (!value) throw new Exception(label); }
+    static void CheckSanitizer() {
+        var current = new LevelInfoSO { id = 1, dependencies = new[] { "bundle428" } };
+        AssetDatabase.asset = current;
+        Assert(!LayoutEditorLevelInfoSanitizer.Sanitize(current), "healthy level unchanged");
+        EditorApplication.delayCall();
+        int scans = AssetDatabase.scans;
+        Assert(scans > 0 && LayoutEditorLevelModeStore.validations == 0, "startup scans skip healthy path checks");
+        var manager = LevelEditor.PseudoPrefabManager.Instance = new LevelEditor.PseudoPrefabManager();
+        manager.stub.levelInfo = current;
+        EditorApplication.timeSinceStartup = 10;
+        EditorApplication.hierarchyWindowChanged();
+        EditorApplication.hierarchyWindowChanged();
+        Assert(LayoutEditorLevelModeStore.validations == 1, "same-scene sync throttled");
+        var next = new LevelInfoSO { id = 2, dependencies = new[] { "bundle428", "bundle428", "bad" } };
+        manager.stub.levelInfo = next;
+        EditorApplication.hierarchyWindowChanged();
+        Assert(AssetDatabase.scans == scans && AssetDatabase.saves == 1 && next.dependencies.Length == 1,
+            "level switch repairs current level immediately without project rescan");
+        LayoutEditorLevelModeStore.blocked = true;
+        foreach (var broken in new[] {
+            new LevelInfoSO(), new LevelInfoSO { dependencies = new[] { "bundle1", "bundle1" } },
+            new LevelInfoSO { dependencies = new[] { "bad" } },
+            new LevelInfoSO { dependencies = new string[0], audioDirectorySOs = null },
+            new LevelInfoSO { dependencies = new string[0], audioDirectorySOs = new PseudoPrefabSO[0] },
+            new LevelInfoSO { dependencies = new string[0], inLevelAmbiences = null },
+            new LevelInfoSO { dependencies = new string[0], inLevelAmbiences = new[] { LevelInfoSO.GameLoopingAudioTag.Missing } }
+        }) {
+            int checks = LayoutEditorLevelModeStore.validations, writes = EditorUtility.writes;
+            Assert(!LayoutEditorLevelInfoSanitizer.Sanitize(broken) && LayoutEditorLevelModeStore.validations == checks + 1
+                && EditorUtility.writes == writes && AssetDatabase.saves == 1, "legacy data must pass path guard before writes");
+        }
+        Console.WriteLine("PASS sanitizer: startup migration, hierarchy scope, throttle, level switch, path guards");
+    }
     static void Main() {
         foreach (var value in new[] { "bundle0", "bundle47", "bundle001", "bundle999999999999999999999999" })
             Assert(LayoutEditorNativeDependencies.IsNativeBundle(value), "accept " + value);
@@ -57,6 +145,7 @@ class Checks {
         Assert(UnityEditor.AssetDatabase.loads == 1, "only level asset saves inspected");
         Assert(string.Join(",", info.dependencies) == "bundle18", "save boundary cleans legacy caller");
         Console.WriteLine("PASS production helper: strict names, rejection, migration, dedup, idempotence");
+        CheckSanitizer();
     }
 }
 '''
@@ -127,7 +216,9 @@ namespace LevelEditor {
 }
 static class LayoutEditorAssetBundleLifetime {
     public static bool manifest = true;
+    public static int preloads;
     public static bool HasManifest(PseudoPrefabManager manager) { return manifest; }
+    public static void PreloadSummerSaladsModel(PseudoPrefabManager manager) { preloads++; }
 }
 static class LayoutEditorCatalogApi {
     public static readonly HashSet<string> existing = new HashSet<string>(StringComparer.Ordinal);
@@ -146,6 +237,7 @@ class SharedBundleChecks {
     }
     static void Reset() {
         EditorUtility.collections = Resources.scans = 0;
+        LayoutEditorAssetBundleLifetime.preloads = 0;
         EditorUtility.roots = null;
         LayoutEditorCatalogApi.probes.Clear();
     }
@@ -172,6 +264,7 @@ class SharedBundleChecks {
             LayoutEditorCatalogApi.existing.Add(name);
         LoadSharedBundlesPostfix(manager);
         Assert(EditorUtility.collections == 1 && Resources.scans == 1, "one dependency collection");
+        Assert(LayoutEditorAssetBundleLifetime.preloads == 1, "preload after native bundle setup");
         var roots = new HashSet<UnityEngine.Object>(EditorUtility.roots);
         Assert(EditorUtility.roots.Length == 3 && roots.SetEquals(new UnityEngine.Object[] { info, root, otherRoot }),
             "collect level info and current-scene roots only");
@@ -189,6 +282,7 @@ class SharedBundleChecks {
             LayoutEditorAssetBundleLifetime.manifest = gate != "no manifest";
             LoadSharedBundlesPostfix(manager);
             Assert(EditorUtility.collections == 0 && Resources.scans == 0
+                && LayoutEditorAssetBundleLifetime.preloads == 0
                 && LayoutEditorCatalogApi.probes.Count == 0 && manager.loaded.Count == 0,
                 gate + " must return before collection or loading");
         }
@@ -248,6 +342,7 @@ def main():
             '<TargetFramework>net' + version + '.0</TargetFramework><LangVersion>4</LangVersion>'
             '<ImplicitUsings>disable</ImplicitUsings><GenerateAssemblyInfo>false</GenerateAssemblyInfo>'
             '</PropertyGroup><ItemGroup><Compile Include="' + escape(str(EDITOR / 'LayoutEditorNativeDependencies.cs'))
+            + '" /><Compile Include="' + escape(str(EDITOR / 'LayoutEditorLevelInfoSanitizer.cs'))
             + '" /></ItemGroup></Project>')
         subprocess.run(['dotnet', 'run', '--project', str(out / 'Checks.csproj'), '--verbosity', 'quiet'], check=True)
 

@@ -6,7 +6,6 @@ import type {
 import { isSurfaceItem } from "../floorColors";
 import {
   S,
-  CELL,
   EditorItem,
   LayerKey,
   VisibilityCategory
@@ -571,6 +570,8 @@ export function foodIconImg(kind: "ingredients" | "recipes", id: string | undefi
 
 /** 自定义菜谱（关卡集）的成品图标 URL（经桥接从 CustomRecipeSO.icon 资产读取）。 */
 export function customRecipeIconUrl(r: { isCustom?: boolean; assetPath?: string }): string | undefined {
+  const shared = r.assetPath?.match(/\/commonW6\/custom_recipes\/[^/]+\/Web_Unified_(.+)\.asset$/);
+  if (shared) return `/icons/recipes/${encodeURIComponent(shared[1])}.png`;
   return r.isCustom && r.assetPath
     ? `/api/custom-recipes/icon?assetPath=${encodeURIComponent(r.assetPath)}`
     : undefined;

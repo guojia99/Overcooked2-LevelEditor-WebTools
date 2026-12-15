@@ -14,7 +14,8 @@ using UnityEngine;
 public static class LayoutEditorLevelInfoSanitizer
 {
     private const string TemplateLevelInfoPath = "Assets/Template/campaign/levelinfo_template.asset";
-    private static double _lastMigrateTime = -10.0;
+    private static double _lastSyncTime = -10.0;
+    private static int _lastSyncInfoId;
     private static LevelInfoSO _template;
     private static bool _templateLoaded;
 
@@ -39,11 +40,19 @@ public static class LayoutEditorLevelInfoSanitizer
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode)
             return;
-        if (EditorApplication.timeSinceStartup - _lastMigrateTime < 2.0)
-            return;
         try
         {
-            MigrateAll();
+            // 预览创建、材质修复都会触发层级变化。此处只处理当前关卡，避免逐次扫描整个工程。
+            var manager = LevelEditor.PseudoPrefabManager.Instance;
+            if (manager == null || manager.stub == null || manager.stub.levelInfo == null)
+                return;
+            var info = manager.stub.levelInfo;
+            var now = EditorApplication.timeSinceStartup;
+            if (_lastSyncInfoId == info.GetInstanceID() && now - _lastSyncTime < 2.0)
+                return;
+            _lastSyncInfoId = info.GetInstanceID();
+            _lastSyncTime = now;
+            Sanitize(info);
             SyncOpenSceneDependencies();
         }
         catch (System.Exception ex)
@@ -55,7 +64,6 @@ public static class LayoutEditorLevelInfoSanitizer
     /// <summary>迁移项目内所有 LevelInfoSO；只在确有改动时才保存资产。</summary>
     public static void MigrateAll()
     {
-        _lastMigrateTime = EditorApplication.timeSinceStartup;
         foreach (var guid in AssetDatabase.FindAssets("t:LevelInfoSO"))
         {
             var path = AssetDatabase.GUIDToAssetPath(guid);
@@ -65,11 +73,25 @@ public static class LayoutEditorLevelInfoSanitizer
         }
     }
 
+    // 在共享目录中逐级验证实体路径很慢。先只读检查，所有写入仍需通过 ValidateLevelPath。
+    private static bool NeedsMigration(LevelInfoSO info)
+    {
+        if (info.inLevelAmbiences == null || info.audioDirectorySOs == null || info.audioDirectorySOs.Length == 0
+            || info.dependencies == null || LayoutEditorNativeDependencies.Filter(info.dependencies).Length != info.dependencies.Length)
+            return true;
+        if (info.inLevelAmbiences.Length == 0) return false;
+        var available = LayoutEditorLevelAdminApi.GetAvailableAmbiences();
+        if (available != null)
+            foreach (var tag in info.inLevelAmbiences)
+                if (!available.Contains(tag.ToString())) return true;
+        return false;
+    }
+
     /// <summary>null 数组补成空数组；audioDirectorySOs 为空的旧关卡用模板默认值回填
     /// （仅回填未设置的字段）。有改动时保存资产。返回是否有改动。</summary>
     public static bool Sanitize(LevelInfoSO info)
     {
-        if (info == null)
+        if (info == null || !NeedsMigration(info))
             return false;
         // Template/common assets are immutable inputs, including when a template scene opens.
         if (LayoutEditorLevelModeStore.ValidateLevelPath(AssetDatabase.GetAssetPath(info), info) != null)

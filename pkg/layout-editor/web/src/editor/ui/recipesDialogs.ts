@@ -1,4 +1,5 @@
 ﻿import { cancelBtnHtml, primaryBtnHtml, modalBtnHtml } from "../../ui/views/button";
+import { inRecipeScope, ingredientNameForRecipe as resolveRecipeIngredientName, type RecipeScope } from "../../../../scripts/lib/recipe-scope.mjs";
 import {
   S,
   CELL,
@@ -234,6 +235,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
     }
   };
   // 默认屏蔽重复 DLC 换皮（同一道菜的多个 DLC 皮肤只保留首选一版，已选的不隐藏）。
+  let scope: RecipeScope = "unified";
   let blockDupDlc = true;
   let pickerFilters: RecipePickerFilterState = emptyRecipePickerFilters();
   let filtersExpanded = true;
@@ -265,17 +267,19 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
     //    BurgerOptional）——归 Optional tab 单独管理，不是可点单菜谱；
     //  - commonW2 Burger大全的组装配件（炸虾饼/煎肉排等 score=0 中间产物）——是成品
     //    汉堡的组成件；关卡集本地的 0 分自定义菜谱不受影响，保持可勾选。
-    orderable = recipes.filter(
+    const candidates = recipes.filter(
       (r) =>
         (!r.intermediate || r.isCustom) &&
         r.optionalKind !== "burger" &&
         r.optionalKind !== "pizza" &&
         r.optionalKind !== "sandwich" &&
-        !(r.intermediate && (r.assetPath ?? "").includes("/commonW2/")),
+        !(r.intermediate && /\/commonW[26]\//.test(r.assetPath ?? "")),
     );
     if (!menu) S.intermediatesCache = utensilIntermediateRecipes(recipes);
-    const vis = visibleRecipes(orderable);
-    levelSetRecipes = orderable.filter((r) => r.group === "levelset");
+    levelSetRecipes = candidates.filter((r) => r.group === "levelset");
+    // 先按来源取候选，避免同名的关卡私有副本遮掉公共菜谱。
+    orderable = visibleRecipes(candidates.filter((r) => inRecipeScope(r, scope)));
+    const vis = orderable;
     // 官方原生汉堡（非 commonW2）单独成组；其余非本关归 core。
     const nonLevelset = vis.filter((r) => r.group !== "levelset");
     officialBurgerRecipes = nonLevelset.filter(isOfficialBurger);
@@ -405,7 +409,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
     }
   };
 
-  /** 按当前勾选的菜谱 id 解析 guid（覆盖写回，不保留未勾选项）。 */
+  /** 保留勾选的实际 GUID。仅有历史 id 且目录仍能解析时才回退。 */
   function guidsForSave(): string[] {
     if (menu) {
       // Keep native menu ordering, repeated entries and unlisted saved GUIDs.
@@ -417,14 +421,11 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
       }
       return out;
     }
-    const out: string[] = [];
-    const seenId = new Set<string>();
+    const out = [...selected];
+    const savedIds = new Set(out.map(g => byGuid.get(g)?.id));
     for (const id of selectedIds) {
-      if (!id || seenId.has(id)) continue;
-      seenId.add(id);
-      const r =
-        recipes.find((x) => x.id === id && x.group === "levelset") ??
-        recipes.find((x) => x.id === id);
+      if (savedIds.has(id)) continue;
+      const r = recipes.find(x => x.id === id);
       if (r) out.push(r.guid);
     }
     return out;
@@ -437,9 +438,17 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
   };
 
 
+  const ingNameOf = (id: string, fallback?: string, recipe?: RecipeEntry): string =>
+    resolveRecipeIngredientName(
+      id,
+      recipe ?? {},
+      scope,
+      ingredientEntryById(id)?.nameZh ?? fallback,
+    );
+
   const cardOpts = (r: RecipeEntry) => ({
     allRecipes: recipes,
-    ingredientName: (id: string) => ingredientEntryById(id)?.nameZh ?? id,
+    ingredientName: (id: string) => ingNameOf(id, undefined, r),
     iconSrc: (x: RecipeEntry) =>
       customRecipeIconUrl(x) ??
       (x.id && x.icon !== false
@@ -460,8 +469,6 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
     </label>`;
   }
 
-  const ingNameOf = (id: string): string => ingredientEntryById(id)?.nameZh ?? id;
-
   function filterToolbarHtml(): string {
     if (activeTab !== "select") return "";
     const activeFilterCount = countActivePickerFilters(pickerFilters);
@@ -472,7 +479,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
       .map(({ type, count, iconRecipeId }) => {
         const active = pickerFilters.types.has(type);
         const icon = iconRecipeId
-          ? `/icons/recipes/${encodeURIComponent(iconRecipeId)}.png`
+          ? `/icons/recipes/${encodeURIComponent(iconRecipeId.replace(/^Web_Unified_/, ""))}.png`
           : "";
         return `<button type="button" class="rw-filter-chip${active ? " active" : ""}" data-type="${escHtml(type)}" title="${escHtml(recipeTypeLabel(type))}">
           ${icon ? `<span class="rw-filter-chip-icon"><img src="${icon}" alt="" onerror="this.parentElement.classList.add('rw-filter-icon-missing')"></span>` : ""}
@@ -595,7 +602,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
 
   function typeGroupHtml(cat: string, type: string, items: RecipeEntry[]): string {
     const cards = type === "salad"
-      ? groupSalads(items).map(([label, list]) =>
+      ? groupSalads(items, activeTab === "select" && scope === "unified").map(([label, list]) =>
         `<div class="rl-subsection" style="width:100%;grid-column:1/-1;min-width:0"><h3 class="rl-subsection-title">${escHtml(label)}<span class="rl-section-count">${list.length}</span></h3><div class="rl-grid">${list.map(recipeCard).join("")}</div></div>`
       ).join("")
       : items.map(recipeCard).join("");
@@ -633,7 +640,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
   function selectedViewHtml(): string {
     // 已选视图走全量 recipes（而非 orderable）：此前误选进 LevelInfo.recipes 的
     // 组装定义/commonW2 组装配件在这里仍透明可见，可手动取消勾选后保存清除。
-    const sel = visibleRecipes(recipes).filter((r) => selectedIds.has(r.id));
+    const sel = recipes.filter(r => selected.has(r.guid));
     if (sel.length === 0) return '<p class="modal-hint">未选择菜谱，勾选左侧菜谱后显示在这里。</p>';
     const byCat: Record<string, RecipeEntry[]> = { levelset: [], officialBurger: [], core: [] };
     for (const r of sel) {
@@ -654,14 +661,14 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
     const vis = (items: RecipeEntry[]) =>
       items.filter((r) => {
         // 默认屏蔽重复 DLC 换皮（已勾选的不隐藏，便于查看/取消）
-        if (blockDupDlc && isRecipeDlcBlocked(r) && !selectedIds.has(r.id)) return false;
+        if (scope === "all" && blockDupDlc && isRecipeDlcBlocked(r) && !selectedIds.has(r.id)) return false;
         if (
           activeTab === "select" &&
           !recipeMatchesFilters(r, pickerFilters, leafIngredientIds, recipes)
         )
           return false;
         if (lower) {
-          const hay = `${r.nameZh} ${r.nameEn ?? ""} ${r.id} ${(r.ingredients ?? []).join(" ")}`.toLowerCase();
+          const hay = `${r.nameZh} ${r.nameEn ?? ""} ${r.id} ${(r.ingredients ?? []).map(i => `${i} ${ingNameOf(i, undefined, r)}`).join(" ")}`.toLowerCase();
           if (!hay.includes(lower)) return false;
         }
         return true;
@@ -669,7 +676,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
     if (activeTab === "selected") return selectedViewHtml();
     const parts: string[] = [];
     if (activeTab === "select") {
-      if (vis(levelSetRecipes).length) parts.push(catHtml("levelset", vis(levelSetRecipes)));
+      if ((scope === "all" || scope === "local") && vis(levelSetRecipes).length) parts.push(catHtml("levelset", vis(levelSetRecipes)));
       if (vis(officialBurgerRecipes).length) parts.push(catHtml("officialBurger", vis(officialBurgerRecipes)));
       if (vis(coreRecipes).length) parts.push(catHtml("core", vis(coreRecipes)));
     }
@@ -1266,8 +1273,12 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
       if (!hasScene) { el.innerHTML = '<p class="modal-hint">请先在关卡编辑器中选择场景，再使用「选择菜谱」/「已选菜谱」。</p>'; renderFooter(); return; }
       const q = (document.getElementById("rw-search") as HTMLInputElement)?.value.trim().toLowerCase() ?? "";
       el.innerHTML = `<div class="rw-toolbar">
+          ${activeTab === "select" ? `<select class="rw-collapse-all" id="rw-scope" aria-label="菜谱范围">
+            ${Object.entries({unified: "统一菜谱", native: "原生菜谱", all: "全部菜谱", local: "本关自定义"})
+              .map(([key, title]) => `<option value="${key}"${scope === key ? " selected" : ""}>${title}</option>`).join("")}
+          </select>` : ""}
           <input type="search" id="rw-search" class="rw-search" value="${escHtml(q)}" placeholder="搜索菜谱 / 食材…" autocomplete="off">
-          ${activeTab === "select" ? `<button type="button" class="rw-collapse-all" id="rw-block-dup" title="${blockDupDlc ? "同一道菜的多个 DLC 皮肤只保留首选一版（热狗保留 DLC8、热可可保留 DLC3、火锅保留 DLC10、烤菜/布丁保留 DLC7/DLC3、水果拼盘保留 DLC4）" : "显示所有 DLC 皮肤变体"}">${blockDupDlc ? "屏蔽重复DLC ✓" : "显示重复DLC"}</button>` : ""}
+          ${activeTab === "select" && scope === "all" ? `<button type="button" class="rw-collapse-all" id="rw-block-dup" title="${blockDupDlc ? "同一道菜的多个 DLC 皮肤只保留首选一版（热狗保留 DLC8、热可可保留 DLC3、火锅保留 DLC10、烤菜/布丁保留 DLC7/DLC3、水果拼盘保留 DLC4）" : "显示所有 DLC 皮肤变体"}">${blockDupDlc ? "屏蔽重复DLC ✓" : "显示重复DLC"}</button>` : ""}
           ${activeTab === "select" ? '<button type="button" class="rw-collapse-all" id="rw-collapse-all">收起全部</button>' : ""}
         </div>
         ${filterToolbarHtml()}
@@ -1442,6 +1453,14 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
   /** 工具栏（搜索框 / 屏蔽重复DLC / 收起全部）接线 —— 仅整页 render 时调用。 */
   const wireToolbarButtons = () => {
     document.getElementById("rw-search")?.addEventListener("input", renderList);
+    document.getElementById("rw-scope")?.addEventListener("change", (e) => {
+      scope = (e.target as HTMLSelectElement).value as RecipeScope;
+      pickerFilters = emptyRecipePickerFilters();
+      ingPopoverOpen = false;
+      (document.getElementById("rw-search") as HTMLInputElement).value = "";
+      recomputeGroups();
+      render();
+    });
     document.getElementById("rw-block-dup")?.addEventListener("click", () => {
       blockDupDlc = !blockDupDlc;
       render();
@@ -1493,7 +1512,10 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
   const renderFooter = () => {
     const el = footerEl();
     if (activeTab === "select" || activeTab === "selected") {
-      el.innerHTML = `${cancelBtnHtml()} ${modalBtnHtml("清空已选", "modal-btn", { id: "rw-clear-all" })} ${primaryBtnHtml(menu ? "确认菜谱" : "保存菜谱")}<span id="rw-save-status" role="alert"></span>`;
+      const shown = new Set(orderable.map(r => r.guid));
+      const hidden = [...selected].filter(g => !shown.has(g)).length;
+      const hint = activeTab === "select" && hidden ? `<span class="modal-hint">保留范围外已选 ${hidden} 道，可在「已选菜谱」查看</span>` : "";
+      el.innerHTML = `${hint}${cancelBtnHtml()} ${modalBtnHtml("清空全部已选", "modal-btn", { id: "rw-clear-all" })} ${primaryBtnHtml(menu ? "确认菜谱" : "保存菜谱")}<span id="rw-save-status" role="alert"></span>`;
       document.querySelector("[data-cancel]")?.addEventListener("click", closeModal);
       document.getElementById("rw-clear-all")?.addEventListener("click", () => {
         selected.clear();
@@ -1665,7 +1687,8 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
       .map((i) => {
         const ok = !info.missingIngs.includes(i);
         const checked = !ok;
-        const iName = ingredientEntryById(i)?.nameZh ?? byRecipeId.get(i)?.nameZh ?? i;
+        const ingredientRecipe = byRecipeId.get(i);
+        const iName = ingNameOf(i, ingredientRecipe?.nameZh, ingredientRecipe);
         return `<label class="rw-row ${ok ? "" : "miss"}"><input type="checkbox" class="rw-ing-cb" value="${i}" ${checked ? "checked" : ""}/> <span>${escHtml(iName)}</span> <span class="muted">${escHtml(i)}</span></label>`;
       })
       .join("");

@@ -22,5 +22,5 @@ const suite = fs.readFileSync(suiteUrl, "utf8")
 const compiled = ts.transpileModule(suite, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
 }).outputText;
-vm.runInNewContext(compiled, { exports: {}, require: createRequire(suiteUrl), helperGlobals: helpers.exports,
+vm.runInNewContext(compiled, { exports: {}, require: createRequire(suiteUrl), helperGlobals: { ...helpers.exports, DOMException },
   URL, setImmediate, console }, { filename: suiteUrl.pathname });

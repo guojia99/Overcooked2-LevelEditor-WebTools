@@ -43,6 +43,7 @@ namespace OC2LevelRuntimeLoader
     ///     `[断点:闸门] 场景 … → 集=… 关卡=… 清单命中/未命中（特征=…）`——
     ///     直接解析 scene.path 与 WebManifest，不依赖 EntryPoint/Verbose，用于快速
     ///     区分「该关本就不适用 stub」与「导出清单漏项」；其余逻辑零变更。
+    /// v5.0.0（2026-12-15，配套 Web v0.12-beta01）与统一运行时 v5.0.0 对齐。
     /// v4.2.0（2026-12-03，配套 Web v0.11.2）：依赖登记游戏 AssetBundleManager，
     ///     大小写别名共用常驻引用；DIY Initialize 读取关卡集信息前收口依赖队列。
     /// v4.1.0（2026-11-20）：汇总 4.0.0 发布后的 Loader 与导出修复。
@@ -236,7 +237,7 @@ namespace OC2LevelRuntimeLoader
     {
         public const string PluginGuid = "oc2.oc2diylevelruntimewloader";
         public const string PluginName = "OC2DIYLevelRuntimeWLoader";
-        public const string PluginVersion = "4.2.0";
+        public const string PluginVersion = "5.0.0";
 
         /// <summary>统一运行时 bundle 文件名（依赖包内，固定；不与关卡目录下的
         /// *_custom_runtime 混淆，也绝不叫裸 runtime）。</summary>

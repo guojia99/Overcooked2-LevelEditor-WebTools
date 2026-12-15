@@ -1,0 +1,5863 @@
+{
+  "schemaVersion": 12,
+  "group": "burger",
+  "itemCount": 114,
+  "recipes": [
+    {
+      "guid": "f9cb0b2b7c5133b4fa94b10ac52086e5",
+      "id": "PineappleBurger",
+      "nameZh": "菠萝汉堡",
+      "nameEn": "PineappleBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/veggie/PineappleBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "BurgerPineapple"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "BurgerPineapple"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 0,
+      "score": 40,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "BurgerPineapple"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "85175460f81ef304eb0bd241a30342fb",
+      "id": "PineappleChickenBurger",
+      "nameZh": "菠萝鸡肉汉堡",
+      "nameEn": "PineappleChickenBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/PineappleChickenBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "BurgerPineapple",
+        "BurritoChickenSO",
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "BurgerPineapple",
+        "FriedChicken",
+        "FriedChicken"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 2,
+      "score": 80,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "BurgerPineapple"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "2d70275ecb64d27b5ed62452698c3759",
+      "id": "PineappleChickenMeatBurger",
+      "nameZh": "菠萝鸡肉牛肉汉堡",
+      "nameEn": "Pineapple Chicken Meat Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/PineappleChickenMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "BurgerPineapple",
+        "BurritoChickenSO",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "BurgerPineapple",
+        "FriedChicken",
+        "FriedMeat"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 2,
+      "score": 80,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "BurgerPineapple"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "2a4ee0851b2e9e74ab8ee5c1781756b4",
+      "id": "PineappleMeatBurgerAssembly",
+      "nameZh": "菠萝牛肉堡夹心",
+      "nameEn": "PineappleMeatBurgerAssembly",
+      "optionalKind": "burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/assembly/PineappleMeatBurgerAssembly.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "9608bb048834721499129e4f7919080c",
+      "id": "PineappleMeatBurger",
+      "nameZh": "菠萝牛肉汉堡",
+      "nameEn": "PineappleMeatBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/PineappleMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "BurgerPineapple",
+        "MeatSO",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "PineappleSlice",
+        "FriedMeat",
+        "FriedMeat"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 2,
+      "score": 80,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "BurgerPineapple"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "bfe04e155ee5dc54396f4625aeaabb63",
+      "id": "PineappleSlice",
+      "nameZh": "菠萝片",
+      "nameEn": "PineappleSlice",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/PineappleSlice.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "BurgerPineapple"
+      ],
+      "compositionIds": [
+        "BurgerPineapple"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "BurgerPineapple"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "69ba8abea8ee9f67adac380489f09668",
+      "id": "PineappleCheeseChickenBurger",
+      "nameZh": "菠萝芝士鸡肉汉堡",
+      "nameEn": "Pineapple Cheese Chicken Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/PineappleCheeseChickenBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "BurgerPineapple",
+        "CheeseSO",
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "BurgerPineapple",
+        "CheeseSO",
+        "FriedChicken"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "BurgerPineapple",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "3ae194a23d6ed1b7eef3fbaae5d30d92",
+      "id": "PineappleCheeseMeatBurger",
+      "nameZh": "菠萝芝士牛肉汉堡",
+      "nameEn": "Pineapple Cheese Meat Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/PineappleCheeseMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "BurgerPineapple",
+        "CheeseSO",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "BurgerPineapple",
+        "CheeseSO",
+        "FriedMeat"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "BurgerPineapple",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "0225ead56a1c3b244bbf54f4dfb5c8a9",
+      "id": "UltimateBurger",
+      "nameZh": "超级无敌巨无霸堡",
+      "nameEn": "Ultimate Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/mega/UltimateBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
+        "SushiFishSO",
+        "PrawnSO",
+        "PotatoSO",
+        "dlc11_corn",
+        "dlc11_onion_salad",
+        "MushroomSO",
+        "PepperoniSO",
+        "BurritoChickenSO",
+        "BurritoChickenSO",
+        "MeatSO",
+        "MeatSO",
+        "BurgerPineapple",
+        "CheeseSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
+        "FriedFishPone",
+        "FriedShrimpPone",
+        "FriedPotatoCake",
+        "FriedCornPone",
+        "PanfriedOnion",
+        "PanfriedMushroom",
+        "FriedPepperoni",
+        "FriedChicken",
+        "FriedChicken",
+        "FriedMeat",
+        "FriedMeat",
+        "FriedPineapple",
+        "FriedCheese"
+      ],
+      "ingredientCount": 17,
+      "cookingStepCount": 13,
+      "score": 600,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_tomato",
+            "dlc11_cucumber"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "SushiFishSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "PrawnSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "PotatoSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "dlc11_corn"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "dlc11_onion_salad"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MushroomSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "PepperoniSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurgerPineapple"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "CheeseSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "dbfd3d13d8dd1974a88e28b235984639",
+      "id": "EggSausageGriddle",
+      "nameZh": "蛋肠",
+      "nameEn": "Egg Sausage (Griddle)",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/EggSausageGriddle.asset",
+      "cookingStep": "GriddlePan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "EggSO",
+        "Sausage"
+      ],
+      "compositionIds": [
+        "EggSO",
+        "Sausage"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "GriddlePan",
+          "utensils": [
+            "Campfire",
+            "GriddlePan"
+          ],
+          "ingredients": [
+            "EggSO",
+            "Sausage"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "7bb7890be4d0a911b1cfe00c8aeaffbf",
+      "id": "TomatoPineappleCheeseChickenMeatBurger",
+      "nameZh": "番茄菠萝芝士鸡肉牛肉汉堡",
+      "nameEn": "Tomato Pineapple Cheese Chicken Meat Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/deluxe/TomatoPineappleCheeseChickenMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_tomato",
+        "BurgerPineapple",
+        "CheeseSO",
+        "BurritoChickenSO",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_tomato",
+        "BurgerPineapple",
+        "CheeseSO",
+        "FriedChicken",
+        "FriedMeat"
+      ],
+      "ingredientCount": 6,
+      "cookingStepCount": 2,
+      "score": 120,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_tomato",
+            "BurgerPineapple",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "eebd720c2e49824e66edf702397142db",
+      "id": "TomatoCheeseDoubleMeatBurger",
+      "nameZh": "番茄芝士双牛肉汉堡",
+      "nameEn": "Tomato Cheese DoubleMeat Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/deluxe/TomatoCheeseDoubleMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_tomato",
+        "CheeseSO",
+        "MeatSO",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_tomato",
+        "CheeseSO",
+        "FriedMeat",
+        "FriedMeat"
+      ],
+      "ingredientCount": 5,
+      "cookingStepCount": 2,
+      "score": 100,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_tomato",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "d791d3d677bdc0148a04dce31d95b5fd",
+      "id": "LettuceTomatoCucumberPineappleCheeseChickenBurger",
+      "nameZh": "汉堡皇巨无霸鸡肉堡",
+      "nameEn": "LettuceTomatoCucumberPineappleCheeseChickenBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/mega/LettuceTomatoCucumberPineappleCheeseChickenBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
+        "BurgerPineapple",
+        "CheeseSO",
+        "BurritoChickenSO",
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
+        "BurgerPineapple",
+        "CheeseSO",
+        "FriedChicken",
+        "FriedChicken"
+      ],
+      "ingredientCount": 8,
+      "cookingStepCount": 2,
+      "score": 160,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_tomato",
+            "dlc11_cucumber",
+            "BurgerPineapple",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "3fc568b068c163f499c2f6f2a8b3f29f",
+      "id": "LettuceTomatoCucumberPineappleCheeseMeatBurger",
+      "nameZh": "汉堡皇巨无霸牛肉堡",
+      "nameEn": "LettuceTomatoCucumberPineappleCheeseMeatBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/mega/LettuceTomatoCucumberPineappleCheeseMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
+        "BurgerPineapple",
+        "CheeseSO",
+        "MeatSO",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
+        "BurgerPineapple",
+        "CheeseSO",
+        "FriedMeat",
+        "FriedMeat"
+      ],
+      "ingredientCount": 8,
+      "cookingStepCount": 2,
+      "score": 160,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_tomato",
+            "dlc11_cucumber",
+            "BurgerPineapple",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "ade8771524144104ea6f276d577b88ea",
+      "id": "LettuceTomatoCucumberPineappleCheeseChickenMeatBurger",
+      "nameZh": "汉堡皇全都有巨无霸堡",
+      "nameEn": "Ultimate Chicken & Meat Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/mega/LettuceTomatoCucumberPineappleCheeseChickenMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
+        "BurgerPineapple",
+        "CheeseSO",
+        "BurritoChickenSO",
+        "BurritoChickenSO",
+        "MeatSO",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
+        "BurgerPineapple",
+        "CheeseSO",
+        "FriedChicken",
+        "FriedChicken",
+        "FriedMeat",
+        "FriedMeat"
+      ],
+      "ingredientCount": 10,
+      "cookingStepCount": 4,
+      "score": 200,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_tomato",
+            "dlc11_cucumber",
+            "BurgerPineapple",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "1c0db1a61286d304cb34cdddc2816fa8",
+      "id": "OptionalBurger",
+      "nameZh": "汉堡组装定义",
+      "nameEn": "Optional Burger",
+      "optionalKind": "burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/assembly/OptionalBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "743de6bf5c44715429a9b6269e076bee",
+      "id": "CucumberBurger",
+      "nameZh": "黄瓜汉堡",
+      "nameEn": "CucumberBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/veggie/CucumberBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_cucumber"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_cucumber"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 0,
+      "score": 40,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_cucumber"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "c33c2ed56f58e7a46a9e6bb5407aae5d",
+      "id": "CucumberChickenBurger",
+      "nameZh": "黄瓜鸡肉汉堡",
+      "nameEn": "CucumberChickenBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/CucumberChickenBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_cucumber",
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_cucumber",
+        "FriedChicken"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_cucumber"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "cf6b37ee1778fb74ea985aa6784f5c85",
+      "id": "CucumberMeatBurger",
+      "nameZh": "黄瓜牛肉汉堡",
+      "nameEn": "CucumberMeatBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/CucumberMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_cucumber",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_cucumber",
+        "FriedMeat"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_cucumber"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "957bcc38bdb6189a486c55429318bcae",
+      "id": "CucumberCheeseChickenMeatBurger",
+      "nameZh": "黄瓜芝士鸡肉牛肉汉堡",
+      "nameEn": "Cucumber Cheese Chicken Meat Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/deluxe/CucumberCheeseChickenMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_cucumber",
+        "CheeseSO",
+        "BurritoChickenSO",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_cucumber",
+        "CheeseSO",
+        "FriedChicken",
+        "FriedMeat"
+      ],
+      "ingredientCount": 5,
+      "cookingStepCount": 2,
+      "score": 100,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_cucumber",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "7980557280d484f4d8d9be9ed69995be",
+      "id": "ChickenBurger",
+      "nameZh": "鸡肉汉堡",
+      "nameEn": "ChickenBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/ChickenBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "FriedChicken"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 1,
+      "score": 40,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "aa60198bc4dcb3c4b86f0c929d5833b7",
+      "id": "ChickenBurgerAssembly",
+      "nameZh": "鸡肉汉堡夹心",
+      "nameEn": "ChickenBurgerAssembly",
+      "optionalKind": "burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/assembly/ChickenBurgerAssembly.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "e715437e433e0df4ca8c7b5b061012fd",
+      "id": "ChickenMushroomTwoCheeseBurger",
+      "nameZh": "鸡肉蘑菇双芝汉堡",
+      "nameEn": "Chicken Mushroom Two Cheese Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/deluxe/ChickenMushroomTwoCheeseBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "CheeseSO",
+        "CheeseSO",
+        "MushroomSO",
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "CheeseSO",
+        "CheeseSO",
+        "FriedMushroom",
+        "FriedChicken"
+      ],
+      "ingredientCount": 5,
+      "cookingStepCount": 2,
+      "score": 120,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "CheeseSO",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "MushroomSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "248043f3204949a43ad1549739154195",
+      "id": "ChickenMeatPineappleCucumberBurger",
+      "nameZh": "鸡肉牛肉菠萝黄瓜汉堡",
+      "nameEn": "Chicken Meat Pineapple Cucumber Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/deluxe/ChickenMeatPineappleCucumberBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "BurgerPineapple",
+        "dlc11_cucumber",
+        "MeatSO",
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "BurgerPineapple",
+        "dlc11_cucumber",
+        "FriedMeat",
+        "FriedChicken"
+      ],
+      "ingredientCount": 5,
+      "cookingStepCount": 2,
+      "score": 120,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "BurgerPineapple",
+            "dlc11_cucumber"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "2fa55a1c4dc75c7c9f92e7fd4e320dbb",
+      "id": "ChickenMeatBurger",
+      "nameZh": "鸡肉牛肉汉堡",
+      "nameEn": "Chicken Meat Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/ChickenMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "BurritoChickenSO",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "FriedChicken",
+        "FriedMeat"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 2,
+      "score": 60,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "97a7dfef116b9144b93f49424a16c6e4",
+      "id": "ChickenLettuceCheeseTomatoBurger",
+      "nameZh": "鸡肉生菜芝士番茄汉堡",
+      "nameEn": "Chicken Lettuce Cheese Tomato Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/deluxe/ChickenLettuceCheeseTomatoBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "CheeseSO",
+        "dlc11_tomato",
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "CheeseSO",
+        "dlc11_tomato",
+        "FriedChicken"
+      ],
+      "ingredientCount": 5,
+      "cookingStepCount": 1,
+      "score": 120,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "CheeseSO",
+            "dlc11_tomato"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "4c9fd8d1dc2a77c4b84d6995f0666850",
+      "id": "FriedPineapple",
+      "nameZh": "煎菠萝",
+      "nameEn": "FriedPineapple",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/FriedPineapple.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "BurgerPineapple"
+      ],
+      "compositionIds": [
+        "BurgerPineapple"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurgerPineapple"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "5852282522e65db47b6a2a56a0819bdf",
+      "id": "FriedEgg",
+      "nameZh": "煎蛋",
+      "nameEn": "Fried Egg",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/FriedEgg.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "EggSO"
+      ],
+      "compositionIds": [
+        "EggSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "EggSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "2a65714aee2161a439f0b033505f87c9",
+      "id": "EggSausage",
+      "nameZh": "煎蛋香肠",
+      "nameEn": "Egg Sausage",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/EggSausage.asset",
+      "cookingStep": "GriddlePan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "EggSO",
+        "Sausage"
+      ],
+      "compositionIds": [
+        "EggSO",
+        "Sausage"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "GriddlePan",
+          "utensils": [
+            "Campfire",
+            "GriddlePan"
+          ],
+          "ingredients": [
+            "EggSO",
+            "Sausage"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "171d0a1a6e4db824291c137bebe0be87",
+      "id": "FriedChicken",
+      "nameZh": "煎鸡肉",
+      "nameEn": "FriedChicken",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/FriedChicken.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "BurritoChickenSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "0cbf1da88b65acd4d85bdb1ab38ed475",
+      "id": "PanfriedMixedMeatEgg",
+      "nameZh": "煎搅拌肉蛋",
+      "nameEn": "Panfried Mixed Meat Egg",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/PanfriedMixedMeatEgg.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "MeatSO",
+        "EggSO"
+      ],
+      "compositionIds": [
+        "MixedMeatEggRaw"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO",
+            "EggSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "50801a1ff4594b14eb4da4c39c2d15eb",
+      "id": "PanfriedMixedMeatMushroom",
+      "nameZh": "煎搅蘑菇肉",
+      "nameEn": "Panfried Mixed Meat Mushroom",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/PanfriedMixedMeatMushroom.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "MeatSO",
+        "MushroomSO"
+      ],
+      "compositionIds": [
+        "MixedMeatMushroomRaw"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO",
+            "MushroomSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "15b0db1e57267ab419530bc937077925",
+      "id": "PanfriedMixedMeatOnion",
+      "nameZh": "煎搅洋葱肉",
+      "nameEn": "Panfried Mixed Meat Onion",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/PanfriedMixedMeatOnion.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "MeatSO",
+        "dlc11_onion_salad"
+      ],
+      "compositionIds": [
+        "MixedMeatOnionRaw"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO",
+            "dlc11_onion_salad"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "83180cf71f3fb0a48baf992324ed2750",
+      "id": "FriedMushroom",
+      "nameZh": "煎蘑菇",
+      "nameEn": "Fried Mushroom",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/FriedMushroom.asset",
+      "cookingStep": "DeepFatFryer",
+      "platingStep": "Plate",
+      "ingredients": [
+        "MushroomSO"
+      ],
+      "compositionIds": [
+        "MushroomSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "MushroomSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "6090eabe61e939549a8213ccf39c6006",
+      "id": "PanfriedMushroom",
+      "nameZh": "煎蘑菇",
+      "nameEn": "PanfriedMushroom",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/PanfriedMushroom.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "MushroomSO"
+      ],
+      "compositionIds": [
+        "MushroomSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MushroomSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "6672bdcd314b04f4e916e841143441eb",
+      "id": "PanfriedTomato",
+      "nameZh": "煎西红柿",
+      "nameEn": "Panfried Tomato",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/PanfriedTomato.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "dlc11_tomato"
+      ],
+      "compositionIds": [
+        "dlc11_tomato"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "dlc11_tomato"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "a64245516a6d67a4e8c1ae3562b32717",
+      "id": "FriedPepperoni",
+      "nameZh": "煎香肠",
+      "nameEn": "FriedPepperoni",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/FriedPepperoni.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "PepperoniSO"
+      ],
+      "compositionIds": [
+        "PepperoniSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "PepperoniSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "48c96b50622b3e944992ec3534bc2081",
+      "id": "FriedOnion",
+      "nameZh": "煎洋葱",
+      "nameEn": "Fried Onion",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/FriedOnion.asset",
+      "cookingStep": "DeepFatFryer",
+      "platingStep": "Plate",
+      "ingredients": [
+        "dlc11_onion_salad"
+      ],
+      "compositionIds": [
+        "dlc11_onion_salad"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "dlc11_onion_salad"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "dbff8086ae0293f4baa64791ab912d92",
+      "id": "PanfriedOnion",
+      "nameZh": "煎洋葱",
+      "nameEn": "PanfriedOnion",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/PanfriedOnion.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "dlc11_onion_salad"
+      ],
+      "compositionIds": [
+        "dlc11_onion_salad"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "dlc11_onion_salad"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "08cf1fc4a56b45043bdd30a72acd3de0",
+      "id": "FriedCheese",
+      "nameZh": "煎芝士",
+      "nameEn": "FriedCheese",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/FriedCheese.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "CheeseSO"
+      ],
+      "compositionIds": [
+        "CheeseSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "CheeseSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "160b184459ed6db4cb3a42d5ba52c213",
+      "id": "MixedUltimateBurger",
+      "nameZh": "搅拌超级无敌巨无霸堡",
+      "nameEn": "Mixed Ultimate Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/mega/MixedUltimateBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_cucumber",
+        "SushiFishSO",
+        "EggSO",
+        "FlourSO",
+        "PrawnSO",
+        "EggSO",
+        "FlourSO",
+        "PotatoSO",
+        "EggSO",
+        "FlourSO",
+        "dlc11_corn",
+        "EggSO",
+        "FlourSO",
+        "dlc11_onion_salad",
+        "EggSO",
+        "FlourSO",
+        "MushroomSO",
+        "PepperoniSO",
+        "BurritoChickenSO",
+        "BurritoChickenSO",
+        "MeatSO",
+        "MeatSO",
+        "BurgerPineapple",
+        "CheeseSO",
+        "dlc11_tomato"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_cucumber",
+        "FriedMixedFishCake",
+        "FriedMixedShrimpCake",
+        "FriedMixedPotatoCake",
+        "FriedMixedCornCake",
+        "FriedMixedOnion",
+        "PanfriedMushroom",
+        "FriedPepperoni",
+        "FriedChicken",
+        "FriedChicken",
+        "FriedMeat",
+        "FriedMeat",
+        "FriedPineapple",
+        "FriedCheese",
+        "PanfriedTomato"
+      ],
+      "ingredientCount": 27,
+      "cookingStepCount": 14,
+      "score": 1000,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_cucumber"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "SushiFishSO",
+            "EggSO",
+            "FlourSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "PrawnSO",
+            "EggSO",
+            "FlourSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "PotatoSO",
+            "EggSO",
+            "FlourSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "dlc11_corn",
+            "EggSO",
+            "FlourSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "dlc11_onion_salad",
+            "EggSO",
+            "FlourSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MushroomSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "PepperoniSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurgerPineapple"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "dlc11_tomato"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "e367ad9490fa3134581a6e13f3b46664",
+      "id": "FriedMixedOnion",
+      "nameZh": "搅拌煎洋葱",
+      "nameEn": "Fried Mixed Onion",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/FriedMixedOnion.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "dlc11_onion_salad",
+        "EggSO",
+        "FlourSO"
+      ],
+      "compositionIds": [
+        "MixedOnion"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "dlc11_onion_salad",
+            "EggSO",
+            "FlourSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "419135a151bdca14fbf89d10fb9f9a23",
+      "id": "MixedMeatEgg",
+      "nameZh": "搅拌牛肉蛋",
+      "nameEn": "Mixed Meat Egg",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/MixedMeatEgg.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "MeatSO",
+        "EggSO"
+      ],
+      "compositionIds": [
+        "MeatSO",
+        "EggSO"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "mixing": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "MeatSO",
+            "EggSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "42fb625c6e7e2b8449143f6ef2f71153",
+      "id": "MixedMeatMushroom",
+      "nameZh": "搅拌牛肉蘑菇",
+      "nameEn": "Mixed Meat Mushroom",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/MixedMeatMushroom.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "MeatSO",
+        "MushroomSO"
+      ],
+      "compositionIds": [
+        "MeatSO",
+        "MushroomSO"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "mixing": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "MeatSO",
+            "MushroomSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "20038de4c7169b847bd3afbb358d586c",
+      "id": "MixedMeatOnion",
+      "nameZh": "搅拌牛肉洋葱",
+      "nameEn": "Mixed Meat Onion",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/MixedMeatOnion.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "MeatSO",
+        "dlc11_onion_salad"
+      ],
+      "compositionIds": [
+        "MeatSO",
+        "dlc11_onion_salad"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "mixing": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "MeatSO",
+            "dlc11_onion_salad"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "8a6f6b70b50d1a44080af7e3762b8aef",
+      "id": "MixedMeatEggRaw",
+      "nameZh": "搅拌肉蛋",
+      "nameEn": "Mixed Meat Egg (Raw)",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/MixedMeatEggRaw.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "MeatSO",
+        "EggSO"
+      ],
+      "compositionIds": [
+        "MeatSO",
+        "EggSO"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "mixing": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "MeatSO",
+            "EggSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "5b518b4b1c9c6ba40bf9b93cb2921249",
+      "id": "MixedPotato",
+      "nameZh": "搅拌土豆",
+      "nameEn": "Mixed Potato",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/MixedPotato.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "PotatoSO",
+        "EggSO",
+        "FlourSO"
+      ],
+      "compositionIds": [
+        "PotatoSO",
+        "EggSO",
+        "FlourSO"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "mixing": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "PotatoSO",
+            "EggSO",
+            "FlourSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "e9bf9c66578e0ab4eab4b0f0dea06a8b",
+      "id": "MixedShrimp",
+      "nameZh": "搅拌虾",
+      "nameEn": "Mixed Shrimp",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/MixedShrimp.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "PrawnSO",
+        "EggSO",
+        "FlourSO"
+      ],
+      "compositionIds": [
+        "PrawnSO",
+        "EggSO",
+        "FlourSO"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "mixing": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "PrawnSO",
+            "EggSO",
+            "FlourSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "e34bd6081d7b64b47b44b1a3aa5e731f",
+      "id": "MixedOnion",
+      "nameZh": "搅拌洋葱",
+      "nameEn": "Mixed Onion",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/MixedOnion.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "dlc11_onion_salad",
+        "EggSO",
+        "FlourSO"
+      ],
+      "compositionIds": [
+        "dlc11_onion_salad",
+        "EggSO",
+        "FlourSO"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "mixing": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "dlc11_onion_salad",
+            "EggSO",
+            "FlourSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "e6d7d8137f5a8f843a4953fa07599e39",
+      "id": "MixedFish",
+      "nameZh": "搅拌鱼",
+      "nameEn": "Mixed Fish",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/MixedFish.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "SushiFishSO",
+        "EggSO",
+        "FlourSO"
+      ],
+      "compositionIds": [
+        "SushiFishSO",
+        "EggSO",
+        "FlourSO"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "mixing": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "SushiFishSO",
+            "EggSO",
+            "FlourSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "98b0a35874ae1ee42a9e1f703a6444e0",
+      "id": "MixedCorn",
+      "nameZh": "搅拌玉米",
+      "nameEn": "Mixed Corn",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/MixedCorn.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "dlc11_corn",
+        "EggSO",
+        "FlourSO"
+      ],
+      "compositionIds": [
+        "dlc11_corn",
+        "EggSO",
+        "FlourSO"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "mixing": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "dlc11_corn",
+            "EggSO",
+            "FlourSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "59a692a8a585d724fb43bb06a1ca2c9f",
+      "id": "BreakfastUltimateBurger",
+      "nameZh": "搅拌早餐巨无霸堡",
+      "nameEn": "Breakfast Ultimate Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/mega/BreakfastUltimateBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_cucumber",
+        "SushiFishSO",
+        "EggSO",
+        "FlourSO",
+        "PrawnSO",
+        "EggSO",
+        "FlourSO",
+        "PotatoSO",
+        "EggSO",
+        "FlourSO",
+        "dlc11_corn",
+        "EggSO",
+        "FlourSO",
+        "dlc11_onion_salad",
+        "EggSO",
+        "FlourSO",
+        "MushroomSO",
+        "PepperoniSO",
+        "BurritoChickenSO",
+        "BurritoChickenSO",
+        "MeatSO",
+        "MeatSO",
+        "BurgerPineapple",
+        "CheeseSO",
+        "dlc11_tomato",
+        "Sausage",
+        "Bacon",
+        "EggSO",
+        "EggSO",
+        "frankfurter"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_cucumber",
+        "FriedMixedFishCake",
+        "FriedMixedShrimpCake",
+        "FriedMixedPotatoCake",
+        "FriedMixedCornCake",
+        "FriedMixedOnion",
+        "PanfriedMushroom",
+        "FriedPepperoni",
+        "FriedChicken",
+        "FriedChicken",
+        "FriedMeat",
+        "FriedMeat",
+        "FriedPineapple",
+        "FriedCheese",
+        "PanfriedTomato",
+        "SausageBaconEgg",
+        "FriedEgg",
+        "BoiledSausage"
+      ],
+      "ingredientCount": 32,
+      "cookingStepCount": 17,
+      "score": 1400,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_cucumber"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "SushiFishSO",
+            "EggSO",
+            "FlourSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "PrawnSO",
+            "EggSO",
+            "FlourSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "PotatoSO",
+            "EggSO",
+            "FlourSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "dlc11_corn",
+            "EggSO",
+            "FlourSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "dlc11_onion_salad",
+            "EggSO",
+            "FlourSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MushroomSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "PepperoniSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurgerPineapple"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "dlc11_tomato"
+          ]
+        },
+        {
+          "step": "GriddlePan",
+          "utensils": [
+            "Campfire",
+            "GriddlePan"
+          ],
+          "ingredients": [
+            "Sausage",
+            "Bacon",
+            "EggSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "EggSO"
+          ]
+        },
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "frankfurter"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "025816916df00e64785dea3ae0e91b75",
+      "id": "MixedMeatMushroomRaw",
+      "nameZh": "搅蘑菇肉",
+      "nameEn": "Mixed Meat Mushroom (Raw)",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/MixedMeatMushroomRaw.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "MeatSO",
+        "MushroomSO"
+      ],
+      "compositionIds": [
+        "MeatSO",
+        "MushroomSO"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "mixing": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "MeatSO",
+            "MushroomSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "29652288b06cd124889c96c08170cedc",
+      "id": "MixedMeatOnionRaw",
+      "nameZh": "搅洋葱肉",
+      "nameEn": "Mixed Meat Onion (Raw)",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/MixedMeatOnionRaw.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "MeatSO",
+        "dlc11_onion_salad"
+      ],
+      "compositionIds": [
+        "MeatSO",
+        "dlc11_onion_salad"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "mixing": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "MeatSO",
+            "dlc11_onion_salad"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "c99ef698c8e9ed648b5013ed7243cc5f",
+      "id": "MeatEggBurger",
+      "nameZh": "牛肉蛋汉堡",
+      "nameEn": "Meat Egg Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/deluxe/MeatEggBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "MeatSO",
+        "EggSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "PanfriedMeatEgg"
+      ],
+      "ingredientCount": 5,
+      "cookingStepCount": 1,
+      "score": 140,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_tomato"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO",
+            "EggSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "ecda1d0448f42d23e9e92f375b85876c",
+      "id": "MeatBurger",
+      "nameZh": "牛肉汉堡",
+      "nameEn": "Meat Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/MeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "FriedMeat"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 1,
+      "score": 40,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "c1192aabc6f3f5b469783ef3323344eb",
+      "id": "MeatBurgerAssembly",
+      "nameZh": "牛肉汉堡夹心",
+      "nameEn": "MeatBurgerAssembly",
+      "optionalKind": "burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/assembly/MeatBurgerAssembly.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "4803f57158c33c9458f2022a8c3bea4c",
+      "id": "MeatMushroomBurger",
+      "nameZh": "牛肉蘑菇汉堡",
+      "nameEn": "Meat Mushroom Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/deluxe/MeatMushroomBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_cucumber",
+        "MeatSO",
+        "MushroomSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_cucumber",
+        "PanfriedMeatMushroom"
+      ],
+      "ingredientCount": 5,
+      "cookingStepCount": 1,
+      "score": 140,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_cucumber"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO",
+            "MushroomSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "bc52ddbf56e94dd4baee6ce74b043877",
+      "id": "MeatOnionBurger",
+      "nameZh": "牛肉洋葱汉堡",
+      "nameEn": "Meat Onion Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/deluxe/MeatOnionBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "CheeseSO",
+        "MeatSO",
+        "dlc11_onion_salad"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "CheeseSO",
+        "PanfriedMeatOnion"
+      ],
+      "ingredientCount": 5,
+      "cookingStepCount": 1,
+      "score": 140,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO",
+            "dlc11_onion_salad"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "c48b05425eba4c34bb8cd7f0afefa572",
+      "id": "BaconEgg",
+      "nameZh": "培根蛋",
+      "nameEn": "Bacon Egg",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/BaconEgg.asset",
+      "cookingStep": "GriddlePan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "Bacon",
+        "EggSO"
+      ],
+      "compositionIds": [
+        "Bacon",
+        "EggSO"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "GriddlePan",
+          "utensils": [
+            "Campfire",
+            "GriddlePan"
+          ],
+          "ingredients": [
+            "Bacon",
+            "EggSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "c76135d77453ce74488f527c157e499b",
+      "id": "BaconSausage",
+      "nameZh": "培根煎香肠",
+      "nameEn": "Bacon Sausage",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/BaconSausage.asset",
+      "cookingStep": "GriddlePan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "Bacon",
+        "Sausage"
+      ],
+      "compositionIds": [
+        "Bacon",
+        "Sausage"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "GriddlePan",
+          "utensils": [
+            "Campfire",
+            "GriddlePan"
+          ],
+          "ingredients": [
+            "Bacon",
+            "Sausage"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "289cf7712cb57b44995f93cefb12d1da",
+      "id": "LettuceTomatoCucumberPineappleBurger",
+      "nameZh": "全都有汉堡",
+      "nameEn": "LettuceTomatoCucumberPineappleBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/veggie/LettuceTomatoCucumberPineappleBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
+        "BurgerPineapple"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
+        "BurgerPineapple"
+      ],
+      "ingredientCount": 5,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_tomato",
+            "dlc11_cucumber",
+            "BurgerPineapple"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "4d1ce9efc27b6eff183f607d2e0e847c",
+      "id": "LettucePineappleCheeseChickenMeatBurger",
+      "nameZh": "生菜菠萝芝士鸡肉牛肉汉堡",
+      "nameEn": "Lettuce Pineapple Cheese Chicken Meat Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/deluxe/LettucePineappleCheeseChickenMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "BurgerPineapple",
+        "CheeseSO",
+        "BurritoChickenSO",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "BurgerPineapple",
+        "CheeseSO",
+        "FriedChicken",
+        "FriedMeat"
+      ],
+      "ingredientCount": 6,
+      "cookingStepCount": 2,
+      "score": 120,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "BurgerPineapple",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "7047a36fdb00d1634188ba239528bd2c",
+      "id": "LettuceTomatoCucumberChickenMeatBurger",
+      "nameZh": "生菜番茄黄瓜鸡肉牛肉汉堡",
+      "nameEn": "Lettuce Tomato Cucumber Chicken Meat Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/deluxe/LettuceTomatoCucumberChickenMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
+        "BurritoChickenSO",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
+        "FriedChicken",
+        "FriedMeat"
+      ],
+      "ingredientCount": 6,
+      "cookingStepCount": 2,
+      "score": 120,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_tomato",
+            "dlc11_cucumber"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "9aaaaaf1e3bce3701fb81425476d3b93",
+      "id": "LettuceTomatoCucumberCheeseChickenBurger",
+      "nameZh": "生菜番茄黄瓜芝士鸡肉汉堡",
+      "nameEn": "Lettuce Tomato Cucumber Cheese Chicken Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/deluxe/LettuceTomatoCucumberCheeseChickenBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
+        "CheeseSO",
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
+        "CheeseSO",
+        "FriedChicken"
+      ],
+      "ingredientCount": 6,
+      "cookingStepCount": 1,
+      "score": 120,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_tomato",
+            "dlc11_cucumber",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "56ec80b784db1c0c38f50b5d49d94fb2",
+      "id": "LettuceTomatoCucumberCheeseMeatBurger",
+      "nameZh": "生菜番茄黄瓜芝士牛肉汉堡",
+      "nameEn": "Lettuce Tomato Cucumber Cheese Meat Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/deluxe/LettuceTomatoCucumberCheeseMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
+        "CheeseSO",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
+        "CheeseSO",
+        "FriedMeat"
+      ],
+      "ingredientCount": 6,
+      "cookingStepCount": 1,
+      "score": 120,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_tomato",
+            "dlc11_cucumber",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "93596cb46834080215871c5907b2908a",
+      "id": "LettuceTomatoMeatBurger",
+      "nameZh": "生菜番茄牛肉汉堡",
+      "nameEn": "Lettuce Tomato Meat Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/LettuceTomatoMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "FriedMeat"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_tomato"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "dbe598da698a94c4d97d70a9baaded57",
+      "id": "LettuceTomatoPrawnBurger",
+      "nameZh": "生菜番茄虾堡",
+      "nameEn": "Lettuce Tomato Prawn Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/seafood/LettuceTomatoPrawnBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "MushroomSO",
+        "PrawnSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "FriedMushroom",
+        "FriedPrawn"
+      ],
+      "ingredientCount": 5,
+      "cookingStepCount": 2,
+      "score": 120,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_tomato"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "MushroomSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "PrawnSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "76182f2ca28b72f1ca75e51ed3a56970",
+      "id": "LettuceTomatoCheeseMeatBurger",
+      "nameZh": "生菜番茄芝士牛肉汉堡",
+      "nameEn": "Lettuce Tomato Cheese Meat Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/deluxe/LettuceTomatoCheeseMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "CheeseSO",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "CheeseSO",
+        "FriedMeat"
+      ],
+      "ingredientCount": 5,
+      "cookingStepCount": 1,
+      "score": 100,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_tomato",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "b5a2984ffb84eb7a44ce1197d0f74e02",
+      "id": "LettuceTomatoCheeseDoubleChickenBurger",
+      "nameZh": "生菜番茄芝士双鸡肉汉堡",
+      "nameEn": "Lettuce Tomato Cheese DoubleChicken Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/deluxe/LettuceTomatoCheeseDoubleChickenBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "CheeseSO",
+        "BurritoChickenSO",
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "CheeseSO",
+        "FriedChicken",
+        "FriedChicken"
+      ],
+      "ingredientCount": 6,
+      "cookingStepCount": 2,
+      "score": 120,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_tomato",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "4eff166a3032aa54c91981a2b01a7dba",
+      "id": "LettuceBurger",
+      "nameZh": "生菜汉堡",
+      "nameEn": "LettuceBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/veggie/LettuceBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 0,
+      "score": 40,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "04b577ad99e49d64bb56be9f6ad9fe45",
+      "id": "LettuceCucumberBurger",
+      "nameZh": "生菜黄瓜汉堡",
+      "nameEn": "LettuceCucumberBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/veggie/LettuceCucumberBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_cucumber"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_cucumber"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 60,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_cucumber"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "bd693121a6e10014f8e30d7bfc48166c",
+      "id": "LettuceCucumberChickenBurger",
+      "nameZh": "生菜黄瓜鸡肉汉堡",
+      "nameEn": "LettuceCucumberChickenBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/LettuceCucumberChickenBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_cucumber",
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_cucumber",
+        "FriedChicken"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_cucumber"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "7104dfd7fe3be5e4ab49f210a6744a61",
+      "id": "LettuceCucumberMeatBurger",
+      "nameZh": "生菜黄瓜牛肉汉堡",
+      "nameEn": "LettuceCucumberMeatBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/LettuceCucumberMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_cucumber",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_cucumber",
+        "FriedMeat"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_cucumber"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "ae24100b6c641464eb4dff6ed0057ea9",
+      "id": "LettuceCucumberPrawnBurger",
+      "nameZh": "生菜黄瓜虾堡",
+      "nameEn": "Lettuce Cucumber Prawn Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/seafood/LettuceCucumberPrawnBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_cucumber",
+        "dlc11_onion_salad",
+        "PrawnSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_cucumber",
+        "FriedOnion",
+        "FriedPrawn"
+      ],
+      "ingredientCount": 5,
+      "cookingStepCount": 2,
+      "score": 120,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_cucumber"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "dlc11_onion_salad"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "PrawnSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "2b688bfe9e21e3d021c2a788b16a6633",
+      "id": "LettuceCucumberCheeseDoubleMeatBurger",
+      "nameZh": "生菜黄瓜芝士双牛肉汉堡",
+      "nameEn": "Lettuce Cucumber Cheese DoubleMeat Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/deluxe/LettuceCucumberCheeseDoubleMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_cucumber",
+        "CheeseSO",
+        "MeatSO",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_cucumber",
+        "CheeseSO",
+        "FriedMeat",
+        "FriedMeat"
+      ],
+      "ingredientCount": 6,
+      "cookingStepCount": 2,
+      "score": 120,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_cucumber",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "cf41c5530b1624c4b9f148b12820bad2",
+      "id": "LettuceChickenBurger",
+      "nameZh": "生菜鸡肉汉堡",
+      "nameEn": "LettuceChickenBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/LettuceChickenBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "FriedChicken"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "0bf7e6ae95d50e67931c04950afdb49b",
+      "id": "LettuceMeatBurger",
+      "nameZh": "生菜牛肉汉堡",
+      "nameEn": "Lettuce Meat Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/LettuceMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "FriedMeat"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "f8cf8136af512cd42818f61fdd79d5e0",
+      "id": "LettuceTomatoBurger",
+      "nameZh": "生菜西红柿汉堡",
+      "nameEn": "LettuceTomatoBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/veggie/LettuceTomatoBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 60,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_tomato"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "4fcbb82d38007d04399f80e099aa1366",
+      "id": "LettuceTomatoCucumberBurger",
+      "nameZh": "生菜西红柿黄瓜汉堡",
+      "nameEn": "LettuceTomatoCucumberBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/veggie/LettuceTomatoCucumberBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 80,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_tomato",
+            "dlc11_cucumber"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "e168b36d05e5bcf4f8b7fa3085d83b0f",
+      "id": "LettuceTomatoCucumberChickenBurger",
+      "nameZh": "生菜西红柿黄瓜鸡肉汉堡",
+      "nameEn": "LettuceTomatoCucumberChickenBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/deluxe/LettuceTomatoCucumberChickenBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
+        "FriedChicken"
+      ],
+      "ingredientCount": 5,
+      "cookingStepCount": 1,
+      "score": 100,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_tomato",
+            "dlc11_cucumber"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "07be704d74bcbb74ca4b5426e2c164f3",
+      "id": "LettuceTomatoChickenBurger",
+      "nameZh": "生菜西红柿鸡肉汉堡",
+      "nameEn": "LettuceTomatoChickenBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/LettuceTomatoChickenBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "FriedChicken"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "dlc11_tomato"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "56567fb26ab1f82448bf9c7fe55f4a44",
+      "id": "LettuceCheeseChickenBurger",
+      "nameZh": "生菜芝士鸡肉汉堡",
+      "nameEn": "LettuceCheeseChickenBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/LettuceCheeseChickenBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "CheeseSO",
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "CheeseSO",
+        "FriedChicken"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "ee2f4527bf302993bc009e1cc99a17fa",
+      "id": "LettuceCheeseMeatBurger",
+      "nameZh": "生菜芝士牛肉汉堡",
+      "nameEn": "Lettuce Cheese Meat Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/LettuceCheeseMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "CheeseSO",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "CheeseSO",
+        "FriedMeat"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "b9e288fe765b61f7aa89984504141f01",
+      "id": "LettuceCheeseDoubleChickenBurger",
+      "nameZh": "生菜芝士双鸡肉汉堡",
+      "nameEn": "Lettuce Cheese DoubleChicken Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/deluxe/LettuceCheeseDoubleChickenBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "CheeseSO",
+        "BurritoChickenSO",
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "CheeseSO",
+        "FriedChicken",
+        "FriedChicken"
+      ],
+      "ingredientCount": 5,
+      "cookingStepCount": 2,
+      "score": 100,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "aac8701092766544888a55c4f46f8b60",
+      "id": "DoublePineappleBurger",
+      "nameZh": "双层菠萝汉堡",
+      "nameEn": "DoublePineappleBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/veggie/DoublePineappleBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "BurgerPineapple",
+        "BurgerPineapple"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "BurgerPineapple",
+        "BurgerPineapple"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 60,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "BurgerPineapple",
+            "BurgerPineapple"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "649e11096fa349e4e95ebdac5b430ee9",
+      "id": "DoublePrawnBurger",
+      "nameZh": "双层虾堡",
+      "nameEn": "Double Prawn Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/seafood/DoublePrawnBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "BurgerPineapple",
+        "CheeseSO",
+        "PrawnSO",
+        "PrawnSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "BurgerPineapple",
+        "CheeseSO",
+        "FriedPrawn",
+        "FriedPrawn"
+      ],
+      "ingredientCount": 5,
+      "cookingStepCount": 2,
+      "score": 120,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "BurgerPineapple",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "PrawnSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "PrawnSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "419c0307ea9b5f8550e5b0373eb59e69",
+      "id": "DoubleChickenBurger",
+      "nameZh": "双鸡肉汉堡",
+      "nameEn": "DoubleChicken Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/DoubleChickenBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "BurritoChickenSO",
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "FriedChicken",
+        "FriedChicken"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 2,
+      "score": 60,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "196548b6acc64177dd7ff693984a8094",
+      "id": "DoubleMeatBurger",
+      "nameZh": "双牛肉汉堡",
+      "nameEn": "DoubleMeat Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/DoubleMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "MeatSO",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "FriedMeat",
+        "FriedMeat"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 2,
+      "score": 60,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "c7e628beadf99a644abc0c69ba94c9de",
+      "id": "VeggieBurgerAssembly",
+      "nameZh": "素汉堡夹心",
+      "nameEn": "VeggieBurgerAssembly",
+      "optionalKind": "burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/assembly/VeggieBurgerAssembly.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "b12d9a414d403184cb77f0c62d0a0c82",
+      "id": "TomatoBurger",
+      "nameZh": "西红柿汉堡",
+      "nameEn": "TomatoBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/veggie/TomatoBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_tomato"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_tomato"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 0,
+      "score": 40,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_tomato"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "05ff3b3256728e4449b45da8951cb3d2",
+      "id": "TomatoCucumberBurger",
+      "nameZh": "西红柿黄瓜汉堡",
+      "nameEn": "TomatoCucumberBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/veggie/TomatoCucumberBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_tomato",
+        "dlc11_cucumber"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_tomato",
+        "dlc11_cucumber"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 60,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_tomato",
+            "dlc11_cucumber"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "c7b15118658e0db4cbfef88cf0016c15",
+      "id": "TomatoCucumberChickenBurger",
+      "nameZh": "西红柿黄瓜鸡肉汉堡",
+      "nameEn": "TomatoCucumberChickenBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/TomatoCucumberChickenBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_tomato",
+        "dlc11_cucumber",
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_tomato",
+        "dlc11_cucumber",
+        "FriedChicken"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_tomato",
+            "dlc11_cucumber"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "34dc4ede87eec9840aba35fd16dc895e",
+      "id": "TomatoCucumberMeatBurger",
+      "nameZh": "西红柿黄瓜牛肉汉堡",
+      "nameEn": "TomatoCucumberMeatBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/TomatoCucumberMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_tomato",
+        "dlc11_cucumber",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_tomato",
+        "dlc11_cucumber",
+        "FriedMeat"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_tomato",
+            "dlc11_cucumber"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "b7c719fdbedec184eb6f5fa305107ae3",
+      "id": "SausageBaconEgg",
+      "nameZh": "香肠培根鸡蛋",
+      "nameEn": "Sausage Bacon Egg",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/SausageBaconEgg.asset",
+      "cookingStep": "GriddlePan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "Sausage",
+        "Bacon",
+        "EggSO"
+      ],
+      "compositionIds": [
+        "Sausage",
+        "Bacon",
+        "EggSO"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "GriddlePan",
+          "utensils": [
+            "Campfire",
+            "GriddlePan"
+          ],
+          "ingredients": [
+            "Sausage",
+            "Bacon",
+            "EggSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "fb5005573df73f248b87a336f09bbf6a",
+      "id": "PanfriedMeatEgg",
+      "nameZh": "香煎牛肉蛋",
+      "nameEn": "Panfried Meat Egg",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/PanfriedMeatEgg.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "MeatSO",
+        "EggSO"
+      ],
+      "compositionIds": [
+        "MixedMeatEgg"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO",
+            "EggSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "9f34beb0d7c232e4fa282bca5379451b",
+      "id": "PanfriedMeatMushroom",
+      "nameZh": "香煎牛肉蘑菇",
+      "nameEn": "Panfried Meat Mushroom",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/PanfriedMeatMushroom.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "MeatSO",
+        "MushroomSO"
+      ],
+      "compositionIds": [
+        "MixedMeatMushroom"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO",
+            "MushroomSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "4044feaa866d7704ba53b9fcf86ccf05",
+      "id": "PanfriedMeatOnion",
+      "nameZh": "香煎牛肉洋葱",
+      "nameEn": "Panfried Meat Onion",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/PanfriedMeatOnion.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "MeatSO",
+        "dlc11_onion_salad"
+      ],
+      "compositionIds": [
+        "MixedMeatOnion"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO",
+            "dlc11_onion_salad"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "e1d7ef91c43a7cb48a319fcb141a7bbf",
+      "id": "BreakfastMeatBurger",
+      "nameZh": "早餐牛肉汉堡",
+      "nameEn": "Breakfast Meat Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/breakfast/BreakfastMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "MeatSO",
+        "MeatSO",
+        "Bacon",
+        "Sausage"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "FriedMeat",
+        "FriedMeat",
+        "BaconSausage"
+      ],
+      "ingredientCount": 5,
+      "cookingStepCount": 3,
+      "score": 120,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "GriddlePan",
+          "utensils": [
+            "Campfire",
+            "GriddlePan"
+          ],
+          "ingredients": [
+            "Bacon",
+            "Sausage"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "0191bfd6e60325346a47097f4d3a2c68",
+      "id": "BreakfastLettuceBurger",
+      "nameZh": "早餐生菜汉堡",
+      "nameEn": "Breakfast Lettuce Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/breakfast/BreakfastLettuceBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "BurgerPineapple",
+        "Bacon",
+        "EggSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_lettuce",
+        "BurgerPineapple",
+        "Web_Unified_Breakfast_Bacon_Egg"
+      ],
+      "ingredientCount": 5,
+      "cookingStepCount": 1,
+      "score": 120,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_lettuce",
+            "BurgerPineapple"
+          ]
+        },
+        {
+          "step": "GriddlePan",
+          "utensils": [
+            "Campfire",
+            "GriddlePan"
+          ],
+          "ingredients": [
+            "Bacon",
+            "EggSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "72d315c6b0d27814cacd722f4a961856",
+      "id": "BreakfastOnionBurger",
+      "nameZh": "早餐洋葱汉堡",
+      "nameEn": "Breakfast Onion Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/breakfast/BreakfastOnionBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_onion_salad",
+        "Bacon",
+        "EggSO",
+        "Sausage"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "FriedOnion",
+        "Web_Unified_Breakfast_Bacon_Egg_Sausage"
+      ],
+      "ingredientCount": 5,
+      "cookingStepCount": 2,
+      "score": 120,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "dlc11_onion_salad"
+          ]
+        },
+        {
+          "step": "GriddlePan",
+          "utensils": [
+            "Campfire",
+            "GriddlePan"
+          ],
+          "ingredients": [
+            "Bacon",
+            "EggSO",
+            "Sausage"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "8fb5dc5c0b557fc43a042340eb251be7",
+      "id": "BreakfastCheeseBurger",
+      "nameZh": "早餐芝士汉堡",
+      "nameEn": "Breakfast Cheese Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/breakfast/BreakfastCheeseBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "dlc11_cucumber",
+        "CheeseSO",
+        "EggSO",
+        "Sausage"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "dlc11_cucumber",
+        "CheeseSO",
+        "EggSausage"
+      ],
+      "ingredientCount": 5,
+      "cookingStepCount": 1,
+      "score": 120,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "dlc11_cucumber",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "GriddlePan",
+          "utensils": [
+            "Campfire",
+            "GriddlePan"
+          ],
+          "ingredients": [
+            "EggSO",
+            "Sausage"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "a5b69334f32257442a0350d4d70f45e7",
+      "id": "FriedPotatoCake",
+      "nameZh": "炸土豆饼",
+      "nameEn": "FriedPotatoCake",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/FriedPotatoCake.asset",
+      "cookingStep": "DeepFatFryer",
+      "platingStep": "Plate",
+      "ingredients": [
+        "PotatoSO"
+      ],
+      "compositionIds": [
+        "PotatoSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "PotatoSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "eb0cdf253eb41134c970b7d4f0a5451a",
+      "id": "FriedPrawn",
+      "nameZh": "炸虾",
+      "nameEn": "Fried Prawn",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/FriedPrawn.asset",
+      "cookingStep": "DeepFatFryer",
+      "platingStep": "Plate",
+      "ingredients": [
+        "PrawnSO"
+      ],
+      "compositionIds": [
+        "PrawnSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "PrawnSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "690115b74503fa34692eb3a08920c571",
+      "id": "FriedShrimpPone",
+      "nameZh": "炸虾饼",
+      "nameEn": "FriedShrimpPone",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/FriedShrimpPone.asset",
+      "cookingStep": "DeepFatFryer",
+      "platingStep": "Plate",
+      "ingredients": [
+        "PrawnSO"
+      ],
+      "compositionIds": [
+        "PrawnSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "PrawnSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "098ec25714d9cb64eb7fd336f1185e56",
+      "id": "FriedFishPone",
+      "nameZh": "炸鱼饼",
+      "nameEn": "FriedFishPone",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/FriedFishPone.asset",
+      "cookingStep": "DeepFatFryer",
+      "platingStep": "Plate",
+      "ingredients": [
+        "SushiFishSO"
+      ],
+      "compositionIds": [
+        "SushiFishSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "SushiFishSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "8dd97e6e0435a6641a010fae8d818224",
+      "id": "FriedCornPone",
+      "nameZh": "炸玉米饼",
+      "nameEn": "FriedCornPone",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/FriedCornPone.asset",
+      "cookingStep": "DeepFatFryer",
+      "platingStep": "Plate",
+      "ingredients": [
+        "dlc11_corn"
+      ],
+      "compositionIds": [
+        "dlc11_corn"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "dlc11_corn"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "c8d3cab661741b34ca76e05591a3a7f3",
+      "id": "CheeseChickenBurger",
+      "nameZh": "芝士鸡肉汉堡",
+      "nameEn": "CheeseChickenBurger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/CheeseChickenBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "CheeseSO",
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "CheeseSO",
+        "FriedChicken"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "c35dab64122b8438980a50a228d40bff",
+      "id": "CheeseMeatBurger",
+      "nameZh": "芝士牛肉汉堡",
+      "nameEn": "Cheese Meat Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/CheeseMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "CheeseSO",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "CheeseSO",
+        "FriedMeat"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "c6056d010d4fb02426b97067cefd4336",
+      "id": "CheeseDoubleChickenBurger",
+      "nameZh": "芝士双鸡肉汉堡",
+      "nameEn": "Cheese DoubleChicken Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/CheeseDoubleChickenBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "CheeseSO",
+        "BurritoChickenSO",
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "CheeseSO",
+        "FriedChicken",
+        "FriedChicken"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 2,
+      "score": 80,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "f38fcf5b5e70fc35e49fe57166faa79a",
+      "id": "CheeseDoubleChickenDoubleMeatBurger",
+      "nameZh": "芝士双鸡肉双牛肉汉堡",
+      "nameEn": "Cheese DoubleChicken DoubleMeat Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/deluxe/CheeseDoubleChickenDoubleMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "CheeseSO",
+        "BurritoChickenSO",
+        "BurritoChickenSO",
+        "MeatSO",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "CheeseSO",
+        "FriedChicken",
+        "FriedChicken",
+        "FriedMeat",
+        "FriedMeat"
+      ],
+      "ingredientCount": 6,
+      "cookingStepCount": 4,
+      "score": 120,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "da6c28831a7f9274928b0bd1416c7f0d",
+      "id": "CheeseDoubleMeatBurger",
+      "nameZh": "芝士双牛肉汉堡",
+      "nameEn": "Cheese DoubleMeat Burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/classic/CheeseDoubleMeatBurger.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "CheeseSO",
+        "MeatSO",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "CheeseSO",
+        "FriedMeat",
+        "FriedMeat"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 2,
+      "score": 80,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "CheeseSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "4b3e295a9e5c629478edc9bf71a86b55",
+      "id": "BoiledSausage",
+      "nameZh": "煮肠",
+      "nameEn": "Boiled Sausage",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/BoiledSausage.asset",
+      "cookingStep": "Pot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "frankfurter"
+      ],
+      "compositionIds": [
+        "frankfurter"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "frankfurter"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "5dd57b1e3c8cd374e92f81141778da85",
+      "id": "DoublePineappleBurger_filler",
+      "nameZh": "DoublePineappleBurger filler",
+      "nameEn": "DoublePineappleBurger filler",
+      "optionalKind": "burger",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/assembly/DoublePineappleBurger_filler.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun"
+          ]
+        }
+      ],
+      "icon": false
+    }
+  ]
+}

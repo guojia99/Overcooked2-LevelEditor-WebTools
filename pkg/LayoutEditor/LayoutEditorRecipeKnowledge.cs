@@ -217,7 +217,7 @@ public static class LayoutEditorRecipeKnowledge
             if (recipe.id != "Web_Prawn_Pasta")
                 pastaGroups.Add(new RecipeCookingGroupDto { step = "FryingPan", utensils = UtensilsForStep("FryingPan"), ingredients = new[] { "SushiFishSO" } });
             if (recipe.id != "Web_Fish_Pasta")
-                pastaGroups.Add(new RecipeCookingGroupDto { step = "FryingPan", utensils = UtensilsForStep("FryingPan"), ingredients = new[] { "SushiPrawnSO" } });
+                pastaGroups.Add(new RecipeCookingGroupDto { step = "FryingPan", utensils = UtensilsForStep("FryingPan"), ingredients = new[] { "PrawnSO" } });
             return pastaGroups.ToArray();
         }
 
@@ -1007,6 +1007,7 @@ public static class LayoutEditorRecipeKnowledge
             }
             ings++;
         }
+        seen.Remove(so); // 只阻断环，同一份备料出现两次应计两份。
     }
 
     public static string CustomCookingStep(CustomRecipeSO so)
@@ -1066,6 +1067,7 @@ public static class LayoutEditorRecipeKnowledge
                 ? LayoutEditorCatalogApi.IngredientCatalogId(pseudo, fileId)
                 : fileId);
         }
+        seen.Remove(so);
     }
 
     /// <summary>common03 通用菜谱分数估算：分数 = 20 × 食材种类数 + 烹调难度加成，

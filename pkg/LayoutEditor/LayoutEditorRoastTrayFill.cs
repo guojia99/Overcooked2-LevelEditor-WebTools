@@ -223,6 +223,18 @@ public static class LayoutEditorRoastTrayFill
         {
             if (r == null)
                 continue;
+            var custom = r as CustomRecipeSO;
+            if (custom != null)
+            {
+                if (LayoutEditorRecipeKnowledge.CustomCookingStep(custom) != "RoastingTray")
+                    continue;
+                var leaves = new List<PseudoPrefabSO>();
+                LayoutEditorAllIngredientsFill.CollectCustomRecipeIngredients(custom, leaves, new HashSet<CustomRecipeSO>());
+                foreach (var leaf in leaves)
+                    if (seen.Add(leaf))
+                        result.Add(leaf);
+                continue;
+            }
             var path = AssetDatabase.GetAssetPath(r);
             var id = string.IsNullOrEmpty(path) ? null : System.IO.Path.GetFileNameWithoutExtension(path);
             string step;

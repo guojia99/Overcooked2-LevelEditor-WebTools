@@ -1,5 +1,5 @@
 import { closeModal, openModal } from "../modals";
-import { cancelBtnHtml, modalBtnHtml, primaryBtnHtml } from "../ui/views/button";
+import { modalBtnHtml, primaryBtnHtml } from "../ui/views/button";
 import { fetchLevelDetail, fetchLevelRecipes, fetchRecipeCatalog, fetchLevelWorkload, saveLevelWorkload } from "../api";
 import type { LevelWorkloadData, RecipeEntry, WorkloadMode } from "../types";
 import { S, CELL } from "./state";

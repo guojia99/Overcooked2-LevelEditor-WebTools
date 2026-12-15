@@ -175,10 +175,6 @@ export function applyStackOnHost(
   syncItemLocalFromEditor(utensil);
 }
 
-function snapScalar(v: number): number {
-  return Math.round(v * 1000) / 1000;
-}
-
 export function trySnapUtensilToHost(
   utensil: EditorLike,
   utensilCat: CatalogItem | undefined,

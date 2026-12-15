@@ -14,6 +14,7 @@ document.addEventListener("oc2-theme-change", () => {
 import { updateFloorBar } from "./editor/floorPalette";
 import { maybeRefreshSceneItemList } from "./editor/panels";
 import { goManage, renderManageView } from "./levels";
+import { renderAssignmentRouteView } from "./levelAssignment";
 import { mountVersionBadge } from "./version";
 
 mountVersionBadge();
@@ -46,7 +47,7 @@ if (GUIDE_ACTIVE) {
 } else if (ASSIGNMENT_ACTIVE) {
   // 关卡级严格路由 /assignment/{set}/{levelId}（菜谱分工模式页）
   document.body.classList.add("manage-bg");
-  void import("./levelAssignment").then((m) => m.renderAssignmentRouteView(dom.app));
+  void renderAssignmentRouteView(dom.app);
 } else if (MANAGE_ACTIVE) {
   void renderManageView(dom.app);
 } else {

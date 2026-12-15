@@ -1,6 +1,7 @@
 import type { IngredientEntry, RecipeEntry, FoodGroup } from "../types";
 import { STEP_ICON_SRC } from "../recipeCard";
 import { foodGroupLabel } from "../ingredientLabels";
+import { ingredientNameForRecipe } from "../../../scripts/lib/recipe-scope.mjs";
 
 function esc(s: unknown): string {
   return String(s ?? "")
@@ -81,8 +82,9 @@ export function renderIngredientSamples(ingredients: IngredientEntry[]): string 
   return sections.join("");
 }
 
-export function renderRecipeSamples(recipes: RecipeEntry[]): string {
+export function renderRecipeSamples(recipes: RecipeEntry[], ingredients: IngredientEntry[]): string {
   const byId = new Map(recipes.map((r) => [r.id, r]));
+  const ingredientById = new Map(ingredients.map((i) => [i.id, i]));
   const cards = GUIDE_RECIPE_SAMPLES.map((id) => {
     const r = byId.get(id);
     if (!r) return "";
@@ -90,7 +92,7 @@ export function renderRecipeSamples(recipes: RecipeEntry[]): string {
     const ings = (r.ingredients ?? []).slice(0, 6);
     const ingHtml = ings
       .map((iid) => {
-        const ing = ingredientsNameHint(iid);
+        const ing = ingredientNameForRecipe(iid, r, "all", ingredientById.get(iid)?.nameZh);
         return foodIconHtml(iconUrl("ingredients", iid), ing);
       })
       .join("");
@@ -106,10 +108,6 @@ export function renderRecipeSamples(recipes: RecipeEntry[]): string {
       </div>`;
   }).filter(Boolean);
   return `<div class="guide-recipe-grid">${cards.join("")}</div>`;
-}
-
-function ingredientsNameHint(id: string): string {
-  return id.replace(/SO$/, "").replace(/^dlc\d+_/, "");
 }
 
 export function renderUtensilIcons(): string {

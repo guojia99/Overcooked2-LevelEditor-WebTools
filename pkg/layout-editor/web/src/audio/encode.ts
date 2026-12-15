@@ -4,11 +4,12 @@
  * 输入：浏览器可解码的任意音频（mp3 / ogg / wav / m4a / flac ...）。
  * 输出：Unity 2017.4 桌面端可导入的两种格式 ——
  *   - WAV（PCM 16bit，手写 RIFF，零依赖）
- *   - OGG Vorbis（wasm-media-encoders，wasm 内联 base64，离线可用）
+ *   - OGG Vorbis（wasm-media-encoders，按需加载本地打包的 WASM）
  * MP3 不做输出格式：Unity 2017.4 Standalone 无法导入 MP3。
  */
 
-import { createOggEncoder, type WasmMediaEncoder } from "wasm-media-encoders";
+import { createEncoder, type WasmMediaEncoder } from "wasm-media-encoders";
+import oggWasmUrl from "wasm-media-encoders/wasm/ogg.wasm?url";
 
 /** 压缩预设。estKbps 仅用于编码前估算展示，编码后展示真实大小。 */
 export interface BgmPreset {
@@ -219,7 +220,16 @@ function encodeWav16(buffer: AudioBuffer): Blob {
 let _oggEncoder: Promise<WasmMediaEncoder<"audio/ogg">> | null = null;
 
 function getOggEncoder(): Promise<WasmMediaEncoder<"audio/ogg">> {
-  if (!_oggEncoder) _oggEncoder = createOggEncoder();
+  // Unity 静态服务器以 application/octet-stream 返回 WASM，直接传字节以兼容非流式加载。
+  _oggEncoder ??= fetch(oggWasmUrl)
+    .then(async (response) => {
+      if (!response.ok) throw new Error(`加载 OGG 编码器失败（HTTP ${response.status}）`);
+      return createEncoder("audio/ogg", await response.arrayBuffer());
+    })
+    .catch((error) => {
+      _oggEncoder = null;
+      throw error;
+    });
   return _oggEncoder;
 }
 

@@ -34,40 +34,57 @@ public static class LayoutEditorOptionalBundlePreflight
         if (string.Equals(path, folder + "/Config.asset", StringComparison.OrdinalIgnoreCase)
             || string.Equals(path, folder + "/CustomRecipeConfig.asset", StringComparison.OrdinalIgnoreCase))
             return false;
+        // OS caches and OBJ material libraries are not standalone Unity build assets.
+        // Keep checking the imported model, Unity materials and textures themselves.
+        var name = Path.GetFileName(path);
+        if (string.Equals(name, "Thumbs.db", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(name, "desktop.ini", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(name, ".DS_Store", StringComparison.OrdinalIgnoreCase))
+            return false;
         var ext = Path.GetExtension(path).ToLowerInvariant();
-        return ext != ".meta" && ext != ".json" && ext != ".txt" && ext != ".md";
+        return ext != ".meta" && ext != ".json" && ext != ".txt" && ext != ".md" && ext != ".mtl";
     }
 
     public static bool NeedsDedicatedBundle(string setName, string kind)
     {
-        return HasSourceContent(setName, kind) && !SourceIsInInfoBundle(setName, kind);
+        return HasSourceContent(setName, kind) && InfoOwnershipError(setName, kind) != null;
     }
 
-    private static bool SourceIsInInfoBundle(string setName, string kind)
+    private static string InfoOwnershipError(string setName, string kind)
     {
         var folder = "Assets/LevelSets/" + setName + "/" + kind;
-        var owned = new HashSet<string>(AssetDatabase.GetAssetPathsFromAssetBundle(
-            setName + "/info_" + setName) ?? new string[0], StringComparer.OrdinalIgnoreCase);
+        var infoName = setName + "/info_" + setName;
+        var owned = new HashSet<string>(AssetDatabase.GetAssetPathsFromAssetBundle(infoName)
+            ?? new string[0], StringComparer.OrdinalIgnoreCase);
         if (!Directory.Exists(folder))
-            return false;
+            return "目录不存在：" + folder;
         var found = false;
         foreach (var path in Directory.GetFiles(folder, "*", SearchOption.AllDirectories))
         {
             if (!IsPayloadPath(path, folder))
                 continue;
-            if (!owned.Contains(path.Replace('\\', '/')))
-                return false;
+            var assetPath = path.Replace('\\', '/');
+            if (!owned.Contains(assetPath))
+                return assetPath + (AssetImporter.GetAtPath(assetPath) == null
+                    ? " 未被 Unity 导入，请检查导入错误并重新导入该资源"
+                    : " 未列入 " + infoName + "，请核对关卡集根目录的 bundle 标签并重新导入");
             found = true;
         }
         if (kind == "custom_content")
         {
             var config = AssetDatabase.LoadAssetAtPath<CustomContentConfigSO>(folder + "/Config.asset");
-            foreach (var entry in config != null && config.entries != null
-                ? config.entries : new CustomContentConfigSO.Entry[0])
-                if (entry == null || string.IsNullOrEmpty(entry.prefabPath) || !owned.Contains(entry.prefabPath))
-                    return false;
+            for (int i = 0; config != null && config.entries != null && i < config.entries.Length; i++)
+            {
+                var entry = config.entries[i];
+                if (entry == null || string.IsNullOrEmpty(entry.prefabPath))
+                    return folder + "/Config.asset entries[" + i + "] 缺少 prefabPath";
+                var prefab = entry.prefabPath.Replace('\\', '/');
+                if (!owned.Contains(prefab))
+                    return folder + "/Config.asset entries[" + i + "] 的 prefabPath 未列入 " + infoName
+                        + "：" + prefab + "，请检查文件是否缺失或仍指向旧关卡集";
+            }
         }
-        return found;
+        return found ? null : folder + " 只有配置，没有可构建的源资产";
     }
 
     public static HashSet<string> Run(List<string> setNames)
@@ -118,9 +135,10 @@ public static class LayoutEditorOptionalBundlePreflight
                     continue;
                 if (HasSourceContent(setName, kind))
                 {
-                    if (!SourceIsInInfoBundle(setName, kind))
+                    var error = InfoOwnershipError(setName, kind);
+                    if (error != null)
                         throw new Exception("可选 bundle 有内容但没有已登记的构建资产: " + bundleName
-                            + "，请修复该目录内资产的 bundle 标签后重试（不复用旧产物）。");
+                            + "。" + error + "（不复用旧产物）。");
                     infoOwned.Add(bundleName);
                 }
                 candidates.Add(bundleName);

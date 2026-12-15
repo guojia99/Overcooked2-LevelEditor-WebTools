@@ -1,8 +1,192 @@
 {
-  "schemaVersion": 11,
+  "schemaVersion": 12,
   "group": "commonw5",
-  "itemCount": 1,
+  "itemCount": 28,
   "recipes": [
+    {
+      "guid": "ec9cf21cf331addc1a247eb534c0c672",
+      "id": "Web_MilkTea_Tea",
+      "nameZh": "纯茶",
+      "nameEn": "Plain Tea",
+      "assetPath": "Assets/commonW5/custom_recipes/milk_tea/Web_MilkTea_Tea.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "HotWaterSO",
+        "TeaSO"
+      ],
+      "compositionIds": [
+        "HotWaterSO",
+        "TeaSO"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 0,
+      "score": 40,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "milktea",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "HotWaterSO",
+            "TeaSO"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "a60a8ed2a0c063acfe3ed888d1bb0583",
+      "id": "Web_MilkTea_HoneyTea",
+      "nameZh": "蜂蜜茶",
+      "nameEn": "Honey Tea",
+      "assetPath": "Assets/commonW5/custom_recipes/milk_tea/Web_MilkTea_HoneyTea.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "HotWaterSO",
+        "HoneycombSO",
+        "TeaSO"
+      ],
+      "compositionIds": [
+        "HotWaterSO",
+        "HoneycombSO",
+        "TeaSO"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "milktea",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "HotWaterSO",
+            "HoneycombSO",
+            "TeaSO"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "88ee36f15e33d08090b8731e7b9649d5",
+      "id": "Web_MilkTea_HoneyMilkTea",
+      "nameZh": "蜂蜜奶茶",
+      "nameEn": "Honey Milk Tea",
+      "assetPath": "Assets/commonW5/custom_recipes/milk_tea/Web_MilkTea_HoneyMilkTea.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "HotWaterSO",
+        "dlc11_milk",
+        "HoneycombSO",
+        "TeaSO"
+      ],
+      "compositionIds": [
+        "HotWaterSO",
+        "dlc11_milk",
+        "HoneycombSO",
+        "TeaSO"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "milktea",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "HotWaterSO",
+            "dlc11_milk",
+            "HoneycombSO",
+            "TeaSO"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "0588d715e325a389959353d17237a37f",
+      "id": "Web_MilkTea_MilkTea",
+      "nameZh": "奶茶",
+      "nameEn": "Milk Tea",
+      "assetPath": "Assets/commonW5/custom_recipes/milk_tea/Web_MilkTea_MilkTea.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "HotWaterSO",
+        "dlc11_milk",
+        "TeaSO"
+      ],
+      "compositionIds": [
+        "HotWaterSO",
+        "dlc11_milk",
+        "TeaSO"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "milktea",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "HotWaterSO",
+            "dlc11_milk",
+            "TeaSO"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "d5e4a17cc4513c72c2b38b02f28cb772",
+      "id": "Web_MilkTea_HotWater",
+      "nameZh": "奶茶·热水（中间产物）",
+      "nameEn": "Milk Tea Hot Water (Intermediate)",
+      "assetPath": "Assets/commonW5/custom_recipes/milk_tea/Web_MilkTea_HotWater.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "HotWaterSO"
+      ],
+      "compositionIds": [
+        "HotWaterSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "milktea",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "HotWaterSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
     {
       "guid": "41c013c02d5956cccc44e018fa7817a6",
       "id": "Web_MixedFlourEgg",
@@ -35,7 +219,918 @@
             "EggSO"
           ]
         }
-      ]
+      ],
+      "icon": false
+    },
+    {
+      "guid": "edcb0c171c73883fe8e6f0f1659c10cd",
+      "id": "Web_Sushi_GrandSlam",
+      "nameZh": "Web 大满贯寿司",
+      "nameEn": "Web Grand Slam Sushi",
+      "assetPath": "Assets/commonW5/custom_recipes/sushi/Web_Sushi_GrandSlam.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "SeaweedSO",
+        "SushiRiceSO",
+        "SushiFishSO",
+        "PrawnSO",
+        "dlc11_cucumber"
+      ],
+      "compositionIds": [
+        "SeaweedSO",
+        "Web_Sushi_RicePrep",
+        "SushiFishSO",
+        "PrawnSO",
+        "dlc11_cucumber"
+      ],
+      "ingredientCount": 5,
+      "cookingStepCount": 1,
+      "score": 100,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "sushi",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "SeaweedSO",
+            "SushiFishSO",
+            "PrawnSO",
+            "dlc11_cucumber"
+          ]
+        },
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "SushiRiceSO"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "a2bf51c527a7713bbb5734aded8f83a7",
+      "id": "Web_Seafood_Pasta",
+      "nameZh": "Web 海鲜意面",
+      "nameEn": "Web Seafood Pasta",
+      "assetPath": "Assets/commonW5/custom_recipes/pasta/Web_Seafood_Pasta.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "PastaSO",
+        "SushiFishSO",
+        "PrawnSO"
+      ],
+      "compositionIds": [
+        "Web_Seafood_Pasta_BoiledWrapper",
+        "Web_Seafood_Pasta_FishNode",
+        "Web_Seafood_Pasta_PrawnNode"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 3,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "pasta",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "PastaSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "SushiFishSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "PrawnSO"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "83986634256b62c73cdb330e3bb42a7e",
+      "id": "Web_Burrito_ChickenPrep",
+      "nameZh": "Web 卷饼鸡肉（中间）",
+      "nameEn": "Web Burrito Chicken (Intermediate)",
+      "assetPath": "Assets/commonW5/custom_recipes/burrito/Web_Burrito_ChickenPrep.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "BurritoChickenSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "burrito",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "de5b7ae755de8fe38ec2c65feda1878e",
+      "id": "Web_Burrito_RicePrep",
+      "nameZh": "Web 卷饼米饭（中间）",
+      "nameEn": "Web Burrito Rice (Intermediate)",
+      "assetPath": "Assets/commonW5/custom_recipes/burrito/Web_Burrito_RicePrep.asset",
+      "cookingStep": "Pot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "SushiRiceSO"
+      ],
+      "compositionIds": [
+        "SushiRiceSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "burrito",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "SushiRiceSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "c30499eee162807c9ff654ddeb3c69d4",
+      "id": "Web_Burrito_MushroomPrep",
+      "nameZh": "Web 卷饼蘑菇（中间）",
+      "nameEn": "Web Burrito Mushroom (Intermediate)",
+      "assetPath": "Assets/commonW5/custom_recipes/burrito/Web_Burrito_MushroomPrep.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "MushroomSO"
+      ],
+      "compositionIds": [
+        "MushroomSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "burrito",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MushroomSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "2321ea9bf33b469a0be2cf70d42f00ef",
+      "id": "Web_Burrito_MeatPrep",
+      "nameZh": "Web 卷饼肉馅（中间）",
+      "nameEn": "Web Burrito Meat (Intermediate)",
+      "assetPath": "Assets/commonW5/custom_recipes/burrito/Web_Burrito_MeatPrep.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "MeatSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "burrito",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "122a6d1fe39182c3dcfc2ebec75fbb87",
+      "id": "Web_Burrito_Mushroom_Chicken",
+      "nameZh": "Web 蘑菇鸡肉卷饼",
+      "nameEn": "Web Mushroom & Chicken Burrito",
+      "assetPath": "Assets/commonW5/custom_recipes/burrito/Web_Burrito_Mushroom_Chicken.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "TortillaSO",
+        "SushiRiceSO",
+        "BurritoChickenSO",
+        "MushroomSO"
+      ],
+      "compositionIds": [
+        "TortillaSO",
+        "Web_Burrito_RicePrep",
+        "Web_Burrito_ChickenPrep",
+        "Web_Burrito_MushroomPrep"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 3,
+      "score": 100,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "burrito",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "TortillaSO"
+          ]
+        },
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "SushiRiceSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MushroomSO"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "589675fa0f9f2394b6d2168156c6a8d9",
+      "id": "Web_Burrito_Meat_Chicken",
+      "nameZh": "Web 肉馅鸡肉卷饼",
+      "nameEn": "Web Meat & Chicken Burrito",
+      "assetPath": "Assets/commonW5/custom_recipes/burrito/Web_Burrito_Meat_Chicken.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "TortillaSO",
+        "SushiRiceSO",
+        "MeatSO",
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "TortillaSO",
+        "Web_Burrito_RicePrep",
+        "Web_Burrito_MeatPrep",
+        "Web_Burrito_ChickenPrep"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 3,
+      "score": 100,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "burrito",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "TortillaSO"
+          ]
+        },
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "SushiRiceSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "0235fdf97afdb54f800539578436cafa",
+      "id": "Web_Sushi_SashimiCombo",
+      "nameZh": "Web 生鱼生虾拼盘",
+      "nameEn": "Web Fish & Prawn Sashimi",
+      "assetPath": "Assets/commonW5/custom_recipes/sushi/Web_Sushi_SashimiCombo.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "SushiFishSO",
+        "PrawnSO"
+      ],
+      "compositionIds": [
+        "SushiFishSO",
+        "PrawnSO"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 0,
+      "score": 40,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "sushi",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "SushiFishSO",
+            "PrawnSO"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "8c768f52ccfaba172c018a410daf5c35",
+      "id": "Web_Sushi_RicePrep",
+      "nameZh": "Web 寿司米饭（中间）",
+      "nameEn": "Web Sushi Rice (Intermediate)",
+      "assetPath": "Assets/commonW5/custom_recipes/sushi/Web_Sushi_RicePrep.asset",
+      "cookingStep": "Pot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "SushiRiceSO"
+      ],
+      "compositionIds": [
+        "SushiRiceSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "sushi",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "SushiRiceSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "4675159360211171403ddbb9e988d60a",
+      "id": "Web_Sushi_OptionalCombo",
+      "nameZh": "Web 寿司组合通配（可选匹配）",
+      "nameEn": "Web Sushi Combo Wildcard (Optional)",
+      "assetPath": "Assets/commonW5/custom_recipes/sushi/Web_Sushi_OptionalCombo.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [],
+      "compositionIds": [],
+      "ingredientCount": 0,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "sushi",
+      "intermediate": true,
+      "cookingGroups": [],
+      "icon": false
+    },
+    {
+      "guid": "4014e553a496d285fa28d6f10b08e198",
+      "id": "Web_Steamed_Prawns",
+      "nameZh": "Web 虾烧麦",
+      "nameEn": "Web Prawn Shumai",
+      "assetPath": "Assets/commonW5/custom_recipes/steamed/Web_Steamed_Prawns.asset",
+      "cookingStep": "Steamer",
+      "platingStep": "Plate",
+      "ingredients": [
+        "FlourSO",
+        "PrawnSO"
+      ],
+      "compositionIds": [
+        "Web_Steamed_PrawnPrep"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "steamed",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "MixingBowl",
+          "utensils": [
+            "Mixer",
+            "MixerBowl"
+          ],
+          "ingredients": [
+            "FlourSO",
+            "PrawnSO"
+          ]
+        },
+        {
+          "step": "Steamer",
+          "utensils": [
+            "Cooker",
+            "Steamer"
+          ],
+          "ingredients": []
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "70f6fe75d4bf75ecd1f6a85878cc0061",
+      "id": "Web_Steamed_PrawnPrep",
+      "nameZh": "Web 虾烧麦面团（中间）",
+      "nameEn": "Web Prawn Shumai Dough (Intermediate)",
+      "assetPath": "Assets/commonW5/custom_recipes/steamed/Web_Steamed_PrawnPrep.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "FlourSO",
+        "PrawnSO"
+      ],
+      "compositionIds": [
+        "FlourSO",
+        "PrawnSO"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw5",
+      "type": "steamed",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "FlourSO",
+            "PrawnSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "852a9f6078f6910bd60d89e64e583b5b",
+      "id": "Web_Sushi_Prawn_Cucumber",
+      "nameZh": "Web 虾什锦寿司",
+      "nameEn": "Web Prawn & Cucumber Sushi",
+      "assetPath": "Assets/commonW5/custom_recipes/sushi/Web_Sushi_Prawn_Cucumber.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "SeaweedSO",
+        "SushiRiceSO",
+        "PrawnSO",
+        "dlc11_cucumber"
+      ],
+      "compositionIds": [
+        "SeaweedSO",
+        "Web_Sushi_RicePrep",
+        "PrawnSO",
+        "dlc11_cucumber"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "sushi",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "SeaweedSO",
+            "PrawnSO",
+            "dlc11_cucumber"
+          ]
+        },
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "SushiRiceSO"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "97031949c6a949d37fdec1373e7da4d6",
+      "id": "Web_Sushi_Prawn",
+      "nameZh": "Web 鲜虾寿司",
+      "nameEn": "Web Prawn Sushi",
+      "assetPath": "Assets/commonW5/custom_recipes/sushi/Web_Sushi_Prawn.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "SeaweedSO",
+        "SushiRiceSO",
+        "PrawnSO"
+      ],
+      "compositionIds": [
+        "SeaweedSO",
+        "Web_Sushi_RicePrep",
+        "PrawnSO"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "sushi",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "SeaweedSO",
+            "PrawnSO"
+          ]
+        },
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "SushiRiceSO"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "0e8603cd429149e79ff1ab14bd436026",
+      "id": "Web_Prawn_Pasta",
+      "nameZh": "Web 鲜虾意面",
+      "nameEn": "Web Prawn Pasta",
+      "assetPath": "Assets/commonW5/custom_recipes/pasta/Web_Prawn_Pasta.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "PastaSO",
+        "PrawnSO"
+      ],
+      "compositionIds": [
+        "Web_Seafood_Pasta_BoiledWrapper",
+        "Web_Seafood_Pasta_PrawnNode"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 2,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "pasta",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "PastaSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "PrawnSO"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "520a5df533a577838a75d86734bc1417",
+      "id": "Web_Fish_Pasta",
+      "nameZh": "Web 鲜鱼意面",
+      "nameEn": "Web Fish Pasta",
+      "assetPath": "Assets/commonW5/custom_recipes/pasta/Web_Fish_Pasta.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "PastaSO",
+        "SushiFishSO"
+      ],
+      "compositionIds": [
+        "Web_Seafood_Pasta_BoiledWrapper",
+        "Web_Seafood_Pasta_FishNode"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 2,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "pasta",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "PastaSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "SushiFishSO"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "a3814a01d476c4db12f21b6425837fb8",
+      "id": "Web_Steamed_Fish",
+      "nameZh": "Web 蒸鱼",
+      "nameEn": "Web Steamed Fish",
+      "assetPath": "Assets/commonW5/custom_recipes/steamed/Web_Steamed_Fish.asset",
+      "cookingStep": "Steamer",
+      "platingStep": "Plate",
+      "ingredients": [
+        "SushiFishSO"
+      ],
+      "compositionIds": [
+        "SushiFishSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 40,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "steamed",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Steamer",
+          "utensils": [
+            "Cooker",
+            "Steamer"
+          ],
+          "ingredients": [
+            "SushiFishSO"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "8dba1376ff5595cebdd65a1f9a2c6a1a",
+      "id": "Web_Seafood_Pasta_BoiledWrapper",
+      "nameZh": "Web_Seafood_Pasta_BoiledWrapper",
+      "nameEn": "Web_Seafood_Pasta_Boiled Wrapper",
+      "assetPath": "Assets/commonW5/custom_recipes/pasta/orderdefinitions/Web_Seafood_Pasta_BoiledWrapper.asset",
+      "cookingStep": "Pot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "PastaSO"
+      ],
+      "compositionIds": [
+        "PastaSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "pasta",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "PastaSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "e77083065ab1c8b8af7e65ff0b465127",
+      "id": "Web_Seafood_Pasta_FishNode",
+      "nameZh": "Web_Seafood_Pasta_FishNode",
+      "nameEn": "Web_Seafood_Pasta_Fish Node",
+      "assetPath": "Assets/commonW5/custom_recipes/pasta/orderdefinitions/Web_Seafood_Pasta_FishNode.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "SushiFishSO"
+      ],
+      "compositionIds": [
+        "SushiFishSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "pasta",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "SushiFishSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "160acf21e07d8a27f7f8d130e219e1ff",
+      "id": "Web_Seafood_Pasta_PrawnNode",
+      "nameZh": "Web_Seafood_Pasta_PrawnNode",
+      "nameEn": "Web_Seafood_Pasta_Prawn Node",
+      "assetPath": "Assets/commonW5/custom_recipes/pasta/orderdefinitions/Web_Seafood_Pasta_PrawnNode.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "PrawnSO"
+      ],
+      "compositionIds": [
+        "PrawnSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "pasta",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "PrawnSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "78a902e8f3217fb6310b7ad2c41fe401",
+      "id": "Web_Seafood_Pasta_ToppingsCombo",
+      "nameZh": "Web_Seafood_Pasta_ToppingsCombo",
+      "nameEn": "Web_Seafood_Pasta_Toppings Combo",
+      "assetPath": "Assets/commonW5/custom_recipes/pasta/orderdefinitions/Web_Seafood_Pasta_ToppingsCombo.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [],
+      "compositionIds": [],
+      "ingredientCount": 0,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw5",
+      "type": "pasta",
+      "intermediate": true,
+      "cookingGroups": [],
+      "icon": false
     }
   ]
 }

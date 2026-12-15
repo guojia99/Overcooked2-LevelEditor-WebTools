@@ -5,7 +5,6 @@
  */
 import type { ButtonEventLink, CoaxialLink, SwitchLink } from "../types";
 import { ingredientIdByGuid, itemLayerOfIt } from "./catalog";
-import { isSurfaceItem } from "../floorColors";
 import {
   pasteFloorsWithOffset,
   pasteItemsWithOffset,
@@ -15,12 +14,12 @@ import { editorItemUnityWorldXZ, hordeGateVisualOffsetWorld, pasteGridDelta, pas
 import { nativeHordeStubKind } from "./hordeStub";
 import { pushHistory } from "./historyOps";
 import { draw } from "./render";
+import { LAYER_LABEL } from "./layerSwitch";
 import { isPlayerItem } from "./renderItems";
 import {
   setFloorSelection,
   setSelection,
   clearSelection,
-  clearFloorSelection,
 } from "./selection";
 import { hideDetail, hideContextMenu } from "./ui/overlay";
 import { closeAllModals } from "../modals";
@@ -46,14 +45,6 @@ const STORAGE_KEY = "layout-editor:cross-clipboard";
 const CHANNEL_NAME = "layout-editor-clipboard-v1";
 /** localStorage 约 5MB；留余量避免写入失败。 */
 const MAX_CROSS_TAB_BYTES = 4_500_000;
-
-const LAYER_LABEL: Record<LayerKey, string> = {
-  items: "核心层",
-  decor: "装饰层",
-  floor: "地板层",
-  background: "背景层",
-  anim: "动画层",
-};
 
 export interface CrossTabClipboardPayload {
   version: 1;

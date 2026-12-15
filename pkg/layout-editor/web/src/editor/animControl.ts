@@ -33,13 +33,12 @@ import { renameGroupInButtonLinks, linkBindingGroup, cleanOrphanedButtonLinks } 
 import { openModal, closeModal } from "../modals";
 import {
   cancelBtnHtml,
-  primaryBtnHtml,
   modalBtnHtml,
   smallBtnHtml,
 } from "../ui/views/button";
 import { openAnimDock, closeAnimDock } from "./animDock";
 import { clearTriggerSource } from "./triggerOrchestrator";
-import { setLayer } from "./init";
+import { setLayer } from "./layerSwitch";
 import { partLevelActive } from "./partLevel";
 import type {
   AnimGroup,
@@ -572,12 +571,6 @@ function exclusiveClass(evt: AnimGroupEvent): "y" | "xz" | null {
   if (evt.type === "lift" || evt.type === "drop") return "y";
   if (evt.type === "move" || evt.type === "orbit") return "xz";
   return null;
-}
-
-/** 抬起 / 落下（Y 类）与 移动 / 公转（XZ 类）各自独占时间段；跨类别与其
- *  他类型事件（旋转 / 缩放 / 翻转 / 等待）之间仍可自由重叠并行。 */
-function isExclusiveEvt(evt: AnimGroupEvent): boolean {
-  return exclusiveClass(evt) !== null;
 }
 
 /** 事件 idx 的禁区区间表 = 同互斥类别其他事件的区间——不同类别之间允许

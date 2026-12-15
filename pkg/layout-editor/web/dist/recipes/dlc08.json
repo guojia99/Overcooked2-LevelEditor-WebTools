@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 11,
+  "schemaVersion": 12,
   "group": "dlc08",
   "itemCount": 36,
   "recipes": [
@@ -156,8 +156,17 @@
           "step": "",
           "utensils": [],
           "ingredients": [
-            "DLC08_ChoppedBun",
-            "FriedMeat"
+            "DLC08_ChoppedBun"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
           ]
         },
         {
@@ -206,8 +215,17 @@
           "utensils": [],
           "ingredients": [
             "DLC08_ChoppedBun",
-            "FriedMeat",
             "drink02"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
           ]
         },
         {
@@ -255,8 +273,17 @@
           "step": "",
           "utensils": [],
           "ingredients": [
-            "DLC08_ChoppedBun",
-            "FriedMeat"
+            "DLC08_ChoppedBun"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
           ]
         },
         {
@@ -292,7 +319,7 @@
       "platingStep": "Plate",
       "ingredients": [
         "DLC08_ChoppedBun",
-        "FriedMeat",
+        "MeatSO",
         "drink01"
       ],
       "compositionIds": [
@@ -313,8 +340,17 @@
           "utensils": [],
           "ingredients": [
             "DLC08_ChoppedBun",
-            "FriedMeat",
             "drink01"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
           ]
         }
       ],
@@ -350,8 +386,17 @@
           "step": "",
           "utensils": [],
           "ingredients": [
-            "DLC08_ChoppedBun",
-            "FriedMeat"
+            "DLC08_ChoppedBun"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
           ]
         },
         {
@@ -400,8 +445,17 @@
           "utensils": [],
           "ingredients": [
             "DLC08_ChoppedBun",
-            "FriedMeat",
             "drink01"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
           ]
         },
         {
@@ -449,8 +503,17 @@
           "step": "",
           "utensils": [],
           "ingredients": [
-            "DLC08_ChoppedBun",
-            "FriedMeat"
+            "DLC08_ChoppedBun"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
           ]
         },
         {
@@ -509,8 +572,17 @@
           "utensils": [],
           "ingredients": [
             "DLC08_ChoppedBun",
-            "FriedMeat",
             "drink03"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
           ]
         },
         {

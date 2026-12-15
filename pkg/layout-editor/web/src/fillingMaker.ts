@@ -20,6 +20,7 @@ import { openRecipeModelPreview } from "./recipeModelPreview";
 import { setStatus } from "./editor/status";
 import { foodIconSrc } from "./foodIconChain";
 import { renderRecipeForm } from "./customRecipes";
+import { ingredientNameForRecipe } from "../../scripts/lib/recipe-scope.mjs";
 import type { CustomRecipeSummary, LevelSetInfo } from "./types";
 
 /** 夹心在关卡集内的默认分类目录。 */
@@ -121,9 +122,11 @@ export async function renderFillingMakerView(app: HTMLElement): Promise<void> {
     const cardHtml = (r: CustomRecipeSummary, readonly: boolean): string => {
       let inner: string;
       try {
+        const card = normalizeCustomRecipeCard(r) as RecipeWithGroups;
         // 走共享降级链：commonW2 夹心共用的 FriedGeneric.png（一整颗洋葱）会被跳过，
         // 改用 /icons/recipes/<id>.png → 叶食材图标，保证各夹心图标可区分。
-        inner = rlCardHtml(normalizeCustomRecipeCard(r) as RecipeWithGroups, {
+        inner = rlCardHtml(card, {
+          ingredientName: (id) => ingredientNameForRecipe(id, card, "all"),
           iconSrc: () =>
             foodIconSrc({
               id: r.id,

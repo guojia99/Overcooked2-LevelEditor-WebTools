@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83fb008bcc8e793429b02c178c430815, type: 3}
+  m_Name: Web_Unified_Breakfast_Bacon_Egg
+  m_EditorClassIdentifier:
+  type: 2
+  recipeName: Web_Unified_Breakfast_Bacon_Egg
+  uID: 58431283
+  score: 40
+  platingStepSO: {fileID: 11400000, guid: 81fb608b8aae22245882771eda387416, type: 2}
+  modelSO: {fileID: 11400000, guid: 8ed09da089349e61a53c8e953916080f, type: 2}
+  model: {fileID: 0}
+  iconSO: {fileID: 11400000, guid: 0ea2b4f57fe80244b0159b41acebac2b, type: 2}
+  icon: {fileID: 0}
+  compositionSOs:
+  - {fileID: 11400000, guid: 5e15cf0dda7163a48901aa33a88e993d, type: 2}
+  - {fileID: 11400000, guid: 95b82bda2a24c4942ac723feb92fc147, type: 2}
+  optionalSOs: []
+  cookingStepSO: {fileID: 11400000, guid: 1d6cf578bddb13149b7c1867befe53c9, type: 2}
+  cookingStepIconSO: {fileID: 11400000, guid: bf5f5a4eaace0524b804b6ef8a91b20e, type: 2}
+  cookingStepIcon: {fileID: 0}
+  cookingProgress: 1
+  mixingIconSO: {fileID: 0}
+  mixingIcon: {fileID: 0}
+  mixingProgress: 0

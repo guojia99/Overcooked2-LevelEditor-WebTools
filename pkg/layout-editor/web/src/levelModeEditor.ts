@@ -1186,6 +1186,7 @@ export async function mountLevelModeEditor(
 
   async function save(): Promise<void> {
     if (loading || saving || switching) return;
+    let writeStarted = false;
     let writeAcknowledged = false;
     try {
       collect();
@@ -1203,6 +1204,7 @@ export async function mountLevelModeEditor(
       saveButton.textContent = "正在保存…";
       form.setAttribute("aria-busy", "true");
       say("正在保存全部模式配置并同步原生资产…");
+      writeStarted = true;
       await updateLevelModeConfig(config);
       writeAcknowledged = true;
       say("原生资产已写入，正在回读核对…");
@@ -1226,7 +1228,7 @@ export async function mountLevelModeEditor(
       const message = error instanceof Error ? error.message : String(error);
       if (writeAcknowledged) {
         say(`保存已提交，回读未确认。当前编辑已保留，请先核对已保存配置。 ${message}`, true);
-      } else if (error instanceof TypeError || error instanceof DOMException && error.name === "TimeoutError") {
+      } else if (writeStarted && (error instanceof TypeError || (error instanceof DOMException && error.name === "TimeoutError"))) {
         say("未收到保存确认。当前编辑已保留，Unity 可能仍在处理，请先核对已保存配置再决定是否重试。", true);
       } else {
         say(`保存失败。当前编辑已保留。 ${message}`, true);

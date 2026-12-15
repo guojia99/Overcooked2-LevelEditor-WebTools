@@ -179,6 +179,17 @@ namespace UnityEngine
     {
         public int Unloads;
         public bool UnloadedAssets;
+        public string AssetPath;
+        public GameObject Model;
+        public int Lookups, AssetLoads;
+        public bool FailLoad;
+        public bool Contains(string path) { RequireAlive(); Lookups++; return path == AssetPath; }
+        public T LoadAsset<T>(string path) where T : Object
+        {
+            RequireAlive(); AssetLoads++;
+            if (FailLoad) throw new InvalidOperationException("fixture preload failure");
+            return path == AssetPath ? Model as T : null;
+        }
         public void Unload(bool all)
         { RequireAlive(); Unloads++; UnloadedAssets = all; Destroyed = true; }
     }
@@ -234,12 +245,14 @@ namespace HarmonyLib
     public class Harmony
     {
         public static readonly Dictionary<string, MethodInfo> Prefixes = new Dictionary<string, MethodInfo>();
+        public static readonly Dictionary<string, MethodInfo> Postfixes = new Dictionary<string, MethodInfo>();
         public static readonly Dictionary<string, MethodInfo> Finalizers = new Dictionary<string, MethodInfo>();
         public Harmony(string id) { }
         public void Patch(MethodInfo original, HarmonyMethod prefix = null, HarmonyMethod postfix = null, HarmonyMethod finalizer = null)
         {
             if (original == null || (prefix == null && postfix == null && finalizer == null)) throw new Exception("Missing patch method");
             if (prefix != null) Prefixes.Add(original.DeclaringType.Name + "." + original.Name, prefix.Method);
+            if (postfix != null) Postfixes.Add(original.DeclaringType.Name + "." + original.Name, postfix.Method);
             if (finalizer != null) Finalizers.Add(original.DeclaringType.Name + "." + original.Name, finalizer.Method);
         }
     }
@@ -412,6 +425,12 @@ static class Checks
     { return new PseudoPrefab { Attached = new PseudoPrefabStub { pseudoPrefabSO = new PseudoPrefabSO { bundleName = bundle } } }; }
     static void Boot()
     { RuntimeHelpers.RunClassConstructor(typeof(LayoutEditorAssetBundleLifetime).TypeHandle); }
+    const string SaladModel = "assets/downloadablecontent/dlc11/dlc_assets/models/ingredients/dlc11_summersalads_01.fbx";
+    static void AfterNativeLoad(PseudoPrefabManager manager)
+    {
+        RuntimeHelpers.RunClassConstructor(typeof(LayoutEditorDependencyRepair).TypeHandle);
+        HarmonyLib.Harmony.Postfixes["PseudoPrefabManager.EnsureLoadAllAssetBundles"].Invoke(null, new object[] { manager });
+    }
     static bool ResetPrefix(PseudoPrefab pseudo)
     {
         RuntimeHelpers.RunClassConstructor(typeof(LayoutEditorDependencyRepair).TypeHandle);
@@ -924,6 +943,47 @@ static class Checks
             m.OnLoad = delegate { calls++; MakeHealthy(m); };
             LayoutEditorAssetBundleLifetime.EnsureBundlesLoaded(m);
             Check(calls == 1 && m.Loads == 1 && LayoutEditorAssetBundleLifetime.HasManifest(m), "native loader not invoked");
+        });
+        Cases.Add("DLC11 preload ignores unrelated, absent, destroyed and variant bundles", delegate {
+            var m = Manager(true);
+            AfterNativeLoad(m);
+            Check(m.Cache.Count == 2 && m.Cache["kitchen"].Lookups == 0, "unrelated bundle touched");
+            m.Cache["bundle428"] = new AssetBundle { Destroyed = true };
+            AfterNativeLoad(m);
+            var variant = m.Cache["bundle428"] = new AssetBundle { AssetPath = "different.fbx" };
+            AfterNativeLoad(m);
+            Check(variant.AssetLoads == 0 && LayoutEditorLog.Warnings.Count == 0, "unavailable model accessed");
+            Check(m.ExtraBundleLoads == 0 && m.Loads == 0, "preload caused bundle loading");
+            NoInit();
+        });
+        Cases.Add("DLC11 preload uses the original model once per live bundle in Edit and Play", delegate {
+            var m = Manager(true);
+            var first = m.Cache["bundle428"] = new AssetBundle { AssetPath = SaladModel, Model = new GameObject() };
+            AfterNativeLoad(m); AfterNativeLoad(m);
+            Check(first.AssetLoads == 1, "missing or duplicate model load on repeated Init");
+            first.Model.Destroyed = true;
+            first.Model = new GameObject();
+            AfterNativeLoad(m);
+            Check(first.AssetLoads == 2, "destroyed model was still treated as ready");
+            first.Unload(true);
+            Application.isPlaying = true;
+            var second = m.Cache["bundle428"] = new AssetBundle { AssetPath = SaladModel, Model = new GameObject() };
+            AfterNativeLoad(m); AfterNativeLoad(m);
+            Check(second.AssetLoads == 1 && second.Unloads == 0, "replacement bundle skipped or reloaded");
+            Check(m.ExtraBundleLoads == 0 && m.Loads == 0, "preload opened another bundle");
+            NoInit();
+        });
+        Cases.Add("DLC11 preload failures do not abort Init or mark a missing model ready", delegate {
+            var m = Manager(true);
+            var bundle = m.Cache["bundle428"] = new AssetBundle { AssetPath = SaladModel, FailLoad = true };
+            AfterNativeLoad(m);
+            Check(LayoutEditorLog.Warnings.Count == 1, "preload failure not reported");
+            bundle.FailLoad = false;
+            AfterNativeLoad(m);
+            bundle.Model = new GameObject();
+            AfterNativeLoad(m); AfterNativeLoad(m);
+            Check(bundle.AssetLoads == 3 && bundle.Unloads == 0, "failed or null preload poisoned the cache");
+            NoInit();
         });
         Cases.Add("ResetChild defers through installed prefix without nested Init", delegate {
             var m = Manager(false); var pseudo = Pseudo("kitchen");

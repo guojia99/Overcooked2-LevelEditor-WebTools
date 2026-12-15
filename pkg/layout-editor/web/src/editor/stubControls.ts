@@ -27,7 +27,7 @@ import {
 import { ingredientOptionLabel, visibleIngredients } from "../ingredientLabels";
 import { questionMarkLabel } from "./iconCaches";
 import { questionMarkIconUrl, counterSkinIconUrl } from "../api";
-import { openModelPreview } from "../modelPreview";
+import { previewCounter3d } from "./ui/counter3dPreview";
 import type { IngredientEntry, LayoutSpeedControl } from "../types";
 import {
   counterTypeOfItem,
@@ -90,8 +90,7 @@ import {
 } from "./pressureDoor";
 import {
   buttonEventSummaryText,
-  eventLinkOfSource,
-  cleanOrphanedButtonEvents
+  eventLinkOfSource
 } from "./buttonEvents";
 import { openTriggerOrchestrator } from "./triggerOrchestrator";
 import { clampContextMenuInViewport } from "./ui/contextMenuChrome";
@@ -2564,22 +2563,8 @@ export function wireCounterAppearance(item: EditorItem) {
     const btn = document.getElementById("ctx-appear-3d") as HTMLButtonElement | null;
     const fileKey = btn?.dataset.filekey ?? "";
     if (!fileKey) return;
-    const entry = S.counter3d?.items[fileKey];
-    if (!entry) {
-      setStatus("该皮肤没有 3D 模型数据", false);
-      return;
-    }
     const ct = counterTypeOfItem(item);
     const typeName = S.counterAppearances?.typeNames[ct ?? ""] ?? ct ?? "桌台";
-    openModelPreview({
-      title: `3D 预览 · ${typeName}`,
-      resourceBase: "/api/counter-skins/3d/",
-      modelFileName: entry.obj,
-      // mtlUrl 传相对文件名：MTLLoader.load 会再拼 setPath(resourceBase)，绝对 URL 会双拼成坏地址
-      mtlUrl: entry.mtl,
-      readonly: true,
-      readonlyReason: "皮肤模型由 Unity 导出，只读预览",
-      unitySize: { x: entry.size.x, y: entry.size.y, z: entry.size.z, minY: entry.minY },
-    });
+    void previewCounter3d(fileKey, typeName);
   });
 }

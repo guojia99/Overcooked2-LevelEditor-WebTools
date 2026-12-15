@@ -1,6 +1,6 @@
 /** 共享菜谱库开发者模式（localStorage 开关 + 作用域类型）。 */
 
-export type SharedLibraryId = "commonW2" | "commonW3" | "commonW5";
+export type SharedLibraryId = "commonW2" | "commonW3" | "commonW5" | "commonW6";
 
 export type RecipeAdminScope =
   | { kind: "set"; setName: string }
@@ -31,6 +31,11 @@ export const SHARED_LIBRARIES: { id: SharedLibraryId; title: string; desc: strin
     id: "commonW5",
     title: "commonW5 · 卷饼 / 奶茶",
     desc: "Web 共享菜谱库（卷饼及中间备料、奶茶四件套与热水中间产物）。修改会影响所有引用该库的关卡集。",
+  },
+  {
+    id: "commonW6",
+    title: "commonW6 · 统一菜谱",
+    desc: "统一食材新增的成品和备料，沿用原菜谱分类。修改会影响所有引用该库的关卡集。",
   },
 ];
 

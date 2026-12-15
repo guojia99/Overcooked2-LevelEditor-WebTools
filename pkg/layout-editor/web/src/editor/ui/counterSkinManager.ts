@@ -15,9 +15,9 @@ import { setStatus } from "../status";
 import { openModal, closeModal } from "../../modals";
 import { cancelBtnHtml, modalBtnHtml, primaryBtnHtml, smallBtnHtml } from "../../ui/views/button";
 import { itemLabel } from "../labels";
-import { openModelPreview } from "../../modelPreview";
+import { previewCounter3d } from "./counter3dPreview";
 import { fetchCounter3dManifest, counterSkinIconUrl, counter3dUrl } from "../../api";
-import type { Counter3dEntry, CounterAppearanceOption } from "../../types";
+import type { CounterAppearanceOption } from "../../types";
 
 /** 确保 3D 资产 manifest 已加载（开关打开 / 弹窗重试共用）：
  *  未加载时自动重试一次 fetch；仍失败且 interactive 时弹窗指引去 Unity 运行导出菜单。
@@ -199,26 +199,6 @@ function setSelectValue(sel: HTMLSelectElement, value: string) {
   if (sel.value === value) return;
   if (![...sel.options].some((o) => o.value === value)) return;
   sel.value = value;
-}
-
-/** 打开某 fileKey 的 3D 模型预览（Unity 导出 OBJ/MTL + 材质贴图，只读）。 */
-function previewCounter3d(fileKey: string, title: string): void {
-  const entry: Counter3dEntry | undefined = S.counter3d?.items[fileKey];
-  if (!entry) {
-    setStatus("该皮肤没有 3D 模型数据（先在 Unity 菜单运行「导出桌台皮肤 3D 模型与俯视图」）", false);
-    return;
-  }
-  openModelPreview({
-    title: `3D 预览 · ${title}`,
-    resourceBase: "/api/counter-skins/3d/",
-    modelFileName: entry.obj,
-    // 注意：mtlUrl 必须传相对文件名——MTLLoader.load 内部会再拼 setPath(resourceBase)，
-    // 传绝对 URL 会双拼成坏地址；版本防陈旧由路由的 no-cache 响应头兜底。
-    mtlUrl: entry.mtl,
-    readonly: true,
-    readonlyReason: "皮肤模型由 Unity 导出，只读预览",
-    unitySize: { x: entry.size.x, y: entry.size.y, z: entry.size.z, minY: entry.minY },
-  });
 }
 
 export function openCounterSkinManager() {
@@ -403,7 +383,7 @@ export function openCounterSkinManager() {
       const sel = document.querySelector<HTMLSelectElement>(`.csm-type-sel[data-type="${g?.type ?? ""}"]`);
       if (!g || !sel) return;
       const theme = sel.value;
-      previewCounter3d(fileKeyOf(g, theme), `${g.typeZh} · ${themeZh(theme)}`);
+      void previewCounter3d(fileKeyOf(g, theme), `${g.typeZh} · ${themeZh(theme)}`);
     });
   });
 

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83fb008bcc8e793429b02c178c430815, type: 3}
+  m_Name: Web_Unified_DLC07_Roast_beefpotatocarrotroast
+  m_EditorClassIdentifier:
+  type: 2
+  recipeName: Web_Unified_DLC07_Roast_beefpotatocarrotroast
+  uID: 58451805
+  score: 80
+  platingStepSO: {fileID: 11400000, guid: 81fb608b8aae22245882771eda387416, type: 2}
+  modelSO: {fileID: 11400000, guid: 867082819afe9f6f0d4d5413ead56db8, type: 2}
+  model: {fileID: 0}
+  iconSO: {fileID: 11400000, guid: a537ec6859eda7e7a17b49c5a21998b8, type: 2}
+  icon: {fileID: 0}
+  compositionSOs:
+  - {fileID: 11400000, guid: c14c19bf0f3fa884bb60dee315a91b18, type: 2}
+  - {fileID: 11400000, guid: 091a84ec23abdeb4199567f108341d56, type: 2}
+  - {fileID: 11400000, guid: a02996980ffbb23499219aa012ea9ca1, type: 2}
+  optionalSOs: []
+  cookingStepSO: {fileID: 11400000, guid: 4b9e27f36c53882acc77e96387ffbe91, type: 2}
+  cookingStepIconSO: {fileID: 11400000, guid: 157003ed258d9874bb9931fb9d69c6f2, type: 2}
+  cookingStepIcon: {fileID: 0}
+  cookingProgress: 1
+  mixingIconSO: {fileID: 0}
+  mixingIcon: {fileID: 0}
+  mixingProgress: 0

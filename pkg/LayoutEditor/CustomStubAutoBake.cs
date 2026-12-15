@@ -142,6 +142,9 @@ public static class CustomStubAutoBake
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             if (!scene.IsValid() || !scene.isLoaded || string.IsNullOrEmpty(scene.path))
                 return;
+            // 没有待补挂组件时，不拆除并重建刚刚恢复的整场预览。
+            if (!LayoutEditorStubIO.NeedsAutoRebakeInActiveScene())
+                return;
             LayoutEditorPseudoReload.PrepareSceneForWrite(scene, false);
             var baked = LayoutEditorStubIO.RebakeRandomCratesInActiveScene();
             var portals = LayoutEditorStubIO.RebakeTeleportalExitOnlyInActiveScene();

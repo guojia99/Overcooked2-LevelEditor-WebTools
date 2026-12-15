@@ -8,6 +8,8 @@ import type { IngredientEntry } from "./types";
 import { navHtml, wireNav } from "./nav";
 import { groupRecipesByType, recipeTypeLabel, burgerSubtypeLabel, burgerSubtypeOrder } from "./recipeTypes";
 import { foodGroupLabel } from "./ingredientLabels";
+import { inRecipeScope, ingredientName as resolveIngredientName, ingredientNameForRecipe as resolveRecipeIngredientName, originals, targetGuid, labels, canonical, type RecipeScope } from "../../scripts/lib/recipe-scope.mjs";
+import { customRecipeIconUrl } from "./editor/catalog";
 import { groupSalads } from "./recipeGroups";
 import {
   rlCardHtml,
@@ -67,6 +69,7 @@ app.innerHTML = `
   ${navHtml("recipes")}
   <div class="manage-bar">
     <h1 class="m-title">📖 菜谱清单列表</h1>
+    <span class="muted small" id="rl-count" aria-live="polite"></span>
     <span style="flex: 1"></span>
     ${mBtnHtml("🖼 导出图片", "default", { id: "rl-export", title: "把当前筛选出的菜谱合成一张 PNG 长图（重置筛选即导出全部）" })}
     ${mBtnHtml("导出图标", "default", { id: "rl-export-icons", title: "下载当前筛选结果的菜谱或食材图标原图（多张打包为 zip；未导出原图时回退页面图标）" })}
@@ -81,6 +84,12 @@ app.innerHTML = `
       ${mBtnHtml("菜谱视图", "default", { "data-view": "recipes" }, "rl-view-btn active")}
       ${mBtnHtml("食材清单", "default", { "data-view": "ingredients" }, "rl-view-btn")}
     </div>
+    <select class="rl-select" id="rl-scope" aria-label="菜谱范围">
+      <option value="unified">统一菜谱</option><option value="native">原生菜谱</option><option value="all">全部菜谱</option>
+    </select>
+    <label class="rl-tool-check" title="对照公共库统一前的成品和食材，不影响当前目录">
+      <input type="checkbox" id="rl-originals"> 显示原有菜谱
+    </label>
     <input type="search" id="rl-search" class="rl-search" placeholder="搜索菜名 / 英文名 / ID / 食材…" autocomplete="off">
     <label class="rl-tool-check" title="同一道菜的多 DLC 换皮变体只保留最高 DLC 一版（如只显示「什锦火锅（DLC10）」）">
       <input type="checkbox" id="rl-web-reps" checked> 隐藏DLC重复
@@ -109,6 +118,8 @@ let recipes: RecipeWithGroups[] = [];
 let ingredients: IngredientEntry[] = [];
 const ingredientById = new Map<string, IngredientEntry>();
 
+let scope: RecipeScope = "unified";
+let showOriginals = false;
 let query = "";
 let typeFilter = "all";
 let groupFilter = "all";
@@ -242,15 +253,22 @@ function dedupReskins<
 
 /** 成品图标：自定义菜谱（Burger大全等）经桥接从 CustomRecipeSO.icon 读取，静态目录没有。 */
 function recipeIconUrlOf(x: { isCustom?: boolean; assetPath?: string; id: string }): string {
-  return x.isCustom && x.assetPath
-    ? `/api/custom-recipes/icon?assetPath=${encodeURIComponent(x.assetPath)}`
-    : `/icons/recipes/${encodeURIComponent(x.id)}.png`;
+  return customRecipeIconUrl(x) ?? `/icons/recipes/${encodeURIComponent(x.id)}.png`;
+}
+
+function ingredientName(id: string): string {
+  return resolveIngredientName(id, scope, ingredientById.get(id)?.nameZh);
+}
+
+function recipeIngredientName(recipe: RecipeWithGroups, id: string): string {
+  const recipeScope = inRecipeScope(recipe, "unified") ? "unified" : scope;
+  return resolveRecipeIngredientName(id, recipe, recipeScope, ingredientById.get(id)?.nameZh);
 }
 
 function card(r: RecipeWithGroups): string {
   return rlCardHtml(r, {
     allRecipes: recipes,
-    ingredientName: (id) => ingredientById.get(id)?.nameZh ?? id,
+    ingredientName: (id) => recipeIngredientName(r, id),
     extraBadge:
       r.group === "levelset"
         ? "本关"
@@ -270,6 +288,7 @@ function card(r: RecipeWithGroups): string {
 function visible(): RecipeWithGroups[] {
   const q = query.trim().toLowerCase();
   let out = recipes.filter((r) => {
+    if (!inRecipeScope(r, scope)) return false;
     if (!showIntermediate && r.intermediate) return false;
     if (typeFilter !== "all" && (r.type ?? "other") !== typeFilter) return false;
     if (groupFilter !== "all" && (r.group ?? "core") !== groupFilter) return false;
@@ -279,7 +298,8 @@ function visible(): RecipeWithGroups[] {
         r.nameZh,
         r.nameEn ?? "",
         r.id,
-        ...(r.ingredients ?? []).map((i) => ingredientById.get(i)?.nameZh ?? i),
+        ...r.ingredients ?? [],
+        ...(r.ingredients ?? []).map((i) => recipeIngredientName(r, i)),
       ]
         .join(" ")
         .toLowerCase();
@@ -288,18 +308,20 @@ function visible(): RecipeWithGroups[] {
     return true;
   });
   // 多 DLC 换皮仅保留代表（同菜名只显示最高 DLC）
-  if (showReskinReps) out = dedupReskins(out);
+  if (scope === "all" && showReskinReps) out = dedupReskins(out);
   return out;
 }
 
 function visibleIngredients(): IngredientEntry[] {
   const q = query.trim().toLowerCase();
+  const used = new Set(recipes.filter(r => inRecipeScope(r, scope)).flatMap(r => r.ingredients ?? []));
   const list = ingredients.filter((i) => {
-    if (q && !`${i.nameZh} ${i.nameEn ?? ""} ${i.id}`.toLowerCase().includes(q)) return false;
+    if (scope !== "all" && !used.has(i.id)) return false;
+    if (q && !`${ingredientName(i.id)} ${i.nameZh} ${i.nameEn ?? ""} ${i.id}`.toLowerCase().includes(q)) return false;
     if (groupFilter !== "all" && (i.group ?? "core") !== groupFilter) return false;
     return true;
   });
-  return showReskinReps ? dedupReskins(list) : list;
+  return scope === "all" && showReskinReps ? dedupReskins(list) : list;
 }
 
 function ingredientCard(i: IngredientEntry): string {
@@ -308,7 +330,7 @@ function ingredientCard(i: IngredientEntry): string {
   const en = (i.nameEn && i.nameEn.trim()) ? ` <span class="muted pc-en">${esc(i.nameEn)}</span>` : "";
   return `<div class="rl-ing-card" title="${esc(i.id)}">
     <img class="food-icon" loading="lazy" src="/icons/ingredients/${encodeURIComponent(i.id)}.png" alt="" onerror="this.onerror=null;this.src='/icons/_placeholder.png'">
-    <span class="rl-ing-name">${esc(i.nameZh)}${badge}${en}</span>
+    <span class="rl-ing-name">${esc(ingredientName(i.id))}${badge}${en}</span>
     <span class="muted small">${esc(i.id)}</span>
   </div>`;
 }
@@ -337,6 +359,34 @@ function renderIngredients(): string {
     .join("");
 }
 
+/** Immutable pre-unification statistics. Search and type apply to the original
+ * columns, score and live source filters apply only to the current cards. */
+function originalStats(): string {
+  const live = new Map(recipes.filter(r => inRecipeScope(r, "unified")).map(r => [r.guid, r]));
+  const q = query.trim().toLowerCase();
+  const groups = new Map<string, typeof originals>();
+  for (const row of originals) {
+    if (typeFilter !== "all" && typeFilter !== row.type) continue;
+    const hay = [row.id, row.name, ...row.ingredients, ...row.ingredients.map(i => labels[canonical[i]])];
+    if (q && !hay.join(" ").toLowerCase().includes(q)) continue;
+    if (!groups.has(row.type)) groups.set(row.type, []);
+    groups.get(row.type)!.push(row);
+  }
+  const source = { web: "Web", native: "原生", archive: "历史归档" };
+  return `<section class="rl-compare"><h3>原有菜谱对照</h3>
+    <p>按原名称、食材和分类查询。来源和分数仅筛选下方的当前菜谱。归档记录仅供统计。</p>` +
+    [...groups].map(([type, rows]) => {
+      const targets = new Set(rows.map(targetGuid).filter(guid => live.has(guid)));
+      return `<details><summary>${esc(recipeTypeLabel(type))}　原有 ${rows.length} · 统一 ${targets.size}</summary>
+        <table><thead><tr><th>原菜谱</th><th>来源</th><th>原食材 ID</th><th>处理</th><th>统一菜谱</th></tr></thead><tbody>` + rows.map(row => {
+          const dest = live.get(targetGuid(row));
+          const mode = row.mergedInto ? "合并" : row.unifiedGuid ? "新增" : row.ingredients.some(i => canonical[i] !== i) ? "原地换料" : "沿用";
+          const link = dest ? mBtnHtml(esc(dest.nameZh || dest.id), "default", { "data-unified-guid": dest.guid }) : "当前目录不可用";
+          return `<tr><td title="${esc(row.id)}">${esc(row.name)}</td><td>${source[row.source]}</td><td>${row.ingredients.map(esc).join(" · ")}</td><td>${mode}</td><td>${link}</td></tr>`;
+        }).join("") + "</tbody></table></details>";
+    }).join("") + "</section>";
+}
+
 function render(): void {
   const el = document.getElementById("rl-content")!;
   // 食材清单视图下隐藏菜谱类型 tag 与分数筛选（食材无分数）
@@ -349,16 +399,17 @@ function render(): void {
     return;
   }
   const vis = visible();
+  const comparison = showOriginals ? originalStats() : "";
   if (vis.length === 0) {
-    el.innerHTML = `<div class="rl-empty">没有匹配的菜谱，试试调整搜索或筛选条件</div>`;
+    el.innerHTML = comparison + `<div class="rl-empty">没有匹配的菜谱，试试调整搜索或筛选条件</div>`;
     return;
   }
-  el.innerHTML = groupRecipesByType(vis)
+  el.innerHTML = comparison + groupRecipesByType(vis)
     .map(([type, arr]) =>
       type === "burger"
         ? rlSectionHtml(type, burgerSubSectionsHtml(arr), arr.length)
         : type === "salad"
-          ? rlSectionHtml(type, groupSalads(arr).map(([label, list]) =>
+          ? rlSectionHtml(type, groupSalads(arr, scope === "unified").map(([label, list]) =>
             `<div class="rl-subsection" style="width:100%;min-width:0"><h3 class="rl-subsection-title">${esc(label)}<span class="rl-section-count">${list.length}</span></h3><div class="rl-grid">${list.map(card).join("")}</div></div>`
           ).join(""), new Set(arr.map((r) => r.id)).size)
           : rlSectionHtml(type, arr.map(card).join(""), arr.length)
@@ -390,10 +441,16 @@ function burgerSubSectionsHtml(arr: RecipeWithGroups[]): string {
 }
 
 function buildFilters(): void {
-  // 计数跟随换皮去重：隐藏 DLC 重复变体时数量与展示一致
-  const orderables = showReskinReps
-    ? dedupReskins(recipes.filter((r) => !r.intermediate))
-    : recipes.filter((r) => !r.intermediate);
+  const scoped = recipes.filter(r => !r.intermediate && inRecipeScope(r, scope));
+  const orderables = scope === "all" && showReskinReps ? dedupReskins(scoped) : scoped;
+  for (const id of ["rl-web-reps", "rl-intermediates"]) {
+    document.getElementById(id)!.parentElement!.hidden = scope !== "all";
+    document.getElementById(id)!.parentElement!.style.display = scope === "all" ? "" : "none";
+  }
+  document.getElementById("rl-originals")!.parentElement!.style.display = view === "recipes" ? "" : "none";
+  const used = new Set(orderables.flatMap(r => r.ingredients ?? []));
+  const entries = view === "recipes" ? orderables : ingredients.filter(i => scope === "all" || used.has(i.id));
+  document.getElementById("rl-count")!.textContent = `${orderables.length} 道成品 · ${used.size} 种食材${showOriginals && view === "recipes" ? ` · 原有 ${originals.length} 道` : ""}`;
   const byType = groupRecipesByType(orderables);
 
   const chipsEl = document.getElementById("rl-types")!;
@@ -410,7 +467,7 @@ function buildFilters(): void {
 
   const groupEl = document.getElementById("rl-group") as HTMLSelectElement;
   const groups = new Map<string, number>();
-  for (const r of orderables) {
+  for (const r of entries) {
     const g = r.group ?? "core";
     groups.set(g, (groups.get(g) ?? 0) + 1);
   }
@@ -422,6 +479,17 @@ function buildFilters(): void {
 }
 
 function wire(): void {
+  document.getElementById("rl-scope")!.addEventListener("change", e => {
+    scope = (e.target as HTMLSelectElement).value as RecipeScope;
+    typeFilter = groupFilter = "all";
+    buildFilters();
+    render();
+  });
+  document.getElementById("rl-originals")!.addEventListener("change", e => {
+    showOriginals = (e.target as HTMLInputElement).checked;
+    buildFilters();
+    render();
+  });
   document.getElementById("rl-search")!.addEventListener("input", (e) => {
     query = (e.target as HTMLInputElement).value;
     render();
@@ -456,6 +524,8 @@ function wire(): void {
   document.querySelectorAll<HTMLButtonElement>(".rl-view-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       view = (btn.dataset.view as "recipes" | "ingredients") ?? "recipes";
+      groupFilter = "all";
+      buildFilters();
       document.querySelectorAll<HTMLButtonElement>(".rl-view-btn").forEach((b) =>
         b.classList.toggle("active", b === btn)
       );
@@ -466,6 +536,12 @@ function wire(): void {
   document.getElementById("rl-export-icons")!.addEventListener("click", () => void exportIcons());
   // 点击菜谱卡片 → 详情弹窗（食材清单视图的 .rl-ing-card 不响应）
   document.getElementById("rl-content")!.addEventListener("click", (e) => {
+    const target = (e.target as HTMLElement).closest<HTMLElement>("[data-unified-guid]");
+    if (target) {
+      const recipe = recipes.find(r => r.guid === target.dataset.unifiedGuid);
+      if (recipe) openRecipeDetail(recipe);
+      return;
+    }
     const cardEl = (e.target as HTMLElement).closest<HTMLElement>(".rl-card");
     if (!cardEl) return;
     const id = cardEl.dataset.id;
@@ -593,21 +669,20 @@ function stepZh(step: string | undefined): string {
 
 /** 菜谱详情弹窗：完整参数 + 卡片预览 + 下载卡片图片按钮。 */
 function openRecipeDetail(r: RecipeWithGroups): void {
+  const nameOfIngredient = (id: string): string => recipeIngredientName(r, id);
   const groups = computeCardGroups(r, {
     allRecipes: recipes,
-    ingredientName: (id) => ingredientById.get(id)?.nameZh ?? id,
+    ingredientName: nameOfIngredient,
   });
-  const ingNames = (r.ingredients ?? []).map(
-    (id) => ingredientById.get(id)?.nameZh ?? id
-  );
+  const ingNames = (r.ingredients ?? []).map(nameOfIngredient);
   const compNames = (r.compositionIds ?? []).map((id) => {
     const rec = recipes.find((x) => x.id === id);
-    return rec?.nameZh ?? ingredientById.get(id)?.nameZh ?? id;
+    return rec?.nameZh ?? nameOfIngredient(id);
   });
   const groupsText = groups
     .map((g) => {
       const ings = g.ingredients
-        .map((i) => esc(ingredientById.get(i)?.nameZh ?? i))
+        .map((i) => esc(nameOfIngredient(i)))
         .join("、");
       const steps = [g.step, ...(g.extraSteps ?? []).map((e) => e.step)]
         .filter(Boolean)
@@ -643,7 +718,7 @@ function openRecipeDetail(r: RecipeWithGroups): void {
 
   const preview = rlCardHtml(r, {
     allRecipes: recipes,
-    ingredientName: (id) => ingredientById.get(id)?.nameZh ?? id,
+    ingredientName: nameOfIngredient,
     extraBadge:
       r.group === "levelset"
         ? "本关"
@@ -684,9 +759,10 @@ async function downloadRecipeCard(r: RecipeWithGroups, btn: HTMLButtonElement): 
   btn.textContent = "正在生成…";
   let stage: HTMLDivElement | null = null;
   try {
+    const nameOfIngredient = (id: string): string => recipeIngredientName(r, id);
     const cardHtml = rlCardHtml(r, {
       allRecipes: recipes,
-      ingredientName: (id) => ingredientById.get(id)?.nameZh ?? id,
+      ingredientName: nameOfIngredient,
       extraBadge:
       r.group === "levelset"
         ? "本关"
@@ -920,12 +996,6 @@ async function init(): Promise<void> {
   }
   for (const ing of ingredients) ingredientById.set(ing.id, ing);
 
-  const bridgeUp = await api.fetchHealth().catch(() => false);
-  const orderable = recipes.filter((r) => !r.intermediate).length;
-  const orderableVisible = dedupReskins(recipes.filter((r) => !r.intermediate)).length;
-  setStatus(
-    `共 ${recipes.length} 个菜谱（成品 ${orderable} · Web去重后 ${orderableVisible}）${bridgeUp ? "" : " · 静态数据"}`
-  );
   buildFilters();
   render();
   wire();

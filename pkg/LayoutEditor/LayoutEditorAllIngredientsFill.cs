@@ -244,7 +244,7 @@ public static class LayoutEditorAllIngredientsFill
         return complete;
     }
 
-    private static bool CollectCustomRecipeIngredients(
+    internal static bool CollectCustomRecipeIngredients(
         CustomRecipeSO recipe,
         List<PseudoPrefabSO> ingredients,
         HashSet<CustomRecipeSO> seen)

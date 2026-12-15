@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83fb008bcc8e793429b02c178c430815, type: 3}
+  m_Name: Web_Unified_Smores_Strawberry
+  m_EditorClassIdentifier:
+  type: 1
+  recipeName: Web_Unified_Smores_Strawberry
+  uID: 58368728
+  score: 60
+  platingStepSO: {fileID: 11400000, guid: 81fb608b8aae22245882771eda387416, type: 2}
+  modelSO: {fileID: 11400000, guid: 487bbc290a7b72f825558f18ad1579ac, type: 2}
+  model: {fileID: 0}
+  iconSO: {fileID: 11400000, guid: b38e135df0d27ffc7e4f3f9debba69f0, type: 2}
+  icon: {fileID: 0}
+  compositionSOs:
+  - {fileID: 11400000, guid: 2424b9e5c9152d247a579cbd8020343a, type: 2}
+  - {fileID: 11400000, guid: 24764f7b5ddb2c2392051392030e4ef4, type: 2}
+  - {fileID: 11400000, guid: e1e6338f70e25804d8a1081909bcb066, type: 2}
+  optionalSOs: []
+  cookingStepSO: {fileID: 0}
+  cookingStepIconSO: {fileID: 0}
+  cookingStepIcon: {fileID: 0}
+  cookingProgress: 0
+  mixingIconSO: {fileID: 0}
+  mixingIcon: {fileID: 0}
+  mixingProgress: 0

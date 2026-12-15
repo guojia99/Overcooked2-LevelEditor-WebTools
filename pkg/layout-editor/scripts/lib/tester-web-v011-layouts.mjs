@@ -240,18 +240,21 @@ export function buildLayout(levelId, ctx, current) {
  * Static reachability treats pressure plates and open doors/gates as traversable.
  * Physics, animated closed doors and actual attach points still require Play.
  */
-export function validateLayout(doc) {
+export function validateLayout(doc, prefix = PREFIX) {
   const ids = new Set(), names = new Set();
   for (const item of [...doc.items, ...(doc.floors || [])]) {
     check(!ids.has(item.instanceId), `Duplicate instanceId: ${item.instanceId}`); ids.add(item.instanceId);
     check(!names.has(item.displayName), `Duplicate name: ${item.displayName}`); names.add(item.displayName);
     const nativeRoot = (item.stubKind === 'Player' && /\/Player\.prefab$/.test(item.prefabAssetPath || ''))
       || (['ServingStation', 'Lockable'].includes(item.stubKind) && /\/(Service_Window|gate)\.prefab$/.test(item.prefabAssetPath || ''));
-    check(item.displayName.startsWith(PREFIX) || nativeRoot, `Unexpected unowned item: ${item.displayName}`);
+    check(item.displayName.startsWith(prefix) || nativeRoot, `Unexpected unowned item: ${item.displayName}`);
   }
   const players = doc.items.filter(i => i.stubKind === 'Player');
   check(players.length === 4, 'Expected four Players');
-  const solids = doc.items.filter(i => i.stubKind !== 'Player' && (i.worldPosition || i.localPosition).y < 0.2);
+  // The large hotpot attaches at y=0.1 on top of the floor burner.
+  const stacked = i => (i.worldPosition || i.localPosition).y >= 0.2 ||
+    (i.prefabAssetPath?.endsWith('/web_utensil_large_pot_01.prefab') && (i.worldPosition || i.localPosition).y > 0);
+  const solids = doc.items.filter(i => i.stubKind !== 'Player' && !stacked(i));
   const rectangles = solids.map(rect);
   const floors = (doc.floors || []).map(f => ({ x: f.worldPosition.x, z: f.worldPosition.z, hx: f.widthUnits / 2, hz: f.depthUnits / 2 }));
   check(floors.length, 'Missing floor');
@@ -260,7 +263,7 @@ export function validateLayout(doc) {
     check(floors.some(f => Math.abs(a.x - f.x) + a.hx <= f.hx + 0.02 && Math.abs(a.z - f.z) + a.hz <= f.hz + 0.02), `Outside floor: ${a.item.displayName}`);
     for (const b of rectangles.slice(0, i)) check(!overlaps(a, b), `Overlap: ${a.item.displayName} / ${b.item.displayName}`);
   }
-  for (const item of doc.items.filter(i => (i.worldPosition || i.localPosition).y >= 0.2)) {
+  for (const item of doc.items.filter(stacked)) {
     check(solids.some(host => {
       const a = rect(host), b = rect(item);
       return Math.abs(a.x - b.x) < 0.02 && Math.abs(a.z - b.z) < 0.02;
@@ -271,7 +274,7 @@ export function validateLayout(doc) {
   for (const item of doc.items) {
     if (item.stubKind === 'Kettle') check(doc.switchLinks.some(l => l.targetId === item.instanceId && l.switchId === item.kettle.switchInstanceId), 'Unlinked kettle');
     if (item.stubKind === 'PressureSwitch') check(item.walkable === false, 'PressureSwitch must not generate Col_Floor');
-    if (item.stubKind === 'ServingStation') check(item.servingStation?.plateReturnInstanceIds?.length && item.servingStation.plateReturnInstanceIds.every(id => byId.get(id)?.stubKind === 'PlateReturn'), 'Dangling serving return');
+    if (item.stubKind === 'ServingStation') check(item.servingStation?.plateReturnInstanceIds?.length && item.servingStation.plateReturnInstanceIds.every(id => ['PlateReturn', 'GlassReturn'].includes(byId.get(id)?.stubKind)), 'Dangling serving return');
   }
   for (const group of doc.animControls?.groups || []) {
     check(group.itemInstanceIds.every(id => byId.has(id)), 'Dangling animation member');
@@ -302,16 +305,16 @@ export function validateLayout(doc) {
     }
   }
   check(indices.every(i => reached[i]), 'Disconnected chef spawns');
-  const reachableStations = rectangles.filter(r => !/V011__(wall_|side_|room_|pantry_edge_|pantry_west_)/.test(r.item.displayName) &&
-    !(r.item.displayName === PREFIX + 'serve' && doc.items.some(i => i.conveyor?.serve)));
+  const reachableStations = rectangles.filter(r => !/^(wall_|side_|room_|pantry_edge_|pantry_west_)/.test(r.item.displayName.slice(prefix.length)) &&
+    !(r.item.displayName === prefix + 'serve' && doc.items.some(i => i.conveyor?.serve)));
   for (const r of reachableStations) check(queue.some(i => {
     const p = point(i), dx = Math.max(0, Math.abs(p.x - r.x) - r.hx), dz = Math.max(0, Math.abs(p.z - r.z) - r.hz);
     return dx * dx + dz * dz < 0.85 ** 2;
   }), `Inaccessible station: ${r.item.displayName}`);
-  const serve = doc.items.find(i => i.displayName === PREFIX + 'conveyor_serve');
+  const serve = doc.items.find(i => i.displayName === prefix + 'conveyor_serve');
   if (serve) {
-    const station = doc.items.find(i => i.displayName === PREFIX + 'serve');
-    const feed = doc.items.find(i => i.displayName === PREFIX + 'conveyor');
+    const station = doc.items.find(i => i.displayName === prefix + 'serve');
+    const feed = doc.items.find(i => i.displayName === prefix + 'conveyor');
     check(serve.conveyor.serve && [serve, feed].every(i => i.localRotationY === 90) &&
       Math.abs(station.worldPosition.x - serve.worldPosition.x) < 0.01 && Math.abs(station.worldPosition.z - serve.worldPosition.z - CELL) < 0.01 &&
       Math.abs(feed.worldPosition.x - serve.worldPosition.x) < 0.01 && Math.abs(serve.worldPosition.z - feed.worldPosition.z - CELL) < 0.01, 'Broken northbound serving conveyor chain');

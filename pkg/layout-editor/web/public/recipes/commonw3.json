@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 11,
+  "schemaVersion": 12,
   "group": "commonw3",
-  "itemCount": 99,
+  "itemCount": 158,
   "recipes": [
     {
       "guid": "87f52867e63ad9c38a5f073b5518110b",
@@ -12,13 +12,13 @@
       "cookingStep": "",
       "platingStep": "Plate",
       "ingredients": [
-        "LettuceSO",
-        "TomatoSO",
+        "dlc11_lettuce",
+        "dlc11_tomato",
         "dlc11_ketchup"
       ],
       "compositionIds": [
-        "LettuceSO",
-        "TomatoSO",
+        "dlc11_lettuce",
+        "dlc11_tomato",
         "dlc11_ketchup"
       ],
       "ingredientCount": 3,
@@ -33,14 +33,14 @@
           "step": "",
           "utensils": [],
           "ingredients": [
-            "LettuceSO",
-            "TomatoSO",
+            "dlc11_lettuce",
+            "dlc11_tomato",
             "dlc11_ketchup"
           ]
         }
       ],
       "saladSubgroups": [
-        "non_dlc11_official"
+        "ketchup_only"
       ],
       "icon": true
     },
@@ -53,13 +53,13 @@
       "cookingStep": "",
       "platingStep": "Plate",
       "ingredients": [
-        "LettuceSO",
-        "TomatoSO",
+        "dlc11_lettuce",
+        "dlc11_tomato",
         "dlc11_mustard"
       ],
       "compositionIds": [
-        "LettuceSO",
-        "TomatoSO",
+        "dlc11_lettuce",
+        "dlc11_tomato",
         "dlc11_mustard"
       ],
       "ingredientCount": 3,
@@ -74,14 +74,14 @@
           "step": "",
           "utensils": [],
           "ingredients": [
-            "LettuceSO",
-            "TomatoSO",
+            "dlc11_lettuce",
+            "dlc11_tomato",
             "dlc11_mustard"
           ]
         }
       ],
       "saladSubgroups": [
-        "non_dlc11_official"
+        "mustard_only"
       ],
       "icon": true
     },
@@ -94,14 +94,14 @@
       "cookingStep": "",
       "platingStep": "Plate",
       "ingredients": [
-        "LettuceSO",
-        "TomatoSO",
+        "dlc11_lettuce",
+        "dlc11_tomato",
         "dlc11_ketchup",
         "dlc11_mustard"
       ],
       "compositionIds": [
-        "LettuceSO",
-        "TomatoSO",
+        "dlc11_lettuce",
+        "dlc11_tomato",
         "dlc11_ketchup",
         "dlc11_mustard"
       ],
@@ -117,15 +117,15 @@
           "step": "",
           "utensils": [],
           "ingredients": [
-            "LettuceSO",
-            "TomatoSO",
+            "dlc11_lettuce",
+            "dlc11_tomato",
             "dlc11_ketchup",
             "dlc11_mustard"
           ]
         }
       ],
       "saladSubgroups": [
-        "non_dlc11_official"
+        "both_sauces"
       ],
       "icon": true
     },
@@ -138,15 +138,15 @@
       "cookingStep": "",
       "platingStep": "Plate",
       "ingredients": [
-        "LettuceSO",
-        "TomatoSO",
-        "CucumberSO",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
         "dlc11_ketchup"
       ],
       "compositionIds": [
-        "LettuceSO",
-        "TomatoSO",
-        "CucumberSO",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
         "dlc11_ketchup"
       ],
       "ingredientCount": 4,
@@ -161,15 +161,15 @@
           "step": "",
           "utensils": [],
           "ingredients": [
-            "LettuceSO",
-            "TomatoSO",
-            "CucumberSO",
+            "dlc11_lettuce",
+            "dlc11_tomato",
+            "dlc11_cucumber",
             "dlc11_ketchup"
           ]
         }
       ],
       "saladSubgroups": [
-        "non_dlc11_official"
+        "ketchup_only"
       ],
       "icon": true
     },
@@ -182,15 +182,15 @@
       "cookingStep": "",
       "platingStep": "Plate",
       "ingredients": [
-        "LettuceSO",
-        "TomatoSO",
-        "CucumberSO",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
         "dlc11_mustard"
       ],
       "compositionIds": [
-        "LettuceSO",
-        "TomatoSO",
-        "CucumberSO",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
         "dlc11_mustard"
       ],
       "ingredientCount": 4,
@@ -205,15 +205,15 @@
           "step": "",
           "utensils": [],
           "ingredients": [
-            "LettuceSO",
-            "TomatoSO",
-            "CucumberSO",
+            "dlc11_lettuce",
+            "dlc11_tomato",
+            "dlc11_cucumber",
             "dlc11_mustard"
           ]
         }
       ],
       "saladSubgroups": [
-        "non_dlc11_official"
+        "mustard_only"
       ],
       "icon": true
     },
@@ -226,16 +226,16 @@
       "cookingStep": "",
       "platingStep": "Plate",
       "ingredients": [
-        "LettuceSO",
-        "TomatoSO",
-        "CucumberSO",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
         "dlc11_ketchup",
         "dlc11_mustard"
       ],
       "compositionIds": [
-        "LettuceSO",
-        "TomatoSO",
-        "CucumberSO",
+        "dlc11_lettuce",
+        "dlc11_tomato",
+        "dlc11_cucumber",
         "dlc11_ketchup",
         "dlc11_mustard"
       ],
@@ -251,16 +251,16 @@
           "step": "",
           "utensils": [],
           "ingredients": [
-            "LettuceSO",
-            "TomatoSO",
-            "CucumberSO",
+            "dlc11_lettuce",
+            "dlc11_tomato",
+            "dlc11_cucumber",
             "dlc11_ketchup",
             "dlc11_mustard"
           ]
         }
       ],
       "saladSubgroups": [
-        "non_dlc11_official"
+        "both_sauces"
       ],
       "icon": true
     },
@@ -1092,11 +1092,11 @@
       "cookingStep": "",
       "platingStep": "Plate",
       "ingredients": [
-        "LettuceSO",
+        "dlc11_lettuce",
         "dlc11_ketchup"
       ],
       "compositionIds": [
-        "LettuceSO",
+        "dlc11_lettuce",
         "dlc11_ketchup"
       ],
       "ingredientCount": 2,
@@ -1111,13 +1111,13 @@
           "step": "",
           "utensils": [],
           "ingredients": [
-            "LettuceSO",
+            "dlc11_lettuce",
             "dlc11_ketchup"
           ]
         }
       ],
       "saladSubgroups": [
-        "non_dlc11_official"
+        "ketchup_only"
       ],
       "icon": true
     },
@@ -1130,11 +1130,11 @@
       "cookingStep": "",
       "platingStep": "Plate",
       "ingredients": [
-        "LettuceSO",
+        "dlc11_lettuce",
         "dlc11_mustard"
       ],
       "compositionIds": [
-        "LettuceSO",
+        "dlc11_lettuce",
         "dlc11_mustard"
       ],
       "ingredientCount": 2,
@@ -1149,13 +1149,13 @@
           "step": "",
           "utensils": [],
           "ingredients": [
-            "LettuceSO",
+            "dlc11_lettuce",
             "dlc11_mustard"
           ]
         }
       ],
       "saladSubgroups": [
-        "non_dlc11_official"
+        "mustard_only"
       ],
       "icon": true
     },
@@ -1168,12 +1168,12 @@
       "cookingStep": "",
       "platingStep": "Plate",
       "ingredients": [
-        "LettuceSO",
+        "dlc11_lettuce",
         "dlc11_ketchup",
         "dlc11_mustard"
       ],
       "compositionIds": [
-        "LettuceSO",
+        "dlc11_lettuce",
         "dlc11_ketchup",
         "dlc11_mustard"
       ],
@@ -1189,14 +1189,665 @@
           "step": "",
           "utensils": [],
           "ingredients": [
-            "LettuceSO",
+            "dlc11_lettuce",
             "dlc11_ketchup",
             "dlc11_mustard"
           ]
         }
       ],
       "saladSubgroups": [
-        "non_dlc11_official"
+        "both_sauces"
+      ],
+      "icon": true
+    },
+    {
+      "guid": "c48e64c1defb7314a2d9cc75507347ab",
+      "id": "Web_IceCream_Pineapple",
+      "nameZh": "Web 菠萝冰淇淋",
+      "nameEn": "Web Pineapple Ice Cream",
+      "assetPath": "Assets/commonW3/custom_recipes/ice_cream/Web_IceCream_Pineapple.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "BurgerPineapple"
+      ],
+      "compositionIds": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "BurgerPineapple"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "ice_cream",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "icecube",
+            "icecube",
+            "dlc11_milk",
+            "BurgerPineapple"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "a0b71f8790c5dc12b0a38b2a67089b93",
+      "id": "Web_MilkSlush_Pineapple",
+      "nameZh": "Web 菠萝牛奶冰沙",
+      "nameEn": "Web Pineapple Milk Slush",
+      "assetPath": "Assets/commonW3/custom_recipes/milk_slush/Web_MilkSlush_Pineapple.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "dlc11_milk",
+        "icecube",
+        "BurgerPineapple",
+        "BurgerPineapple"
+      ],
+      "compositionIds": [
+        "dlc11_milk",
+        "icecube",
+        "BurgerPineapple",
+        "BurgerPineapple"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "milk_slush",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "dlc11_milk",
+            "icecube",
+            "BurgerPineapple",
+            "BurgerPineapple"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "aea96077ae3d49dea777266dc3d23f2b",
+      "id": "Web_Pudding_Plain",
+      "nameZh": "Web 布丁",
+      "nameEn": "Web Pudding",
+      "assetPath": "Assets/commonW3/custom_recipes/pudding/Web_Pudding_Plain.asset",
+      "cookingStep": "OvenCakeTin",
+      "platingStep": "Plate",
+      "ingredients": [
+        "EggSO",
+        "dlc11_milk"
+      ],
+      "compositionIds": [
+        "Web_Pudding_Mix_EggMilk"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw3",
+      "type": "pudding",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "MixingBowl",
+          "utensils": [
+            "Mixer",
+            "MixerBowl"
+          ],
+          "ingredients": [
+            "EggSO",
+            "dlc11_milk"
+          ]
+        },
+        {
+          "step": "OvenTray",
+          "utensils": [
+            "Oven"
+          ],
+          "ingredients": []
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "2a3ae1d1d2de8b68f494a905cf2092ff",
+      "id": "Web_IceCream_Strawberry",
+      "nameZh": "Web 草莓冰淇淋",
+      "nameEn": "Web Strawberry Ice Cream",
+      "assetPath": "Assets/commonW3/custom_recipes/ice_cream/Web_IceCream_Strawberry.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "SmoothieStrawberry"
+      ],
+      "compositionIds": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "SmoothieStrawberry"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "ice_cream",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "icecube",
+            "icecube",
+            "dlc11_milk",
+            "SmoothieStrawberry"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "443d9e214de2d506ef73be155844fb04",
+      "id": "Web_Pudding_Strawberry",
+      "nameZh": "Web 草莓布丁",
+      "nameEn": "Web Strawberry Pudding",
+      "assetPath": "Assets/commonW3/custom_recipes/pudding/Web_Pudding_Strawberry.asset",
+      "cookingStep": "OvenCakeTin",
+      "platingStep": "Plate",
+      "ingredients": [
+        "EggSO",
+        "dlc11_milk",
+        "SmoothieStrawberry"
+      ],
+      "compositionIds": [
+        "Web_Pudding_Mix_EggMilkStrawberry"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw3",
+      "type": "pudding",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "MixingBowl",
+          "utensils": [
+            "Mixer",
+            "MixerBowl"
+          ],
+          "ingredients": [
+            "EggSO",
+            "dlc11_milk",
+            "SmoothieStrawberry"
+          ]
+        },
+        {
+          "step": "OvenTray",
+          "utensils": [
+            "Oven"
+          ],
+          "ingredients": []
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "5f03f583fdc321ac5ff938fca77020d9",
+      "id": "Web_Pudding_Mix_EggMilkStrawberry",
+      "nameZh": "Web 草莓蛋奶糊（中间）",
+      "nameEn": "Web Strawberry Egg Milk Batter (Intermediate)",
+      "assetPath": "Assets/commonW3/custom_recipes/pudding/Web_Pudding_Mix_EggMilkStrawberry.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "EggSO",
+        "dlc11_milk",
+        "SmoothieStrawberry"
+      ],
+      "compositionIds": [
+        "EggSO",
+        "dlc11_milk",
+        "SmoothieStrawberry"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "pudding",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "EggSO",
+            "dlc11_milk",
+            "SmoothieStrawberry"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "3ea950c65accb3b9d5266a3803121952",
+      "id": "Web_MilkSlush_Strawberry",
+      "nameZh": "Web 草莓牛奶冰沙",
+      "nameEn": "Web Strawberry Milk Slush",
+      "assetPath": "Assets/commonW3/custom_recipes/milk_slush/Web_MilkSlush_Strawberry.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "dlc11_milk",
+        "icecube",
+        "SmoothieStrawberry",
+        "SmoothieStrawberry"
+      ],
+      "compositionIds": [
+        "dlc11_milk",
+        "icecube",
+        "SmoothieStrawberry",
+        "SmoothieStrawberry"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "milk_slush",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "dlc11_milk",
+            "icecube",
+            "SmoothieStrawberry",
+            "SmoothieStrawberry"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "ebaa7dd2f0e9ee5372122af9c2b8f986",
+      "id": "Web_FriedRice_RicePrep",
+      "nameZh": "Web 炒饭煮米（中间）",
+      "nameEn": "Web Steamed Rice (Intermediate)",
+      "assetPath": "Assets/commonW3/custom_recipes/fried_rice/Web_FriedRice_RicePrep.asset",
+      "cookingStep": "Pot",
+      "platingStep": "",
+      "ingredients": [
+        "SushiRiceSO"
+      ],
+      "compositionIds": [
+        "SushiRiceSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw3",
+      "type": "fried_rice",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "SushiRiceSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "5781151b5a3dbe31846636d4eaeeb35c",
+      "id": "Web_Smoothie_Mix_Sunrise",
+      "nameZh": "Web 晨曦混饮",
+      "nameEn": "Web Sunrise Fruit Mix",
+      "assetPath": "Assets/commonW3/custom_recipes/smoothie/Web_Smoothie_Mix_Sunrise.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "dlc04_orange",
+        "peach",
+        "Banana",
+        "Blueberry"
+      ],
+      "compositionIds": [
+        "dlc04_orange",
+        "peach",
+        "Banana",
+        "Blueberry"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "smoothie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "dlc04_orange",
+            "peach",
+            "Banana",
+            "Blueberry"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "b264e93c03901e6eaa2d3281f463c763",
+      "id": "Web_Smoothie_Mix_Orange",
+      "nameZh": "Web 橙果混饮",
+      "nameEn": "Web Orange Fruit Mix",
+      "assetPath": "Assets/commonW3/custom_recipes/smoothie/Web_Smoothie_Mix_Orange.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "dlc04_orange",
+        "SmoothieStrawberry",
+        "Banana",
+        "BurgerPineapple"
+      ],
+      "compositionIds": [
+        "dlc04_orange",
+        "SmoothieStrawberry",
+        "Banana",
+        "BurgerPineapple"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "smoothie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "dlc04_orange",
+            "SmoothieStrawberry",
+            "Banana",
+            "BurgerPineapple"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "65bf591c5ae994510671f187ece7d7c3",
+      "id": "Web_IceCream_Orange",
+      "nameZh": "Web 橙子冰淇淋",
+      "nameEn": "Web Orange Ice Cream",
+      "assetPath": "Assets/commonW3/custom_recipes/ice_cream/Web_IceCream_Orange.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "dlc04_orange"
+      ],
+      "compositionIds": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "dlc04_orange"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "ice_cream",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "icecube",
+            "icecube",
+            "dlc11_milk",
+            "dlc04_orange"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "4c043234ce2b6972d41be1db2e04bc1f",
+      "id": "Web_Pudding_Orange",
+      "nameZh": "Web 橙子布丁",
+      "nameEn": "Web Orange Pudding",
+      "assetPath": "Assets/commonW3/custom_recipes/pudding/Web_Pudding_Orange.asset",
+      "cookingStep": "OvenCakeTin",
+      "platingStep": "Plate",
+      "ingredients": [
+        "EggSO",
+        "dlc11_milk",
+        "dlc04_orange"
+      ],
+      "compositionIds": [
+        "Web_Pudding_Mix_EggMilkOrange"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw3",
+      "type": "pudding",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "MixingBowl",
+          "utensils": [
+            "Mixer",
+            "MixerBowl"
+          ],
+          "ingredients": [
+            "EggSO",
+            "dlc11_milk",
+            "dlc04_orange"
+          ]
+        },
+        {
+          "step": "OvenTray",
+          "utensils": [
+            "Oven"
+          ],
+          "ingredients": []
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "b2dde0c272fb980da412a3d293b6aa91",
+      "id": "Web_Pudding_Mix_EggMilkOrange",
+      "nameZh": "Web 橙子蛋奶糊（中间）",
+      "nameEn": "Web Orange Egg Milk Batter (Intermediate)",
+      "assetPath": "Assets/commonW3/custom_recipes/pudding/Web_Pudding_Mix_EggMilkOrange.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "EggSO",
+        "dlc11_milk",
+        "dlc04_orange"
+      ],
+      "compositionIds": [
+        "EggSO",
+        "dlc11_milk",
+        "dlc04_orange"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "pudding",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "EggSO",
+            "dlc11_milk",
+            "dlc04_orange"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "32be838fdea8cbeda06440be5ff83ef8",
+      "id": "Web_Smoothie_Orange",
+      "nameZh": "Web 橙子果汁",
+      "nameEn": "Web Orange Smoothie",
+      "assetPath": "Assets/commonW3/custom_recipes/smoothie/Web_Smoothie_Orange.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "dlc04_orange",
+        "dlc04_orange",
+        "dlc04_orange"
+      ],
+      "compositionIds": [
+        "dlc04_orange",
+        "dlc04_orange",
+        "dlc04_orange"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 80,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "smoothie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "dlc04_orange",
+            "dlc04_orange",
+            "dlc04_orange"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "ced8983b5acaa013d1f66aecfdd4bff8",
+      "id": "Web_MilkSlush_Orange",
+      "nameZh": "Web 橙子牛奶冰沙",
+      "nameEn": "Web Orange Milk Slush",
+      "assetPath": "Assets/commonW3/custom_recipes/milk_slush/Web_MilkSlush_Orange.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "dlc11_milk",
+        "icecube",
+        "dlc04_orange",
+        "dlc04_orange"
+      ],
+      "compositionIds": [
+        "dlc11_milk",
+        "icecube",
+        "dlc04_orange",
+        "dlc04_orange"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "milk_slush",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "dlc11_milk",
+            "icecube",
+            "dlc04_orange",
+            "dlc04_orange"
+          ]
+        }
       ],
       "icon": true
     },
@@ -1351,6 +2002,85 @@
         "both_sauces"
       ],
       "icon": true
+    },
+    {
+      "guid": "e7e1bbed62bc2a1f611ad0e672249e20",
+      "id": "Web_FriedRice_Egg",
+      "nameZh": "Web 蛋炒饭",
+      "nameEn": "Web Egg Fried Rice",
+      "assetPath": "Assets/commonW3/custom_recipes/fried_rice/Web_FriedRice_Egg.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "EggSO",
+        "SushiRiceSO"
+      ],
+      "compositionIds": [
+        "EggSO",
+        "Web_FriedRice_RicePrep"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 2,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw3",
+      "type": "fried_rice",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "SushiRiceSO",
+            "EggSO"
+          ],
+          "ingredientSteps": {
+            "SushiRiceSO": [
+              "Pot"
+            ]
+          }
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "b3843723e8d32841fd9b4e13c0dad393",
+      "id": "Web_Pudding_Mix_EggMilk",
+      "nameZh": "Web 蛋奶糊（中间）",
+      "nameEn": "Web Egg Milk Batter (Intermediate)",
+      "assetPath": "Assets/commonW3/custom_recipes/pudding/Web_Pudding_Mix_EggMilk.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "EggSO",
+        "dlc11_milk"
+      ],
+      "compositionIds": [
+        "EggSO",
+        "dlc11_milk"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "pudding",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "EggSO",
+            "dlc11_milk"
+          ]
+        }
+      ],
+      "icon": false
     },
     {
       "guid": "7987c4e166267bc8e2e0e91320398d21",
@@ -1541,6 +2271,47 @@
       "icon": true
     },
     {
+      "guid": "bbb45906fee62ac4dd99da537422fd6e",
+      "id": "Web_Soup_RiceEggTomato",
+      "nameZh": "Web 番茄鸡蛋烩饭汤",
+      "nameEn": "Web Tomato Rice Egg Soup",
+      "assetPath": "Assets/commonW3/custom_recipes/soup/Web_Soup_RiceEggTomato.asset",
+      "cookingStep": "Pot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "EggSO",
+        "SushiRiceSO",
+        "dlc11_tomato"
+      ],
+      "compositionIds": [
+        "EggSO",
+        "SushiRiceSO",
+        "dlc11_tomato"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw3",
+      "type": "soup",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "EggSO",
+            "SushiRiceSO",
+            "dlc11_tomato"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
       "guid": "83740be7af4f1825f124b30107a65d93",
       "id": "Web_Salad_Tomato",
       "nameZh": "Web 番茄沙拉",
@@ -1701,6 +2472,399 @@
       ],
       "saladSubgroups": [
         "both_sauces"
+      ],
+      "icon": true
+    },
+    {
+      "guid": "eedec3a642cbf367610b5986bb6991a0",
+      "id": "Web_Soup_TomatoFish",
+      "nameZh": "Web 番茄鱼汤",
+      "nameEn": "Web Tomato Fish Soup",
+      "assetPath": "Assets/commonW3/custom_recipes/soup/Web_Soup_TomatoFish.asset",
+      "cookingStep": "Pot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "SushiFishSO",
+        "dlc11_tomato"
+      ],
+      "compositionIds": [
+        "SushiFishSO",
+        "dlc11_tomato"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 1,
+      "score": 40,
+      "isCustom": true,
+      "group": "commonw3",
+      "type": "soup",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "SushiFishSO",
+            "dlc11_tomato"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "62c138b52a7392b566041ac1b4a1ea04",
+      "id": "Web_Smoothie_Mix_Pink",
+      "nameZh": "Web 粉果混饮",
+      "nameEn": "Web Pink Fruit Mix",
+      "assetPath": "Assets/commonW3/custom_recipes/smoothie/Web_Smoothie_Mix_Pink.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "SmoothieStrawberry",
+        "Melon",
+        "peach",
+        "Banana"
+      ],
+      "compositionIds": [
+        "SmoothieStrawberry",
+        "Melon",
+        "peach",
+        "Banana"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "smoothie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "SmoothieStrawberry",
+            "Melon",
+            "peach",
+            "Banana"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "f4fb91681c2cce4bed5304511f9526a2",
+      "id": "Web_IceCream_Blackberry",
+      "nameZh": "Web 黑莓冰淇淋",
+      "nameEn": "Web Blackberry Ice Cream",
+      "assetPath": "Assets/commonW3/custom_recipes/ice_cream/Web_IceCream_Blackberry.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "blackberry"
+      ],
+      "compositionIds": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "blackberry"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "ice_cream",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "icecube",
+            "icecube",
+            "dlc11_milk",
+            "blackberry"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "e7060b66ff471d64b503b2ab3e3868f2",
+      "id": "Web_Smoothie_Blackberry",
+      "nameZh": "Web 黑莓果汁",
+      "nameEn": "Web Blackberry Smoothie",
+      "assetPath": "Assets/commonW3/custom_recipes/smoothie/Web_Smoothie_Blackberry.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "blackberry",
+        "blackberry",
+        "blackberry"
+      ],
+      "compositionIds": [
+        "blackberry",
+        "blackberry",
+        "blackberry"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 80,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "smoothie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "blackberry",
+            "blackberry",
+            "blackberry"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "23ed235cdbe6e0fbc102953a154ad560",
+      "id": "Web_MilkSlush_Blackberry",
+      "nameZh": "Web 黑莓牛奶冰沙",
+      "nameEn": "Web Blackberry Milk Slush",
+      "assetPath": "Assets/commonW3/custom_recipes/milk_slush/Web_MilkSlush_Blackberry.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "dlc11_milk",
+        "icecube",
+        "blackberry",
+        "blackberry"
+      ],
+      "compositionIds": [
+        "dlc11_milk",
+        "icecube",
+        "blackberry",
+        "blackberry"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "milk_slush",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "dlc11_milk",
+            "icecube",
+            "blackberry",
+            "blackberry"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "7845222b8ab0ac1d332664ff9072c0a8",
+      "id": "Web_Smoothie_Mix_Red",
+      "nameZh": "Web 红果混饮",
+      "nameEn": "Web Red Fruit Mix",
+      "assetPath": "Assets/commonW3/custom_recipes/smoothie/Web_Smoothie_Mix_Red.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "SmoothieStrawberry",
+        "Melon",
+        "peach"
+      ],
+      "compositionIds": [
+        "SmoothieStrawberry",
+        "Melon",
+        "peach"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 80,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "smoothie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "SmoothieStrawberry",
+            "Melon",
+            "peach"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "20f402a633592f09a018e98fe4a50766",
+      "id": "Web_FriedRice_Carrot",
+      "nameZh": "Web 胡萝卜炒饭",
+      "nameEn": "Web Carrot Fried Rice",
+      "assetPath": "Assets/commonW3/custom_recipes/fried_rice/Web_FriedRice_Carrot.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "EggSO",
+        "CarrotSO",
+        "SushiRiceSO"
+      ],
+      "compositionIds": [
+        "EggSO",
+        "CarrotSO",
+        "Web_FriedRice_RicePrep"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 2,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw3",
+      "type": "fried_rice",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "SushiRiceSO",
+            "EggSO",
+            "CarrotSO"
+          ],
+          "ingredientSteps": {
+            "SushiRiceSO": [
+              "Pot"
+            ]
+          }
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "06eda2a18761b0468edacca932e44843",
+      "id": "Web_Soup_Carrot",
+      "nameZh": "Web 胡萝卜汤",
+      "nameEn": "Web Carrot Soup",
+      "assetPath": "Assets/commonW3/custom_recipes/soup/Web_Soup_Carrot.asset",
+      "cookingStep": "Pot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "CarrotSO",
+        "CarrotSO",
+        "CarrotSO"
+      ],
+      "compositionIds": [
+        "CarrotSO",
+        "CarrotSO",
+        "CarrotSO"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw3",
+      "type": "soup",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "CarrotSO",
+            "CarrotSO",
+            "CarrotSO"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "3aa43aad8c991e987bf443178633c71c",
+      "id": "Web_FriedRice_CarrotPepperoni",
+      "nameZh": "Web 胡萝卜香肠炒饭",
+      "nameEn": "Web Carrot Pepperoni Fried Rice",
+      "assetPath": "Assets/commonW3/custom_recipes/fried_rice/Web_FriedRice_CarrotPepperoni.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "EggSO",
+        "CarrotSO",
+        "PepperoniSO",
+        "SushiRiceSO"
+      ],
+      "compositionIds": [
+        "EggSO",
+        "CarrotSO",
+        "PepperoniSO",
+        "Web_FriedRice_RicePrep"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 2,
+      "score": 100,
+      "isCustom": true,
+      "group": "commonw3",
+      "type": "fried_rice",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "SushiRiceSO",
+            "EggSO",
+            "CarrotSO",
+            "PepperoniSO"
+          ],
+          "ingredientSteps": {
+            "SushiRiceSO": [
+              "Pot"
+            ]
+          }
+        }
       ],
       "icon": true
     },
@@ -2041,6 +3205,666 @@
       ],
       "saladSubgroups": [
         "both_sauces"
+      ],
+      "icon": true
+    },
+    {
+      "guid": "9111239bfe3b6f51508d1564868fb92a",
+      "id": "Web_Smoothie_Mix_Yellow",
+      "nameZh": "Web 黄果混饮",
+      "nameEn": "Web Yellow Fruit Mix",
+      "assetPath": "Assets/commonW3/custom_recipes/smoothie/Web_Smoothie_Mix_Yellow.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "Banana",
+        "BurgerPineapple",
+        "peach"
+      ],
+      "compositionIds": [
+        "Banana",
+        "BurgerPineapple",
+        "peach"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 80,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "smoothie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "Banana",
+            "BurgerPineapple",
+            "peach"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "c9266f1f5b4d381892d373c874351406",
+      "id": "Web_Smoothie_Mix_Berry",
+      "nameZh": "Web 浆果混饮",
+      "nameEn": "Web Berry Fruit Mix",
+      "assetPath": "Assets/commonW3/custom_recipes/smoothie/Web_Smoothie_Mix_Berry.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "Blueberry",
+        "blackberry",
+        "SmoothieStrawberry",
+        "raspberry"
+      ],
+      "compositionIds": [
+        "Blueberry",
+        "blackberry",
+        "SmoothieStrawberry",
+        "raspberry"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "smoothie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "Blueberry",
+            "blackberry",
+            "SmoothieStrawberry",
+            "raspberry"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "11b5f4118508e22d7f085ef8d864aa54",
+      "id": "Web_IceCream_Blueberry",
+      "nameZh": "Web 蓝莓冰淇淋",
+      "nameEn": "Web Blueberry Ice Cream",
+      "assetPath": "Assets/commonW3/custom_recipes/ice_cream/Web_IceCream_Blueberry.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "Blueberry"
+      ],
+      "compositionIds": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "Blueberry"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "ice_cream",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "icecube",
+            "icecube",
+            "dlc11_milk",
+            "Blueberry"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "d4cb72608a8ef33e028a6161d0ca9f7c",
+      "id": "Web_Smoothie_Blueberry",
+      "nameZh": "Web 蓝莓果汁",
+      "nameEn": "Web Blueberry Smoothie",
+      "assetPath": "Assets/commonW3/custom_recipes/smoothie/Web_Smoothie_Blueberry.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "Blueberry",
+        "Blueberry",
+        "Blueberry"
+      ],
+      "compositionIds": [
+        "Blueberry",
+        "Blueberry",
+        "Blueberry"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 80,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "smoothie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "Blueberry",
+            "Blueberry",
+            "Blueberry"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "03527d36a47d388d98264a00a01829a7",
+      "id": "Web_MilkSlush_Blueberry",
+      "nameZh": "Web 蓝莓牛奶冰沙",
+      "nameEn": "Web Blueberry Milk Slush",
+      "assetPath": "Assets/commonW3/custom_recipes/milk_slush/Web_MilkSlush_Blueberry.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "dlc11_milk",
+        "icecube",
+        "Blueberry",
+        "Blueberry"
+      ],
+      "compositionIds": [
+        "dlc11_milk",
+        "icecube",
+        "Blueberry",
+        "Blueberry"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "milk_slush",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "dlc11_milk",
+            "icecube",
+            "Blueberry",
+            "Blueberry"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "82316337cd77a5c72dd4c1ec607003a3",
+      "id": "Web_Soup_MushroomOnionTomato",
+      "nameZh": "Web 蘑菇洋葱番茄汤",
+      "nameEn": "Web Mushroom Onion Tomato Soup",
+      "assetPath": "Assets/commonW3/custom_recipes/soup/Web_Soup_MushroomOnionTomato.asset",
+      "cookingStep": "Pot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "MushroomSO",
+        "dlc11_tomato",
+        "dlc11_onion_salad"
+      ],
+      "compositionIds": [
+        "MushroomSO",
+        "dlc11_tomato",
+        "dlc11_onion_salad"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw3",
+      "type": "soup",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "MushroomSO",
+            "dlc11_tomato",
+            "dlc11_onion_salad"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "c7ea3505ecf3ec17be137ddc3cc1f730",
+      "id": "Web_IceCream_Grape",
+      "nameZh": "Web 葡萄冰淇淋",
+      "nameEn": "Web Grape Ice Cream",
+      "assetPath": "Assets/commonW3/custom_recipes/ice_cream/Web_IceCream_Grape.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "grapes"
+      ],
+      "compositionIds": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "grapes"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "ice_cream",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "icecube",
+            "icecube",
+            "dlc11_milk",
+            "grapes"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "5bbb8b94f8fbe66c17657462eadf9621",
+      "id": "Web_Smoothie_Grape",
+      "nameZh": "Web 葡萄果汁",
+      "nameEn": "Web Grape Smoothie",
+      "assetPath": "Assets/commonW3/custom_recipes/smoothie/Web_Smoothie_Grape.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "grapes",
+        "grapes",
+        "grapes"
+      ],
+      "compositionIds": [
+        "grapes",
+        "grapes",
+        "grapes"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 80,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "smoothie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "grapes",
+            "grapes",
+            "grapes"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "d67f4e6f1b7415bb2cc5d777aee7bc4a",
+      "id": "Web_MilkSlush_Grape",
+      "nameZh": "Web 葡萄牛奶冰沙",
+      "nameEn": "Web Grape Milk Slush",
+      "assetPath": "Assets/commonW3/custom_recipes/milk_slush/Web_MilkSlush_Grape.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "dlc11_milk",
+        "icecube",
+        "grapes",
+        "grapes"
+      ],
+      "compositionIds": [
+        "dlc11_milk",
+        "icecube",
+        "grapes",
+        "grapes"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "milk_slush",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "dlc11_milk",
+            "icecube",
+            "grapes",
+            "grapes"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "1e494073c620368861872ddf768847e2",
+      "id": "Web_IceCream_Chocolate",
+      "nameZh": "Web 巧克力冰淇淋",
+      "nameEn": "Web Chocolate Ice Cream",
+      "assetPath": "Assets/commonW3/custom_recipes/ice_cream/Web_IceCream_Chocolate.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "ChocolateSO"
+      ],
+      "compositionIds": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "ChocolateSO"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "ice_cream",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "icecube",
+            "icecube",
+            "dlc11_milk",
+            "ChocolateSO"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "91c2ad027843bda56af1d70c7e9074c6",
+      "id": "Web_Smoothie_Mix_Green",
+      "nameZh": "Web 青果混饮",
+      "nameEn": "Web Green Fruit Mix",
+      "assetPath": "Assets/commonW3/custom_recipes/smoothie/Web_Smoothie_Mix_Green.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "grapes",
+        "Banana",
+        "Melon",
+        "BurgerPineapple"
+      ],
+      "compositionIds": [
+        "grapes",
+        "Banana",
+        "Melon",
+        "BurgerPineapple"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "smoothie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "grapes",
+            "Banana",
+            "Melon",
+            "BurgerPineapple"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "22550e4cf0c268a79a5f295e9e45f451",
+      "id": "Web_Smoothie_Mix_Tropical",
+      "nameZh": "Web 热带混饮",
+      "nameEn": "Web Tropical Fruit Mix",
+      "assetPath": "Assets/commonW3/custom_recipes/smoothie/Web_Smoothie_Mix_Tropical.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "dlc04_orange",
+        "Banana",
+        "BurgerPineapple"
+      ],
+      "compositionIds": [
+        "dlc04_orange",
+        "Banana",
+        "BurgerPineapple"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 80,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "smoothie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "dlc04_orange",
+            "Banana",
+            "BurgerPineapple"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "12a5fb6db5603bfa99db17df9c1a927b",
+      "id": "Web_Smoothie_Mix_Coral",
+      "nameZh": "Web 珊瑚混饮",
+      "nameEn": "Web Coral Fruit Mix",
+      "assetPath": "Assets/commonW3/custom_recipes/smoothie/Web_Smoothie_Mix_Coral.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "dlc04_orange",
+        "SmoothieStrawberry",
+        "Melon",
+        "raspberry"
+      ],
+      "compositionIds": [
+        "dlc04_orange",
+        "SmoothieStrawberry",
+        "Melon",
+        "raspberry"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "smoothie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "dlc04_orange",
+            "SmoothieStrawberry",
+            "Melon",
+            "raspberry"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "00d768c811b8238118b73aab322e557c",
+      "id": "Web_Smoothie_Mix_Brown",
+      "nameZh": "Web 深果混饮",
+      "nameEn": "Web Dark Fruit Mix",
+      "assetPath": "Assets/commonW3/custom_recipes/smoothie/Web_Smoothie_Mix_Brown.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "grapes",
+        "blackberry",
+        "Blueberry",
+        "SmoothieStrawberry",
+        "Melon"
+      ],
+      "compositionIds": [
+        "grapes",
+        "blackberry",
+        "Blueberry",
+        "SmoothieStrawberry",
+        "Melon"
+      ],
+      "ingredientCount": 5,
+      "cookingStepCount": 0,
+      "score": 120,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "smoothie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "grapes",
+            "blackberry",
+            "Blueberry",
+            "SmoothieStrawberry",
+            "Melon"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "f77f5d8f03864341a88130842b04e9bd",
+      "id": "Web_FriedRice_Lettuce",
+      "nameZh": "Web 生菜炒饭",
+      "nameEn": "Web Lettuce Fried Rice",
+      "assetPath": "Assets/commonW3/custom_recipes/fried_rice/Web_FriedRice_Lettuce.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "dlc11_lettuce",
+        "SushiRiceSO"
+      ],
+      "compositionIds": [
+        "dlc11_lettuce",
+        "Web_FriedRice_RicePrep"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 2,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw3",
+      "type": "fried_rice",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "SushiRiceSO",
+            "dlc11_lettuce"
+          ],
+          "ingredientSteps": {
+            "SushiRiceSO": [
+              "Pot"
+            ]
+          }
+        }
       ],
       "icon": true
     },
@@ -3526,6 +5350,52 @@
       "icon": true
     },
     {
+      "guid": "2775b6235fc46b4fc2874d08ff8b0d1e",
+      "id": "Web_FriedRice_LettuceCarrot",
+      "nameZh": "Web 生菜胡萝卜炒饭",
+      "nameEn": "Web Lettuce Carrot Fried Rice",
+      "assetPath": "Assets/commonW3/custom_recipes/fried_rice/Web_FriedRice_LettuceCarrot.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "dlc11_lettuce",
+        "CarrotSO",
+        "SushiRiceSO"
+      ],
+      "compositionIds": [
+        "dlc11_lettuce",
+        "CarrotSO",
+        "Web_FriedRice_RicePrep"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 2,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw3",
+      "type": "fried_rice",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "SushiRiceSO",
+            "dlc11_lettuce",
+            "CarrotSO"
+          ],
+          "ingredientSteps": {
+            "SushiRiceSO": [
+              "Pot"
+            ]
+          }
+        }
+      ],
+      "icon": true
+    },
+    {
       "guid": "6334884abfdc90fb7ca8c797e0a4af3b",
       "id": "Web_Salad_LettuceCucumber",
       "nameZh": "Web 生菜黄瓜沙拉",
@@ -3960,6 +5830,353 @@
       "icon": false
     },
     {
+      "guid": "17180587d88a017e754445be32aaf77e",
+      "id": "Web_Soup_OnionCarrotPotato",
+      "nameZh": "Web 蔬菜浓汤",
+      "nameEn": "Web Vegetable Chowder",
+      "assetPath": "Assets/commonW3/custom_recipes/soup/Web_Soup_OnionCarrotPotato.asset",
+      "cookingStep": "Pot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "dlc11_onion_salad",
+        "PotatoSO",
+        "CarrotSO"
+      ],
+      "compositionIds": [
+        "dlc11_onion_salad",
+        "PotatoSO",
+        "CarrotSO"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw3",
+      "type": "soup",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "dlc11_onion_salad",
+            "PotatoSO",
+            "CarrotSO"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "656e8518f7e376bb5802158cd0784be2",
+      "id": "Web_IceCream_Raspberry",
+      "nameZh": "Web 树莓冰淇淋",
+      "nameEn": "Web Raspberry Ice Cream",
+      "assetPath": "Assets/commonW3/custom_recipes/ice_cream/Web_IceCream_Raspberry.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "raspberry"
+      ],
+      "compositionIds": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "raspberry"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "ice_cream",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "icecube",
+            "icecube",
+            "dlc11_milk",
+            "raspberry"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "4f63204d874c311da12d33dbffc963ca",
+      "id": "Web_Smoothie_Raspberry",
+      "nameZh": "Web 树莓果汁",
+      "nameEn": "Web Raspberry Smoothie",
+      "assetPath": "Assets/commonW3/custom_recipes/smoothie/Web_Smoothie_Raspberry.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "raspberry",
+        "raspberry",
+        "raspberry"
+      ],
+      "compositionIds": [
+        "raspberry",
+        "raspberry",
+        "raspberry"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 80,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "smoothie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "raspberry",
+            "raspberry",
+            "raspberry"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "412437748ce3ff99af0b446806fbc8a2",
+      "id": "Web_MilkSlush_Raspberry",
+      "nameZh": "Web 树莓牛奶冰沙",
+      "nameEn": "Web Raspberry Milk Slush",
+      "assetPath": "Assets/commonW3/custom_recipes/milk_slush/Web_MilkSlush_Raspberry.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "dlc11_milk",
+        "icecube",
+        "raspberry",
+        "raspberry"
+      ],
+      "compositionIds": [
+        "dlc11_milk",
+        "icecube",
+        "raspberry",
+        "raspberry"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "milk_slush",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "dlc11_milk",
+            "icecube",
+            "raspberry",
+            "raspberry"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "d3a29c1bda2064fa19fb4b390ee12c64",
+      "id": "Web_IceCream_Peach",
+      "nameZh": "Web 桃子冰淇淋",
+      "nameEn": "Web Peach Ice Cream",
+      "assetPath": "Assets/commonW3/custom_recipes/ice_cream/Web_IceCream_Peach.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "peach"
+      ],
+      "compositionIds": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "peach"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "ice_cream",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "icecube",
+            "icecube",
+            "dlc11_milk",
+            "peach"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "a231b297055ca789e75e8d508503b3ad",
+      "id": "Web_Smoothie_Peach",
+      "nameZh": "Web 桃子果汁",
+      "nameEn": "Web Peach Smoothie",
+      "assetPath": "Assets/commonW3/custom_recipes/smoothie/Web_Smoothie_Peach.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "peach",
+        "peach",
+        "peach"
+      ],
+      "compositionIds": [
+        "peach",
+        "peach",
+        "peach"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 80,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "smoothie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "peach",
+            "peach",
+            "peach"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "8110c039b6232d38c3828c4904dea099",
+      "id": "Web_MilkSlush_Peach",
+      "nameZh": "Web 桃子牛奶冰沙",
+      "nameEn": "Web Peach Milk Slush",
+      "assetPath": "Assets/commonW3/custom_recipes/milk_slush/Web_MilkSlush_Peach.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "dlc11_milk",
+        "icecube",
+        "peach",
+        "peach"
+      ],
+      "compositionIds": [
+        "dlc11_milk",
+        "icecube",
+        "peach",
+        "peach"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "milk_slush",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "dlc11_milk",
+            "icecube",
+            "peach",
+            "peach"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "60707645eb1d9bb4f2f6f2fb106c402a",
+      "id": "Web_Smoothie_Mix_Meadow",
+      "nameZh": "Web 田园混饮",
+      "nameEn": "Web Meadow Fruit Mix",
+      "assetPath": "Assets/commonW3/custom_recipes/smoothie/Web_Smoothie_Mix_Meadow.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "peach",
+        "BurgerPineapple",
+        "Melon"
+      ],
+      "compositionIds": [
+        "peach",
+        "BurgerPineapple",
+        "Melon"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 80,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "smoothie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "peach",
+            "BurgerPineapple",
+            "Melon"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
       "guid": "bb6b101d683ab17043d791c46ce20d63",
       "id": "Web_Salad_LettuceTomatoCucumberCorn",
       "nameZh": "Web 田园全家福沙拉",
@@ -4156,6 +6373,355 @@
       ],
       "saladSubgroups": [
         "both_sauces"
+      ],
+      "icon": true
+    },
+    {
+      "guid": "bdabe6b8d328d030927abec88c7a4067",
+      "id": "Web_IceCream_Melon",
+      "nameZh": "Web 西瓜冰淇淋",
+      "nameEn": "Web Melon Ice Cream",
+      "assetPath": "Assets/commonW3/custom_recipes/ice_cream/Web_IceCream_Melon.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "Melon"
+      ],
+      "compositionIds": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "Melon"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "ice_cream",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "icecube",
+            "icecube",
+            "dlc11_milk",
+            "Melon"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "ea6bcea587c600789d428680493b8bcc",
+      "id": "Web_MilkSlush_Melon",
+      "nameZh": "Web 西瓜牛奶冰沙",
+      "nameEn": "Web Melon Milk Slush",
+      "assetPath": "Assets/commonW3/custom_recipes/milk_slush/Web_MilkSlush_Melon.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "dlc11_milk",
+        "icecube",
+        "Melon",
+        "Melon"
+      ],
+      "compositionIds": [
+        "dlc11_milk",
+        "icecube",
+        "Melon",
+        "Melon"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "milk_slush",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "dlc11_milk",
+            "icecube",
+            "Melon",
+            "Melon"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "c9b2653b2ac2a160777e3719433aedc4",
+      "id": "Web_IceCream_Vanilla",
+      "nameZh": "Web 香草冰淇淋",
+      "nameEn": "Web Vanilla Ice Cream",
+      "assetPath": "Assets/commonW3/custom_recipes/ice_cream/Web_IceCream_Vanilla.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "dlc11_vanilla"
+      ],
+      "compositionIds": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "dlc11_vanilla"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "ice_cream",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "icecube",
+            "icecube",
+            "dlc11_milk",
+            "dlc11_vanilla"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "24667a0907dc64564475e9021b3c3e84",
+      "id": "Web_IceCream_Banana",
+      "nameZh": "Web 香蕉冰淇淋",
+      "nameEn": "Web Banana Ice Cream",
+      "assetPath": "Assets/commonW3/custom_recipes/ice_cream/Web_IceCream_Banana.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "Banana"
+      ],
+      "compositionIds": [
+        "icecube",
+        "icecube",
+        "dlc11_milk",
+        "Banana"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "ice_cream",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "icecube",
+            "icecube",
+            "dlc11_milk",
+            "Banana"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "36c380cf8ed7f8cbe577b8c1a23b3651",
+      "id": "Web_MilkSlush_Banana",
+      "nameZh": "Web 香蕉牛奶冰沙",
+      "nameEn": "Web Banana Milk Slush",
+      "assetPath": "Assets/commonW3/custom_recipes/milk_slush/Web_MilkSlush_Banana.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "dlc11_milk",
+        "icecube",
+        "Banana",
+        "Banana"
+      ],
+      "compositionIds": [
+        "dlc11_milk",
+        "icecube",
+        "Banana",
+        "Banana"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "milk_slush",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "dlc11_milk",
+            "icecube",
+            "Banana",
+            "Banana"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "cbe6b344721d3658b295f4f759ebf2b1",
+      "id": "Web_Smoothie_Mix_Bramble",
+      "nameZh": "Web 野莓混饮",
+      "nameEn": "Web Bramble Berry Mix",
+      "assetPath": "Assets/commonW3/custom_recipes/smoothie/Web_Smoothie_Mix_Bramble.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "Blueberry",
+        "blackberry",
+        "raspberry"
+      ],
+      "compositionIds": [
+        "Blueberry",
+        "blackberry",
+        "raspberry"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 80,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw3",
+      "type": "smoothie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "Blueberry",
+            "blackberry",
+            "raspberry"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "bae4c70dd2f337a41b49e41744632fac",
+      "id": "Web_Soup_FishPrawnTomato",
+      "nameZh": "Web 鱼虾番茄汤",
+      "nameEn": "Web Fish Prawn Tomato Soup",
+      "assetPath": "Assets/commonW3/custom_recipes/soup/Web_Soup_FishPrawnTomato.asset",
+      "cookingStep": "Pot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "SushiFishSO",
+        "dlc11_tomato",
+        "PrawnSO"
+      ],
+      "compositionIds": [
+        "SushiFishSO",
+        "dlc11_tomato",
+        "PrawnSO"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw3",
+      "type": "soup",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "SushiFishSO",
+            "dlc11_tomato",
+            "PrawnSO"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
+      "guid": "364e5af58b6ee3060c68419bfd552558",
+      "id": "Web_Soup_FishPrawnPorridge",
+      "nameZh": "Web 鱼虾粥",
+      "nameEn": "Web Fish Prawn Porridge",
+      "assetPath": "Assets/commonW3/custom_recipes/soup/Web_Soup_FishPrawnPorridge.asset",
+      "cookingStep": "Pot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "SushiFishSO",
+        "SushiRiceSO",
+        "PrawnSO"
+      ],
+      "compositionIds": [
+        "SushiFishSO",
+        "SushiRiceSO",
+        "PrawnSO"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw3",
+      "type": "soup",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "SushiFishSO",
+            "SushiRiceSO",
+            "PrawnSO"
+          ]
+        }
       ],
       "icon": true
     },

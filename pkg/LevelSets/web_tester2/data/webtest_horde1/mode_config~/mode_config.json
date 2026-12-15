@@ -72,7 +72,7 @@
                             "normalCount": 1,
                             "level2Count": 0,
                             "superCount": 0,
-                            "intervalSeconds": 33,
+                            "intervalSeconds": 35,
                             "startTimeSeconds": 35
                         }
                     ]
@@ -224,7 +224,7 @@
                             "normalCount": 0,
                             "level2Count": 0,
                             "superCount": 1,
-                            "intervalSeconds": 29,
+                            "intervalSeconds": 28,
                             "startTimeSeconds": 11
                         }
                     ]
@@ -454,8 +454,8 @@
                         43,
                         70,
                         20,
-                        47,
-                        74
+                        70,
+                        120
                     ],
                     "spawnAfterIntro": true,
                     "superEnemyCount": 0,
@@ -497,7 +497,7 @@
                             "normalCount": 2,
                             "level2Count": 0,
                             "superCount": 1,
-                            "intervalSeconds": 27,
+                            "intervalSeconds": 50,
                             "startTimeSeconds": 20
                         }
                     ]
@@ -761,10 +761,10 @@
                         74,
                         97,
                         10,
-                        33,
-                        56,
-                        79,
-                        102
+                        55,
+                        100,
+                        145,
+                        190
                     ],
                     "spawnAfterIntro": true,
                     "superEnemyCount": 0,
@@ -806,7 +806,7 @@
                             "normalCount": 3,
                             "level2Count": 0,
                             "superCount": 2,
-                            "intervalSeconds": 23,
+                            "intervalSeconds": 45,
                             "startTimeSeconds": 10
                         }
                     ]
@@ -1366,11 +1366,11 @@
                         92,
                         111,
                         20,
-                        39,
-                        58,
-                        77,
-                        96,
-                        115
+                        52,
+                        84,
+                        116,
+                        148,
+                        180
                     ],
                     "spawnAfterIntro": true,
                     "superEnemyCount": 0,
@@ -1412,7 +1412,7 @@
                             "normalCount": 4,
                             "level2Count": 1,
                             "superCount": 1,
-                            "intervalSeconds": 19,
+                            "intervalSeconds": 32,
                             "startTimeSeconds": 20
                         }
                     ]
@@ -1495,13 +1495,13 @@
                         95,
                         112,
                         13,
-                        30,
-                        47,
-                        64,
-                        81,
-                        98,
-                        115,
-                        132
+                        53,
+                        93,
+                        133,
+                        173,
+                        213,
+                        253,
+                        293
                     ],
                     "spawnAfterIntro": true,
                     "superEnemyCount": 0,
@@ -1543,7 +1543,7 @@
                             "normalCount": 5,
                             "level2Count": 3,
                             "superCount": 0,
-                            "intervalSeconds": 17,
+                            "intervalSeconds": 40,
                             "startTimeSeconds": 13
                         }
                     ]
@@ -1636,13 +1636,13 @@
                         92,
                         109,
                         9,
-                        26,
-                        43,
-                        60,
-                        77,
-                        94,
-                        111,
-                        128
+                        52,
+                        95,
+                        138,
+                        181,
+                        224,
+                        267,
+                        310
                     ],
                     "spawnAfterIntro": true,
                     "superEnemyCount": 0,
@@ -1684,7 +1684,7 @@
                             "normalCount": 5,
                             "level2Count": 2,
                             "superCount": 1,
-                            "intervalSeconds": 17,
+                            "intervalSeconds": 43,
                             "startTimeSeconds": 9
                         }
                     ]
@@ -1785,15 +1785,15 @@
                         110,
                         125,
                         10,
-                        25,
-                        40,
-                        55,
-                        70,
-                        85,
-                        100,
-                        115,
-                        130,
-                        145
+                        60,
+                        110,
+                        160,
+                        210,
+                        260,
+                        310,
+                        360,
+                        410,
+                        460
                     ],
                     "spawnAfterIntro": true,
                     "superEnemyCount": 0,
@@ -1835,7 +1835,7 @@
                             "normalCount": 6,
                             "level2Count": 2,
                             "superCount": 2,
-                            "intervalSeconds": 15,
+                            "intervalSeconds": 50,
                             "startTimeSeconds": 10
                         }
                     ]
@@ -4905,12 +4905,12 @@
         }
     ],
     "hordeSuper": {
-        "targetHealth": 300,
-        "repairCost": 450,
+        "targetHealth": 450,
+        "repairCost": 300,
         "recipeCount": 5,
         "scale": 2.0,
-        "targetDamage": 90.0,
-        "kitchenDamage": 14.0
+        "targetDamage": 80.0,
+        "kitchenDamage": 15.0
     },
     "hordeSmartConfig": {
         "version": 1,

@@ -158,8 +158,10 @@ const INGREDIENTS = [
     choppedTex: "t_dlc100_tea_leaves_chopped_03_D.png",
     rawMat: "m_dlc100_Tea_leaves_raw_03_0Mat.mat",
     choppedMat: "m_dlc100_Tea_leaves_chopped_03_0Mat.mat",
+    // AYCE 将箱盖与食材 UI 分开。箱盖用透明叶片；UI 和 Web 用带白色圆底的 sprite。
     icon: "DLC100_Tea_leaves_Unprep.png",
-    extraIcons: ["DLC100_Tea_leaves_Unprep_2.png", "DLC100_Tea_leaves_Cut.png"],
+    uiIcon: "DLC100_Tea_leaves_Unprep_2.png",
+    extraIcons: ["DLC100_Tea_leaves_Cut.png"],
     prefabBase: "custom_tea",
     oldRootWorkable: "custom_tea_workable",
     oldRootUnworkable: "custom_tea_unworkable",
@@ -673,7 +675,7 @@ MonoBehaviour:
   asset: ${asset ? `{fileID: ${asset.fileID}, guid: ${asset.guid}, type: ${asset.type}}` : "{fileID: 0}"}
 `;
 
-const INGREDIENT_NODE = ({ name, uid, iconGuid, iconW, iconH }) => `%YAML 1.1
+const INGREDIENT_NODE = ({ name, uid, spriteGuid, lidGuid, lidW, lidH }) => `%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &11400000
 MonoBehaviour:
@@ -690,15 +692,15 @@ MonoBehaviour:
   m_platingStep: {fileID: 0}
   m_platingPrefab: {fileID: 0}
   m_uID: ${uid}
-  m_iconSprite: {fileID: 21300000, guid: ${iconGuid}, type: 3}
+  m_iconSprite: {fileID: 21300000, guid: ${spriteGuid}, type: 3}
   m_crateLid:
-    m_atlasTexture: {fileID: 2800000, guid: ${iconGuid}, type: 3}
+    m_atlasTexture: {fileID: 2800000, guid: ${lidGuid}, type: 3}
     m_subRect:
       serializedVersion: 2
       x: 0
       y: 0
-      width: ${iconW}
-      height: ${iconH}
+      width: ${lidW}
+      height: ${lidH}
   m_colour: {r: 1, g: 1, b: 1, a: 1}
 `;
 
@@ -920,7 +922,7 @@ function buildIngredients() {
       "chopped 材质",
     );
     copyFile(`${dir}/${g.icon}`, path.join(refDirAbs, g.icon), ICON_META(iconGuid), "食材图标（sprite）");
-    for (const extra of g.extraIcons) {
+    for (const extra of [g.uiIcon, ...g.extraIcons].filter(Boolean)) {
       copyFile(
         `${dir}/${extra}`,
         path.join(refDirAbs, extra),
@@ -965,9 +967,10 @@ function buildIngredients() {
       INGREDIENT_NODE({
         name: g.nodeId,
         uid: g.uid,
-        iconGuid,
-        iconW: width,
-        iconH: height,
+        spriteGuid: g.uiIcon ? ingGuid(g.id, "icon:" + g.uiIcon) : iconGuid,
+        lidGuid: iconGuid,
+        lidW: width,
+        lidH: height,
       }),
       ASSET_META(nodeGuid),
       `食材节点 uID=${g.uid}`,
@@ -1239,7 +1242,7 @@ for (const r of BURRITOS) {
 }
 // 食材图标（id.png，与 /icons/ingredients/<id>.png 约定一致）
 for (const g of INGREDIENTS) {
-  const src = path.join(repoRoot, `${W5}/ingredients/${g.id}/${g.icon}`);
+  const src = path.join(repoRoot, `${W5}/ingredients/${g.id}/${g.uiIcon || g.icon}`);
   if (!fs.existsSync(src)) continue;
   fs.copyFileSync(src, path.join(webIngIconDir, `${g.soId}.png`));
   if (hasDist) {

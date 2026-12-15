@@ -37,7 +37,6 @@ import type {
 } from "./types";
 import { closeModal, openModal } from "./modals";
 import { mountLevelModeEditor } from "./levelModeEditor";
-import { openHordeEditorDialog } from "./hordeEditor";
 import { mountNativeScriptedRecipes } from "./nativeScriptedRecipes";
 import { openDepsCheckModal } from "./editor/ui/depsCheck";
 import { showBusy, hideBusy, setBusyMessage, setBusyStages, setBusyResult } from "./busy";
@@ -82,6 +81,7 @@ import { screenshotPaneHtml, wireScreenshotPane } from "./editor/ui/screenshotMo
 import { setStatus } from "./editor/status";
 import { mountWorkloadEditor } from "./editor/workloadModal";
 import { buildSummaryGroups } from "./summaryRecipes";
+import { inRecipeScope, ingredientNameForRecipe as resolveRecipeIngredientName } from "../../scripts/lib/recipe-scope.mjs";
 import {
   ASSIGNMENT_MODES,
   ASSIGNMENT_MODE_LABEL_ZH,
@@ -786,7 +786,7 @@ const DEPS_MANIFEST_FALLBACK: DepsManifestEntry[] = [
   { zipPath: "OC2DIYLevelRuntimeWLoader/commonW2", label: "commonW2", state: "ok", sizeBytes: 0, note: "汉堡菜谱素材（依赖包通用，无条件携带；导出时删旧重打）" },
   { zipPath: "OC2DIYLevelRuntimeWLoader/commonW3", label: "commonW3", state: "ok", sizeBytes: 0, note: "扩展素材包（源目录存在即导出时删旧重打并携带；导出前无产物故大小显示 —，可随时用 Unity 菜单「重新打包 commonW 素材包」单独重打）" },
   { zipPath: "OC2DIYLevelRuntimeWLoader/commonW5", label: "commonW5", state: "ok", sizeBytes: 0, note: "Web 增量包：OC1/AYCE BGM + 桌台皮肤 + 食材 + 卷饼菜谱（源目录存在即导出时删旧重打并携带）" },
-  { zipPath: "OC2DIYLevelRuntimeWLoader/commonW6", label: "commonW6", state: "ok", sizeBytes: 0, note: "oc2_dlc_story 造景/地板补充包（bundle 引用 SO + 空壳 wrapper；源目录存在即携带）" },
+  { zipPath: "OC2DIYLevelRuntimeWLoader/commonW6", label: "commonW6", state: "ok", sizeBytes: 0, note: "统一菜谱与 oc2_dlc_story 造景/地板补充包（bundle 引用 SO + 空壳 wrapper；源目录存在即携带）" },
   { zipPath: "OC2DIYLevelRuntimeWLoader/package_version.txt", label: "package_version.txt", state: "ok", sizeBytes: 0, note: "导出时自动生成：打包版本/时间/环境 + 文件 MD5" },
 ];
 
@@ -2095,16 +2095,21 @@ function wireDetailActions(app: HTMLElement, setName: string, assetPath: string,
       void renderLevelDetail(app, setName, assetPath);
     }, undefined, "mode")
   );
-  document.getElementById("btn-horde-editor")?.addEventListener("click", () => {
+  document.getElementById("btn-horde-editor")?.addEventListener("click", async () => {
     const inputs = ["minOrderCount", "maxOrderCount"].map(key => {
       const input = document.getElementById(`f-${key}`) as HTMLInputElement;
       return { key: key as "minOrderCount" | "maxOrderCount", input, value: input.value };
     });
-    void openHordeEditorDialog(detail, setName, () => {
-      for (const { key, input, value } of inputs) {
-        if (input.value === value) input.value = String(detail[key]);
-      }
-    }).catch(error => setStatus((error as Error).message, false));
+    try {
+      const { openHordeEditorDialog } = await import("./hordeEditor");
+      await openHordeEditorDialog(detail, setName, () => {
+        for (const { key, input, value } of inputs) {
+          if (input.value === value) input.value = String(detail[key]);
+        }
+      });
+    } catch (error) {
+      setStatus((error as Error).message, false);
+    }
   });
   document.getElementById("btn-level-config")?.addEventListener("click", () =>
     void (async () => {
@@ -2803,7 +2808,6 @@ export async function renderLevelSummary(app: HTMLElement, setName: string, asse
   }
 
   const set = sets.find((s) => s.setName === setName);
-  const ingredientName = (id: string): string => ingredients.find((i) => i.id === id)?.nameZh ?? id;
   /** 成品图标：自定义菜谱经专用端点从 CustomRecipeSO.icon 读取；其余用静态菜谱图标。 */
   const recipeIconUrl = (r: RecipeEntry): string =>
     customRecipeIconUrl(r) ?? `/icons/recipes/${encodeURIComponent(r.id)}.png`;
@@ -2821,10 +2825,17 @@ export async function renderLevelSummary(app: HTMLElement, setName: string, asse
 
   // 分组：官方按类型；自定义独立区块按 category→subcategory 子分类；组内分数升序。
   const groups = buildSummaryGroups(selected, customConfig);
+  const ingredientNameForRecipe = (recipe: RecipeEntry, id: string): string =>
+    resolveRecipeIngredientName(
+      id,
+      recipe,
+      inRecipeScope(recipe, "unified") ? "unified" : "all",
+      ingredients.find((i) => i.id === id)?.nameZh,
+    );
   const cardOf = (r: RecipeEntry): string =>
     rlCardHtml(r, {
       allRecipes: recipes,
-      ingredientName,
+      ingredientName: (id) => ingredientNameForRecipe(r, id),
       extraBadge: r.group === "levelset" ? "本关" : undefined,
       iconSrc: recipeIconUrl,
     });

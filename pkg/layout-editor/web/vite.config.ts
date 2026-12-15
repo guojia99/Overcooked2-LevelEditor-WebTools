@@ -52,6 +52,17 @@ export default defineConfig({
     outDir: "dist",
     emptyOutDir: true,
     rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("/node_modules/three/build/three.core.js")) return "three-core";
+          if (id.includes("/node_modules/three/build/three.module.js")) return "three-renderer";
+          if (id.includes("/node_modules/three/")) return "three-addons";
+          // 按依赖入口分组，相关模块随入口归并，避免把相互引用的编辑器模块拆到不同包。
+          if (id.endsWith("/src/editor/coords.ts")) return "editor-shared";
+          if (id.endsWith("/src/editor/render.ts")) return "editor-render";
+          if (id.endsWith("/src/editor/sceneIO.ts")) return "editor-scene";
+        },
+      },
       input: {
         main: fileURLToPath(new URL("./index.html", import.meta.url)),
         recipes: fileURLToPath(new URL("./recipes.html", import.meta.url)),

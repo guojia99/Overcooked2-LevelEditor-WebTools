@@ -63,7 +63,7 @@ import {
   updatePanelTabButtons
 } from "../panels";
 import { findGroupByItemId, waypointInfo, deleteWaypoint, ensureCtrlPoint, clearCtrlPoint } from "../animControl";
-import { itemVariantHtml, wireItemVariant } from "../itemVariants";
+import { itemVariantHtml, wireItemVariant } from "../itemVariantControls";
 import {
   selectionHeightRowHtml,
   selectionHeightTargetCount,

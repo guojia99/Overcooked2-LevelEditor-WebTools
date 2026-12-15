@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83fb008bcc8e793429b02c178c430815, type: 3}
+  m_Name: Web_Unified_Breakfast_Sausage_Beans_Egg
+  m_EditorClassIdentifier:
+  type: 2
+  recipeName: Web_Unified_Breakfast_Sausage_Beans_Egg
+  uID: 58427532
+  score: 60
+  platingStepSO: {fileID: 11400000, guid: 81fb608b8aae22245882771eda387416, type: 2}
+  modelSO: {fileID: 11400000, guid: 1cb6e82769d97e6913532f3c6fd66061, type: 2}
+  model: {fileID: 0}
+  iconSO: {fileID: 11400000, guid: 7446889fe1db062cbb7bceeb32cba3f6, type: 2}
+  icon: {fileID: 0}
+  compositionSOs:
+  - {fileID: 11400000, guid: 0bac7a72dc228024fb5f36278fab79d6, type: 2}
+  - {fileID: 11400000, guid: 1d180e6bcff709d4d9abc1d3420346e4, type: 2}
+  - {fileID: 11400000, guid: 95b82bda2a24c4942ac723feb92fc147, type: 2}
+  optionalSOs: []
+  cookingStepSO: {fileID: 11400000, guid: 1d6cf578bddb13149b7c1867befe53c9, type: 2}
+  cookingStepIconSO: {fileID: 11400000, guid: bf5f5a4eaace0524b804b6ef8a91b20e, type: 2}
+  cookingStepIcon: {fileID: 0}
+  cookingProgress: 1
+  mixingIconSO: {fileID: 0}
+  mixingIcon: {fileID: 0}
+  mixingProgress: 0

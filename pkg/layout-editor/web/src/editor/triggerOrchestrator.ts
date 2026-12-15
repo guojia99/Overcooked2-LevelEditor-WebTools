@@ -15,8 +15,7 @@ import {
 import {
   eventLinkOfSource,
   buttonEventSummaryText,
-  renderButtonEventSection,
-  cleanOrphanedButtonEvents
+  renderButtonEventSection
 } from "./buttonEvents";
 import { openAnimDock, closeAnimDock } from "./animDock";
 import { openAnimGroupEditorById, detachGroupEditorHost } from "./animControl";

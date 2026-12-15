@@ -107,6 +107,7 @@ const SCRIPT_GUID = {
   PseudoPrefabSO: "0cff7c13895ab9e47a5e02d4619cc3b9",
   PseudoPrefabSORecipe: "753d9e70603f6a140b05f30f176ec2dd",
   CustomRecipeSO: "83fb008bcc8e793429b02c178c430815",
+  CustomRecipeOptionalBurgerSO: "e7bb274eb901e2042b1c49a42ecec9df",
   CustomRecipeOptionalPizzaSO: "60297950c88d0d646ac0eca5dc831262",
   CustomRecipeOptionalSandwichSO: "1dceb690bde9e10439e48644df81e9c9",
 };
@@ -1496,6 +1497,8 @@ function lookupName(dictionary, idToRow, id) {
 /** "core" / "custom" / "dlcXX" / "levelset" from an asset path.
  *  common03 通用内容按 dlc 子目录归 dlcXX，无 dlc 目录则归 core（无 web 分组）。 */
 function foodGroupOf(assetPath) {
+  if (assetPath.includes("/commonW2/")) return assetPath.includes("/custom_recipes/burger/") ? "burger" : "commonw2";
+  if (assetPath.includes("/commonW6/")) return "commonw6";
   if (assetPath.includes("/commonW3/")) return "commonw3";
   // commonW5 增量库（卷饼菜谱 / Web 食材）独立分组。
   if (assetPath.includes("/commonW5/")) return "commonw5";
@@ -1633,7 +1636,7 @@ const STEP_UTENSILS = {
  *  - 面糊/面团（含面粉，非蛋糕族）：**全部食材一起搅拌**；最终锅具图标作为标记组追加
  *    （前端 mergeFinalMarkers 合并为一格双图标，如 烧麦 = 搅拌碗 + 蒸笼）。
  *  - 蛋糕/布丁：全部食材搅拌碗，烤箱为空标记组（与松饼/烧麦同语义）。 */
-function computeCookingGroups(recipe, allRecipes, cookSteps) {
+function computeCookingGroups(recipe, allRecipes, cookSteps, byId) {
   const { cookingStep: finalStep, ingredients, type, intermediate } = recipe;
   if (!ingredients || !ingredients.length) return [];
   const isCookStep = (s) => !!s && cookSteps.has(s);
@@ -1682,7 +1685,6 @@ function computeCookingGroups(recipe, allRecipes, cookSteps) {
   //（镜像 LayoutEditorRecipeKnowledge.cs / recipeGroups.ts）
   // 布丁（pudding）组成只有面糊中间产物，展示与蛋糕一致（搅拌 + 烤箱），走面粉分支。
   if (recipe.compositionIds && recipe.compositionIds.length > 0 && !recipe.intermediate && type !== "pudding") {
-    const byId = new Map(allRecipes.map((r) => [r.id, r]));
     const hasStepSub = recipe.compositionIds.some((cid) => {
       const sub = byId.get(cid);
       return !!sub && (isCookStep(sub.cookingStep) || sub.mixing);
@@ -1805,7 +1807,6 @@ function computeCookingGroups(recipe, allRecipes, cookSteps) {
   // 按半成品自身的烹饪步骤成组；最终烹饪步骤（烤箱）作为标记组追加。
   let interBranch = false;
   {
-    const byId = new Map(allRecipes.map((r) => [r.id, r]));
     for (const ing of ingredients) {
       const sub = byId.get(ing);
       if (sub && sub.intermediate && isCookStep(sub.cookingStep)) {
@@ -1973,6 +1974,8 @@ function deriveSaladSubgroups(r) {
   return groups;
 }
 
+const WEB_RECIPE_ROOTS = [2, 3, 5, 6].map(n => `Assets/commonW${n}/custom_recipes`);
+
 function scanRecipes(dictionary, idToRow, guidIndex, knowledge, ingredientIds) {
   // 通用内容（common03）菜谱 guid 稳定（.meta 随库提交），静态 json 即权威来源；
   // 不扫关卡集 custom_web 旧拷贝（机制已废弃）。
@@ -1984,8 +1987,7 @@ function scanRecipes(dictionary, idToRow, guidIndex, knowledge, ingredientIds) {
     // 上游剧情菜谱/模型库（knowledge 未收录时按原资产回退展示）。
     "Assets/common03/food/Recipes_Patch",
     "Assets/commonW1/pseudo_prefab_so/dlc11/food",
-    "Assets/commonW3/custom_recipes/salad",
-    "Assets/commonW5/custom_recipes/pancake",
+    ...WEB_RECIPE_ROOTS,
   ];
   const customByGuid = new Map();
   const originalByGuid = new Map();
@@ -1995,6 +1997,7 @@ function scanRecipes(dictionary, idToRow, guidIndex, knowledge, ingredientIds) {
       const fields = parseUnityAsset(file);
       const isCustom =
         fields.scriptGuid === SCRIPT_GUID.CustomRecipeSO ||
+        fields.scriptGuid === SCRIPT_GUID.CustomRecipeOptionalBurgerSO ||
         fields.scriptGuid === SCRIPT_GUID.CustomRecipeOptionalPizzaSO ||
         fields.scriptGuid === SCRIPT_GUID.CustomRecipeOptionalSandwichSO;
       const isOriginal = fields.scriptGuid === SCRIPT_GUID.PseudoPrefabSORecipe;
@@ -2012,14 +2015,13 @@ function scanRecipes(dictionary, idToRow, guidIndex, knowledge, ingredientIds) {
 
   const list = [];
   const skipped = [];
-  const saladNamesPath = path.join(repoRoot, "Assets/commonW3/custom_recipes/names.json");
-  const saladNames = new Map(fs.existsSync(saladNamesPath)
-    ? (JSON.parse(fs.readFileSync(saladNamesPath, "utf8").replace(/^\uFEFF/, "")).names || []).map((n) => [n.id, n])
-    : []);
-  const w5NamesPath = path.join(repoRoot, "Assets/commonW5/custom_recipes/names.json");
-  const w5Names = new Map(fs.existsSync(w5NamesPath)
-    ? (JSON.parse(fs.readFileSync(w5NamesPath, "utf8").replace(/^\uFEFF/, "")).names || []).map((n) => [n.id, n])
-    : []);
+  const webNames = new Map();
+  for (const root of WEB_RECIPE_ROOTS) {
+    const file = path.join(repoRoot, root, "names.json");
+    if (!fs.existsSync(file)) continue;
+    const { names } = JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
+    webNames.set(root, new Map((names ?? []).map(n => [n.id, n])));
+  }
 
   for (const entry of customByGuid.values()) {
     // Internal partial-state anchors stay indexed for recursive dependencies, not catalog choices.
@@ -2036,6 +2038,7 @@ function scanRecipes(dictionary, idToRow, guidIndex, knowledge, ingredientIds) {
         const stepId = sub.fields.cookingStepGuid ? guidIndex.get(sub.fields.cookingStepGuid)?.id || "" : "";
         if (sub.fields.cookingStepGuid && knowledge.cookSteps.has(stepId)) stats.cooks++;
         for (const g of sub.fields.compositionGuids) expand(g);
+        seenCustom.delete(guid); // Prevent cycles, but keep repeated portions.
         return;
       }
       // 官方成品菜（PseudoPrefabSORecipe）：按知识库展开为底层叶食材，
@@ -2066,23 +2069,31 @@ function scanRecipes(dictionary, idToRow, guidIndex, knowledge, ingredientIds) {
     const group = foodGroupOf(entry.assetPath);
     const rawScore = fields.score || 0;
     const score = entry.assetPath.includes("/common03/") && rawScore > 0 ? estimateCommon03RecipeScore(entry.id, step, ingredientIds) : rawScore;
-    const saladName = group === "commonw3" ? saladNames.get(entry.id) : null;
+    const parts = entry.assetPath.split("/");
+    const names = webNames.get(parts.slice(0, 3).join("/"));
+    const webName = names?.get(entry.id);
+    const family = parts[3] === "milk_tea" ? "milktea" : parts[3];
+    const optionalKind = fields.scriptGuid === SCRIPT_GUID.CustomRecipeOptionalBurgerSO ? "burger"
+      : fields.scriptGuid === SCRIPT_GUID.CustomRecipeOptionalPizzaSO ? "pizza"
+      : fields.scriptGuid === SCRIPT_GUID.CustomRecipeOptionalSandwichSO ? "sandwich" : "";
     list.push({
       guid: entry.guid,
       id: entry.id,
       ...lookupName(dictionary, idToRow, entry.id),
-      ...(saladName ? { nameZh: saladName.zh, nameEn: saladName.en } : {}),
+      ...(webName ? { nameZh: webName.zh, nameEn: webName.en } : {}),
+      ...(optionalKind ? { optionalKind } : {}),
       assetPath: entry.assetPath,
       cookingStep: step,
-      ...(group === "commonw3" ? { platingStep: fields.platingStepGuid ? guidIndex.get(fields.platingStepGuid)?.id || "" : "" } : {}),
+      ...(names ? { platingStep: fields.platingStepGuid ? guidIndex.get(fields.platingStepGuid)?.id || "" : "" } : {}),
       ingredients: ingredientIds,
       compositionIds: (fields.compositionGuids || []).map((g) => guidIndex.get(g)?.id || g),
       ingredientCount,
       cookingStepCount: stats.cooks,
       score,
       isCustom: true,
+      ...(fields.recipeType === 3 ? { mixing: true } : {}),
       group,
-      type: recipeTypeOf(entry.id),
+      type: names && entry.id !== "Web_MixedFlourEgg" ? family : recipeTypeOf(entry.id),
       intermediate: score <= 0,
     });
   }
@@ -2110,14 +2121,14 @@ function scanRecipes(dictionary, idToRow, guidIndex, knowledge, ingredientIds) {
     const rawScore = fields.score || 0;
     // orderable 覆盖（knowledge 显式标记，如 DLC08_chickenburger 单点鸡肉汉堡）：
     // score<=0 的官方菜谱默认当中间产物，标记后按估算分上架、可点单。
+    const webName = webNames.get(entry.assetPath.split("/").slice(0, 3).join("/"))?.get(id);
     const orderable = !!k.orderable;
     const score = entry.assetPath.includes("/common03/") && (rawScore > 0 || orderable) ? estimateCommon03RecipeScore(id, step, ings) : rawScore;
     list.push({
       guid: entry.guid,
       id,
       ...lookupName(dictionary, idToRow, id),
-      ...(group === "commonw5" && w5Names.has(id)
-        ? { nameZh: w5Names.get(id).zh, nameEn: w5Names.get(id).en } : {}),
+      ...(webName ? { nameZh: webName.zh, nameEn: webName.en } : {}),
       assetPath: entry.assetPath,
       cookingStep: step,
       // 官方菜谱也输出组成/装盘（如月饼=搅拌中间产物→烤箱、md_* 套餐=产物组装+餐盘），
@@ -2180,12 +2191,15 @@ function scanRecipes(dictionary, idToRow, guidIndex, knowledge, ingredientIds) {
     }
   }
 
+  // 与 Unity 和前端一致，保留最先收录的配方，避免 Recipes_Patch 的同名空包装覆盖 FriedMeat。
+  const recipeById = new Map();
+  for (const r of list) if (r.id && !recipeById.has(r.id)) recipeById.set(r.id, r);
   for (const r of list) {
-    r.cookingGroups = computeCookingGroups(r, list, knowledge.cookSteps);
+    r.cookingGroups = computeCookingGroups(r, list, knowledge.cookSteps, recipeById);
     if (r.type === "salad") r.saladSubgroups = deriveSaladSubgroups(r);
   }
 
-  list.sort((a, b) => a.nameZh.localeCompare(b.nameZh));
+  list.sort((a, b) => a.nameZh.localeCompare(b.nameZh, "zh-CN"));
   return { list, skipped };
 }
 
@@ -2794,6 +2808,145 @@ function updateNamesOnly() {
   console.log(`Names only: ${writes.length} files ${DRY_RUN ? "would change; no files written" : "changed"}`);
 }
 
+function writeFoodCatalog(dictionary, idToRow, recipesOnly = false) {
+  const guidIndex = buildGuidIndex([
+    "Assets/common01/food",
+    "Assets/common02/food",
+    "Assets/common03/food/Ingredients",
+    "Assets/common03/food/Recipes",
+    "Assets/common03/food/CookingSteps",
+    "Assets/common03/food/PlatingSteps",
+    "Assets/commonW1/food",
+    "Assets/commonW1/pseudo_prefab_so/dlc11/food",
+    ...WEB_RECIPE_ROOTS,
+  ]);
+  const knowledge = loadKnowledge();
+
+  const ingredients = scanIngredients(dictionary, idToRow);
+  // Recipe leaves use the same canonical ids as the ingredient catalog / bridge.
+  for (const ing of ingredients) guidIndex.set(ing.guid, { id: ing.id, assetPath: ing.assetPath });
+  stampIcons(ingredients, "ingredients");
+  if (!recipesOnly) writeCatalogFile("ingredients.json", {
+    generatedAt: new Date().toISOString(),
+    schemaVersion: SCHEMA_VERSION,
+    itemCount: ingredients.length,
+    ingredients,
+  });
+
+  const ingredientIds = new Set(ingredients.map((i) => i.id));
+  const { list: recipes, skipped } = scanRecipes(dictionary, idToRow, guidIndex, knowledge, ingredientIds);
+  stampIcons(recipes, "recipes");
+  // recipes.json 切分：小索引 + 按 group（core/custom/dlcXX）分组文件。
+  const recipesByGroup = {};
+  for (const r of recipes) (recipesByGroup[r.group || "core"] ??= []).push(r);
+  const recipeGroups = Object.keys(recipesByGroup).sort();
+  const recipeGroupFiles = {};
+  for (const g of recipeGroups) {
+    const list = recipesByGroup[g];
+    recipeGroupFiles[g] = `recipes/${g}.json`;
+    writeCatalogFile(recipeGroupFiles[g], {
+      schemaVersion: SCHEMA_VERSION,
+      group: g,
+      itemCount: list.length,
+      recipes: list,
+    });
+  }
+  writeCatalogFile("recipes.json", {
+    generatedAt: new Date().toISOString(),
+    schemaVersion: SCHEMA_VERSION,
+    itemCount: recipes.length,
+    groups: recipeGroups,
+    groupFiles: recipeGroupFiles,
+  });
+  // 清理本轮已不存在分组的陈旧 recipes/<group>.json（如 dlc09/dlc10 资产随
+  // common03 正式版消失后旧分片残留，schemaVersion 停在旧版会被误读）。
+  // public 与 dist 同清（同 items.N 分片清理）。
+  if (!DRY_RUN && !recipesOnly) {
+    const liveFiles = new Set(Object.values(recipeGroupFiles).map((f) => path.basename(f)));
+    for (const dir of [OUT_DIR, DIST_DIR]) {
+      const rDir = path.join(dir, "recipes");
+      if (!fs.existsSync(rDir)) continue;
+      for (const f of fs.readdirSync(rDir)) {
+        if (/^(core|custom|dlc\d+)\.json$/.test(f) && !liveFiles.has(f)) {
+          fs.unlinkSync(path.join(rDir, f));
+          console.log(`Removed stale recipe group ${dir === DIST_DIR ? "(dist) " : ""}recipes/${f}`);
+        }
+      }
+    }
+  }
+  if (recipesOnly) return;
+  if (skipped.length > 0)
+    console.log(`Skipped ${skipped.length} recipes:\n  ${skipped.map((s) => `${s.id} (${s.reason})`).join("\n  ")}`);
+  // 缺知识条目清单落盘（此前只输出 stdout，构建后即丢失）：供逐条核对回补
+  // recipe-knowledge.json。reason: knowledge skip = skip 名单命中；no composition info
+  // = 待补录。文件随构建全量重写，勿手工编辑。
+  {
+    const skippedPath = path.join(repoRoot, "layout-editor/scripts/data/recipe-knowledge-skipped.json");
+    const skippedDoc = {
+      comment:
+        "AUTO-GENERATED by build-catalog.mjs — 官方食谱中未进入 recipes.json 的清单。" +
+        "no composition info = recipe-knowledge.json 缺条目（待核对游戏组成后补录）；knowledge skip = skip 名单命中的可选/运行时变体。",
+      schemaVersion: 1,
+      generatedAt: new Date().toISOString(),
+      count: skipped.length,
+      skipped,
+    };
+    fs.writeFileSync(skippedPath, JSON.stringify(skippedDoc, null, 2) + "\n");
+    console.log(`Wrote ${skipped.length} entries to ${skippedPath}`);
+  }
+
+  // 菜谱 ingredients[] 与食材 catalog 交叉校验（中间产物菜谱 id 不计入缺口）。
+  {
+    const ingIds = new Set(ingredients.map((i) => i.id));
+    const recipeIds = new Set(recipes.map((r) => r.id));
+    const resolveIng = (ing) => {
+      if (!ing || ingIds.has(ing)) return true;
+      // Re-scan: filename → canonical id alias (same rule as ingredientCatalogId).
+      for (const root of [
+        "Assets/common01/food/Ingredients",
+        "Assets/common02/food/Ingredients",
+        "Assets/common03/food/Ingredients",
+      ]) {
+        const abs = path.join(repoRoot, root);
+        if (!fs.existsSync(abs)) continue;
+        for (const file of listFilesRecursive(abs, (n) => n.endsWith(".asset"))) {
+          const fileId = path.basename(file, ".asset");
+          if (fileId !== ing) continue;
+          const fields = parseUnityAsset(file);
+          if (ingIds.has(ingredientCatalogId(fields, fileId))) return true;
+        }
+      }
+      return false;
+    };
+    const missing = new Map();
+    for (const r of recipes) {
+      for (const ing of r.ingredients || []) {
+        if (!ing || resolveIng(ing) || recipeIds.has(ing)) continue;
+        missing.set(ing, (missing.get(ing) || 0) + 1);
+      }
+    }
+    const gaps = [...missing.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([id, recipeRefs]) => ({ id, recipeRefs }));
+    const gapsPath = path.join(repoRoot, "layout-editor/scripts/data/ingredient-id-gaps.json");
+    const gapsDoc = {
+      comment:
+        "AUTO-GENERATED by build-catalog.mjs — 菜谱引用的食材 id 在 ingredients.json 中找不到（且非中间产物菜谱 id）。",
+      schemaVersion: 1,
+      generatedAt: new Date().toISOString(),
+      count: gaps.length,
+      gaps,
+    };
+    fs.writeFileSync(gapsPath, JSON.stringify(gapsDoc, null, 2) + "\n");
+    if (gaps.length > 0) {
+      console.warn(
+        `WARN: ${gaps.length} recipe ingredient ids missing from catalog:\n  ${gaps.map((g) => `${g.id} (${g.recipeRefs} refs)`).join("\n  ")}`
+      );
+    }
+    console.log(`Wrote ${gaps.length} entries to ${gapsPath}`);
+  }
+}
+
 function main() {
   if (process.argv.includes("--names-only")) {
     updateNamesOnly();
@@ -2812,6 +2965,10 @@ function main() {
   }
   Object.assign(FOOTPRINT_OVERRIDES, commonW1Manifest.footprints);
 
+  if (process.argv.includes("--recipes-only")) {
+    writeFoodCatalog(dictionary, idToRow, true);
+    return;
+  }
   if (process.argv.includes("--only-counter-appearances")) {
     writeCounterAppearances(dictionary, idToRow);
     return;
@@ -3117,142 +3274,7 @@ function main() {
     })(),
   });
 
-  const guidIndex = buildGuidIndex([
-    "Assets/common01/food",
-    "Assets/common02/food",
-    "Assets/common03/food/Ingredients",
-    "Assets/common03/food/Recipes",
-    "Assets/common03/food/CookingSteps",
-    "Assets/common03/food/PlatingSteps",
-    "Assets/commonW1/food",
-    "Assets/commonW1/pseudo_prefab_so/dlc11/food",
-    "Assets/commonW3/custom_recipes/salad",
-    "Assets/commonW5/custom_recipes/pancake",
-  ]);
-  const knowledge = loadKnowledge();
-
-  const ingredients = scanIngredients(dictionary, idToRow);
-  // Recipe leaves use the same canonical ids as the ingredient catalog / bridge.
-  for (const ing of ingredients) guidIndex.set(ing.guid, { id: ing.id, assetPath: ing.assetPath });
-  stampIcons(ingredients, "ingredients");
-  writeCatalogFile("ingredients.json", {
-    generatedAt: new Date().toISOString(),
-    schemaVersion: SCHEMA_VERSION,
-    itemCount: ingredients.length,
-    ingredients,
-  });
-
-  const ingredientIds = new Set(ingredients.map((i) => i.id));
-  const { list: recipes, skipped } = scanRecipes(dictionary, idToRow, guidIndex, knowledge, ingredientIds);
-  stampIcons(recipes, "recipes");
-  // recipes.json 切分：小索引 + 按 group（core/custom/dlcXX）分组文件。
-  const recipesByGroup = {};
-  for (const r of recipes) (recipesByGroup[r.group || "core"] ??= []).push(r);
-  const recipeGroups = Object.keys(recipesByGroup).sort();
-  const recipeGroupFiles = {};
-  for (const g of recipeGroups) {
-    const list = recipesByGroup[g];
-    recipeGroupFiles[g] = `recipes/${g}.json`;
-    writeCatalogFile(recipeGroupFiles[g], {
-      schemaVersion: SCHEMA_VERSION,
-      group: g,
-      itemCount: list.length,
-      recipes: list,
-    });
-  }
-  writeCatalogFile("recipes.json", {
-    generatedAt: new Date().toISOString(),
-    schemaVersion: SCHEMA_VERSION,
-    itemCount: recipes.length,
-    groups: recipeGroups,
-    groupFiles: recipeGroupFiles,
-  });
-  // 清理本轮已不存在分组的陈旧 recipes/<group>.json（如 dlc09/dlc10 资产随
-  // common03 正式版消失后旧分片残留，schemaVersion 停在旧版会被误读）。
-  // public 与 dist 同清（同 items.N 分片清理）。
-  {
-    const liveFiles = new Set(Object.values(recipeGroupFiles).map((f) => path.basename(f)));
-    for (const dir of [OUT_DIR, DIST_DIR]) {
-      const rDir = path.join(dir, "recipes");
-      if (!fs.existsSync(rDir)) continue;
-      for (const f of fs.readdirSync(rDir)) {
-        if (/^(core|custom|dlc\d+)\.json$/.test(f) && !liveFiles.has(f)) {
-          fs.unlinkSync(path.join(rDir, f));
-          console.log(`Removed stale recipe group ${dir === DIST_DIR ? "(dist) " : ""}recipes/${f}`);
-        }
-      }
-    }
-  }
-  if (skipped.length > 0)
-    console.log(`Skipped ${skipped.length} recipes:\n  ${skipped.map((s) => `${s.id} (${s.reason})`).join("\n  ")}`);
-  // 缺知识条目清单落盘（此前只输出 stdout，构建后即丢失）：供逐条核对回补
-  // recipe-knowledge.json。reason: knowledge skip = skip 名单命中；no composition info
-  // = 待补录。文件随构建全量重写，勿手工编辑。
-  {
-    const skippedPath = path.join(repoRoot, "layout-editor/scripts/data/recipe-knowledge-skipped.json");
-    const skippedDoc = {
-      comment:
-        "AUTO-GENERATED by build-catalog.mjs — 官方食谱中未进入 recipes.json 的清单。" +
-        "no composition info = recipe-knowledge.json 缺条目（待核对游戏组成后补录）；knowledge skip = skip 名单命中的可选/运行时变体。",
-      schemaVersion: 1,
-      generatedAt: new Date().toISOString(),
-      count: skipped.length,
-      skipped,
-    };
-    fs.writeFileSync(skippedPath, JSON.stringify(skippedDoc, null, 2) + "\n");
-    console.log(`Wrote ${skipped.length} entries to ${skippedPath}`);
-  }
-
-  // 菜谱 ingredients[] 与食材 catalog 交叉校验（中间产物菜谱 id 不计入缺口）。
-  {
-    const ingIds = new Set(ingredients.map((i) => i.id));
-    const recipeIds = new Set(recipes.map((r) => r.id));
-    const resolveIng = (ing) => {
-      if (!ing || ingIds.has(ing)) return true;
-      // Re-scan: filename → canonical id alias (same rule as ingredientCatalogId).
-      for (const root of [
-        "Assets/common01/food/Ingredients",
-        "Assets/common02/food/Ingredients",
-        "Assets/common03/food/Ingredients",
-      ]) {
-        const abs = path.join(repoRoot, root);
-        if (!fs.existsSync(abs)) continue;
-        for (const file of listFilesRecursive(abs, (n) => n.endsWith(".asset"))) {
-          const fileId = path.basename(file, ".asset");
-          if (fileId !== ing) continue;
-          const fields = parseUnityAsset(file);
-          if (ingIds.has(ingredientCatalogId(fields, fileId))) return true;
-        }
-      }
-      return false;
-    };
-    const missing = new Map();
-    for (const r of recipes) {
-      for (const ing of r.ingredients || []) {
-        if (!ing || resolveIng(ing) || recipeIds.has(ing)) continue;
-        missing.set(ing, (missing.get(ing) || 0) + 1);
-      }
-    }
-    const gaps = [...missing.entries()]
-      .sort((a, b) => b[1] - a[1])
-      .map(([id, recipeRefs]) => ({ id, recipeRefs }));
-    const gapsPath = path.join(repoRoot, "layout-editor/scripts/data/ingredient-id-gaps.json");
-    const gapsDoc = {
-      comment:
-        "AUTO-GENERATED by build-catalog.mjs — 菜谱引用的食材 id 在 ingredients.json 中找不到（且非中间产物菜谱 id）。",
-      schemaVersion: 1,
-      generatedAt: new Date().toISOString(),
-      count: gaps.length,
-      gaps,
-    };
-    fs.writeFileSync(gapsPath, JSON.stringify(gapsDoc, null, 2) + "\n");
-    if (gaps.length > 0) {
-      console.warn(
-        `WARN: ${gaps.length} recipe ingredient ids missing from catalog:\n  ${gaps.map((g) => `${g.id} (${g.recipeRefs} refs)`).join("\n  ")}`
-      );
-    }
-    console.log(`Wrote ${gaps.length} entries to ${gapsPath}`);
-  }
+  writeFoodCatalog(dictionary, idToRow);
 
   const cookingSteps = scanCookingSteps(dictionary, idToRow);
   writeCatalogFile("cooking-steps.json", {

@@ -1,5 +1,4 @@
 import { S } from "./state";
-import type { EditorItem } from "./state";
 import { escHtml } from "./coords";
 import {
   instanceOrdinalByEditorKey,

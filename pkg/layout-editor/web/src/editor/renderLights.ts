@@ -31,7 +31,6 @@ function forwardXZ(l: LightInfo): { x: number; z: number } {
   const pitch = (e.x * Math.PI) / 180;
   const yaw = (e.y * Math.PI) / 180;
   const cosT = Math.cos(pitch);
-  const sinT = Math.sin(pitch);
   const cosP = Math.cos(yaw);
   const sinP = Math.sin(yaw);
   const fx = sinP * cosT;

@@ -1,0 +1,4351 @@
+{
+  "schemaVersion": 12,
+  "group": "commonw6",
+  "itemCount": 96,
+  "recipes": [
+    {
+      "guid": "2fcf699c5db201761e338d1aea3baf98",
+      "id": "Web_Unified_Smores_Strawberry",
+      "nameZh": "草莓棉花糖饼干",
+      "nameEn": "Strawberry S'mores",
+      "assetPath": "Assets/commonW6/custom_recipes/smores/Web_Unified_Smores_Strawberry.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC05_Crackers",
+        "DLC05_Marshmallow",
+        "SmoothieStrawberry"
+      ],
+      "compositionIds": [
+        "DLC05_Crackers",
+        "Web_UnifiedPrep_RoastedMarshmallow",
+        "SmoothieStrawberry"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "smores",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC05_Crackers",
+            "SmoothieStrawberry"
+          ]
+        },
+        {
+          "step": "ToastingFork",
+          "utensils": [
+            "Campfire",
+            "ToastingFork"
+          ],
+          "ingredients": [
+            "DLC05_Marshmallow"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "cd7c7b630ea9224cfdd00d0014facedd",
+      "id": "Web_Unified_Cake_StrawberryPancake",
+      "nameZh": "草莓松饼",
+      "nameEn": "Strawberry Pancake",
+      "assetPath": "Assets/commonW6/custom_recipes/pancake/Web_Unified_Cake_StrawberryPancake.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "FlourSO",
+        "EggSO",
+        "SmoothieStrawberry"
+      ],
+      "compositionIds": [
+        "Web_UnifiedPrep_MixedFlourEggStrawberry"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 100,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "pancake",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "MixingBowl",
+          "utensils": [
+            "Mixer",
+            "MixerBowl"
+          ],
+          "ingredients": [
+            "FlourSO",
+            "EggSO",
+            "SmoothieStrawberry"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": []
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "40f6e378ab15c149466278030a6bf9d0",
+      "id": "Web_Unified_Smores_Strawberry_Banana",
+      "nameZh": "草莓香蕉棉花糖饼干",
+      "nameEn": "Strawberry Banana S'mores",
+      "assetPath": "Assets/commonW6/custom_recipes/smores/Web_Unified_Smores_Strawberry_Banana.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC05_Crackers",
+        "DLC05_Marshmallow",
+        "Banana",
+        "SmoothieStrawberry"
+      ],
+      "compositionIds": [
+        "DLC05_Crackers",
+        "Web_UnifiedPrep_RoastedMarshmallow",
+        "Banana",
+        "SmoothieStrawberry"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "smores",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC05_Crackers",
+            "Banana",
+            "SmoothieStrawberry"
+          ]
+        },
+        {
+          "step": "ToastingFork",
+          "utensils": [
+            "Campfire",
+            "ToastingFork"
+          ],
+          "ingredients": [
+            "DLC05_Marshmallow"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "48d87fa7f319d19fb7e47fa6aeafda1d",
+      "id": "Web_Unified_DLC13_Moonpie_strawberry",
+      "nameZh": "草莓月饼",
+      "nameEn": "Strawberry Moon Pie",
+      "assetPath": "Assets/commonW6/custom_recipes/moonpie/Web_Unified_DLC13_Moonpie_strawberry.asset",
+      "cookingStep": "OvenCakeTin",
+      "platingStep": "Plate",
+      "ingredients": [
+        "FlourSO",
+        "EggSO",
+        "SmoothieStrawberry"
+      ],
+      "compositionIds": [
+        "Web_UnifiedPrep_DLC13_MixedFlourEggStrawberries"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 100,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "moonpie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "MixingBowl",
+          "utensils": [
+            "Mixer",
+            "MixerBowl"
+          ],
+          "ingredients": [
+            "FlourSO",
+            "EggSO",
+            "SmoothieStrawberry"
+          ]
+        },
+        {
+          "step": "OvenCakeTin",
+          "utensils": [
+            "Oven",
+            "MixerBowl"
+          ],
+          "ingredients": []
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "e605958a519de89f40e3563b66e81459",
+      "id": "Web_Unified_Soup_TomatoEgg_SO",
+      "nameZh": "番茄蛋汤",
+      "nameEn": "Tomato Egg Soup",
+      "assetPath": "Assets/commonW6/custom_recipes/soup/Web_Unified_Soup_TomatoEgg_SO.asset",
+      "cookingStep": "Pot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "dlc11_tomato",
+        "EggSO"
+      ],
+      "compositionIds": [
+        "dlc11_tomato",
+        "EggSO"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 1,
+      "score": 40,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "soup",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "dlc11_tomato",
+            "EggSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "f5f1727e21298bdf9f361d5f39db86b9",
+      "id": "Web_Unified_DLC08_Hotdog_Ketchup_Mustard",
+      "nameZh": "番茄酱芥末热狗",
+      "nameEn": "Hot Dog Ketchup & Mustard (DLC08)",
+      "assetPath": "Assets/commonW6/custom_recipes/hotdog/Web_Unified_DLC08_Hotdog_Ketchup_Mustard.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "hotdogbun",
+        "frankfurter",
+        "dlc11_ketchup",
+        "dlc11_mustard"
+      ],
+      "compositionIds": [
+        "hotdogbun",
+        "Web_UnifiedPrep_BoiledFrankfurter",
+        "dlc11_ketchup",
+        "dlc11_mustard"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 100,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "hotdog",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "hotdogbun",
+            "dlc11_ketchup",
+            "dlc11_mustard"
+          ]
+        },
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "frankfurter"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "9fb50593915a83a70222b2184c079ca9",
+      "id": "Web_Unified_DLC08_Hotdog_Ketchup",
+      "nameZh": "番茄酱热狗",
+      "nameEn": "Hot Dog & Ketchup (DLC08)",
+      "assetPath": "Assets/commonW6/custom_recipes/hotdog/Web_Unified_DLC08_Hotdog_Ketchup.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "hotdogbun",
+        "frankfurter",
+        "dlc11_ketchup"
+      ],
+      "compositionIds": [
+        "hotdogbun",
+        "Web_UnifiedPrep_BoiledFrankfurter",
+        "dlc11_ketchup"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "hotdog",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "hotdogbun",
+            "dlc11_ketchup"
+          ]
+        },
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "frankfurter"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "ebb51326bda5c37cd0f4fdcc60dbf9c5",
+      "id": "Web_Unified_Soup_Tomato_SO",
+      "nameZh": "番茄汤",
+      "nameEn": "Tomato Soup",
+      "assetPath": "Assets/commonW6/custom_recipes/soup/Web_Unified_Soup_Tomato_SO.asset",
+      "cookingStep": "Pot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "dlc11_tomato",
+        "dlc11_tomato",
+        "dlc11_tomato"
+      ],
+      "compositionIds": [
+        "dlc11_tomato",
+        "dlc11_tomato",
+        "dlc11_tomato"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "soup",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "dlc11_tomato",
+            "dlc11_tomato",
+            "dlc11_tomato"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "04dbdf0dc68816049cbda25f59dd6f1e",
+      "id": "Web_Unified_Pasta_TomatoOnly_SO",
+      "nameZh": "番茄意面",
+      "nameEn": "Pasta Tomato",
+      "assetPath": "Assets/commonW6/custom_recipes/pasta/Web_Unified_Pasta_TomatoOnly_SO.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "PastaSO",
+        "dlc11_tomato"
+      ],
+      "compositionIds": [
+        "Web_UnifiedPrep_BoiledPasta",
+        "Web_UnifiedPrep_PanFriedTomatoes"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 2,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "pasta",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "PastaSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "dlc11_tomato"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "c958f1a58c54cced89a36daea3d274f1",
+      "id": "Web_Unified_Pizza_Olives",
+      "nameZh": "橄榄披萨",
+      "nameEn": "Olive Pizza",
+      "assetPath": "Assets/commonW6/custom_recipes/pizza/Web_Unified_Pizza_Olives.asset",
+      "cookingStep": "OvenTray",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC05_Dough",
+        "dlc11_tomato",
+        "CheeseSO",
+        "Olive"
+      ],
+      "compositionIds": [
+        "DLC05_Dough",
+        "dlc11_tomato",
+        "CheeseSO",
+        "Olive"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 100,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "pizza",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "OvenTray",
+          "utensils": [
+            "Oven"
+          ],
+          "ingredients": [
+            "DLC05_Dough",
+            "dlc11_tomato",
+            "CheeseSO",
+            "Olive"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "89754fc59b1f0b26570ec41d66dd7ce5",
+      "id": "Web_Unified_DLC08_MD_burger_fries",
+      "nameZh": "汉堡+薯条 套餐",
+      "nameEn": "Burger & Fries Meal (DLC08)",
+      "assetPath": "Assets/commonW6/custom_recipes/mealdeal/Web_Unified_DLC08_MD_burger_fries.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "MeatSO",
+        "PotatoSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "Web_UnifiedPrep_FriedMeat",
+        "Web_UnifiedPrep_DLC08_FriedChips"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 2,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "mealdeal",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "PotatoSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "b80791790ef21563435b3e2acf73c7b7",
+      "id": "Web_Unified_DLC08_MD_burger_fries_drink02",
+      "nameZh": "汉堡+薯条+饮料 2 套餐",
+      "nameEn": "Burger & Fries & Drink 2 Meal (DLC08)",
+      "assetPath": "Assets/commonW6/custom_recipes/mealdeal/Web_Unified_DLC08_MD_burger_fries_drink02.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "MeatSO",
+        "PotatoSO",
+        "drink02"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "Web_UnifiedPrep_FriedMeat",
+        "Web_UnifiedPrep_DLC08_FriedChips",
+        "drink02"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 2,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "mealdeal",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "drink02"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "PotatoSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "1162ae4991643e94125c4112e6f30e7e",
+      "id": "Web_Unified_DLC08_MD_burger_fries_cheesesticks",
+      "nameZh": "汉堡+薯条+炸芝士条 套餐",
+      "nameEn": "Burger & Fries & Cheese Sticks Meal (DLC08)",
+      "assetPath": "Assets/commonW6/custom_recipes/mealdeal/Web_Unified_DLC08_MD_burger_fries_cheesesticks.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "MeatSO",
+        "PotatoSO",
+        "CheeseSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "Web_UnifiedPrep_FriedMeat",
+        "Web_UnifiedPrep_DLC08_FriedChips",
+        "Web_UnifiedPrep_FriedCheese_Sticks"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 3,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "mealdeal",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "PotatoSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "CheeseSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "85c65ee7b2b743e6a73a1801306f0984",
+      "id": "Web_Unified_DLC08_MD_burger_onionrings",
+      "nameZh": "汉堡+炸洋葱圈 套餐",
+      "nameEn": "Burger & Onion Rings Meal (DLC08)",
+      "assetPath": "Assets/commonW6/custom_recipes/mealdeal/Web_Unified_DLC08_MD_burger_onionrings.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "MeatSO",
+        "dlc11_onion_salad"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "Web_UnifiedPrep_FriedMeat",
+        "Web_Unified_onionrings"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 2,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "mealdeal",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "dlc11_onion_salad"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "9cf5b25c5a0de31e560671081558ba6a",
+      "id": "Web_Unified_DLC08_MD_burger_onionrings_drink01",
+      "nameZh": "汉堡+炸洋葱圈+饮料 1 套餐",
+      "nameEn": "Burger & Onion Rings & Drink 1 Meal (DLC08)",
+      "assetPath": "Assets/commonW6/custom_recipes/mealdeal/Web_Unified_DLC08_MD_burger_onionrings_drink01.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "MeatSO",
+        "dlc11_onion_salad",
+        "drink01"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "Web_UnifiedPrep_FriedMeat",
+        "Web_Unified_onionrings",
+        "drink01"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 2,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "mealdeal",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "drink01"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "dlc11_onion_salad"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "7e8c5ee664d239c0ec240c81caf881fd",
+      "id": "Web_Unified_DLC08_MD_burger_onionrings_cheesesticks",
+      "nameZh": "汉堡+炸洋葱圈+炸芝士条 套餐",
+      "nameEn": "Burger & Onion Rings & Cheese Sticks Meal (DLC08)",
+      "assetPath": "Assets/commonW6/custom_recipes/mealdeal/Web_Unified_DLC08_MD_burger_onionrings_cheesesticks.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "MeatSO",
+        "dlc11_onion_salad",
+        "CheeseSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "Web_UnifiedPrep_FriedMeat",
+        "Web_Unified_onionrings",
+        "Web_UnifiedPrep_FriedCheese_Sticks"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 3,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "mealdeal",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "dlc11_onion_salad"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "CheeseSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "3b7cd2e615c3e9d8af99317fd08d6b86",
+      "id": "Web_Unified_DLC08_MD_burger_cheesesticks_drink03",
+      "nameZh": "汉堡+炸芝士条+饮料 3 套餐",
+      "nameEn": "Burger & Cheese Sticks & Drink 3 Meal (DLC08)",
+      "assetPath": "Assets/commonW6/custom_recipes/mealdeal/Web_Unified_DLC08_MD_burger_cheesesticks_drink03.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "MeatSO",
+        "CheeseSO",
+        "drink03"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "Web_UnifiedPrep_FriedMeat",
+        "Web_UnifiedPrep_FriedCheese_Sticks",
+        "drink03"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 2,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "mealdeal",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "drink03"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "CheeseSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "39b74a7e974d635f68b8cf1c45a5b2cb",
+      "id": "Web_Unified_Sushi_Cucumber_SO",
+      "nameZh": "黄瓜寿司",
+      "nameEn": "Cucumber Sushi",
+      "assetPath": "Assets/commonW6/custom_recipes/sushi/Web_Unified_Sushi_Cucumber_SO.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "SeaweedSO",
+        "SushiRiceSO",
+        "dlc11_cucumber"
+      ],
+      "compositionIds": [
+        "SeaweedSO",
+        "Web_UnifiedPrep_BoiledSushiRice",
+        "dlc11_cucumber"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "sushi",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "SeaweedSO",
+            "dlc11_cucumber"
+          ]
+        },
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "SushiRiceSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "ff61724a535c62d3e726b1a8c7c9c7c7",
+      "id": "Web_Unified_Kebob_ChickenTomato",
+      "nameZh": "鸡肉番茄烤串",
+      "nameEn": "Chicken Tomato Kebab",
+      "assetPath": "Assets/commonW6/custom_recipes/kebab/Web_Unified_Kebob_ChickenTomato.asset",
+      "cookingStep": "KebabSkewer",
+      "platingStep": "Plate",
+      "ingredients": [
+        "BurritoChickenSO",
+        "dlc11_tomato"
+      ],
+      "compositionIds": [
+        "BurritoChickenSO",
+        "dlc11_tomato"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "kebab",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "KebabSkewer",
+          "utensils": [
+            "Barbeque",
+            "Skewer"
+          ],
+          "ingredients": [
+            "BurritoChickenSO",
+            "dlc11_tomato"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "484ea1feaaad8eb97709dc9bc1cea141",
+      "id": "Web_Unified_DLC08_MD_c_burger_fries_drink03",
+      "nameZh": "鸡肉汉堡+薯条+饮料 3 套餐",
+      "nameEn": "Chicken Burger & Fries & Drink 3 Meal (DLC08)",
+      "assetPath": "Assets/commonW6/custom_recipes/mealdeal/Web_Unified_DLC08_MD_c_burger_fries_drink03.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "BurritoChickenSO",
+        "PotatoSO",
+        "drink03"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "Web_UnifiedPrep_FriedChickenBurger",
+        "Web_UnifiedPrep_DLC08_FriedChips",
+        "drink03"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 2,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "mealdeal",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "drink03"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "PotatoSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "b75493eef319925be474c12ab288d64b",
+      "id": "Web_Unified_DLC08_MD_c_burger_fries_onionrings",
+      "nameZh": "鸡肉汉堡+薯条+炸洋葱圈 套餐",
+      "nameEn": "Chicken Burger & Fries & Onion Rings Meal (DLC08)",
+      "assetPath": "Assets/commonW6/custom_recipes/mealdeal/Web_Unified_DLC08_MD_c_burger_fries_onionrings.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "BurritoChickenSO",
+        "PotatoSO",
+        "dlc11_onion_salad"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "Web_UnifiedPrep_FriedChickenBurger",
+        "Web_UnifiedPrep_DLC08_FriedChips",
+        "Web_Unified_onionrings"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 3,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "mealdeal",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "PotatoSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "dlc11_onion_salad"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "b8dd29e1992090b4d20def219a8c5022",
+      "id": "Web_Unified_DLC08_MD_c_burger_fries_cheesesticks",
+      "nameZh": "鸡肉汉堡+薯条+炸芝士条 套餐",
+      "nameEn": "Chicken Burger & Fries & Cheese Sticks Meal (DLC08)",
+      "assetPath": "Assets/commonW6/custom_recipes/mealdeal/Web_Unified_DLC08_MD_c_burger_fries_cheesesticks.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "BurritoChickenSO",
+        "PotatoSO",
+        "CheeseSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "Web_UnifiedPrep_FriedChickenBurger",
+        "Web_UnifiedPrep_DLC08_FriedChips",
+        "Web_UnifiedPrep_FriedCheese_Sticks"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 3,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "mealdeal",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "PotatoSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "CheeseSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "4e73460b3e823855cfac601457288cd6",
+      "id": "Web_Unified_DLC08_MD_c_burger_drink03",
+      "nameZh": "鸡肉汉堡+饮料 3 套餐",
+      "nameEn": "Chicken Burger & Drink 3 Meal (DLC08)",
+      "assetPath": "Assets/commonW6/custom_recipes/mealdeal/Web_Unified_DLC08_MD_c_burger_drink03.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "BurritoChickenSO",
+        "drink03"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "Web_UnifiedPrep_FriedChickenBurger",
+        "drink03"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "mealdeal",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "drink03"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "3776c9d94e40701dd3a770c2576d2394",
+      "id": "Web_Unified_DLC08_MD_c_burger_onionrings",
+      "nameZh": "鸡肉汉堡+炸洋葱圈 套餐",
+      "nameEn": "Chicken Burger & Onion Rings Meal (DLC08)",
+      "assetPath": "Assets/commonW6/custom_recipes/mealdeal/Web_Unified_DLC08_MD_c_burger_onionrings.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "BurritoChickenSO",
+        "dlc11_onion_salad"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "Web_UnifiedPrep_FriedChickenBurger",
+        "Web_Unified_onionrings"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 2,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "mealdeal",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "dlc11_onion_salad"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "77140605e84ef3857bcbf37f14945094",
+      "id": "Web_Unified_DLC08_MD_c_burger_onionrings_drink01",
+      "nameZh": "鸡肉汉堡+炸洋葱圈+饮料 1 套餐",
+      "nameEn": "Chicken Burger & Onion Rings & Drink 1 Meal (DLC08)",
+      "assetPath": "Assets/commonW6/custom_recipes/mealdeal/Web_Unified_DLC08_MD_c_burger_onionrings_drink01.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "BurritoChickenSO",
+        "dlc11_onion_salad",
+        "drink01"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "Web_UnifiedPrep_FriedChickenBurger",
+        "Web_Unified_onionrings",
+        "drink01"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 2,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "mealdeal",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "drink01"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "dlc11_onion_salad"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "46b08dedcd3af9cbc653d3228db0ecfd",
+      "id": "Web_Unified_DLC08_MD_c_burger_cheesesticks",
+      "nameZh": "鸡肉汉堡+炸芝士条 套餐",
+      "nameEn": "Chicken Burger & Cheese Sticks Meal (DLC08)",
+      "assetPath": "Assets/commonW6/custom_recipes/mealdeal/Web_Unified_DLC08_MD_c_burger_cheesesticks.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "BurritoChickenSO",
+        "CheeseSO"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "Web_UnifiedPrep_FriedChickenBurger",
+        "Web_UnifiedPrep_FriedCheese_Sticks"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 2,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "mealdeal",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "CheeseSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "7ab19c903619ab71d683dc92094815ed",
+      "id": "Web_Unified_DLC08_MD_c_burger_cheesesticks_drink02",
+      "nameZh": "鸡肉汉堡+炸芝士条+饮料 2 套餐",
+      "nameEn": "Chicken Burger & Cheese Sticks & Drink 2 Meal (DLC08)",
+      "assetPath": "Assets/commonW6/custom_recipes/mealdeal/Web_Unified_DLC08_MD_c_burger_cheesesticks_drink02.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "BurritoChickenSO",
+        "CheeseSO",
+        "drink02"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "Web_UnifiedPrep_FriedChickenBurger",
+        "Web_UnifiedPrep_FriedCheese_Sticks",
+        "drink02"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 2,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "mealdeal",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "drink02"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "CheeseSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "72df259ae777cadd5807e00f2dccbea8",
+      "id": "Web_Unified_Burrito_Chicken_SO",
+      "nameZh": "鸡肉卷饼",
+      "nameEn": "Chicken Burrito",
+      "assetPath": "Assets/commonW6/custom_recipes/burrito/Web_Unified_Burrito_Chicken_SO.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "TortillaSO",
+        "SushiRiceSO",
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "TortillaSO",
+        "Web_UnifiedPrep_BoiledRice",
+        "Web_UnifiedPrep_FriedChicken"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 2,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "burrito",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "TortillaSO"
+          ]
+        },
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "SushiRiceSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "5868dd65c5c3fb3a4a6abf3c79c6f7b6",
+      "id": "Web_Unified_Pizza_Chicken_SO",
+      "nameZh": "鸡肉披萨",
+      "nameEn": "Chicken Pizza",
+      "assetPath": "Assets/commonW6/custom_recipes/pizza/Web_Unified_Pizza_Chicken_SO.asset",
+      "cookingStep": "OvenTray",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC05_Dough",
+        "dlc11_tomato",
+        "CheeseSO",
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "DLC05_Dough",
+        "dlc11_tomato",
+        "CheeseSO",
+        "BurritoChickenSO"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 100,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "pizza",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "OvenTray",
+          "utensils": [
+            "Oven"
+          ],
+          "ingredients": [
+            "DLC05_Dough",
+            "dlc11_tomato",
+            "CheeseSO",
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "f8ee8c17507f4c0b76ef599a31563a11",
+      "id": "Web_Unified_Kebob_ChickenMeatTomato",
+      "nameZh": "鸡肉肉排番茄烤串",
+      "nameEn": "Chicken Meat Tomato Kebab",
+      "assetPath": "Assets/commonW6/custom_recipes/kebab/Web_Unified_Kebob_ChickenMeatTomato.asset",
+      "cookingStep": "KebabSkewer",
+      "platingStep": "Plate",
+      "ingredients": [
+        "BurritoChickenSO",
+        "MeatSO",
+        "dlc11_tomato"
+      ],
+      "compositionIds": [
+        "BurritoChickenSO",
+        "MeatSO",
+        "dlc11_tomato"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "kebab",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "KebabSkewer",
+          "utensils": [
+            "Barbeque",
+            "Skewer"
+          ],
+          "ingredients": [
+            "BurritoChickenSO",
+            "MeatSO",
+            "dlc11_tomato"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "dd6b9449c36ad45f62f404f35b64e173",
+      "id": "Web_Unified_DLC08_Hotdog_Mustard",
+      "nameZh": "芥末热狗",
+      "nameEn": "Hot Dog & Mustard (DLC08)",
+      "assetPath": "Assets/commonW6/custom_recipes/hotdog/Web_Unified_DLC08_Hotdog_Mustard.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "hotdogbun",
+        "frankfurter",
+        "dlc11_mustard"
+      ],
+      "compositionIds": [
+        "hotdogbun",
+        "Web_UnifiedPrep_BoiledFrankfurter",
+        "dlc11_mustard"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "hotdog",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "hotdogbun",
+            "dlc11_mustard"
+          ]
+        },
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "frankfurter"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "fcc31e51bedfed072c05639420367c50",
+      "id": "Web_Unified_DLC07_Roast_chickenpotatocarrotbroccoliroast",
+      "nameZh": "烤鸡什锦",
+      "nameEn": "Roast Chicken Potato Carrot & Broccoli (DLC07)",
+      "assetPath": "Assets/commonW6/custom_recipes/roast/Web_Unified_DLC07_Roast_chickenpotatocarrotbroccoliroast.asset",
+      "cookingStep": "RoastingTray",
+      "platingStep": "Plate",
+      "ingredients": [
+        "BurritoChickenSO",
+        "PotatoSO",
+        "CarrotSO",
+        "broccoli"
+      ],
+      "compositionIds": [
+        "BurritoChickenSO",
+        "PotatoSO",
+        "CarrotSO",
+        "broccoli"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 100,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "roast",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "RoastingTray",
+          "utensils": [
+            "Oven",
+            "utensil_roasting_tray"
+          ],
+          "ingredients": [
+            "BurritoChickenSO",
+            "PotatoSO",
+            "CarrotSO",
+            "broccoli"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "28a2d5cea8d9a8f76abb7b3b94db739f",
+      "id": "Web_Unified_DLC07_Roast_chickenpotatocarrotroast",
+      "nameZh": "烤鸡土豆胡萝卜",
+      "nameEn": "Roast Chicken Potato & Carrot (DLC07)",
+      "assetPath": "Assets/commonW6/custom_recipes/roast/Web_Unified_DLC07_Roast_chickenpotatocarrotroast.asset",
+      "cookingStep": "RoastingTray",
+      "platingStep": "Plate",
+      "ingredients": [
+        "BurritoChickenSO",
+        "PotatoSO",
+        "CarrotSO"
+      ],
+      "compositionIds": [
+        "BurritoChickenSO",
+        "PotatoSO",
+        "CarrotSO"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "roast",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "RoastingTray",
+          "utensils": [
+            "Oven",
+            "utensil_roasting_tray"
+          ],
+          "ingredients": [
+            "BurritoChickenSO",
+            "PotatoSO",
+            "CarrotSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "fcc4b242e6a0c8406d5d5a07428d65ca",
+      "id": "Web_Unified_DLC07_Roast_beefpotatocarrotbroccoliroast",
+      "nameZh": "烤牛肉什锦",
+      "nameEn": "Roast Beef Potato Carrot & Broccoli (DLC07)",
+      "assetPath": "Assets/commonW6/custom_recipes/roast/Web_Unified_DLC07_Roast_beefpotatocarrotbroccoliroast.asset",
+      "cookingStep": "RoastingTray",
+      "platingStep": "Plate",
+      "ingredients": [
+        "MeatSO",
+        "PotatoSO",
+        "CarrotSO",
+        "broccoli"
+      ],
+      "compositionIds": [
+        "MeatSO",
+        "PotatoSO",
+        "CarrotSO",
+        "broccoli"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 100,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "roast",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "RoastingTray",
+          "utensils": [
+            "Oven",
+            "utensil_roasting_tray"
+          ],
+          "ingredients": [
+            "MeatSO",
+            "PotatoSO",
+            "CarrotSO",
+            "broccoli"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "8fb6aa2a9ca542d1a2ffbb9ffaa9c73d",
+      "id": "Web_Unified_DLC07_Roast_beefpotatocarrotroast",
+      "nameZh": "烤牛肉土豆胡萝卜",
+      "nameEn": "Roast Beef Potato & Carrot (DLC07)",
+      "assetPath": "Assets/commonW6/custom_recipes/roast/Web_Unified_DLC07_Roast_beefpotatocarrotroast.asset",
+      "cookingStep": "RoastingTray",
+      "platingStep": "Plate",
+      "ingredients": [
+        "MeatSO",
+        "PotatoSO",
+        "CarrotSO"
+      ],
+      "compositionIds": [
+        "MeatSO",
+        "PotatoSO",
+        "CarrotSO"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "roast",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "RoastingTray",
+          "utensils": [
+            "Oven",
+            "utensil_roasting_tray"
+          ],
+          "ingredients": [
+            "MeatSO",
+            "PotatoSO",
+            "CarrotSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "f16cceaaa5e954c31f7eadc6d02097ac",
+      "id": "Web_Unified_Pizza_Peperoni_SO",
+      "nameZh": "辣香肠披萨",
+      "nameEn": "Pepperoni Pizza",
+      "assetPath": "Assets/commonW6/custom_recipes/pizza/Web_Unified_Pizza_Peperoni_SO.asset",
+      "cookingStep": "OvenTray",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC05_Dough",
+        "dlc11_tomato",
+        "CheeseSO",
+        "PepperoniSO"
+      ],
+      "compositionIds": [
+        "DLC05_Dough",
+        "dlc11_tomato",
+        "CheeseSO",
+        "PepperoniSO"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 100,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "pizza",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "OvenTray",
+          "utensils": [
+            "Oven"
+          ],
+          "ingredients": [
+            "DLC05_Dough",
+            "dlc11_tomato",
+            "CheeseSO",
+            "PepperoniSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "fe48e56006a0d8827193d24e39608424",
+      "id": "Web_Unified_Kebob_MushroomPineappleTomato",
+      "nameZh": "蘑菇菠萝番茄烤串",
+      "nameEn": "Mushroom Pineapple Tomato Kebab",
+      "assetPath": "Assets/commonW6/custom_recipes/kebab/Web_Unified_Kebob_MushroomPineappleTomato.asset",
+      "cookingStep": "KebabSkewer",
+      "platingStep": "Plate",
+      "ingredients": [
+        "MushroomSO",
+        "BurgerPineapple",
+        "dlc11_tomato"
+      ],
+      "compositionIds": [
+        "MushroomSO",
+        "BurgerPineapple",
+        "dlc11_tomato"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "kebab",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "KebabSkewer",
+          "utensils": [
+            "Barbeque",
+            "Skewer"
+          ],
+          "ingredients": [
+            "MushroomSO",
+            "BurgerPineapple",
+            "dlc11_tomato"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "f238a8934b369932fa9e7287a5e01343",
+      "id": "Web_Unified_Burrito_Mushroom_SO",
+      "nameZh": "蘑菇卷饼",
+      "nameEn": "Mushroom Burrito",
+      "assetPath": "Assets/commonW6/custom_recipes/burrito/Web_Unified_Burrito_Mushroom_SO.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "TortillaSO",
+        "SushiRiceSO",
+        "MushroomSO"
+      ],
+      "compositionIds": [
+        "TortillaSO",
+        "Web_UnifiedPrep_BoiledRice",
+        "Web_UnifiedPrep_FriedMushrooms"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 2,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "burrito",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "TortillaSO"
+          ]
+        },
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "SushiRiceSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MushroomSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "5b93b470ac672ed0b3cfc585f9a197d7",
+      "id": "Web_Unified_Pizza_Mushroom_80_SO",
+      "nameZh": "蘑菇披萨",
+      "nameEn": "Mushroom Pizza",
+      "assetPath": "Assets/commonW6/custom_recipes/pizza/Web_Unified_Pizza_Mushroom_80_SO.asset",
+      "cookingStep": "OvenTray",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC05_Dough",
+        "dlc11_tomato",
+        "CheeseSO",
+        "MushroomSO"
+      ],
+      "compositionIds": [
+        "DLC05_Dough",
+        "dlc11_tomato",
+        "CheeseSO",
+        "MushroomSO"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "pizza",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "OvenTray",
+          "utensils": [
+            "Oven"
+          ],
+          "ingredients": [
+            "DLC05_Dough",
+            "dlc11_tomato",
+            "CheeseSO",
+            "MushroomSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "9b7e0d7a788459ecb63ee02a5dda5e1c",
+      "id": "Web_Unified_Breakfast_Bacon_Egg_Sausage",
+      "nameZh": "培根煎蛋香肠早餐",
+      "nameEn": "Bacon Egg Sausage Breakfast",
+      "assetPath": "Assets/commonW6/custom_recipes/breakfast/Web_Unified_Breakfast_Bacon_Egg_Sausage.asset",
+      "cookingStep": "GriddlePan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "Bacon",
+        "EggSO",
+        "Sausage"
+      ],
+      "compositionIds": [
+        "Bacon",
+        "EggSO",
+        "Sausage"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "breakfast",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "GriddlePan",
+          "utensils": [
+            "Campfire",
+            "GriddlePan"
+          ],
+          "ingredients": [
+            "Bacon",
+            "EggSO",
+            "Sausage"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "b5021f39f8a86c72147a84ce0de9f413",
+      "id": "Web_Unified_Breakfast_Bacon_Egg",
+      "nameZh": "培根煎蛋早餐",
+      "nameEn": "Bacon Egg Breakfast",
+      "assetPath": "Assets/commonW6/custom_recipes/breakfast/Web_Unified_Breakfast_Bacon_Egg.asset",
+      "cookingStep": "GriddlePan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "Bacon",
+        "EggSO"
+      ],
+      "compositionIds": [
+        "Bacon",
+        "EggSO"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 1,
+      "score": 40,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "breakfast",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "GriddlePan",
+          "utensils": [
+            "Campfire",
+            "GriddlePan"
+          ],
+          "ingredients": [
+            "Bacon",
+            "EggSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "5f9a0a8df36321535bfe8e97459849fe",
+      "id": "Web_Unified_DLC13_Moonpie_chocolatestrawberry",
+      "nameZh": "巧克力草莓月饼",
+      "nameEn": "Chocolate & Strawberry Moon Pie",
+      "assetPath": "Assets/commonW6/custom_recipes/moonpie/Web_Unified_DLC13_Moonpie_chocolatestrawberry.asset",
+      "cookingStep": "OvenCakeTin",
+      "platingStep": "Plate",
+      "ingredients": [
+        "FlourSO",
+        "EggSO",
+        "ChocolateSO",
+        "SmoothieStrawberry"
+      ],
+      "compositionIds": [
+        "Web_UnifiedPrep_DLC13_MixedFlourEggChocolateStrawberry"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 120,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "moonpie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "MixingBowl",
+          "utensils": [
+            "Mixer",
+            "MixerBowl"
+          ],
+          "ingredients": [
+            "FlourSO",
+            "EggSO",
+            "ChocolateSO",
+            "SmoothieStrawberry"
+          ]
+        },
+        {
+          "step": "OvenCakeTin",
+          "utensils": [
+            "Oven",
+            "MixerBowl"
+          ],
+          "ingredients": []
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "25df58c482e686020d5a536463abeab5",
+      "id": "Web_Unified_Smores_Chocolate",
+      "nameZh": "巧克力棉花糖饼干",
+      "nameEn": "Chocolate S'mores",
+      "assetPath": "Assets/commonW6/custom_recipes/smores/Web_Unified_Smores_Chocolate.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC05_Crackers",
+        "DLC05_Marshmallow",
+        "ChocolateSO"
+      ],
+      "compositionIds": [
+        "DLC05_Crackers",
+        "Web_UnifiedPrep_RoastedMarshmallow",
+        "ChocolateSO"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "smores",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC05_Crackers",
+            "ChocolateSO"
+          ]
+        },
+        {
+          "step": "ToastingFork",
+          "utensils": [
+            "Campfire",
+            "ToastingFork"
+          ],
+          "ingredients": [
+            "DLC05_Marshmallow"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "d41e5805afe75fd472c9dbc47623a306",
+      "id": "Web_Unified_DLC13_Moonpie_chocolate",
+      "nameZh": "巧克力月饼",
+      "nameEn": "Chocolate Moon Pie",
+      "assetPath": "Assets/commonW6/custom_recipes/moonpie/Web_Unified_DLC13_Moonpie_chocolate.asset",
+      "cookingStep": "OvenCakeTin",
+      "platingStep": "Plate",
+      "ingredients": [
+        "FlourSO",
+        "EggSO",
+        "ChocolateSO"
+      ],
+      "compositionIds": [
+        "Web_UnifiedPrep_DLC13_MixedFlourEggChocolate"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 100,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "moonpie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "MixingBowl",
+          "utensils": [
+            "Mixer",
+            "MixerBowl"
+          ],
+          "ingredients": [
+            "FlourSO",
+            "EggSO",
+            "ChocolateSO"
+          ]
+        },
+        {
+          "step": "OvenCakeTin",
+          "utensils": [
+            "Oven",
+            "MixerBowl"
+          ],
+          "ingredients": []
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "248cc7339c32690dd1bdbb6f2697358e",
+      "id": "Web_Unified_Breakfast_Sausage_Beans_Egg_Bacon",
+      "nameZh": "全餐早餐",
+      "nameEn": "Full Breakfast",
+      "assetPath": "Assets/commonW6/custom_recipes/breakfast/Web_Unified_Breakfast_Sausage_Beans_Egg_Bacon.asset",
+      "cookingStep": "GriddlePan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "Sausage",
+        "DLC05_Beans",
+        "EggSO",
+        "Bacon"
+      ],
+      "compositionIds": [
+        "Sausage",
+        "DLC05_Beans",
+        "EggSO",
+        "Bacon"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "breakfast",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "GriddlePan",
+          "utensils": [
+            "Campfire",
+            "GriddlePan"
+          ],
+          "ingredients": [
+            "Sausage",
+            "DLC05_Beans",
+            "EggSO",
+            "Bacon"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "b2d94e9fd54238df8816720615d23228",
+      "id": "Web_Unified_DLC03_Cocoa_hotchocolate",
+      "nameZh": "热可可",
+      "nameEn": "Hot Chocolate (DLC03)",
+      "assetPath": "Assets/commonW6/custom_recipes/hotchocolate/Web_Unified_DLC03_Cocoa_hotchocolate.asset",
+      "cookingStep": "Pot",
+      "platingStep": "Mug",
+      "ingredients": [
+        "dlc11_milk",
+        "ChocolateSO"
+      ],
+      "compositionIds": [
+        "dlc11_milk",
+        "ChocolateSO"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "hotchocolate",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "dlc11_milk",
+            "ChocolateSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "d07790c92f88245c63badddb1110e4f7",
+      "id": "Web_Unified_DLC03_Cocoa_hotchocolatemallow",
+      "nameZh": "热可可（加棉花糖）",
+      "nameEn": "Hot Chocolate & Marshmallows (DLC03)",
+      "assetPath": "Assets/commonW6/custom_recipes/hotchocolate/Web_Unified_DLC03_Cocoa_hotchocolatemallow.asset",
+      "cookingStep": "",
+      "platingStep": "Mug",
+      "ingredients": [
+        "dlc11_milk",
+        "ChocolateSO",
+        "DLC05_Marshmallow"
+      ],
+      "compositionIds": [
+        "Web_Unified_DLC03_Cocoa_hotchocolate",
+        "DLC05_Marshmallow"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "hotchocolate",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC05_Marshmallow"
+          ]
+        },
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "dlc11_milk",
+            "ChocolateSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "22a76851d7a09950c3ce20834659379b",
+      "id": "Web_Unified_DLC03_Cocoa_hotchocolatecream",
+      "nameZh": "热可可（加奶油）",
+      "nameEn": "Hot Chocolate & Cream (DLC03)",
+      "assetPath": "Assets/commonW6/custom_recipes/hotchocolate/Web_Unified_DLC03_Cocoa_hotchocolatecream.asset",
+      "cookingStep": "",
+      "platingStep": "Mug",
+      "ingredients": [
+        "dlc11_milk",
+        "ChocolateSO",
+        "whippedcream"
+      ],
+      "compositionIds": [
+        "Web_Unified_DLC03_Cocoa_hotchocolate",
+        "whippedcream"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "hotchocolate",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "whippedcream"
+          ]
+        },
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "dlc11_milk",
+            "ChocolateSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "541984515de004d281c811d25fbf921c",
+      "id": "Web_Unified_DLC03_Cocoa_hotchocolatemallowcream",
+      "nameZh": "热可可（奶油棉花糖）",
+      "nameEn": "Hot Chocolate Cream & Mallows (DLC03)",
+      "assetPath": "Assets/commonW6/custom_recipes/hotchocolate/Web_Unified_DLC03_Cocoa_hotchocolatemallowcream.asset",
+      "cookingStep": "",
+      "platingStep": "Mug",
+      "ingredients": [
+        "dlc11_milk",
+        "ChocolateSO",
+        "DLC05_Marshmallow",
+        "whippedcream"
+      ],
+      "compositionIds": [
+        "Web_Unified_DLC03_Cocoa_hotchocolate",
+        "DLC05_Marshmallow",
+        "whippedcream"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 100,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "hotchocolate",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC05_Marshmallow",
+            "whippedcream"
+          ]
+        },
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "dlc11_milk",
+            "ChocolateSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "e8789c6a5922abe4938e1c0aee8c0200",
+      "id": "Web_Unified_Kebob_MeatMushroomPineapple",
+      "nameZh": "肉蘑菇菠萝烤串",
+      "nameEn": "Meat Mushroom Pineapple Kebab",
+      "assetPath": "Assets/commonW6/custom_recipes/kebab/Web_Unified_Kebob_MeatMushroomPineapple.asset",
+      "cookingStep": "KebabSkewer",
+      "platingStep": "Plate",
+      "ingredients": [
+        "MeatSO",
+        "MushroomSO",
+        "BurgerPineapple"
+      ],
+      "compositionIds": [
+        "MeatSO",
+        "MushroomSO",
+        "BurgerPineapple"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "kebab",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "KebabSkewer",
+          "utensils": [
+            "Barbeque",
+            "Skewer"
+          ],
+          "ingredients": [
+            "MeatSO",
+            "MushroomSO",
+            "BurgerPineapple"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "3cc2270e705abe01affb64876f93c244",
+      "id": "Web_Unified_DLC04_Hotpot_meat",
+      "nameZh": "肉片火锅",
+      "nameEn": "Hotpot Meat",
+      "assetPath": "Assets/commonW6/custom_recipes/hotpot/Web_Unified_DLC04_Hotpot_meat.asset",
+      "cookingStep": "HotPot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "noodles",
+        "MeatSO",
+        "bokchoy"
+      ],
+      "compositionIds": [
+        "noodles",
+        "MeatSO",
+        "bokchoy"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "hotpot",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "HotPot",
+          "utensils": [
+            "web_cooking_region_floorburner",
+            "web_utensil_large_pot_01"
+          ],
+          "ingredients": [
+            "noodles",
+            "MeatSO",
+            "bokchoy"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "f02aa57399fe62d9d2dd4ad4debb5ea3",
+      "id": "Web_Unified_Burrito_Meat_SO",
+      "nameZh": "肉馅卷饼",
+      "nameEn": "Meat Burrito",
+      "assetPath": "Assets/commonW6/custom_recipes/burrito/Web_Unified_Burrito_Meat_SO.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "TortillaSO",
+        "SushiRiceSO",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "TortillaSO",
+        "Web_UnifiedPrep_BoiledRice",
+        "Web_UnifiedPrep_FriedBurritoMeat"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 2,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "burrito",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "TortillaSO"
+          ]
+        },
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "SushiRiceSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "5917dc6ce0be8c23da67697286aae4db",
+      "id": "Web_Unified_Smoothie_Mega",
+      "nameZh": "什锦果汁",
+      "nameEn": "Mega Smoothie",
+      "assetPath": "Assets/commonW6/custom_recipes/smoothie/Web_Unified_Smoothie_Mega.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "Banana",
+        "Melon",
+        "BurgerPineapple",
+        "SmoothieStrawberry"
+      ],
+      "compositionIds": [
+        "Banana",
+        "Melon",
+        "BurgerPineapple",
+        "SmoothieStrawberry"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw6",
+      "type": "smoothie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "Banana",
+            "Melon",
+            "BurgerPineapple",
+            "SmoothieStrawberry"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "7febb46fb224b64883f3e402dcb8773d",
+      "id": "Web_Unified_DLC04_Hotpot_mixed",
+      "nameZh": "什锦火锅",
+      "nameEn": "Hotpot Mixed",
+      "assetPath": "Assets/commonW6/custom_recipes/hotpot/Web_Unified_DLC04_Hotpot_mixed.asset",
+      "cookingStep": "HotPot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "noodles",
+        "MeatSO",
+        "PrawnSO",
+        "bokchoy"
+      ],
+      "compositionIds": [
+        "noodles",
+        "MeatSO",
+        "PrawnSO",
+        "bokchoy"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 100,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "hotpot",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "HotPot",
+          "utensils": [
+            "web_cooking_region_floorburner",
+            "web_utensil_large_pot_01"
+          ],
+          "ingredients": [
+            "noodles",
+            "MeatSO",
+            "PrawnSO",
+            "bokchoy"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "c09861ce388b7fd7cf8a748c12197257",
+      "id": "Web_Unified_Sushi_All_SO",
+      "nameZh": "什锦寿司",
+      "nameEn": "Sushi All",
+      "assetPath": "Assets/commonW6/custom_recipes/sushi/Web_Unified_Sushi_All_SO.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "SeaweedSO",
+        "SushiRiceSO",
+        "dlc11_cucumber",
+        "SushiFishSO"
+      ],
+      "compositionIds": [
+        "SeaweedSO",
+        "Web_UnifiedPrep_BoiledSushiRice",
+        "dlc11_cucumber",
+        "SushiFishSO"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "sushi",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "SeaweedSO",
+            "dlc11_cucumber",
+            "SushiFishSO"
+          ]
+        },
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "SushiRiceSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "89b791d41f0bbd0ac2631c37f55b48c8",
+      "id": "Web_Unified_Sushi_PlainPrawn_SO",
+      "nameZh": "生虾片",
+      "nameEn": "Raw Prawn Sashimi",
+      "assetPath": "Assets/commonW6/custom_recipes/sushi/Web_Unified_Sushi_PlainPrawn_SO.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "PrawnSO"
+      ],
+      "compositionIds": [
+        "PrawnSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 0,
+      "score": 20,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "sushi",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "PrawnSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "8767acb9a2ec50a3735fc2b863b67475",
+      "id": "Web_Unified_DLC03_Cake_christmaspuddingwithorange",
+      "nameZh": "圣诞布丁（橙子）",
+      "nameEn": "Christmas Pudding & Orange (DLC03)",
+      "assetPath": "Assets/commonW6/custom_recipes/pudding/Web_Unified_DLC03_Cake_christmaspuddingwithorange.asset",
+      "cookingStep": "OvenCakeTin",
+      "platingStep": "Plate",
+      "ingredients": [
+        "FlourSO",
+        "EggSO",
+        "driedfruit",
+        "dlc04_orange"
+      ],
+      "compositionIds": [
+        "Web_UnifiedPrep_MixedFlourEggDriedFruitOrange"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 120,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "pudding",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "MixingBowl",
+          "utensils": [
+            "Mixer",
+            "MixerBowl"
+          ],
+          "ingredients": [
+            "FlourSO",
+            "EggSO",
+            "driedfruit",
+            "dlc04_orange"
+          ]
+        },
+        {
+          "step": "OvenTray",
+          "utensils": [
+            "Oven"
+          ],
+          "ingredients": []
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "0cc84d593a979adb1af81537892dd4fc",
+      "id": "Web_Unified_Fry_All_SO",
+      "nameZh": "薯条炸鸡拼盘",
+      "nameEn": "Chips & Chicken",
+      "assetPath": "Assets/commonW6/custom_recipes/fry/Web_Unified_Fry_All_SO.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "BurritoChickenSO",
+        "PotatoSO"
+      ],
+      "compositionIds": [
+        "Web_UnifiedPrep_FriedChickenNuggets",
+        "Web_UnifiedPrep_FriedChips"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 2,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "fry",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "PotatoSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "50579c60213627a3f724d6c3b4df1e8c",
+      "id": "Web_Unified_DLC04_Hotpot_doublemeat",
+      "nameZh": "双肉片火锅",
+      "nameEn": "Hotpot Double Meat",
+      "assetPath": "Assets/commonW6/custom_recipes/hotpot/Web_Unified_DLC04_Hotpot_doublemeat.asset",
+      "cookingStep": "HotPot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "noodles",
+        "MeatSO",
+        "MeatSO",
+        "bokchoy"
+      ],
+      "compositionIds": [
+        "noodles",
+        "MeatSO",
+        "MeatSO",
+        "bokchoy"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "hotpot",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "HotPot",
+          "utensils": [
+            "web_cooking_region_floorburner",
+            "web_utensil_large_pot_01"
+          ],
+          "ingredients": [
+            "noodles",
+            "MeatSO",
+            "MeatSO",
+            "bokchoy"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "256bf9ed388e1f72e9e3f491c6b5098e",
+      "id": "Web_Unified_DLC04_Hotpot_doubleprawn",
+      "nameZh": "双虾仁火锅",
+      "nameEn": "Hotpot Double Prawn",
+      "assetPath": "Assets/commonW6/custom_recipes/hotpot/Web_Unified_DLC04_Hotpot_doubleprawn.asset",
+      "cookingStep": "HotPot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "noodles",
+        "PrawnSO",
+        "PrawnSO",
+        "bokchoy"
+      ],
+      "compositionIds": [
+        "noodles",
+        "PrawnSO",
+        "PrawnSO",
+        "bokchoy"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "hotpot",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "HotPot",
+          "utensils": [
+            "web_cooking_region_floorburner",
+            "web_utensil_large_pot_01"
+          ],
+          "ingredients": [
+            "noodles",
+            "PrawnSO",
+            "PrawnSO",
+            "bokchoy"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "3f061126fb2698b468c0997ddda3f826",
+      "id": "Web_Unified_DLC13_Moonpie_watermelon",
+      "nameZh": "甜瓜月饼",
+      "nameEn": "Melon Moon Pie",
+      "assetPath": "Assets/commonW6/custom_recipes/moonpie/Web_Unified_DLC13_Moonpie_watermelon.asset",
+      "cookingStep": "OvenCakeTin",
+      "platingStep": "Plate",
+      "ingredients": [
+        "FlourSO",
+        "EggSO",
+        "Melon"
+      ],
+      "compositionIds": [
+        "Web_UnifiedPrep_DLC13_MixedFlourEggWatermelon"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 100,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "moonpie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "MixingBowl",
+          "utensils": [
+            "Mixer",
+            "MixerBowl"
+          ],
+          "ingredients": [
+            "FlourSO",
+            "EggSO",
+            "Melon"
+          ]
+        },
+        {
+          "step": "OvenCakeTin",
+          "utensils": [
+            "Oven",
+            "MixerBowl"
+          ],
+          "ingredients": []
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "e0b47fa08b774e264984ee171a5d4712",
+      "id": "Web_Unified_DLC04_Hotpot_prawn",
+      "nameZh": "虾仁火锅",
+      "nameEn": "Hotpot Prawn",
+      "assetPath": "Assets/commonW6/custom_recipes/hotpot/Web_Unified_DLC04_Hotpot_prawn.asset",
+      "cookingStep": "HotPot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "noodles",
+        "PrawnSO",
+        "bokchoy"
+      ],
+      "compositionIds": [
+        "noodles",
+        "PrawnSO",
+        "bokchoy"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "hotpot",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "HotPot",
+          "utensils": [
+            "web_cooking_region_floorburner",
+            "web_utensil_large_pot_01"
+          ],
+          "ingredients": [
+            "noodles",
+            "PrawnSO",
+            "bokchoy"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "67b7d6c89382fe1702c2575161fcad0c",
+      "id": "Web_Unified_Breakfast_Sausage_Beans_Egg",
+      "nameZh": "香肠焗豆煎蛋早餐",
+      "nameEn": "Sausage Beans Egg Breakfast",
+      "assetPath": "Assets/commonW6/custom_recipes/breakfast/Web_Unified_Breakfast_Sausage_Beans_Egg.asset",
+      "cookingStep": "GriddlePan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "Sausage",
+        "DLC05_Beans",
+        "EggSO"
+      ],
+      "compositionIds": [
+        "Sausage",
+        "DLC05_Beans",
+        "EggSO"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "breakfast",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "GriddlePan",
+          "utensils": [
+            "Campfire",
+            "GriddlePan"
+          ],
+          "ingredients": [
+            "Sausage",
+            "DLC05_Beans",
+            "EggSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "bfdb65624c7c6bfc4fa0b1591570637a",
+      "id": "Web_Unified_Smoothie_BananaPineapple",
+      "nameZh": "香蕉菠萝果汁",
+      "nameEn": "Banana Pineapple Smoothie",
+      "assetPath": "Assets/commonW6/custom_recipes/smoothie/Web_Unified_Smoothie_BananaPineapple.asset",
+      "cookingStep": "",
+      "platingStep": "Glass",
+      "ingredients": [
+        "Banana",
+        "Banana",
+        "BurgerPineapple",
+        "BurgerPineapple"
+      ],
+      "compositionIds": [
+        "Banana",
+        "Banana",
+        "BurgerPineapple",
+        "BurgerPineapple"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw6",
+      "type": "smoothie",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Blender",
+          "utensils": [
+            "Blender",
+            "BlenderCup"
+          ],
+          "ingredients": [
+            "Banana",
+            "Banana",
+            "BurgerPineapple",
+            "BurgerPineapple"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "5a65d1c8c02371ba0f296b1cc33bb3d8",
+      "id": "Web_Unified_Smores_Banana",
+      "nameZh": "香蕉棉花糖饼干",
+      "nameEn": "Banana S'mores",
+      "assetPath": "Assets/commonW6/custom_recipes/smores/Web_Unified_Smores_Banana.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC05_Crackers",
+        "DLC05_Marshmallow",
+        "Banana"
+      ],
+      "compositionIds": [
+        "DLC05_Crackers",
+        "Web_UnifiedPrep_RoastedMarshmallow",
+        "Banana"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "smores",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC05_Crackers",
+            "Banana"
+          ]
+        },
+        {
+          "step": "ToastingFork",
+          "utensils": [
+            "Campfire",
+            "ToastingFork"
+          ],
+          "ingredients": [
+            "DLC05_Marshmallow"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "016d53d468955a79a85df29d2f99860b",
+      "id": "Web_Unified_DLC08_Hotdog_Onions_Ketchup",
+      "nameZh": "洋葱番茄酱热狗",
+      "nameEn": "Hot Dog Onions & Ketchup (DLC08)",
+      "assetPath": "Assets/commonW6/custom_recipes/hotdog/Web_Unified_DLC08_Hotdog_Onions_Ketchup.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "hotdogbun",
+        "frankfurter",
+        "dlc11_onion_salad",
+        "dlc11_ketchup"
+      ],
+      "compositionIds": [
+        "hotdogbun",
+        "Web_UnifiedPrep_BoiledFrankfurter",
+        "Web_UnifiedPrep_FriedOnions",
+        "dlc11_ketchup"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 2,
+      "score": 100,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "hotdog",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "hotdogbun",
+            "dlc11_ketchup"
+          ]
+        },
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "frankfurter"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "dlc11_onion_salad"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "5ea4612ef89a7c0779b6917c47d7696b",
+      "id": "Web_Unified_DLC08_Hotdog_Onions_Mustard",
+      "nameZh": "洋葱芥末热狗",
+      "nameEn": "Hot Dog Onions & Mustard (DLC08)",
+      "assetPath": "Assets/commonW6/custom_recipes/hotdog/Web_Unified_DLC08_Hotdog_Onions_Mustard.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "hotdogbun",
+        "frankfurter",
+        "dlc11_onion_salad",
+        "dlc11_mustard"
+      ],
+      "compositionIds": [
+        "hotdogbun",
+        "Web_UnifiedPrep_BoiledFrankfurter",
+        "Web_UnifiedPrep_FriedOnions",
+        "dlc11_mustard"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 2,
+      "score": 100,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "hotdog",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "hotdogbun",
+            "dlc11_mustard"
+          ]
+        },
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "frankfurter"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "dlc11_onion_salad"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "904ae0725ad458c1bcf302fac5e25065",
+      "id": "Web_Unified_DLC08_Hotdog_Onions",
+      "nameZh": "洋葱热狗",
+      "nameEn": "Hot Dog & Onions (DLC08)",
+      "assetPath": "Assets/commonW6/custom_recipes/hotdog/Web_Unified_DLC08_Hotdog_Onions.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "hotdogbun",
+        "frankfurter",
+        "dlc11_onion_salad"
+      ],
+      "compositionIds": [
+        "hotdogbun",
+        "Web_UnifiedPrep_BoiledFrankfurter",
+        "Web_UnifiedPrep_FriedOnions"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 2,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "hotdog",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "hotdogbun"
+          ]
+        },
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "frankfurter"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "dlc11_onion_salad"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "8a95d78b252f3fdae8fda37a6c33025a",
+      "id": "Web_Unified_Soup_Onion_SO",
+      "nameZh": "洋葱汤",
+      "nameEn": "Onion Soup",
+      "assetPath": "Assets/commonW6/custom_recipes/soup/Web_Unified_Soup_Onion_SO.asset",
+      "cookingStep": "Pot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "dlc11_onion_salad",
+        "dlc11_onion_salad",
+        "dlc11_onion_salad"
+      ],
+      "compositionIds": [
+        "dlc11_onion_salad",
+        "dlc11_onion_salad",
+        "dlc11_onion_salad"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "soup",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "dlc11_onion_salad",
+            "dlc11_onion_salad",
+            "dlc11_onion_salad"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "d69d88cfc5226cfa7396b03327eae2ca",
+      "id": "Web_Unified_DLC07_Soup_onionpotatosoupleek",
+      "nameZh": "洋葱土豆西芹汤",
+      "nameEn": "Onion Potato & Leek Soup (DLC07)",
+      "assetPath": "Assets/commonW6/custom_recipes/soup/Web_Unified_DLC07_Soup_onionpotatosoupleek.asset",
+      "cookingStep": "Pot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "dlc11_onion_salad",
+        "PotatoSO",
+        "leek"
+      ],
+      "compositionIds": [
+        "dlc11_onion_salad",
+        "PotatoSO",
+        "leek"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "soup",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "dlc11_onion_salad",
+            "PotatoSO",
+            "leek"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "f8e1d1c662a9d8b5a6ef931638c85e93",
+      "id": "Web_Unified_DLC07_Soup_onionbroccolicheesesoup",
+      "nameZh": "洋葱西兰花芝士汤",
+      "nameEn": "Onion Broccoli & Cheese Soup (DLC07)",
+      "assetPath": "Assets/commonW6/custom_recipes/soup/Web_Unified_DLC07_Soup_onionbroccolicheesesoup.asset",
+      "cookingStep": "Pot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "dlc11_onion_salad",
+        "broccoli",
+        "CheeseSO"
+      ],
+      "compositionIds": [
+        "dlc11_onion_salad",
+        "broccoli",
+        "CheeseSO"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "soup",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "dlc11_onion_salad",
+            "broccoli",
+            "CheeseSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "f9092809ed667de5ec2818e78d09479f",
+      "id": "Web_Unified_Pizza_Plain_SO",
+      "nameZh": "原味披萨",
+      "nameEn": "Plain Pizza",
+      "assetPath": "Assets/commonW6/custom_recipes/pizza/Web_Unified_Pizza_Plain_SO.asset",
+      "cookingStep": "OvenTray",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC05_Dough",
+        "dlc11_tomato",
+        "CheeseSO"
+      ],
+      "compositionIds": [
+        "DLC05_Dough",
+        "dlc11_tomato",
+        "CheeseSO"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "pizza",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "OvenTray",
+          "utensils": [
+            "Oven"
+          ],
+          "ingredients": [
+            "DLC05_Dough",
+            "dlc11_tomato",
+            "CheeseSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "19c744be8d8e78488c4506dbec993983",
+      "id": "Web_Unified_Fry_Chicken_SO",
+      "nameZh": "炸鸡块",
+      "nameEn": "Fried Chicken",
+      "assetPath": "Assets/commonW6/custom_recipes/fry/Web_Unified_Fry_Chicken_SO.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "Web_UnifiedPrep_FriedChickenNuggets"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 40,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "fry",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "ff7762193379927fd16150d8591095a9",
+      "id": "Web_Unified_onionrings",
+      "nameZh": "炸洋葱圈",
+      "nameEn": "Onion Rings",
+      "assetPath": "Assets/commonW6/custom_recipes/fry/Web_Unified_onionrings.asset",
+      "cookingStep": "DeepFatFryer",
+      "platingStep": "Plate",
+      "ingredients": [
+        "dlc11_onion_salad"
+      ],
+      "compositionIds": [
+        "dlc11_onion_salad"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 20,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "fry",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "dlc11_onion_salad"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "02d60c85a44d714f346cb6ded2786bfd",
+      "id": "Web_UnifiedPrep_BoiledFrankfurter",
+      "nameZh": "Web_UnifiedPrep_BoiledFrankfurter",
+      "nameEn": "Web_Unified Prep_Boiled Frankfurter",
+      "assetPath": "Assets/commonW6/custom_recipes/hotdog/Web_UnifiedPrep_BoiledFrankfurter.asset",
+      "cookingStep": "Pot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "frankfurter"
+      ],
+      "compositionIds": [
+        "frankfurter"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "hotdog",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "frankfurter"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "4bce52085af908afc135ce7eaa020e22",
+      "id": "Web_UnifiedPrep_BoiledPasta",
+      "nameZh": "Web_UnifiedPrep_BoiledPasta",
+      "nameEn": "Web_Unified Prep_Boiled Pasta",
+      "assetPath": "Assets/commonW6/custom_recipes/pasta/Web_UnifiedPrep_BoiledPasta.asset",
+      "cookingStep": "Pot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "PastaSO"
+      ],
+      "compositionIds": [
+        "PastaSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "pasta",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "PastaSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "f85da9a846ba1c48c1144f522fc3bd3c",
+      "id": "Web_UnifiedPrep_BoiledRice",
+      "nameZh": "Web_UnifiedPrep_BoiledRice",
+      "nameEn": "Web_Unified Prep_Boiled Rice",
+      "assetPath": "Assets/commonW6/custom_recipes/burrito/Web_UnifiedPrep_BoiledRice.asset",
+      "cookingStep": "Pot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "SushiRiceSO"
+      ],
+      "compositionIds": [
+        "SushiRiceSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "burrito",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "SushiRiceSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "0a620e2bf0a6116f5b2f8d3e892a380d",
+      "id": "Web_UnifiedPrep_BoiledSushiRice",
+      "nameZh": "Web_UnifiedPrep_BoiledSushiRice",
+      "nameEn": "Web_Unified Prep_Boiled Sushi Rice",
+      "assetPath": "Assets/commonW6/custom_recipes/sushi/Web_UnifiedPrep_BoiledSushiRice.asset",
+      "cookingStep": "Pot",
+      "platingStep": "Plate",
+      "ingredients": [
+        "SushiRiceSO"
+      ],
+      "compositionIds": [
+        "SushiRiceSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "sushi",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "SushiRiceSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "e42012b4a1e3f69303770e4db901985a",
+      "id": "Web_UnifiedPrep_DLC08_FriedChips",
+      "nameZh": "Web_UnifiedPrep_DLC08_FriedChips",
+      "nameEn": "Web_Unified Prep_DLC08_Fried Chips",
+      "assetPath": "Assets/commonW6/custom_recipes/mealdeal/Web_UnifiedPrep_DLC08_FriedChips.asset",
+      "cookingStep": "DeepFatFryer",
+      "platingStep": "Plate",
+      "ingredients": [
+        "PotatoSO"
+      ],
+      "compositionIds": [
+        "PotatoSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "mealdeal",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "PotatoSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "8980febb888a106bb42f9c24e689ad6e",
+      "id": "Web_UnifiedPrep_DLC13_MixedFlourEggChocolate",
+      "nameZh": "Web_UnifiedPrep_DLC13_MixedFlourEggChocolate",
+      "nameEn": "Web_Unified Prep_DLC13_Mixed Flour Egg Chocolate",
+      "assetPath": "Assets/commonW6/custom_recipes/moonpie/Web_UnifiedPrep_DLC13_MixedFlourEggChocolate.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "FlourSO",
+        "EggSO",
+        "ChocolateSO"
+      ],
+      "compositionIds": [
+        "FlourSO",
+        "EggSO",
+        "ChocolateSO"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw6",
+      "type": "moonpie",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "FlourSO",
+            "EggSO",
+            "ChocolateSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "1a8f6c050f12c47519c94bdcac0ab900",
+      "id": "Web_UnifiedPrep_DLC13_MixedFlourEggChocolateStrawberry",
+      "nameZh": "Web_UnifiedPrep_DLC13_MixedFlourEggChocolateStrawberry",
+      "nameEn": "Web_Unified Prep_DLC13_Mixed Flour Egg Chocolate Strawberry",
+      "assetPath": "Assets/commonW6/custom_recipes/moonpie/Web_UnifiedPrep_DLC13_MixedFlourEggChocolateStrawberry.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "FlourSO",
+        "EggSO",
+        "ChocolateSO",
+        "SmoothieStrawberry"
+      ],
+      "compositionIds": [
+        "FlourSO",
+        "EggSO",
+        "ChocolateSO",
+        "SmoothieStrawberry"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw6",
+      "type": "moonpie",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "FlourSO",
+            "EggSO",
+            "ChocolateSO",
+            "SmoothieStrawberry"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "a555de71afa75b89f7e306db3dedfddc",
+      "id": "Web_UnifiedPrep_DLC13_MixedFlourEggStrawberries",
+      "nameZh": "Web_UnifiedPrep_DLC13_MixedFlourEggStrawberries",
+      "nameEn": "Web_Unified Prep_DLC13_Mixed Flour Egg Strawberries",
+      "assetPath": "Assets/commonW6/custom_recipes/moonpie/Web_UnifiedPrep_DLC13_MixedFlourEggStrawberries.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "FlourSO",
+        "EggSO",
+        "SmoothieStrawberry"
+      ],
+      "compositionIds": [
+        "FlourSO",
+        "EggSO",
+        "SmoothieStrawberry"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw6",
+      "type": "moonpie",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "FlourSO",
+            "EggSO",
+            "SmoothieStrawberry"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "87a40f0f0842be234c35ee381418f612",
+      "id": "Web_UnifiedPrep_DLC13_MixedFlourEggWatermelon",
+      "nameZh": "Web_UnifiedPrep_DLC13_MixedFlourEggWatermelon",
+      "nameEn": "Web_Unified Prep_DLC13_Mixed Flour Egg Watermelon",
+      "assetPath": "Assets/commonW6/custom_recipes/moonpie/Web_UnifiedPrep_DLC13_MixedFlourEggWatermelon.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "FlourSO",
+        "EggSO",
+        "Melon"
+      ],
+      "compositionIds": [
+        "FlourSO",
+        "EggSO",
+        "Melon"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw6",
+      "type": "moonpie",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "FlourSO",
+            "EggSO",
+            "Melon"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "9bb17ad85d409285b1c7cb35949ff5d9",
+      "id": "Web_UnifiedPrep_FriedBurritoMeat",
+      "nameZh": "Web_UnifiedPrep_FriedBurritoMeat",
+      "nameEn": "Web_Unified Prep_Fried Burrito Meat",
+      "assetPath": "Assets/commonW6/custom_recipes/burrito/Web_UnifiedPrep_FriedBurritoMeat.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "MeatSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "burrito",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "5706e9214a0514fae611b5e3871486d5",
+      "id": "Web_UnifiedPrep_FriedCheese_Sticks",
+      "nameZh": "Web_UnifiedPrep_FriedCheese_Sticks",
+      "nameEn": "Web_Unified Prep_Fried Cheese_Sticks",
+      "assetPath": "Assets/commonW6/custom_recipes/mealdeal/Web_UnifiedPrep_FriedCheese_Sticks.asset",
+      "cookingStep": "DeepFatFryer",
+      "platingStep": "Plate",
+      "ingredients": [
+        "CheeseSO"
+      ],
+      "compositionIds": [
+        "CheeseSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "mealdeal",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "CheeseSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "f857d9c8c240f9857f5eb11f68fac6d9",
+      "id": "Web_UnifiedPrep_FriedChicken",
+      "nameZh": "Web_UnifiedPrep_FriedChicken",
+      "nameEn": "Web_Unified Prep_Fried Chicken",
+      "assetPath": "Assets/commonW6/custom_recipes/burrito/Web_UnifiedPrep_FriedChicken.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "BurritoChickenSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "burrito",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "1751bca1578ef24f6efe07eaaaf7f243",
+      "id": "Web_UnifiedPrep_FriedChickenBurger",
+      "nameZh": "Web_UnifiedPrep_FriedChickenBurger",
+      "nameEn": "Web_Unified Prep_Fried Chicken Burger",
+      "assetPath": "Assets/commonW6/custom_recipes/mealdeal/Web_UnifiedPrep_FriedChickenBurger.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "BurritoChickenSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "mealdeal",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "4ffcfc3603d0ff0709516cc3f91735b7",
+      "id": "Web_UnifiedPrep_FriedChickenNuggets",
+      "nameZh": "Web_UnifiedPrep_FriedChickenNuggets",
+      "nameEn": "Web_Unified Prep_Fried Chicken Nuggets",
+      "assetPath": "Assets/commonW6/custom_recipes/fry/Web_UnifiedPrep_FriedChickenNuggets.asset",
+      "cookingStep": "DeepFatFryer",
+      "platingStep": "Plate",
+      "ingredients": [
+        "BurritoChickenSO"
+      ],
+      "compositionIds": [
+        "BurritoChickenSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "fry",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "BurritoChickenSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "a28b4632ab284713297e93fd85670377",
+      "id": "Web_UnifiedPrep_FriedChips",
+      "nameZh": "Web_UnifiedPrep_FriedChips",
+      "nameEn": "Web_Unified Prep_Fried Chips",
+      "assetPath": "Assets/commonW6/custom_recipes/fry/Web_UnifiedPrep_FriedChips.asset",
+      "cookingStep": "DeepFatFryer",
+      "platingStep": "Plate",
+      "ingredients": [
+        "PotatoSO"
+      ],
+      "compositionIds": [
+        "PotatoSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "fry",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": [
+            "PotatoSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "2bc5c01d23f9e0a4e09332e6c1355648",
+      "id": "Web_UnifiedPrep_FriedMeat",
+      "nameZh": "Web_UnifiedPrep_FriedMeat",
+      "nameEn": "Web_Unified Prep_Fried Meat",
+      "assetPath": "Assets/commonW6/custom_recipes/mealdeal/Web_UnifiedPrep_FriedMeat.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "MeatSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "mealdeal",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "c42121b5ba26293acc46068211ef0812",
+      "id": "Web_UnifiedPrep_FriedMushrooms",
+      "nameZh": "Web_UnifiedPrep_FriedMushrooms",
+      "nameEn": "Web_Unified Prep_Fried Mushrooms",
+      "assetPath": "Assets/commonW6/custom_recipes/burrito/Web_UnifiedPrep_FriedMushrooms.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "MushroomSO"
+      ],
+      "compositionIds": [
+        "MushroomSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "burrito",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MushroomSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "47677f891a5afa41bf27916401b6b751",
+      "id": "Web_UnifiedPrep_FriedOnions",
+      "nameZh": "Web_UnifiedPrep_FriedOnions",
+      "nameEn": "Web_Unified Prep_Fried Onions",
+      "assetPath": "Assets/commonW6/custom_recipes/hotdog/Web_UnifiedPrep_FriedOnions.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "dlc11_onion_salad"
+      ],
+      "compositionIds": [
+        "dlc11_onion_salad"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "hotdog",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "dlc11_onion_salad"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "6a2ff2804318d7afca112df112a9c59c",
+      "id": "Web_UnifiedPrep_MixedFlourEggDriedFruitOrange",
+      "nameZh": "Web_UnifiedPrep_MixedFlourEggDriedFruitOrange",
+      "nameEn": "Web_Unified Prep_Mixed Flour Egg Dried Fruit Orange",
+      "assetPath": "Assets/commonW6/custom_recipes/pudding/Web_UnifiedPrep_MixedFlourEggDriedFruitOrange.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "FlourSO",
+        "EggSO",
+        "driedfruit",
+        "dlc04_orange"
+      ],
+      "compositionIds": [
+        "FlourSO",
+        "EggSO",
+        "driedfruit",
+        "dlc04_orange"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw6",
+      "type": "pudding",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "FlourSO",
+            "EggSO",
+            "driedfruit",
+            "dlc04_orange"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "73bd4155e3364b949a14ae8ec8295d66",
+      "id": "Web_UnifiedPrep_MixedFlourEggStrawberry",
+      "nameZh": "Web_UnifiedPrep_MixedFlourEggStrawberry",
+      "nameEn": "Web_Unified Prep_Mixed Flour Egg Strawberry",
+      "assetPath": "Assets/commonW6/custom_recipes/pancake/Web_UnifiedPrep_MixedFlourEggStrawberry.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "FlourSO",
+        "EggSO",
+        "SmoothieStrawberry"
+      ],
+      "compositionIds": [
+        "FlourSO",
+        "EggSO",
+        "SmoothieStrawberry"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw6",
+      "type": "pancake",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "FlourSO",
+            "EggSO",
+            "SmoothieStrawberry"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "12c5c6e94294c4b6e1833623559a5f18",
+      "id": "Web_UnifiedPrep_PanFriedTomatoes",
+      "nameZh": "Web_UnifiedPrep_PanFriedTomatoes",
+      "nameEn": "Web_Unified Prep_Pan Fried Tomatoes",
+      "assetPath": "Assets/commonW6/custom_recipes/pasta/Web_UnifiedPrep_PanFriedTomatoes.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "dlc11_tomato"
+      ],
+      "compositionIds": [
+        "dlc11_tomato"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "pasta",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "dlc11_tomato"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "24764f7b5ddb2c2392051392030e4ef4",
+      "id": "Web_UnifiedPrep_RoastedMarshmallow",
+      "nameZh": "Web_UnifiedPrep_RoastedMarshmallow",
+      "nameEn": "Web_Unified Prep_Roasted Marshmallow",
+      "assetPath": "Assets/commonW6/custom_recipes/smores/Web_UnifiedPrep_RoastedMarshmallow.asset",
+      "cookingStep": "ToastingFork",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC05_Marshmallow"
+      ],
+      "compositionIds": [
+        "DLC05_Marshmallow"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "smores",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "ToastingFork",
+          "utensils": [
+            "Campfire",
+            "ToastingFork"
+          ],
+          "ingredients": [
+            "DLC05_Marshmallow"
+          ]
+        }
+      ],
+      "icon": false
+    }
+  ]
+}

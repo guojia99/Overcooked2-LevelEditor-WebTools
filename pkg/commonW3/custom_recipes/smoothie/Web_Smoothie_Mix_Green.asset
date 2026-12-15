@@ -24,7 +24,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 067651d383836c606d0d325fe3b3dbd7, type: 2}
   - {fileID: 11400000, guid: b6f2aa157beed2140a12c5cc8a66f8c1, type: 2}
   - {fileID: 11400000, guid: f57c067108d7dd543873dd5df1414aea, type: 2}
-  - {fileID: 11400000, guid: 6207742210e05564daf15e9c5d4c727b, type: 2}
+  - {fileID: 11400000, guid: ff0a377cca6a00a45a5a5f13ac30098d, type: 2}
   optionalSOs: []
   cookingStepSO: {fileID: 0}
   cookingStepIconSO: {fileID: 0}

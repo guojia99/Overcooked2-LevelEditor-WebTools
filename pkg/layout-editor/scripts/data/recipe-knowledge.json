@@ -1519,7 +1519,7 @@
       ],
       "ingredients": [
         "DLC08_ChoppedBun",
-        "FriedMeat",
+        "MeatSO",
         "drink01"
       ]
     },
@@ -2617,7 +2617,7 @@
       "step": "",
       "ingredients": [
         "DLC08_ChoppedBun",
-        "FriedMeat",
+        "MeatSO",
         "drink01"
       ],
       "plating": "Plate",

@@ -2,12 +2,12 @@
 // gen-commonw5-pasta.mjs — Web 意面家族生成器（v2，2026-11 重写）
 //
 // 生成内容（全部位于 Assets/commonW5，绝不触碰其它 common 库）：
-//   菜谱：Web_Seafood_Pasta（海鲜意面 80 分 = 煮意面+煎寿司鱼+煎寿司虾，全必选）
+//   菜谱：Web_Seafood_Pasta（海鲜意面 80 分 = 煮意面+煎寿司鱼+煎鲜虾，全必选）
 //         Web_Fish_Pasta（鲜鱼意面 60 分 = 煮意面+煎寿司鱼）
-//         Web_Prawn_Pasta（鲜虾意面 60 分 = 煮意面+煎寿司虾）
+//         Web_Prawn_Pasta（鲜虾意面 60 分 = 煮意面+煎鲜虾）
 //   中间产物（CustomRecipeSO type=Cooked，score=0，运行时由 RecipeHelper
 //     转成真节点）：Web_Seafood_Pasta_BoiledWrapper（煮意面=锅+PastaSO 懒加载）
-//     / _FishNode（煎寿司鱼=FryingPan+SushiFishSO）/ _PrawnNode（煎寿司虾）
+//     / _FishNode（煎寿司鱼=FryingPan+SushiFishSO）/ _PrawnNode（煎鲜虾）
 //   盘内组合视觉：Web_Seafood_Pasta_Plate（盘体，保留）+
 //     Web_Seafood_Pasta_ComboLookup（组合查找表，m_content=本地 uID 克隆节点，
 //     m_prefab=本地拷贝的 4 个原版 plated 模型）。
@@ -73,7 +73,7 @@ const REF = {
   plateStep: "02b04fdf6fef0e944870fd5e06375ed1", // common01 PlatingSteps/Plate
   pastaIngredient: "7ac8ffa91f182f14c8d14bfe5badd2ac", // common01 Ingredients/PastaSO
   sushiFishIngredient: "bbf0e92641aa4ab49bda6bc68117e01f", // common01 SushiFishSO
-  sushiPrawnIngredient: "df4a04d1549f9ee41a991153bd723110", // common01 SushiPrawnSO
+  prawnIngredient: "dcc2cc58768a02345a47efe3f0cdf788", // common01 PrawnSO
   potStep: "5db05a4f76f128a4b8297bdce834fe96", // common02 CookingSteps/Pot
   potIcon: "8b70d2ada088ef74e84700ee193b1812", // common02 CookingSteps/icons/PotIcon
   fryingPanStep: "72bee3db65786774683403e9c362cb97", // common02 CookingSteps/FryingPan
@@ -365,7 +365,7 @@ MonoBehaviour:
 `;
 }
 
-/** 「意面拼盘」optional 组合节点：composition 空 + optional=[煎寿司鱼,煎寿司虾]。
+/** 「意面拼盘」optional 组合节点：composition 空 + optional=[煎寿司鱼,煎鲜虾]。
  *  注册进 optionalRecipeMatchListItems 后，盘内 [鱼]/[虾]/[鱼+虾]（无意面）子集
  *  都能命中本节点（汉堡 optional 同款子集匹配语义），m_platingPrefab=盘体 prefab
  *  → PastaCosmetic 按盘内容切 ComboLookup 状态；模型/装盘视觉与成品共用同一盘体。 */
@@ -790,7 +790,7 @@ function buildPlan() {
   addFile(
     `${nodeDir}/${IDS.prawnNode}.asset`,
     customRecipeCookedYaml(IDS.prawnNode, uID.prawnNode, {
-      ingredient: REF.sushiPrawnIngredient,
+      ingredient: REF.prawnIngredient,
       cookStep: REF.fryingPanStep,
       cookIcon: REF.fryingPanIcon,
       // 接盘与锅内同款（炸虾饼）：model 直引工程 prefab 优先（GetModel 直引 > modelSO），
@@ -798,7 +798,7 @@ function buildPlan() {
       modelSO: REF.platedPrawnModel,
       model: `{fileID: 1717355270871722, guid: ${REF.prawnPanModelPrefab}, type: 2}`,
     }),
-    "煎寿司虾（FryingPan + SushiPrawnSO；盘=锅同款炸虾饼）",
+    "煎鲜虾（FryingPan + PrawnSO；盘=锅同款炸虾饼）",
   );
   addFile(`${nodeDir}/${IDS.prawnNode}.asset.meta`, ASSET_META(prawnNodeG), "PrawnNode meta");
 
@@ -846,7 +846,7 @@ function buildPlan() {
   addFile(`${cloneDir}/Web_Pasta_Clone_Pasta.asset.meta`, ASSET_META(clonePastaG), "Pasta 克隆 meta");
   addFile(`${cloneDir}/Web_Pasta_Clone_SushiFish.asset`, ingredientCloneYaml("Web_Pasta_Clone_SushiFish", UID_VANILLA.sushiFishNode, [0.882353, 0.5137255, 0.4941177, 1]), "SushiFish 节点克隆");
   addFile(`${cloneDir}/Web_Pasta_Clone_SushiFish.asset.meta`, ASSET_META(cloneFishG), "SushiFish 克隆 meta");
-  addFile(`${cloneDir}/Web_Pasta_Clone_SushiPrawn.asset`, ingredientCloneYaml("Web_Pasta_Clone_SushiPrawn", UID_VANILLA.sushiPrawnNode, [1, 0.6352941, 0.345098, 1]), "SushiPrawn 节点克隆");
+  addFile(`${cloneDir}/Web_Pasta_Clone_SushiPrawn.asset`, ingredientCloneYaml("Web_Pasta_Clone_SushiPrawn", UID_VANILLA.prawnNode, [1, 0.6352941, 0.345098, 1]), "SushiPrawn 节点克隆");
   addFile(`${cloneDir}/Web_Pasta_Clone_SushiPrawn.asset.meta`, ASSET_META(clonePrawnG), "SushiPrawn 克隆 meta");
   addFile(`${cloneDir}/Web_Pasta_Step_Pot.asset`, cookingStepCloneYaml("Web_Pasta_Step_Pot", UID_VANILLA.potStep), "Pot 步骤克隆（uID=" + UID_VANILLA.potStep + "）");
   addFile(`${cloneDir}/Web_Pasta_Step_Pot.asset.meta`, ASSET_META(stepPotG), "Pot 克隆 meta");
@@ -856,8 +856,8 @@ function buildPlan() {
   addFile(`${cloneDir}/Web_Pasta_Clone_BoiledPasta.asset.meta`, ASSET_META(cloneBoiledG), "煮意面克隆 meta");
   addFile(`${cloneDir}/Web_Pasta_Clone_FriedSushiFish.asset`, cookedCloneYaml("Web_Pasta_Clone_FriedSushiFish", 58323102, cloneFishG, stepPanG), "煎寿司鱼 cooked 克隆");
   addFile(`${cloneDir}/Web_Pasta_Clone_FriedSushiFish.asset.meta`, ASSET_META(cloneFriedFishG), "煎寿司鱼克隆 meta");
-  addFile(`${cloneDir}/Web_Pasta_Clone_FriedSushiPrawn.asset`, cookedCloneYaml("Web_Pasta_Clone_FriedSushiPrawn", 58323103, clonePrawnG, stepPanG), "煎寿司虾 cooked 克隆");
-  addFile(`${cloneDir}/Web_Pasta_Clone_FriedSushiPrawn.asset.meta`, ASSET_META(cloneFriedPrawnG), "煎寿司虾克隆 meta");
+  addFile(`${cloneDir}/Web_Pasta_Clone_FriedSushiPrawn.asset`, cookedCloneYaml("Web_Pasta_Clone_FriedSushiPrawn", 58323103, clonePrawnG, stepPanG), "煎鲜虾 cooked 克隆");
+  addFile(`${cloneDir}/Web_Pasta_Clone_FriedSushiPrawn.asset.meta`, ASSET_META(cloneFriedPrawnG), "煎鲜虾克隆 meta");
 
   // 本地模型拷贝（mesh / tex / mat / shader / prefab）
   addFile(`${modelDir}/WebPlatedFood.shader`, SHADER_SRC, "本地 plated 材质 shader");

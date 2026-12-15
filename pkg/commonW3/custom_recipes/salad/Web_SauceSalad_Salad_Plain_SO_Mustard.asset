@@ -21,7 +21,7 @@ MonoBehaviour:
   iconSO: {fileID: 0}
   icon: {fileID: 21300000, guid: 75396f0a25e66e213526baf920c22488, type: 3}
   compositionSOs:
-  - {fileID: 11400000, guid: 45f00e942534da143a3e94855455b50b, type: 2}
+  - {fileID: 11400000, guid: a981e8745a1cda0a67d5b89c7dc72790, type: 2}
   - {fileID: 11400000, guid: 8cf3e1133127b27e4ebc774def772c13, type: 2}
   optionalSOs: []
   cookingStepSO: {fileID: 0}

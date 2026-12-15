@@ -162,8 +162,7 @@ export function serializeItemForDoc({ _editorKey, _wx, _wz, _parentWx, _parentWz
   }
   if (rest.stubKind === "IngredientDecor" || rest.ingredientDecor) {
     const ingGuid = rest.ingredientDecor?.ingredientGuid || rest.prefabGuid;
-    let ingId = prefabIdFromPath(rest.prefabAssetPath);
-    if (!ingId && ingGuid) ingId = ingredientIdByGuid(ingGuid);
+    const ingId = prefabIdFromPath(rest.prefabAssetPath) || ingredientIdByGuid(ingGuid);
     const wrapper = ingId ? catalogItemById(ingId) : undefined;
     if (wrapper?.category === "decor/food") {
       rest.prefabGuid = wrapper.guid;

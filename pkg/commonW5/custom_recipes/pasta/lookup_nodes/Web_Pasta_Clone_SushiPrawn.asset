@@ -14,7 +14,7 @@ MonoBehaviour:
   m_orderGuiDescription: []
   m_platingStep: {fileID: 0}
   m_platingPrefab: {fileID: 0}
-  m_uID: 21875
+  m_uID: 21874
   m_iconSprite: {fileID: 0}
   m_crateLid: {fileID: 0}
   m_colour: {r: 1, g: 0.6352941, b: 0.345098, a: 1}

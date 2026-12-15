@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83fb008bcc8e793429b02c178c430815, type: 3}
+  m_Name: Web_Unified_Kebob_MushroomPineappleTomato
+  m_EditorClassIdentifier:
+  type: 2
+  recipeName: Web_Unified_Kebob_MushroomPineappleTomato
+  uID: 58433892
+  score: 80
+  platingStepSO: {fileID: 11400000, guid: 81fb608b8aae22245882771eda387416, type: 2}
+  modelSO: {fileID: 11400000, guid: 157b9143f3103e92999c24ae5a3bf69b, type: 2}
+  model: {fileID: 0}
+  iconSO: {fileID: 11400000, guid: a8ee3413ed82c926e561bfc262bfe5a0, type: 2}
+  icon: {fileID: 0}
+  compositionSOs:
+  - {fileID: 11400000, guid: 2b710142f4f6a0a4f8ad21e3170ad9b3, type: 2}
+  - {fileID: 11400000, guid: ff0a377cca6a00a45a5a5f13ac30098d, type: 2}
+  - {fileID: 11400000, guid: 8f92929d152f8c5d1148ad15a002b20c, type: 2}
+  optionalSOs: []
+  cookingStepSO: {fileID: 11400000, guid: e059aea0615924c439c288cdaf588a06, type: 2}
+  cookingStepIconSO: {fileID: 11400000, guid: a8bc56601aacecf41a03c9d79fc47d5d, type: 2}
+  cookingStepIcon: {fileID: 0}
+  cookingProgress: 1
+  mixingIconSO: {fileID: 0}
+  mixingIcon: {fileID: 0}
+  mixingProgress: 0

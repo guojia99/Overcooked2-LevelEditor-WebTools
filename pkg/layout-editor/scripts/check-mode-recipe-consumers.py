@@ -100,7 +100,11 @@ static class LayoutEditorRoastTrayFill {
 __ROAST__
 }
 static class LayoutEditorHotPotFill {
-    static List<PseudoPrefabSO> FindHotPotPermutationSOs(HashSet<string> bundles) { return new List<PseudoPrefabSO>(); }
+    public static readonly PseudoPrefabSO Raw=new PseudoPrefabSORecipe {bundleName="bundle225",prefabName="HotpotPermutationsraw"};
+    public static readonly PseudoPrefabSO Cooked=new PseudoPrefabSORecipe {bundleName="bundle225",prefabName="HotpotPermutationscooked"};
+    static List<PseudoPrefabSO> FindHotPotPermutationSOs(HashSet<string> bundles) {
+        return bundles.Contains(Raw.bundleName) ? new List<PseudoPrefabSO>{Raw,Cooked} : new List<PseudoPrefabSO>();
+    }
 __HOTPOT__
 }
 static class LayoutEditorSteamerFill {
@@ -355,7 +359,25 @@ __CONSUMERS__
         LayoutEditorRecipeKnowledge.Steps["Cake_Plain_SO"]="FryingPan";LayoutEditorRecipeKnowledge.Ingredients["Cake_Plain_SO"]=new[]{"leaf"};
         LayoutEditorRoastTrayFill.Ingredients["leaf"]=leaf;
         var milk=new CustomRecipeSO {recipeName="Web_MilkTea_Test",score=20};
-        var sushi=new CustomRecipeSO {recipeName="Web_Sushi_Test",score=20};
+        var fish=new PseudoPrefabSO {name="SushiFishSO",asset=new GameObject(),path="Assets/SushiFishSO.asset"};
+        var rice=new PseudoPrefabSO {name="SushiRiceSO",asset=new GameObject(),path="Assets/SushiRiceSO.asset"};
+        var sushi=new CustomRecipeSO {recipeName="Web_Sushi_Test",score=20,compositionSOs=new ScriptableObject[]{fish,rice}};
+        var steamedFish=new CustomRecipeSO {recipeName="Web_Steamed_Fish",cookingStepSO=steamer.cookingStepSO,compositionSOs=new ScriptableObject[]{fish}};
+        var sushiOnly=new LevelInfoSO {recipes=new ScriptableObject[]{sushi}};
+        Check(LayoutEditorSteamerFill.SteamerInputs(sushiOnly).Count==0,"sushi alone never supplies steamer inputs");
+        var meat=new PseudoPrefabSO {name="MeatSO",bundleName="bundle18"};
+        var chicken=new PseudoPrefabSO {name="BurritoChickenSO"};
+        var webPot=new CustomRecipeSO {cookingStepSO=new PseudoPrefabSO {name="HotPot",bundleName="bundle225"},
+            compositionSOs=new ScriptableObject[]{meat,meat,mixed}};
+        var webTray=new CustomRecipeSO {cookingStepSO=new PseudoPrefabSO {name="RoastingTray"},
+            compositionSOs=new ScriptableObject[]{chicken,meat}};
+        var webMenu=new LevelInfoSO {recipes=new ScriptableObject[]{sushi,webPot,webTray}};
+        var potInputs=LayoutEditorHotPotFill.CollectHotPotNodes(webMenu);
+        Check(potInputs.Count==4 && potInputs.Contains(meat) && potInputs.Contains(leaf) &&
+            potInputs.Contains(LayoutEditorHotPotFill.Raw) && potInputs.Contains(LayoutEditorHotPotFill.Cooked),
+            "custom hotpot has distinct leaves and both permutations from its cooking step bundle");
+        var trayInputs=LayoutEditorRoastTrayFill.CollectRoastTrayIngredients(webMenu);
+        Check(trayInputs.Count==2 && trayInputs.Contains(chicken) && trayInputs.Contains(meat),"custom roast tray selects only its own inputs");
         var unknown=new PseudoPrefabSORecipe {path="Assets/unknown.asset"};
         var enemy=new PseudoPrefabSO {path="Assets/enemy.asset",bundleName="bundle354"};
         var missing=new PseudoPrefabSO {path="Assets/missing.asset",bundleName="bundle999"};
@@ -363,7 +385,7 @@ __CONSUMERS__
         foreach(var asset in new PseudoPrefabSO[]{leaf,enemy,missing,shared})AssetDatabase.Assets[asset.path]=asset;
         LayoutEditorCatalogApi.Existing.UnionWith(new[]{"bundle18","bundle47","bundle354","bundle600","commonW5"});
         AssetDatabase.Bundles[missing.path]="bundle600";
-        var active=new ScriptableObject[]{hot,roast,pancake,steamer,milk,sushi,hot};
+        var active=new ScriptableObject[]{hot,roast,pancake,steamer,steamedFish,milk,sushi,hot};
         var owner=new LevelInfoSO();var otherOwner=new LevelInfoSO();
         var scene=new Scene {valid=true,isLoaded=true};
         var root=new GameObject {scene=scene,Managers=new[]{new PseudoPrefabManagerStub {levelInfo=owner}}};
@@ -391,7 +413,9 @@ __CONSUMERS__
             if(mode==LevelInfoSO.LevelType.Dynamic)Check(Has(level.allIngredients,authored),"incomplete phase preserves authored ingredient");
             Check(LayoutEditorHotPotFill.CollectHotPotNodes(level).Contains(leaf),mode+" "+p+"P hotpot input");
             Check(LayoutEditorRoastTrayFill.CollectRoastTrayIngredients(level).Contains(leaf),mode+" "+p+"P roast input");
-            Check(LayoutEditorSteamerFill.SteamerInputs(level).Contains(mixed),mode+" "+p+"P steamer input");
+            var steamed=LayoutEditorSteamerFill.SteamerInputs(level);
+            Check(steamed.Contains(mixed),mode+" "+p+"P steamer input");
+            Check(steamed.Contains(fish)&&!steamed.Contains(rice),mode+" "+p+"P steamed fish shares sushi fish without adding rice");
             Check(LayoutEditorSteamerFill.MixerInputs(level).Contains(leaf),mode+" "+p+"P mixer input");
             Check(LayoutEditorPancakeFill.HasPlainPancake(level),mode+" "+p+"P pancake detection");
             Check(LayoutEditorMatchlistMap.CollectRequiredMatchlistKeys(level).Contains("dlc05"),mode+" "+p+"P nested cooking-step matchlist");
@@ -412,7 +436,7 @@ __CONSUMERS__
                 mode+" existing native bundles only, including nested wrappers and native importer labels");
             Check((Array.IndexOf(level.dependencies,"bundle354")>=0)==(mode==LevelInfoSO.LevelType.Horde),mode+" enemy deps only for active Horde");
             Check(ReferenceEquals(level.recipes,ordinary)&&ReferenceEquals(menu.recipes,active)
-                &&ReferenceEquals(configs[p].scriptedRecipes,active)&&active.Length==7&&active[0]==active[6]
+                &&ReferenceEquals(configs[p].scriptedRecipes,active)&&active.Length==8&&active[0]==active[7]
                 &&wave.enemies.Length==2,mode+" all menu arrays and repeated entries preserved");
         }
     }

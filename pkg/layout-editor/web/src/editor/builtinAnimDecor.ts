@@ -138,7 +138,6 @@ export interface BuiltinAnimDecorMatch {
 /** 匹配环境动画装饰家族；不匹配 NPC（NPC 由 npcAnimations 处理）。 */
 export function matchEnvAnimDecor(id: string, nameZh: string): EnvAnimDecorFamily | null {
   if (isNpcAnimItem(id, nameZh)) return null;
-  const s = `${id} ${nameZh}`;
   for (const fam of ENV_ANIM_FAMILIES) {
     if (fam.test(id, nameZh)) return fam;
   }

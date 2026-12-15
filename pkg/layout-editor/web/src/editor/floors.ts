@@ -1,7 +1,6 @@
 import {
   S,
   CELL,
-  HALF_CELL,
   EditorFloor,
   EditorItem
 } from "./state";
@@ -10,7 +9,6 @@ import {
   normalizeRot,
   canvasToWorld,
   newEditorKey,
-  prefabIdFromPath,
   snapFloorCenter
 } from "./coords";
 import { setStatus } from "./status";
@@ -20,10 +18,9 @@ import {
 } from "./render";
 import { pushHistory } from "./historyOps";
 import { setFloorSelection } from "./selection";
-import type { FloorMaterial } from "../types";
 import { tidyCatalogNameZh } from "../displayLabels";
 import { materialDisplayLabel } from "../floorMaterialLabels";
-import { catalogItemById, catalogItemForGuidOrPath, isBackgroundPlaneCat, isStandingWaterQuadCat } from "./catalog";
+import { catalogItemForGuidOrPath, isBackgroundPlaneCat, isStandingWaterQuadCat } from "./catalog";
 import { setItemPlaneSize } from "./items";
 import { defaultNewFloorY } from "./floorHeight";
 import { floorInCurrentPart, stampNewFloorPart } from "./partLevel";

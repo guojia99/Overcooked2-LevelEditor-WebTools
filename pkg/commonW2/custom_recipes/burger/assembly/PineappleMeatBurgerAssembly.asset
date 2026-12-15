@@ -26,8 +26,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: bfe04e155ee5dc54396f4625aeaabb63, type: 2}
   - {fileID: 11400000, guid: 4ec8a736936e7744c91d254705783c2c, type: 2}
   - {fileID: 11400000, guid: 4ec8a736936e7744c91d254705783c2c, type: 2}
-  - {fileID: 11400000, guid: 8a928e5055585f34c89f8535c40fea3f, type: 2}
-  - {fileID: 11400000, guid: 45f00e942534da143a3e94855455b50b, type: 2}
+  - {fileID: 11400000, guid: 8f92929d152f8c5d1148ad15a002b20c, type: 2}
+  - {fileID: 11400000, guid: a981e8745a1cda0a67d5b89c7dc72790, type: 2}
   - {fileID: 11400000, guid: b785cb39803b3be40b7d7052d54595fd, type: 2}
   cookingStepSO: {fileID: 0}
   cookingStepIconSO: {fileID: 0}

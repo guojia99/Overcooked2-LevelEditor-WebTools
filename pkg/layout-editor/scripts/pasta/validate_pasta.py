@@ -7,7 +7,7 @@
      杜绝对原版 bundle 内 guid 的直连（v1 事故根因）。
   2. 保留 guid 不漂移（海鲜意面/图标/盘体/lookup/BoiledWrapper）。
   3. 三道菜谱 composition 链完整（→ 中间产物 CustomRecipeSO → 外库懒加载 SO）。
-  4. lookup 克隆 uID 与原版一致（Pasta/SushiFish/SushiPrawn/Pot/FryingPan）。
+  4. lookup 克隆 uID 与原版一致（Pasta/SushiFish/Prawn/Pot/FryingPan）。
   5. names.json 三道菜谱齐备；图标 png/web 副本存在。
   6. 外库引用只指向白名单 SO（common01/02/03、commonW1 懒加载 wrapper）。
 """
@@ -40,7 +40,7 @@ EXTERNAL_WHITELIST = {
     "02b04fdf6fef0e944870fd5e06375ed1",  # common01 Plate
     "7ac8ffa91f182f14c8d14bfe5badd2ac",  # common01 PastaSO
     "bbf0e92641aa4ab49bda6bc68117e01f",  # common01 SushiFishSO
-    "df4a04d1549f9ee41a991153bd723110",  # common01 SushiPrawnSO
+    "dcc2cc58768a02345a47efe3f0cdf788",  # common01 PrawnSO
     "5db05a4f76f128a4b8297bdce834fe96",  # common02 Pot
     "8b70d2ada088ef74e84700ee193b1812",  # common02 PotIcon
     "72bee3db65786774683403e9c362cb97",  # common02 FryingPan
@@ -167,7 +167,7 @@ def check_recipe_chain():
         if "413f3858a18f067c6ba9a912447276ed" not in text:
             errors.append(f"{rid}: 未引用本地盘体 prefab")
     # 中间产物：type=2 Cooked、score=0、composition 指向白名单食材
-    for key, ing in (("boiled", "7ac8ffa9"), ("fish", "bbf0e926"), ("prawn", "df4a04d1")):
+    for key, ing in (("boiled", "7ac8ffa9"), ("fish", "bbf0e926"), ("prawn", "dcc2cc58")):
         rel = {
             "boiled": "orderdefinitions/Web_Seafood_Pasta_BoiledWrapper.asset",
             "fish": "orderdefinitions/Web_Seafood_Pasta_FishNode.asset",
@@ -186,7 +186,7 @@ def check_lookup_uids():
     expect = {
         "Web_Pasta_Clone_Pasta": UIDS["pastaNode"],
         "Web_Pasta_Clone_SushiFish": UIDS["sushiFishNode"],
-        "Web_Pasta_Clone_SushiPrawn": UIDS["sushiPrawnNode"],
+        "Web_Pasta_Clone_SushiPrawn": UIDS["prawnNode"],
         "Web_Pasta_Step_Pot": UIDS["potStep"],
         "Web_Pasta_Step_FryingPan": UIDS["fryingPanStep"],
     }

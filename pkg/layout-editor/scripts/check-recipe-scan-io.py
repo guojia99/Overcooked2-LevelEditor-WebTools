@@ -126,16 +126,17 @@ static class LayoutEditorRecipeKnowledge {
     public static string[] ComputeSaladSubgroups(RecipeEntryDto r) { return new string[0]; }
 }
 static class LayoutEditorLevelAdminApi {
-    public const string CommonW2RecipesDir="Assets/commonW2/custom_recipes",CommonW3RecipesDir="Assets/commonW3/custom_recipes",CommonW5RecipesDir="Assets/commonW5/custom_recipes";
+    public const string CommonW2RecipesDir="Assets/commonW2/custom_recipes",CommonW3RecipesDir="Assets/commonW3/custom_recipes",CommonW5RecipesDir="Assets/commonW5/custom_recipes",CommonW6RecipesDir="Assets/commonW6/custom_recipes";
     __ADMIN__
     internal static void Remove(string path,string id) { RemoveCustomRecipeName(path,id); }
 }
 static class LayoutEditorCatalogApi {
-    const string CommonW2Group="w2",CommonW3Group="w3",CommonW5Group="w5";
+    const string CommonW2Group="w2",CommonW3Group="w3",CommonW5Group="w5",CommonW6Group="w6";
     static string FoodGroupOf(string p) {
         if(p.Contains("/commonW2/"))return p.Contains("/burger/")?"burger":CommonW2Group;
         if(p.Contains("/commonW3/"))return CommonW3Group;
         if(p.Contains("/commonW5/"))return CommonW5Group;
+        if(p.Contains("/commonW6/"))return CommonW6Group;
         return "official";
     }
     static string HealGuidDesync(string p,string g) { return g; }
@@ -206,7 +207,7 @@ static class Checks {
         foreach(var r in dto.recipes)if(r.id==id)return r;throw new Exception("missing recipe "+id);
     }
     static void CatalogChecks() {
-        var dirs=new[] { LayoutEditorLevelAdminApi.CommonW2RecipesDir,LayoutEditorLevelAdminApi.CommonW3RecipesDir,LayoutEditorLevelAdminApi.CommonW5RecipesDir };
+        var dirs=new[] { LayoutEditorLevelAdminApi.CommonW2RecipesDir,LayoutEditorLevelAdminApi.CommonW3RecipesDir,LayoutEditorLevelAdminApi.CommonW5RecipesDir,LayoutEditorLevelAdminApi.CommonW6RecipesDir };
         foreach(var dir in dirs) {
             Put(dir+"/names.json","{\"schemaVersion\":1,\"names\":[{\"id\":\"named\",\"zh\":\"first\",\"en\":\"english\"}]}");
             for(int i=0;i<4;i++) {
@@ -218,7 +219,7 @@ static class Checks {
         const string official="Assets/common01/food/Recipes/official.asset";
         Asset(official,LayoutEditorLevelAdminApi.OriginalRecipeScriptGuid,"official-guid");
         AssetDatabase.Assets[official]=new PseudoPrefabSORecipe { path=official,prefabName="official",score=40 };
-        Reset();var first=LayoutEditorCatalogApi.ScanRecipes("");Check(first.recipes.Length==13,"catalog includes original and all four custom types");
+        Reset();var first=LayoutEditorCatalogApi.ScanRecipes("");Check(first.recipes.Length==1+dirs.Length*4,"catalog includes original and all four custom types");
         foreach(var dir in dirs) {
             Check(Reads(dir+"/names.json")==1,"one names read per library");
             Check(CountedDirectory.Scans[Abs(dir)]==1,"catalog one scan per library");
@@ -231,7 +232,7 @@ static class Checks {
         Put(dirs[0]+"/names.json","{\"names\":[{\"id\":\"named\",\"zh\":\"second\"}]}");
         Put(dirs[1]+"/names.json","invalid json");System.IO.File.Delete(Abs(dirs[2]+"/names.json"));
         Reset();var second=LayoutEditorCatalogApi.ScanRecipes("");
-        foreach(var r in second.recipes)if(r.id=="dish0")Check(r.nameZh==(r.assetPath.StartsWith(dirs[0]+"/",StringComparison.Ordinal)?"second":"dish0"),"fresh request sees edits/malformed/missing names");
+        foreach(var r in second.recipes)if(r.id=="dish0")Check(r.nameZh==(r.assetPath.StartsWith(dirs[0]+"/",StringComparison.Ordinal)?"second":r.assetPath.StartsWith(dirs[3]+"/",StringComparison.Ordinal)?"first":"dish0"),"fresh request sees edits/malformed/missing names");
         Check(Reads(dirs[0]+"/names.json")==1&&Reads(dirs[1]+"/names.json")==1&&Reads(dirs[2]+"/names.json")==0,"failed/missing names not retried per recipe");
     }
     static void NameChecks() {

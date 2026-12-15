@@ -30,6 +30,7 @@ import { rlCardHtml, type RecipeWithGroups } from "./recipeCard";
 import { buildSummaryGroups } from "./summaryRecipes";
 import { setStatus } from "./editor/status";
 import { createOffscreenStage, exportNodePng, exportScaleSelectHtml, resolveExportScale, wireExportScaleSelects } from "./domSvgExport";
+import { inRecipeScope, ingredientNameForRecipe as resolveRecipeIngredientName } from "../../scripts/lib/recipe-scope.mjs";
 
 // ==================== 数据模型 helpers ====================
 
@@ -382,14 +383,20 @@ export async function renderLevelAssignment(
   for (const g of poolGroups) for (const r of g.recipes) groupLabelByGuid.set(r.guid, g.label);
   const groupOrder = poolGroups.map((g) => g.label);
 
-  const ingredientName = (id: string): string => ingredients.find((i) => i.id === id)?.nameZh ?? id;
+  const ingredientName = (recipe: RecipeEntry, id: string): string =>
+    resolveRecipeIngredientName(
+      id,
+      recipe,
+      inRecipeScope(recipe, "unified") ? "unified" : "all",
+      ingredients.find((i) => i.id === id)?.nameZh,
+    );
   const recipeIconUrl = (r: RecipeEntry): string =>
     customRecipeIconUrl(r) ?? `/icons/recipes/${encodeURIComponent(r.id)}.png`;
   /** 分工区块/导出图用：菜谱清单同款完整卡片（与汇总页 cardOf 同参数）。 */
   const fullCardOf = (r: RecipeEntry): string =>
     rlCardHtml(r, {
       allRecipes: recipes,
-      ingredientName,
+      ingredientName: (id) => ingredientName(r, id),
       extraBadge: r.group === "levelset" ? "本关" : undefined,
       iconSrc: recipeIconUrl,
     });

@@ -105,6 +105,7 @@ public static class LayoutEditorDispenserIconFix
             }
             if (!dict.ContainsKey("Windows"))
                 dict.Add("Windows", manifestBundle);
+            int initialCount = dict.Count;
             var queue = new List<string>(info.dependencies);
             LayoutEditorLog.Log(Tag + "PreloadAndSeed: levelInfo.dependencies = [" +
                 string.Join(", ", info.dependencies) + "]");
@@ -121,7 +122,6 @@ public static class LayoutEditorDispenserIconFix
                     return false;
                 }
                 dict.Add(name, bundle);
-                LayoutEditorLog.Log(Tag + "PreloadAndSeed: 已注入 bundle " + name);
                 var deps = manifest.GetAllDependencies(name);
                 for (int d = 0; d < deps.Length; d++)
                 {
@@ -129,6 +129,7 @@ public static class LayoutEditorDispenserIconFix
                         queue.Add(deps[d]);
                 }
             }
+            LayoutEditorLog.Log(Tag + "PreloadAndSeed: 已注入 " + (dict.Count - initialCount) + " 个依赖 bundle");
         }
         catch (Exception ex)
         {

@@ -5,10 +5,8 @@
  * - 3D 只有点击「3D」页签时才请求 OBJ/MTL 与贴图，并显示加载动画/进度条。
  * - 2D 支持滚轮缩放、拖拽平移、双击 1×/2.5×；3D 使用 OrbitControls。
  */
-import * as THREE from "three";
-import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader.js";
-import { MTLLoader } from "three/examples/jsm/loaders/MTLLoader.js";
+import type * as THREE from "three";
+import type { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { escHtml } from "../coords";
 import { decorDetailUrl, decorModelInfo, decorPreviewUrl, type DecorView } from "../decorPreviewCache";
 
@@ -197,9 +195,11 @@ async function load3d(st: LightboxState): Promise<void> {
 
   st.modelState = "loading";
   showLoading(st, "正在加载 3D 模型…");
-  let manager: THREE.LoadingManager | null = null;
   try {
-    manager = new THREE.LoadingManager();
+    const THREE = await import("./decorPreview3dDeps");
+    if (active !== st) return;
+    const { OrbitControls, MTLLoader, OBJLoader } = THREE;
+    const manager = new THREE.LoadingManager();
     manager.onProgress = (_url, loaded, total) => {
       // OBJ 已就绪后贴图仍可能在后台加载；不要再把已隐藏的 loading 覆盖层弹回来。
       if (active !== st || st.tab !== "3d" || st.modelState !== "loading") return;

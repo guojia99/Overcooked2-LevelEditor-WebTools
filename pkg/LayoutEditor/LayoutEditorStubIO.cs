@@ -5797,10 +5797,21 @@ public static class LayoutEditorStubIO
         return raw is float ? (float)raw : 0f;
     }
 
+    // 预检与实际补挂共用筛选条件。PrepareSceneForWrite 会销毁预览，之后仍须重新查找对象。
+    internal static bool NeedsAutoRebakeInActiveScene()
+    {
+        return ProcessRandomCratesInActiveScene(true) > 0 || ProcessExitOnlyPortalsInActiveScene(true) > 0;
+    }
+
     /// <summary>域重载后（如 stub 程序集编译完成）自动补烘焙活动场景里的随机箱：
     /// 找到数据载体（tag 前缀 + soArray）但组件缺失、且程序集现已可用的对象，
     /// 从载体烘焙组件。返回补烘焙数量（>0 时调用方应保存场景）。</summary>
     public static int RebakeRandomCratesInActiveScene()
+    {
+        return ProcessRandomCratesInActiveScene(false);
+    }
+
+    private static int ProcessRandomCratesInActiveScene(bool checkOnly)
     {
         var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
         var setName = LevelSetOfScenePath(scene.path);
@@ -5820,6 +5831,8 @@ public static class LayoutEditorStubIO
             var comp = tag.gameObject.GetComponent(type);
             if (comp != null)
                 continue;
+            if (checkOnly)
+                return 1;
 
             comp = Undo.AddComponent(tag.gameObject, type);
             string iconGuid;
@@ -5849,6 +5862,11 @@ public static class LayoutEditorStubIO
     /// 返回补挂数量。RandomCrate 补烘焙的同款兜底。</summary>
     public static int RebakeTeleportalExitOnlyInActiveScene()
     {
+        return ProcessExitOnlyPortalsInActiveScene(false);
+    }
+
+    private static int ProcessExitOnlyPortalsInActiveScene(bool checkOnly)
+    {
         var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
         var type = FindCustomStubType(LevelSetOfScenePath(scene.path), "TeleportalExitOnly");
         if (type == null)
@@ -5862,6 +5880,8 @@ public static class LayoutEditorStubIO
                 continue;
             if (tag.gameObject.GetComponent(type) != null)
                 continue;
+            if (checkOnly)
+                return 1;
             var comp = Undo.AddComponent(tag.gameObject, type);
             var payload = tag.prefabTag.Substring(TeleportalExitOnlyTagPrefix.Length).Trim();
             SetStubField(comp, "m_enabled", payload != "0");

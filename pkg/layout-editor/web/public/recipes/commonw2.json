@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 12,
+  "group": "commonw2",
+  "itemCount": 6,
+  "recipes": [
+    {
+      "guid": "fa920c211517f124c8f966872dbc2c17",
+      "id": "FriedMixedPotatoCake",
+      "nameZh": "搅拌炸土豆饼",
+      "nameEn": "Fried Mixed Potato Cake",
+      "assetPath": "Assets/commonW2/custom_recipes/fry/FriedMixedPotatoCake.asset",
+      "cookingStep": "DeepFatFryer",
+      "platingStep": "Plate",
+      "ingredients": [
+        "PotatoSO",
+        "EggSO",
+        "FlourSO"
+      ],
+      "compositionIds": [
+        "MixedPotato"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw2",
+      "type": "fry",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "MixingBowl",
+          "utensils": [
+            "Mixer",
+            "MixerBowl"
+          ],
+          "ingredients": [
+            "PotatoSO",
+            "EggSO",
+            "FlourSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": []
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "d62ef91d626478044a94dc60411101ae",
+      "id": "FriedMixedShrimpCake",
+      "nameZh": "搅拌炸虾饼",
+      "nameEn": "Fried Mixed Shrimp Cake",
+      "assetPath": "Assets/commonW2/custom_recipes/fry/FriedMixedShrimpCake.asset",
+      "cookingStep": "DeepFatFryer",
+      "platingStep": "Plate",
+      "ingredients": [
+        "PrawnSO",
+        "EggSO",
+        "FlourSO"
+      ],
+      "compositionIds": [
+        "MixedShrimp"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw2",
+      "type": "fry",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "MixingBowl",
+          "utensils": [
+            "Mixer",
+            "MixerBowl"
+          ],
+          "ingredients": [
+            "PrawnSO",
+            "EggSO",
+            "FlourSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": []
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "f0400352390ee734c9e7661f9e3b5572",
+      "id": "FriedMixedFishCake",
+      "nameZh": "搅拌炸鱼饼",
+      "nameEn": "Fried Mixed Fish Cake",
+      "assetPath": "Assets/commonW2/custom_recipes/fry/FriedMixedFishCake.asset",
+      "cookingStep": "DeepFatFryer",
+      "platingStep": "Plate",
+      "ingredients": [
+        "SushiFishSO",
+        "EggSO",
+        "FlourSO"
+      ],
+      "compositionIds": [
+        "MixedFish"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw2",
+      "type": "fry",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "MixingBowl",
+          "utensils": [
+            "Mixer",
+            "MixerBowl"
+          ],
+          "ingredients": [
+            "SushiFishSO",
+            "EggSO",
+            "FlourSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": []
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "13f15a8890fa5ad4b881659a35f3c74f",
+      "id": "FriedMixedCornCake",
+      "nameZh": "搅拌炸玉米饼",
+      "nameEn": "Fried Mixed Corn Cake",
+      "assetPath": "Assets/commonW2/custom_recipes/fry/FriedMixedCornCake.asset",
+      "cookingStep": "DeepFatFryer",
+      "platingStep": "Plate",
+      "ingredients": [
+        "dlc11_corn",
+        "EggSO",
+        "FlourSO"
+      ],
+      "compositionIds": [
+        "MixedCorn"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw2",
+      "type": "fry",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "MixingBowl",
+          "utensils": [
+            "Mixer",
+            "MixerBowl"
+          ],
+          "ingredients": [
+            "dlc11_corn",
+            "EggSO",
+            "FlourSO"
+          ]
+        },
+        {
+          "step": "DeepFatFryer",
+          "utensils": [
+            "FryingStation",
+            "FrierBasket"
+          ],
+          "ingredients": []
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "5bd26f989f6f2472654f0e1f746c985a",
+      "id": "Pasta_MeatSteak",
+      "nameZh": "肉酱意面（web）",
+      "nameEn": "Meat Pasta (Web)",
+      "assetPath": "Assets/commonW2/custom_recipes/pasta/Pasta_MeatSteak.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "PastaSO",
+        "MeatSO"
+      ],
+      "compositionIds": [
+        "Pasta_Boiled",
+        "FriedMeat"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 2,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw2",
+      "type": "pasta",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "PastaSO"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "MeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "d66ae531c0ff43f0ddbc72c641bbccfb",
+      "id": "Pasta_Boiled",
+      "nameZh": "煮意面",
+      "nameEn": "Boiled Pasta",
+      "assetPath": "Assets/commonW2/custom_recipes/pasta/Pasta_Boiled.asset",
+      "cookingStep": "Pot",
+      "platingStep": "",
+      "ingredients": [
+        "PastaSO"
+      ],
+      "compositionIds": [
+        "PastaSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "commonw2",
+      "type": "pasta",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "Pot",
+          "utensils": [
+            "Cooker",
+            "Pot"
+          ],
+          "ingredients": [
+            "PastaSO"
+          ]
+        }
+      ],
+      "icon": false
+    }
+  ]
+}

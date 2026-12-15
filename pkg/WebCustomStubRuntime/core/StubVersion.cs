@@ -16,6 +16,9 @@
     {
         /// <summary>权威发布版本号（semver）。
         ///
+        /// 5.0.0（2026-12-15，配套 Web v0.12-beta01 和 Loader v5.0.0）
+        ///  - 新导出的关卡集写入 requires.txt = 5.0.0。
+        ///
         /// 4.2.0（2026-12-03，配套 Web v0.11.2 和 Loader v4.2.0）：
         ///  - 场景准备阶段缓存鱼虾意面的盘内组合模型，装盘时复用。
         ///  - 含分步面糊菜谱的关卡支持早餐煎盘单独烹饪已搅拌的面糊。
@@ -710,6 +713,6 @@
         ///    SyncSushiOptionalCombo 自动注册 optionalRecipeMatchListItems）。
         ///    并修正三道 Web 寿司 modelSO（03=黄瓜寿司、04=什锦寿司）。
         ///  - Loader 仅同步版本号。
-        public const string Value = "4.2.0";
+        public const string Value = "5.0.0";
     }
 }

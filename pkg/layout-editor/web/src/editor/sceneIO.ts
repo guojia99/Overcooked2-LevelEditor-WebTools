@@ -91,7 +91,7 @@ import type {
   LevelSummary
 } from "../types";
 import { airSlopeEndY } from "./items";
-import { setLayer } from "./init";
+import { setLayer } from "./layerSwitch";
 import { scheduleUnityPreviewAutoRefresh } from "./ui/unityPreview";
 
 export function selectSceneInDropdowns(assetPath: string): void {

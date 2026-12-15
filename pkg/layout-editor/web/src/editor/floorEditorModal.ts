@@ -99,7 +99,6 @@ function initialMaterialTabKey(f: EditorFloor, matchedMat: FloorMaterial | undef
 }
 
 function buildSolidMaterialPickerHtml(
-  f: EditorFloor,
   activeTab: string,
   activeMaterialGuid: string | undefined
 ): string {
@@ -367,7 +366,7 @@ export function openFloorEditorModal(f: EditorFloor) {
     : isThemed
     ? `<p class="modal-hint">当前为主题地板：写回时整块区域生成一个拉伸的 prefab 实例，可在下方改选；切回其它类型请用上方「地板类型」。</p>${themedBlock}`
     : isPlainSolid
-      ? buildSolidMaterialPickerHtml(f, activeMatTab, matchedMat?.guid)
+      ? buildSolidMaterialPickerHtml(activeMatTab, matchedMat?.guid)
       : isImage
         ? imageBlock
         : isTinted

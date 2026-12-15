@@ -149,6 +149,13 @@ __BURGER_CASES__
         var custom=new CustomRecipeSO{type=CustomRecipeSO.RecipeType.Composite,compositionSOs=new[]{bun,new ScriptableObject()}};
         Check(Object.ReferenceEquals(LayoutEditorCatalogApi.BurgerLayersFromSelectedRecipe(custom),custom.compositionSOs),"custom burger preserves existing layers");
         Check(LayoutEditorCatalogApi.BurgerLayersFromSelectedRecipe(new PseudoPrefabSORecipe{path="Assets/DLC08_MD_hotdog_fries.asset"})==null,"other meals ignored");
+        foreach(var id in new[]{"Web_UnifiedPrep_FriedMeat", "Web_UnifiedPrep_FriedChickenBurger"}) {
+            var patty=new CustomRecipeSO{path="Assets/commonW6/custom_recipes/mealdeal/"+id+".asset"};
+            custom.path="Assets/commonW6/custom_recipes/mealdeal/Web_Unified_DLC08_MD_burger_fries.asset";
+            custom.compositionSOs=new ScriptableObject[]{bun, patty, new ScriptableObject{path="Assets/Fries.asset"}};
+            var layers=LayoutEditorCatalogApi.BurgerLayersFromSelectedRecipe(custom);
+            Check(layers!=null && layers.Length==2 && layers[0]==bun && layers[1]==patty,"unified meal excludes sides");
+        }
         LayoutEditorLevelAdminApi.assets.Remove("FriedMeat");
         Check(LayoutEditorCatalogApi.BurgerLayersFromSelectedRecipe(new PseudoPrefabSORecipe{path="Assets/DLC08_MD_burger_fries.asset"})==null,"missing patty rejects partial registration");
         Check(LayoutEditorCatalogApi.IsAutoManagedBurgerOptionalItem(new CustomRecipeOptionalBurgerSO()),"burger assembly is replaced");

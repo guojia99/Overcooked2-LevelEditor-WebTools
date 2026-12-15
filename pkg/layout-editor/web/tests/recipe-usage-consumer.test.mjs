@@ -106,3 +106,29 @@ test("mode-aware selection retains intermediate expansion and machine-output exc
   });
   assert.deepEqual(await both(fixture), { crate: ["TomatoSO"], spawner: ["TomatoSO"] });
 });
+
+test("shared sushi fish can be steamed while legacy sushi only boils the rice", () => {
+  const { exports: api } = consumer({});
+  const fish = { type: "steamed", id: "Web_Steamed_Fish", ingredients: ["SushiFishSO"],
+    cookingGroups: [{ step: "Steamer", ingredients: ["SushiFishSO"] }] };
+  const sushi = { type: "sushi", id: "Sushi_Fish", ingredients: ["SushiRiceSO", "SushiFishSO"],
+    cookingGroups: [{ step: "Steamer", ingredients: ["SushiRiceSO", "SushiFishSO"] }] };
+  assert.equal(api.computeUtensilIngredientFill([sushi]).has("Steamer"), false);
+  const fill = api.computeUtensilIngredientFill([sushi, fish]);
+  assert.deepEqual(plain(fill.get("Pot").ings), ["SushiRiceSO"]);
+  assert.deepEqual(plain(fill.get("Steamer").ings), ["SushiFishSO"]);
+});
+
+test("unified strawberry pancake and mooncake use one strawberry with their own batter", () => {
+  const { S, exports: api } = consumer({});
+  const { recipes } = JSON.parse(read("../public/recipes/commonw6.json"));
+  S.intermediatesCache = api.utensilIntermediateRecipes(recipes);
+  const pancake = recipes.find(r => r.id === "Web_Unified_Cake_StrawberryPancake");
+  const mooncake = recipes.find(r => r.id === "Web_Unified_DLC13_Moonpie_strawberry");
+  for (const dish of [pancake, mooncake]) {
+    assert.equal(api.findBatterIntermediateForRecipe(dish)?.id, dish.compositionIds[0]);
+  }
+  const fill = api.computeUtensilIngredientFill([pancake, mooncake]);
+  assert.deepEqual(plain(fill.get("MixerBowl").ings).sort(), ["EggSO", "FlourSO", "SmoothieStrawberry"]);
+  assert.deepEqual(plain(fill.get("FryPan").intermediates), pancake.compositionIds);
+});

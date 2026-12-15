@@ -3653,6 +3653,7 @@ public static class LayoutEditorLevelAdminApi
     /// <summary>卷饼菜谱共享库（Assets/commonW5，打包为 commonW5 bundle；burrito/）：
     ///  Web_Burrito_*（2 成品 + 4 中间产物），在所有关卡集的菜谱管理页以「commonw5」分类并入。</summary>
     public const string CommonW5RecipesDir = "Assets/commonW5/custom_recipes";
+    public const string CommonW6RecipesDir = "Assets/commonW6/custom_recipes";
     /// <summary>Burger大全分类 id（commonW2 内菜谱的固定 category）。</summary>
     public const string BurgerCategoryId = "burger";
     private const int ProjectUidPrefix = 1000000;
@@ -3666,10 +3667,12 @@ public static class LayoutEditorLevelAdminApi
             return CommonW3RecipesDir;
         if (string.Equals(libraryId, "commonW5", StringComparison.OrdinalIgnoreCase))
             return CommonW5RecipesDir;
+        if (string.Equals(libraryId, "commonW6", StringComparison.OrdinalIgnoreCase))
+            return CommonW6RecipesDir;
         return null;
     }
 
-    /// <summary>资产是否在 commonW2/commonW3/commonW5 共享 custom_recipes 树下。</summary>
+    /// <summary>资产是否在 commonW2/commonW3/commonW5/commonW6 共享 custom_recipes 树下。</summary>
     public static bool IsSharedLibraryRecipePath(string assetPath)
     {
         if (string.IsNullOrEmpty(assetPath))
@@ -3677,7 +3680,8 @@ public static class LayoutEditorLevelAdminApi
         var n = assetPath.Replace('\\', '/');
         return n.IndexOf("/commonW2/custom_recipes/", StringComparison.Ordinal) >= 0
             || n.IndexOf("/commonW3/custom_recipes/", StringComparison.Ordinal) >= 0
-            || n.IndexOf("/commonW5/custom_recipes/", StringComparison.Ordinal) >= 0;
+            || n.IndexOf("/commonW5/custom_recipes/", StringComparison.Ordinal) >= 0
+            || n.IndexOf("/commonW6/custom_recipes/", StringComparison.Ordinal) >= 0;
     }
 
     /// <summary>资产是否属于指定共享库 custom_recipes 目录。</summary>
@@ -3953,7 +3957,7 @@ public static class LayoutEditorLevelAdminApi
         return false;
     }
 
-    /// <summary>开发者模式：只扫描指定共享库（commonW2 / commonW3 / commonW5）下的全部菜谱。</summary>
+    /// <summary>开发者模式：只扫描指定共享库（commonW2 / commonW3 / commonW5 / commonW6）下的全部菜谱。</summary>
     public static CustomRecipeSummaryDto[] ScanLibraryCustomRecipes(string libraryId)
     {
         var recipesDir = LibraryRecipesDir(libraryId);
@@ -6467,7 +6471,7 @@ public static class LayoutEditorLevelAdminApi
     {
         var folders = new List<string>();
         foreach (var folder in new[] { LevelSetsRoot, CommonCustomRecipesDir, CommonW2RecipesDir,
-            CommonW3RecipesDir, CommonW5RecipesDir })
+            CommonW3RecipesDir, CommonW5RecipesDir, CommonW6RecipesDir })
             if (AssetDatabase.IsValidFolder(folder))
                 folders.Add(folder);
         if (folders.Count == 0)

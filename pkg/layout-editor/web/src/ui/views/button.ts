@@ -161,7 +161,6 @@ export function modalBtnHtml(
 ): string {
   const isPrimary = className.includes("primary");
   const isDanger = className.includes("danger");
-  const isCancel = attrs["data-cancel"] !== undefined;
   const key = isPrimary
     ? "publicPrimaryBtnViewFn"
     : isDanger

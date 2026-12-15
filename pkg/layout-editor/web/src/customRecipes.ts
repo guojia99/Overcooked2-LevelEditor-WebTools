@@ -43,6 +43,7 @@ import {
 } from "./devMode";
 import { BUN_CORE_ID, BUN_DLC2_ID, BUN_DLC8_ID } from "./recipeGroups";
 import { foodGroupLabel, visibleIngredients, visibleRecipes } from "./ingredientLabels";
+import { inRecipeScope, ingredientNameForRecipe as resolveRecipeIngredientName } from "../../scripts/lib/recipe-scope.mjs";
 import { customCategoryLabel, recipeTypeLabel, RECIPE_TYPE_ORDER } from "./recipeTypes";
 import { closeModal, openModal } from "./modals";
 import { rlCardHtml, type RecipeWithGroups } from "./recipeCard";
@@ -93,6 +94,15 @@ function toSetScope(setName: string): RecipeAdminScope {
 
 function toLibraryScope(libraryId: SharedLibraryId): RecipeAdminScope {
   return { kind: "library", libraryId };
+}
+
+function adminIngredientName(
+  id: string,
+  fallback?: string,
+  recipe?: { guid?: string; group?: string; assetPath?: string; intermediate?: boolean; ingredients?: string[] },
+): string {
+  const recipeScope = recipe && inRecipeScope(recipe, "unified") ? "unified" : "all";
+  return resolveRecipeIngredientName(id, recipe ?? {}, recipeScope, fallback);
 }
 
 function syncScopePath(scope: RecipeAdminScope, recipeId?: string): void {
@@ -226,7 +236,7 @@ async function renderSetChooser(app: HTMLElement): Promise<void> {
     <p class="modal-hint">
       <label class="cr-dev-toggle">
         <input type="checkbox" id="cr-dev-mode" ${devOn ? "checked" : ""}>
-        开启开发者模式（直接修改 commonW2 / commonW3 / commonW5 已有菜谱；<b>影响全关卡集</b>，不支持新建/删除）
+        开启开发者模式（直接修改 commonW2 / commonW3 / commonW5 / commonW6 已有菜谱；<b>影响全关卡集</b>，不支持新建/删除）
       </label>
     </p>
     ${
@@ -279,7 +289,7 @@ function crIconSrc(r: { assetPath: string }): string {
 /** commonW2 Burger大全 / commonW3 Web 扩展菜谱 / commonW5 卷饼共享库：不属于本关卡集自定义菜谱，列表页不展示。 */
 function isSharedCompendiumRecipe(r: CustomRecipeSummary): boolean {
   const p = r.assetPath.replace(/\\/g, "/");
-  return p.includes("/commonW2/") || p.includes("/commonW3/") || p.includes("/commonW5/");
+  return p.includes("/commonW2/") || p.includes("/commonW3/") || p.includes("/commonW5/") || p.includes("/commonW6/");
 }
 
 function foodIconImg(kind: "ingredients" | "recipes", id: string | undefined): string {
@@ -338,6 +348,11 @@ async function renderRecipeList(app: HTMLElement, scope: RecipeAdminScope): Prom
     showError(e);
     return;
   }
+  const ingredientNameOf = (
+    id: string,
+    recipe?: { guid?: string; group?: string; assetPath?: string; intermediate?: boolean; ingredients?: string[] },
+  ): string =>
+    adminIngredientName(id, ingredientNames.get(id), recipe);
   /** 列表展示用：关卡集模式排除 commonW2/W3；库模式显示该库全部菜谱。 */
   function getDisplayRecipes(): CustomRecipeSummary[] {
     if (isLibrary) return recipes;
@@ -411,7 +426,12 @@ async function renderRecipeList(app: HTMLElement, scope: RecipeAdminScope): Prom
     const q = searchQuery.trim().toLowerCase();
     if (q) {
       list = list.filter((r) => {
-        const hay = [r.nameZh, r.nameEn ?? "", r.id, ...(r.ingredients ?? [])]
+        const ingredientSearch = (r.ingredients ?? []).flatMap((id) => [
+          id,
+          ingredientNames.get(id) ?? "",
+          ingredientNameOf(id, r),
+        ]);
+        const hay = [r.nameZh, r.nameEn ?? "", r.id, ...ingredientSearch]
           .join(" ")
           .toLowerCase();
         return hay.includes(q);
@@ -471,9 +491,10 @@ async function renderRecipeList(app: HTMLElement, scope: RecipeAdminScope): Prom
     const cardWrapHtml = (r: CustomRecipeSummary): string => {
       let cardHtml: string;
       try {
-        cardHtml = rlCardHtml(cardRecipe(r), {
+        const card = cardRecipe(r);
+        cardHtml = rlCardHtml(card, {
           allRecipes: recipeLikes,
-          ingredientName: (id) => ingredientNames.get(id) ?? id,
+          ingredientName: (id) => ingredientNameOf(id, card),
           iconSrc: () => crIconSrc(r),
         });
       } catch (e) {
@@ -1475,6 +1496,8 @@ export async function renderRecipeForm(
 
   const ingById = new Map<string, IngredientEntry>();
   for (const i of ingredients) ingById.set(i.id, i);
+  const ingredientNameOf = (id: string): string =>
+    adminIngredientName(id, ingById.get(id)?.nameZh, recipe);
 
   const ingLoadFailed = ingredients.length === 0;
 
@@ -1562,7 +1585,7 @@ export async function renderRecipeForm(
     const badge = ing.group && ing.group !== "core" ? ` <span class="pc-badge">${foodGroupLabel(ing.group)}</span>` : "";
     const en = (ing.nameEn && ing.nameEn.trim()) || "";
     return `<div class="pick-card cp-card${selected ? " selected" : ""}" data-cpid="${esc(id)}" data-cpsub="0" title="${esc(ing.id)}">
-      <span class="pc-head">${foodIconImg("ingredients", ing.id)}<span class="pc-name">${esc(ing.nameZh)}${badge}${en ? ` <span class="muted pc-en">${en}</span>` : ""}</span></span>
+      <span class="pc-head">${foodIconImg("ingredients", ing.id)}<span class="pc-name">${esc(ingredientNameOf(ing.id))}${badge}${en ? ` <span class="muted pc-en">${en}</span>` : ""}</span></span>
       ${stepper}
     </div>`;
   }
@@ -1599,6 +1622,7 @@ export async function renderRecipeForm(
         const ing = ingById.get(id);
         if (!ing) return false;
         return (
+          ingredientNameOf(ing.id).toLowerCase().includes(query) ||
           ing.nameZh.toLowerCase().includes(query) ||
           (ing.nameEn ?? "").toLowerCase().includes(query) ||
           ing.id.toLowerCase().includes(query)
@@ -1818,7 +1842,7 @@ export async function renderRecipeForm(
       const i = ingById.get(id);
       rows.push(`<div class="cr-comp-row" data-rowid="ing:${esc(id)}">
         ${foodIconImg("ingredients", id)}
-        <span class="cr-row-name">${esc(i?.nameZh ?? id)}</span>
+        <span class="cr-row-name">${esc(i ? ingredientNameOf(id) : id)}</span>
         <span class="cr-row-stepper">
           <button type="button" class="cr-step" data-rowdec="ing:${esc(id)}">−</button>
           <span class="cr-step-num">${n}</span>
@@ -1926,7 +1950,7 @@ export async function renderRecipeForm(
     };
     el.innerHTML = rlCardHtml(preview, {
       allRecipes: allRecipeLikes,
-      ingredientName: (id) => ingById.get(id)?.nameZh ?? id,
+      ingredientName: ingredientNameOf,
       iconSrc: iconPreviewUrl
         ? () => iconPreviewUrl!
         : isEdit && recipe?.hasIcon && recipe.assetPath

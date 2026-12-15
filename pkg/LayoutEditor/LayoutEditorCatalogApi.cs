@@ -19,6 +19,7 @@ public static class LayoutEditorCatalogApi
     /// <summary>commonW5 卷饼菜谱共享库（Web_Burrito_*）的 food group id。
     ///  ⚠ 三处同步：本常量 ↔ 前端 ingredientLabels.ts 的 FOOD_GROUP_ZH ↔ recipeList.ts 徽标分支。</summary>
     internal const string CommonW5Group = "commonw5";
+    internal const string CommonW6Group = "commonw6";
 
     /// <summary>meta 直读 guid 与 AssetDatabase 注册 guid 脱同步（插件直写 meta /
     ///  陈旧内存注册）时强制重导入修复，返回 AssetDatabase 认可的 guid。
@@ -144,6 +145,8 @@ public static class LayoutEditorCatalogApi
         // commonW5 卷饼菜谱共享库（custom_recipes/burrito/*）。
         if (assetPath.IndexOf("/commonW5/", StringComparison.Ordinal) >= 0)
             return CommonW5Group;
+        if (assetPath.IndexOf("/commonW6/", StringComparison.Ordinal) >= 0)
+            return CommonW6Group;
         if (assetPath.IndexOf("/custom_recipes/", StringComparison.Ordinal) >= 0)
             return "levelset";
         // 旧 Web 拷贝目录（机制已废弃，仅兼容历史数据）：按通用内容处理
@@ -356,10 +359,13 @@ public static class LayoutEditorCatalogApi
         // 卷饼菜谱（commonW5 共享库）：同上，所有关卡集的关卡均可选用。
         if (LayoutEditorLevelAdminApi.AssetFolderExists(LayoutEditorLevelAdminApi.CommonW5RecipesDir))
             folders.Add(LayoutEditorLevelAdminApi.CommonW5RecipesDir);
+        if (LayoutEditorLevelAdminApi.AssetFolderExists(LayoutEditorLevelAdminApi.CommonW6RecipesDir))
+            folders.Add(LayoutEditorLevelAdminApi.CommonW6RecipesDir);
 
         Dictionary<string, string> sharedNames = null;
         Dictionary<string, string> w3Names = null;
         Dictionary<string, string> w5Names = null;
+        Dictionary<string, string> w6Names = null;
         var seen = new HashSet<string>();
         for (int f = 0; f < folders.Count; f++)
         {
@@ -422,6 +428,16 @@ public static class LayoutEditorCatalogApi
                         w5Names = LayoutEditorLevelAdminApi.LoadCustomRecipeZhMap(LayoutEditorLevelAdminApi.CommonW5RecipesDir);
                     var nameKey = custom != null && !string.IsNullOrEmpty(custom.recipeName) ? custom.recipeName : id;
                     if (!w5Names.TryGetValue(nameKey, out zh) || string.IsNullOrEmpty(zh))
+                        zh = id;
+                    en = nameKey;
+                }
+                else if (group == CommonW6Group)
+                {
+                    // commonW6 统一菜谱：查本库自己的 names.json。
+                    if (w6Names == null)
+                        w6Names = LayoutEditorLevelAdminApi.LoadCustomRecipeZhMap(LayoutEditorLevelAdminApi.CommonW6RecipesDir);
+                    var nameKey = custom != null && !string.IsNullOrEmpty(custom.recipeName) ? custom.recipeName : id;
+                    if (!w6Names.TryGetValue(nameKey, out zh) || string.IsNullOrEmpty(zh))
                         zh = id;
                     en = nameKey;
                 }
@@ -509,7 +525,9 @@ public static class LayoutEditorCatalogApi
                     // 汉堡大全 = commonW2/custom_recipes/burger/ 子树（FoodGroupOf 已据此判出
                     // group=="burger"；库内其余分类为 group==CommonW2Group）。非该子树一律回落
                     // 到按 id 推断的真实菜谱类型，出现在 /recipes 对应大类下（fry→炸物、pasta→意面）。
-                    type = (group == "burger" && IsCommonW2BurgerCategory(path)) ? "burger" : RecipeTypeOf(id),
+                    // 统一版沿用原分类，避免按原始 id 猜错（如套餐归入汉堡）。
+                    type = group == CommonW6Group ? path.Replace('\\', '/').Split('/')[3]
+                        : (group == "burger" && IsCommonW2BurgerCategory(path)) ? "burger" : RecipeTypeOf(id),
                     subtype = (group == "burger" && IsCommonW2BurgerCategory(path)) ? BurgerSubtypeOfPath(path) : "",
                     intermediate = score <= 0 && !orderable,
                     mixing = isCustom && custom.type == CustomRecipeSO.RecipeType.Mixed,
@@ -2145,7 +2163,23 @@ public static class LayoutEditorCatalogApi
     {
         var custom = recipe as CustomRecipeSO;
         if (custom != null)
-            return LayoutEditorBurgerApi.IsFinishedBurgerRecipe(custom) ? custom.compositionSOs : null;
+        {
+            if (!LayoutEditorBurgerApi.IsFinishedBurgerRecipe(custom)) return null;
+            // CommonW6 meal deals also contain sides and drinks. Only the bun and
+            // cooked patty belong in BurgerOptional, just like their DLC8 originals.
+            var path = AssetDatabase.GetAssetPath(custom) ?? "";
+            if (!path.StartsWith("Assets/commonW6/custom_recipes/mealdeal/", StringComparison.Ordinal))
+                return custom.compositionSOs;
+            var burger = new List<ScriptableObject>();
+            foreach (var part in custom.compositionSOs)
+            {
+                if (part == null) continue;
+                var partId = Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(part));
+                if (LayoutEditorBurgerApi.IsBurgerBunId(partId) || partId == "Web_UnifiedPrep_FriedMeat"
+                    || partId == "Web_UnifiedPrep_FriedChickenBurger") burger.Add(part);
+            }
+            return burger.Count == 2 ? burger.ToArray() : null;
+        }
         var original = recipe as PseudoPrefabSORecipe;
         if (original == null)
             return null;

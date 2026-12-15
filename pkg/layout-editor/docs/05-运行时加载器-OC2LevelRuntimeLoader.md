@@ -1,6 +1,6 @@
 ﻿# 05 · 运行时加载器 OC2LevelRuntimeLoader
 
-> `Assets/WebCustomStubRuntime/Loader~/Loader.cs` 的当前发布号为 `4.2.0`，配套 Web `v0.11.2`。Unity 忽略带 `~` 后缀的目录，Loader 由 dotnet 单独编译。
+> `Assets/WebCustomStubRuntime/Loader~/Loader.cs` 的当前发布号为 `5.0.0`，配套 Web `v0.12-beta01`。Unity 忽略带 `~` 后缀的目录，Loader 由 dotnet 单独编译。
 > 一句话定位：「Overcooked2 关卡代码分发」体系的**游戏侧运行时注入端**：加载依赖包中的统一运行时与模块 DLL，汇总关卡清单，在场景加载前提供程序集和资源。
 > **当前支持边界**：新版 Loader 支持所有带有效 `stub_levels.txt` 的旧集，至少覆盖 3.10.x；无清单不支持。该方向不表示新导出兼容旧 3.10 Runtime。空清单文件也会激活依赖加载；无任何获准清单集才整体休眠，逐场景玩法仍按清单闸门执行。详见 §3.1。
 > 返回 [00-架构总览.md](00-架构总览.md)
@@ -45,7 +45,7 @@ Assets/WebCustomStubRuntime/
 
 要点：
 - Loader.dll 自身不嵌入资源；commonW 和 hash 等依赖 bundle 随依赖包分发，由 Loader 加载，基础 common/common01–04 由预装前置提供。
-- `Loader~/build.sh` 构建 Release 后同步 Loader.dll 和 version.txt 到 `layout-editor/web/public/` 和 `web/dist/`。all/deps 导出校验构建产物，要求 Loader 发布号至少达到当前 Runtime `4.2.0`。Runtime Unity bundle 由 Unity 单独构建，产物新鲜度需独立核对。
+- `Loader~/build.sh` 构建 Release 后同步 Loader.dll 和 version.txt 到 `layout-editor/web/public/` 和 `web/dist/`。all/deps 导出校验构建产物，要求 Loader 发布号至少达到当前 Runtime `5.0.0`。Runtime Unity bundle 由 Unity 单独构建，产物新鲜度需独立核对。
 
 ## 2. 项目定位：解决什么问题
 
@@ -60,7 +60,7 @@ Assets/WebCustomStubRuntime/
 
 | 项 | 内容 |
 |---|---|
-| 命名空间/类 | `OC2LevelRuntimeLoader.LevelRuntimeLoader : BaseUnityPlugin`，PluginGuid=`oc2.oc2diylevelruntimewloader`，PluginVersion=`4.2.0` |
+| 命名空间/类 | `OC2LevelRuntimeLoader.LevelRuntimeLoader : BaseUnityPlugin`，PluginGuid=`oc2.oc2diylevelruntimewloader`，PluginVersion=`5.0.0` |
 
 **类内状态**：`_log`（BepInEx 日志）、`PendingRaw`（Load 失败暂存字节，供 AssemblyResolve 兜底）、`LoadedNames`（程序集名去重）、`LoadedBundles`（bundle 路径去重，忽略大小写）、`_startupScanDone`/`_filesystemScanDone`/`_resolveHooked`（幂等闸门）、**`_depLoadState`/`_queueRunning`/`_pendingOps`/`_instance`**（v3.5.2 异步加载队列状态机，替代旧布尔位 `_depsLoaded`）、**`WebManifest`**（web stub 关卡清单，`public static string[]`，stub 侧 EntryPoint 反射读取）、`ReportedResolveMisses`（解析失败只报一次防刷屏）。
 
@@ -219,7 +219,8 @@ v4.2.0 在 Loader 启动时挂接 `OC2DIYLevel.DIYLevelAssetBundleManager.Initia
 | ≤1.6.0 | 早期：`.dll.bytes` 路径匹配修复、日志桥、EntryPoint 引导、移除探针回归纯加载器 |
 | 2.x | 统一运行时体系：`requires.txt` semver 门控、commonW 动态发现、扫描挪后台线程、Verbose 配置 |
 | 3.0–3.2.1 | 扫描启动一次化；同名程序集冲突诊断；旧包兼容护栏（RecipeHelper 空节点） |
-| **4.2.0（2026-12-03）** | 配套 Web v0.11.2，在 DIY 读取关卡集前收口依赖队列并登记已加载的 bundle |
+| **5.0.0（2026-12-15）** | 配套 Web v0.12-beta01 和统一运行时 5.0.0；新导出的关卡集要求 Loader 至少为 5.0.0 |
+| 4.2.0（2026-12-03） | 配套 Web v0.11.2，在 DIY 读取关卡集前收口依赖队列并登记已加载的 bundle |
 | 4.1.0（2026-11-20） | 依赖包移除上游已提供的 `common01_textures`，避免重复加载 |
 | 4.0.0（2026-11-10 首个发布版） | 收敛内部迭代 4.0.1–4.8.0：订单顺序（4.0.0.18，原 4.7.0）、上游 sandwich/optional（4.0.0.17，原 4.6.0）、清单键改名免疫 + 屏幕点探针（4.0.0.16，原 4.5.0）、动画组 fade（4.0.0.15，原 4.3.0）、多镜头分屏（4.0.0.11，原 4.1.0）、互锁按钮修复、传送带方向/停稳系列；Loader 仅同步版本号。继承 3.5.0 零介入铁律 + 严格 `stub_levels.txt` 清单；v4.0.0 起关闭 legacy 兼容条目 |
 | 3.5.0 | **零介入铁律**：① 删除兼容护栏（不主动 hook 非 web 关卡路径的函数；旧集混装崩溃=重导出解决）；② `stub_levels.txt` 逐关卡清单 + `WebManifest` 注入 + EntryPoint 逐关卡闸门（未命中场景零扫描/零探测/零补丁）；③ 按特征挂载（KillPlane 仅 pushable、ticker 子系统按特征）；④ 清单为空=加载器整体休眠；⑤ 兼容期（3.5.0≤v<4.0.0）旧版导出集走 `"集|*|legacy"` 条目；⑥ 新导出集的真机路径不再依赖 TickProbe 名字子串探测 |

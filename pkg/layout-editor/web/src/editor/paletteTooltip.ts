@@ -19,7 +19,6 @@ export interface PaletteTooltipContent {
 
 const tipByEl = new WeakMap<HTMLElement, PaletteTooltipContent>();
 let tipEl: HTMLDivElement | null = null;
-let activeEl: HTMLElement | null = null;
 
 function ensureTipEl(): HTMLDivElement {
   if (!tipEl) {
@@ -34,7 +33,6 @@ function ensureTipEl(): HTMLDivElement {
 }
 
 export function hidePaletteTooltip(): void {
-  activeEl = null;
   tipEl?.classList.add("hidden");
 }
 
@@ -78,7 +76,6 @@ function renderTip(content: PaletteTooltipContent): void {
 function showFor(el: HTMLElement): void {
   const content = tipByEl.get(el);
   if (!content) return;
-  activeEl = el;
   renderTip(content);
   positionTip(el);
 }

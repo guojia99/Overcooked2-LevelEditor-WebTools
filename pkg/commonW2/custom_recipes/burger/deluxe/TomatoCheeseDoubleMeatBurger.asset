@@ -22,7 +22,7 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: a7415e3b6f451a67071d049fad53bea0, type: 3}
   compositionSOs:
   - {fileID: 11400000, guid: 965ff691e25e50b0c5151ea9a97899d4, type: 2}
-  - {fileID: 11400000, guid: 8a928e5055585f34c89f8535c40fea3f, type: 2}
+  - {fileID: 11400000, guid: 8f92929d152f8c5d1148ad15a002b20c, type: 2}
   - {fileID: 11400000, guid: b785cb39803b3be40b7d7052d54595fd, type: 2}
   - {fileID: 11400000, guid: 4ec8a736936e7744c91d254705783c2c, type: 2}
   - {fileID: 11400000, guid: 4ec8a736936e7744c91d254705783c2c, type: 2}

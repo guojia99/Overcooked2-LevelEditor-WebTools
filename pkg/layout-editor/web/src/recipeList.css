@@ -1535,3 +1535,10 @@
 .rt-editor a {
   color: #8ab4f8;
 }
+
+.rl-compare { margin: 0 0 1.5rem; font-size: 13px; }
+.rl-compare details { padding: .45rem 0; border-bottom: 1px solid #8883; overflow-x: auto; }
+.rl-compare summary { cursor: pointer; font-weight: 600; }
+.rl-compare table { width: 100%; border-collapse: collapse; text-align: left; }
+.rl-compare :is(th,td) { padding: .5rem; border-top: 1px solid #8883; }
+.rl-compare td:nth-child(3) { overflow-wrap: anywhere; max-width: 34rem; }
