@@ -1,3 +1,4 @@
+import { syncMachineButtons } from "./machineButtons";
 /**
  * 同轴按钮组的右键菜单编辑块（挂在 Switch 参数面板「联动目标」之后）。
  *
@@ -46,6 +47,11 @@ export function wireCoaxialCtx(item: EditorItem): void {
   const myId = item.instanceId ?? "";
   if (!myId) return;
   refresh();
+
+  function linksChanged(): void {
+    syncMachineButtons();
+    refresh();
+  }
 
   function partnerOptsHtml(exclude: Set<string>): string {
     const opts = candidateSwitches(myId, exclude)
@@ -124,7 +130,7 @@ export function wireCoaxialCtx(item: EditorItem): void {
           triggers: [],
         });
         setStatus("已创建同轴组（时间窗默认 1s，可调 0.35~5s；写回后生效）");
-        refresh();
+        linksChanged();
       });
       return;
     }
@@ -147,7 +153,7 @@ export function wireCoaxialCtx(item: EditorItem): void {
         } else {
           setStatus(id === myId ? "已退出同轴组（写回后生效）" : "已移除成员（写回后生效）");
         }
-        refresh();
+        linksChanged();
       });
     });
     body.querySelectorAll<HTMLButtonElement>("[data-coax-target]").forEach((btn) => {
@@ -162,7 +168,7 @@ export function wireCoaxialCtx(item: EditorItem): void {
           g.triggers = (g.triggers ?? []).filter((_, i) => i !== idx);
         }
         setStatus("已移除同轴目标（写回后生效）");
-        refresh();
+        linksChanged();
       });
     });
     document.getElementById("ctx-coax-memberadd")?.addEventListener("click", () => {
@@ -175,7 +181,7 @@ export function wireCoaxialCtx(item: EditorItem): void {
       const g = coaxialGroupOf(myId);
       if (g && !g.sourceIds.includes(id)) g.sourceIds.push(id);
       setStatus("已加入同轴组（写回后生效）");
-      refresh();
+      linksChanged();
     });
     document.getElementById("ctx-coax-targetadd")?.addEventListener("click", () => {
       const id = (document.getElementById("ctx-coax-addtarget") as HTMLSelectElement | null)?.value ?? "";
@@ -191,7 +197,7 @@ export function wireCoaxialCtx(item: EditorItem): void {
         g.triggers = [...(g.triggers ?? []), (target ? nativeLinkTrigger(target) ?? "" : "")];
       }
       setStatus("已添加同轴目标（写回后生效）");
-      refresh();
+      linksChanged();
     });
     const win = document.getElementById("ctx-coax-window") as HTMLInputElement | null;
     win?.addEventListener("change", () => {
@@ -206,7 +212,7 @@ export function wireCoaxialCtx(item: EditorItem): void {
       pushHistory();
       S.coaxialLinks = S.coaxialLinks.filter((g) => !g.sourceIds.includes(myId));
       setStatus("已解散同轴组（写回后生效）");
-      refresh();
+      linksChanged();
     });
   }
 }

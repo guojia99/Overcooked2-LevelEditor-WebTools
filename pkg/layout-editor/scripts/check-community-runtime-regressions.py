@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise production Loader registration and pasta preparation with managed doubles."""
+"""Exercise Loader registration and per-scene pasta/sushi preparation with managed doubles."""
 import os
 from pathlib import Path
 import runpy
@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[2]
 extract = runpy.run_path(str(ROOT / "layout-editor/scripts/check-loader-contracts.py"))["extract"]
 LOADER = (ROOT / "Assets/WebCustomStubRuntime/Loader~/Loader.cs").read_text(encoding="utf-8-sig")
 PASTA = (ROOT / "Assets/WebCustomStubRuntime/Pasta/PastaOriginalModels.cs").read_text()
+SUSHI = (ROOT / "Assets/WebCustomStubRuntime/Sushi/SushiPrawnCombos.cs").read_text()
+COMBO = (ROOT / "Assets/Scripts/Assembly-CSharp/ComboOrderToPrefabLookup.cs").read_text()
 
 LOADER_HARNESS = r"""
 using System;
@@ -300,6 +302,141 @@ public class PastaOriginalModels : MonoBehaviour
 """
 
 
+SUSHI_HARNESS = r"""
+namespace HarmonyLib {
+    public class HarmonyMethod { public MethodInfo Method; public HarmonyMethod(MethodInfo m) { Method=m; } }
+    public class Harmony {
+        public static MethodInfo Start, Cache;
+        public Harmony(string id) {}
+        public void Patch(MethodInfo target, HarmonyMethod prefix, HarmonyMethod postfix=null) {
+            if (target.Name=="Start") Start=prefix.Method;
+            if (target.Name=="CacheRecipeListData") Cache=postfix.Method;
+        }
+    }
+}
+namespace UnityEngine.SceneManagement { public class Scene {} }
+namespace UnityEngine {
+    public enum RuntimeInitializeLoadType { BeforeSceneLoad }
+    public class RuntimeInitializeOnLoadMethod : Attribute { public RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType t) {} }
+    public class SerializeField : Attribute {}
+    public class Object {
+        public string name; public bool destroyed;
+        public static int clones, parts;
+        public static Object Instantiate(Object source) { clones++; return (Object)source.MemberwiseClone(); }
+        public static Object Instantiate(Object source, Transform parent, bool world) { parts++; return new GameObject(source.name); }
+        public static void Destroy(Object target) { target.destroyed=true; }
+    }
+    public class ScriptableObject : Object {}
+    public class MonoBehaviour : Object {}
+    public struct Vector3 {
+        public Vector3(float x,float y,float z) {}
+        public static Vector3 operator *(Vector3 v,float factor) { return v; }
+    }
+    public class Transform { public Vector3 localScale, localPosition; public void SetParent(Transform t,bool world) {} }
+    public class GameObject : Object {
+        public Transform transform=new Transform(); public MonoBehaviour component;
+        public static GameObject hidden;
+        public GameObject(string n) { name=n; }
+        public void SetActive(bool active) { if (!active) hidden=this; }
+        public MonoBehaviour GetComponent(Type t) { return t.IsInstanceOfType(component) ? component : null; }
+    }
+    public class AssetBundle { public T LoadAsset<T>(string path) where T:class { return null; } }
+    public static class Mathf { public static int Max(int a,int b) { return Math.Max(a,b); } }
+}
+public class OrderContentRestriction { public OrderDefinitionNode m_content; public int m_amountAllowed; }
+public class OrderDefinitionNode : ScriptableObject {
+    public int m_uID; public GameObject m_platingPrefab; public OrderDefinitionNode[] m_optional;
+    public static int conversions;
+    public AssembledDefinitionNode Simpilfy() { conversions++; return new AssembledDefinitionNode { id=m_uID }; }
+}
+public class AssembledDefinitionNode {
+    public int id;
+    public static bool Matching(AssembledDefinitionNode a,AssembledDefinitionNode b) { return a.id==b.id; }
+}
+public class IngredientAssembledNode : AssembledDefinitionNode {}
+public class CompositeAssembledNode : AssembledDefinitionNode { public AssembledDefinitionNode[] m_composition; }
+public class CookedCompositeAssembledNode : CompositeAssembledNode { public void ReplaceData(CookedCompositeAssembledNode node) {} }
+class ComboCosmeticDecisions : MonoBehaviour {
+    public ComboOrderToPrefabLookup m_comboPrefabLookup;
+    void Start() { m_comboPrefabLookup.CacheAssembledOrderNodes(); }
+}
+class ClientKitchenFlowControllerBase {
+    public OrderDefinitionNode[] m_cachedRecipeList;
+    void CacheRecipeListData() {}
+}
+namespace CustomStub {
+    using Entry = ComboOrderToPrefabLookup.ContentPrefabLookup;
+    using Obj = UnityEngine.Object;
+    static class GameApi {
+        public static int probes, reads; public static OrderDefinitionNode[] orders;
+        public static Type Find(string type) { return typeof(GameApi).Assembly.GetType(type); }
+        public static object[] GetAllOrderNodes() { reads++; return orders; }
+        public static AssetBundle GetAssetBundle(string name) { probes++; return null; }
+    }
+    static class StubLog { public static void LogWarn(string message) { throw new Exception(message); } }
+    static class SushiChecks {
+        static void Check(bool ok,string msg) { if (!ok) throw new Exception(msg); }
+        static OrderDefinitionNode Node(int uid) { return new OrderDefinitionNode { m_uID=uid }; }
+        static Entry Model(string name,params int[] ids) {
+            return new Entry { m_prefab=new GameObject(name), m_content=Array.ConvertAll(ids,Node) };
+        }
+        static string Match(ComboOrderToPrefabLookup table, params int[] ids) {
+            var content=Array.ConvertAll(ids,i=>new AssembledDefinitionNode { id=i });
+            var model=table.GetPrefabForNode(new CompositeAssembledNode { m_composition=content });
+            return model==null ? "" : model.name;
+        }
+        static ComboOrderToPrefabLookup Serve(ComboOrderToPrefabLookup source) {
+            var plate=new ComboCosmeticDecisions { m_comboPrefabLookup=source };
+            Harmony.Start.Invoke(null,new object[]{plate});
+            plate.m_comboPrefabLookup.CacheAssembledOrderNodes();
+            Obj.Destroy(plate);
+            return plate.m_comboPrefabLookup;
+        }
+        static void Warm() {
+            Harmony.Cache.Invoke(null,new object[]{new ClientKitchenFlowControllerBase { m_cachedRecipeList=GameApi.orders }});
+        }
+        public static void Main() {
+            var scene=new Scene();
+            SushiPrawnCombos.Install(); SushiPrawnCombos.OnSceneChanged(scene);
+            var table=new ComboOrderToPrefabLookup { name="SushiCosmeticPrefabs" };
+            var entries=new[]{Model("fish",23600),Model("prawn",21875),Model("cucumber",37422),Model("roll",29396,18724),
+                Model("m_recipe_sushi_01",29396,18724,23600),Model("m_recipe_sushi_03",29396,18724,37422),
+                Model("m_recipe_sushi_04",29396,18724,23600,37422)};
+            var field=table.GetType().GetField("m_lookupArray",BindingFlags.NonPublic|BindingFlags.Instance);
+            field.SetValue(table,entries);
+            var carrier=new ComboCosmeticDecisions { m_comboPrefabLookup=table };
+            var optional=Node(58323027); optional.m_optional=new[]{Node(21874),Node(151714)};
+            optional.m_platingPrefab=new GameObject("CompositeSushi") { component=carrier };
+            var grand=Node(58323026); grand.m_platingPrefab=new GameObject("grand");
+            GameApi.orders=new[]{optional, grand};
+            Warm(); Check(Serve(table)==table && Obj.clones==0,"inactive scene touched");
+            SushiPrawnCombos.SetSceneActive(true); Warm(); Warm();
+            Check(Obj.clones==1 && Obj.parts==5 && GameApi.probes==0,"prewarm should use native references once");
+            var root=GameObject.hidden; int conversions=OrderDefinitionNode.conversions;
+            var shared=Serve(table); SushiPrawnCombos.OnSceneChanged(scene);
+            for(int i=0;i<120;i++) Check(Serve(table)==shared,"not sharing table");
+            Check(shared!=table && !shared.destroyed && !root.destroyed && Obj.parts==5 && Obj.clones==1,"plate owned scene data");
+            Check(conversions==OrderDefinitionNode.conversions && GameApi.reads==0,"rebuilt recipe data while serving");
+            Check(carrier.m_comboPrefabLookup==table && field.GetValue(table)==entries && Match(table,29396,18724,21874)=="","changed source");
+            Check(Match(shared,29396,18724,23600)=="m_recipe_sushi_01" && Match(shared,29396,18724,21875)=="m_recipe_sushi_01","native");
+            Check(Match(shared,21874,18724,29396)=="m_recipe_sushi_01" && Match(shared,151714,29396,21874,18724)=="m_recipe_sushi_03","unified");
+            Check(Match(shared,23600,21874)=="web_sushi_platter_fp" && Match(shared,29396,23600,21874)=="roll","intermediate");
+            Check(Match(shared,23600,21874,151714,29396,18724)=="grand","grand slam precedence");
+            SushiPrawnCombos.OnSceneChanged(new Scene()); SushiPrawnCombos.SetSceneActive(true);
+            Check(shared.destroyed && root.destroyed && !table.destroyed,"scene cleanup");
+            var saved=entries[6].m_prefab; entries[6].m_prefab=null; Warm(); entries[6].m_prefab=saved;
+            Check(Serve(table)!=table && Obj.clones==2,"prewarm failure poisoned first plate");
+            SushiPrawnCombos.OnSceneChanged(new Scene()); SushiPrawnCombos.SetSceneActive(true);
+            entries[6].m_prefab=null; int probes=GameApi.probes;
+            for(int i=0;i<120;i++) Check(Serve(table)==table,"missing model corrupted plate");
+            Check(GameApi.probes==probes+1,"missing model probed per plate");
+            Console.WriteLine("Sushi prewarm, 120 shared plates, original+unified models, retry and scene reset passed");
+        }
+    }
+}
+"""
+
+
 def production_members(source, names):
     return "\n".join(extract(source, r"        (?:private |internal )?static [^\n]+\b" + name + r"\(") for name in names)
 
@@ -327,6 +464,8 @@ def main():
     prepared = extract(PASTA, r"        sealed class PreparedLookup\b")
     awake = extract(PASTA, r"        void Awake\(")
     run_harness("pasta-preparation", PASTA_HARNESS + prepared + pasta_members + awake + "\n}")
+    # Keep the game's actual cache and reverse-order matching logic in the test.
+    run_harness("sushi-preparation", SUSHI + extract(COMBO, r"public class ComboOrderToPrefabLookup\b") + SUSHI_HARNESS)
     process = extract(LOADER, r"        private static void ProcessBundleResult\(")
     assert "RegisterResidentDependency(op.Name, bundle);" in process
     gate = extract(LOADER, r"        private static void EnsureDiyDependencyGate\(")

@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import vm from "node:vm";
 import ts from "../web/node_modules/typescript/lib/typescript.js";
@@ -13,7 +14,7 @@ const groupsSource = fs.readFileSync(path.join(root, "layout-editor/web/src/reci
 const compiled = ts.transpileModule(groupsSource, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 });
-const context = { exports: {} };
+const context = { exports: {}, require: createRequire(new URL("../web/src/recipeGroups.ts", import.meta.url)) };
 vm.runInNewContext(compiled.outputText, context);
 const { crateIngredientId, equivalentCrateIds } = context.exports;
 

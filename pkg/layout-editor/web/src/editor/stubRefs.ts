@@ -1,3 +1,4 @@
+import { syncMachineButtons } from "./machineButtons";
 /**
  * 物品 stub 内部绑定引用的统一重映射与孤儿清理。
  *
@@ -146,6 +147,7 @@ export function cleanOrphanedStubRefs(): number {
     (l) => live.has(l.switchId) && live.has(l.targetId)
   );
   removed += before - S.switchLinks.length;
+  syncMachineButtons();
 
   for (const it of S.items) {
     const t = it.teleportal;

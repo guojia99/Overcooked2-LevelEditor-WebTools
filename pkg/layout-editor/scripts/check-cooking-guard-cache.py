@@ -351,6 +351,7 @@ def main():
                 '<DefineConstants>' + ("NO_BUNDLE_FIELD" if variant == "unavailable" else "")
                 + '</DefineConstants></PropertyGroup></Project>', encoding="utf-8")
             (directory / "Program.cs").write_text(program, encoding="utf-8")
+            (directory / "LayoutEditorManagerCompat.cs").write_bytes((SOURCE.parent / "LayoutEditorManagerCompat.cs").read_bytes())
             result = subprocess.run(["dotnet", "run", "--project", str(project)],
                                     env=env, timeout=90, capture_output=True, text=True)
             print(result.stdout, end="", flush=True)

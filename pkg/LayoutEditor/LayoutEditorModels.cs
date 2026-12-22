@@ -1543,6 +1543,9 @@ public class RecipeCatalogDto
 [Serializable]
 public class LevelRecipesDto
 {
+    // 仅用于依赖分析，不混入可编辑的普通菜单。
+    public string gameMode;
+    public string[] nativeRecipeGuids;
     public string levelInfoAssetPath;
     public string levelName;
     public string[] recipeGuids;

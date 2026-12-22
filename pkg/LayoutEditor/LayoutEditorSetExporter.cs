@@ -592,6 +592,7 @@ public static class LayoutEditorSetExporter
         var levelInfo = LayoutEditorLevelInfoResolver.ResolveForScene(
             UnityEngine.SceneManagement.SceneManager.GetActiveScene().path);
         if (LayoutEditorSaladSauceFactory.UsesSauces(levelInfo)) feats.Add("saladsauce");
+        if (LayoutEditorUnifiedHotdog.UsesAssembly(levelInfo)) feats.Add("unifiedhotdog");
         if (LayoutEditorCatalogApi.UsesCookedMixedBatter(levelInfo)) feats.Add("mixedbatter");
 
         // ① tag 通道
@@ -675,10 +676,10 @@ public static class LayoutEditorSetExporter
         // web 大炮（SetupCannonStub 根）
         if (UnityEngine.Object.FindObjectsOfType<LevelEditorStub.SetupCannonStub>().Length > 0)
             feats.Add("cannon");
-        // 初始关闭开关（开局关闭色补挂目标；startEnabled 为公开序列化字段）
+        // 初始关闭开关及专用机器按钮（SwitchStartVisual 无 tag 自愈）
         foreach (var sw in UnityEngine.Object.FindObjectsOfType<LevelEditorStub.PseudoPrefabSwitchStub>())
         {
-            if (sw != null && !sw.startEnabled)
+            if (sw != null && (!sw.startEnabled || LayoutEditorStubIO.IsMachineButton(sw)))
             {
                 feats.Add("startvisual");
                 break;

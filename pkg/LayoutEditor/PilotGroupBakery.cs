@@ -538,11 +538,22 @@ public static class PilotGroupBakery
     /// 格中心，中心不被覆盖即算洞）。</summary>
     private static int CountHoleCells(List<Vector4> rects, float minX, float maxX, float minZ, float maxZ)
     {
-        int holes = 0;
-        for (float px = minX + 0.6f; px < maxX; px += 1.2f)
+        // 仅用于警告，不改变碰撞盒。大坐标下 float += 1.2f 可能永远不前进。
+        double nx = Math.Ceiling(((double)maxX - minX - 0.6) / 1.2);
+        double nz = Math.Ceiling(((double)maxZ - minZ - 0.6) / 1.2);
+        if (!(nx > 0 && nz > 0)) return 0;
+        if (nx * nz > 1000000 || nx * nz * rects.Count > 10000000)
         {
-            for (float pz = minZ + 0.6f; pz < maxZ; pz += 1.2f)
+            LayoutEditorLog.RecordApplyWarning("摇杆组范围过大，已跳过空洞估算，请检查成员坐标。");
+            return 0;
+        }
+        int holes = 0;
+        for (int ix = 0; ix < (int)nx; ix++)
+        {
+            float px = (float)(minX + 0.6 + ix * 1.2);
+            for (int iz = 0; iz < (int)nz; iz++)
             {
+                float pz = (float)(minZ + 0.6 + iz * 1.2);
                 bool covered = false;
                 foreach (var r in rects)
                 {

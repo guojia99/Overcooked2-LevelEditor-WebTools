@@ -18,6 +18,10 @@ export interface CookingGroup {
 
 export interface RecipeLike {
   id?: string;
+  guid?: string;
+  assetPath?: string;
+  group?: string;
+  nameZh?: string;
   type?: string;
   category?: string;
   cookingStep?: string;
@@ -72,44 +76,12 @@ export function groupSalads<T extends RecipeLike & { id: string; group?: string;
   ].filter(([, list]) => list.length > 0);
 }
 
-/** Mirrors STEP_UTENSILS in build-catalog.mjs / LayoutEditorRecipeKnowledge.cs. */
-export const STEP_UTENSILS: Record<string, string[]> = {
-  Pot: ["Cooker", "Pot"],
-  FryingPan: ["Cooker", "FryPan"],
-  DeepFatFryer: ["FryingStation", "FrierBasket"],
-  OvenTray: ["Oven"],
-  Steamer: ["Cooker", "Steamer"],
-  Mixer: ["Mixer", "MixerBowl", "Oven"],
-  Blender: ["Blender", "BlenderCup"],
-  GriddlePan: ["Campfire", "GriddlePan"],
-  KebabSkewer: ["Barbeque", "Skewer"],
-  ToastingFork: ["Campfire", "ToastingFork"],
-  MixingBowl: ["Mixer", "MixerBowl"],
-  HotPot: ["web_cooking_region_floorburner", "web_utensil_large_pot_01"],
-  RoastingTray: ["Oven", "utensil_roasting_tray"],
-  // 蛋糕模具没有独立道具：容器就是搅拌碗（连碗进烤箱）
-  OvenCakeTin: ["Oven", "MixerBowl"],
-};
+import { STEP_UTENSILS } from "../../scripts/lib/recipe-utensils.mjs";
+import { inRecipeScope } from "../../scripts/lib/recipe-scope.mjs";
+export { STEP_UTENSILS };
 
-/** node 型食材（匹配节点，无实体 prefab）→ 食材箱可生成的整食材；
- *  以及建箱等价替换（同 uID 节点的核心版/dlc04 版优先）。
- *  - 沙拉洋葱：原版 dlc11 关卡食材箱给整个沙拉洋葱（dlc11_onion_salad，prefab 型，
- *    切 8 刀变 ChoppedOnion_Salad 匹配 dlc11onion_salad 节点）；节点本体不能进食材箱
- *    （运行时 LoadAsset<GameObject> 为 null → PseudoPrefabDispenser.Setup NRE）。
- *  - DLC10 火锅/拼盘食材 → DLC04 版（uID 718144~718150 一一相等，换皮复用）：
- *    dlc10_* 建箱统一映射到无前缀/dlc04 版（bundle226），少一个 bundle 依赖；
- *    混选两套换皮菜谱时也只建一套箱（uID 等价，一箱即匹配两套订单）。
- *  汉堡面包皮和披萨面团按菜谱实际引用的 id 处理，不做跨来源替换。 */
-export const NODE_INGREDIENT_SOURCES: Record<string, string> = {
-  dlc11onion_salad: "dlc11_onion_salad",
-  dlc10_bokchoy: "bokchoy",
-  dlc10_meat: "dlc04_meat",
-  dlc10_orange: "dlc04_orange",
-  dlc10_prawn: "dlc04_prawn",
-  dlc10_grapes: "grapes",
-  dlc10_noodles: "noodles",
-  dlc10_peach: "peach",
-};
+import { NODE_INGREDIENT_SOURCES } from "../../scripts/lib/ingredient-audit.mjs";
+export { NODE_INGREDIENT_SOURCES };
 
 /** 核心汉堡面包（common01，bundle47）。 */
 export const BUN_CORE_ID = "ChoppedBunSO";
@@ -157,6 +129,51 @@ const BURGER_COOKED_INGREDIENTS = new Set<string>([
 /** True when the step id is a real cooking step (pot, pan, steamer, …). */
 export function isCookStepLike(s: string | undefined): boolean {
   return !!s && COOK_STEPS.has(s);
+}
+
+interface DisplayIndex {
+  byId: ReadonlyMap<string, RecipeLike>;
+  byIdLower: ReadonlyMap<string, RecipeLike>;
+}
+
+// 每次加载的目录是独立快照。只为显示建立索引，不改动按 GUID 选菜、保存用的原目录。
+const displayIndexes = new WeakMap<RecipeLike[], { global: DisplayIndex; local: DisplayIndex }>();
+
+function definitionRank(r: RecipeLike): number {
+  // 补丁里可能有同名空壳（如 FriedMeat）。有效的本关配方仅在本关作用域内优先。
+  if (!r.ingredients?.length) return 0;
+  return 1 + (inRecipeScope(r, "local") ? 4 : 0) +
+    (r.mixing || isCookStepLike(r.cookingStep) ? 2 : 0) + (r.compositionIds?.length ? 1 : 0);
+}
+
+function buildDisplayIndex(entries: RecipeLike[]): DisplayIndex {
+  const byId = new Map<string, RecipeLike>();
+  const byIdLower = new Map<string, RecipeLike>();
+  function offer(map: Map<string, RecipeLike>, id: string, r: RecipeLike): void {
+    const prev = map.get(id);
+    if (prev) {
+      const diff = definitionRank(r) - definitionRank(prev);
+      if (diff < 0 || (diff === 0 && `${r.assetPath}|${r.guid}` >= `${prev.assetPath}|${prev.guid}`)) return;
+    }
+    map.set(id, r);
+  }
+  for (const r of entries) {
+    if (!r.id) continue;
+    offer(byId, r.id, r);
+    offer(byIdLower, r.id.toLowerCase(), r);
+  }
+  return { byId, byIdLower };
+}
+
+export function recipeDisplayIndex(r: RecipeLike, allRecipes: RecipeLike[]): DisplayIndex {
+  let indexes = displayIndexes.get(allRecipes);
+  if (!indexes) {
+    const shared = allRecipes.filter(entry => !inRecipeScope(entry, "local"));
+    const global = buildDisplayIndex(shared);
+    indexes = { global, local: shared.length === allRecipes.length ? global : buildDisplayIndex(allRecipes) };
+    displayIndexes.set(allRecipes, indexes);
+  }
+  return inRecipeScope(r, "local") ? indexes.local : indexes.global;
 }
 
 /** Custom recipe "工序" grouping (mirrors the backend composition branch).
@@ -207,10 +224,7 @@ export function deriveCompositionGroups(
   const compIds = r.compositionIds ?? [];
   if (compIds.length === 0) return [];
 
-  const byId = new Map<string, RecipeLike>();
-  for (const x of allRecipes) {
-    if (x.id && !byId.has(x.id)) byId.set(x.id, x);
-  }
+  const { byId } = recipeDisplayIndex(r, allRecipes);
 
   const finalStep = r.cookingStep ?? "";
   const hasOwnStep = COOK_STEPS.has(finalStep);
@@ -368,23 +382,21 @@ export function deriveCookingGroups(r: RecipeLike, allRecipes: IntermediateLike[
           r.category === "ice_cream");
       mixStep = smoothie ? "Blender" : "MixingBowl";
     }
-    if (mixStep === "Blender" || mixStep === "Mixer" || mixStep === "MixingBowl") {
-      return [{ step: mixStep, utensils: STEP_UTENSILS[mixStep] ?? [], ingredients: [...ingredients] }];
-    }
     const groups: CookingGroup[] = [
-      { step: "MixingBowl", utensils: STEP_UTENSILS["MixingBowl"] ?? [], ingredients: [...ingredients] },
+      { step: mixStep, utensils: STEP_UTENSILS[mixStep] ?? [], ingredients: [...ingredients] },
     ];
-    if (isCookStep(finalStep)) {
+    if (mixStep !== finalStep && isCookStep(finalStep)) {
       groups.push({ step: finalStep, utensils: STEP_UTENSILS[finalStep] ?? [], ingredients: [] });
     }
     return groups;
   }
 
   const prep = new Map<string, string>(); // ingredient -> step ("" = raw)
+  const { byId } = recipeDisplayIndex(r, allRecipes);
 
   // 煎锅中间产物覆盖（汉堡肉排；面包胚/生菜保持生）
   if (finalStep === "FryingPan") {
-    const candidates = allRecipes
+    const candidates = [...byId.values()]
       .filter(
         (x) =>
           x.intermediate &&
@@ -408,17 +420,11 @@ export function deriveCookingGroups(r: RecipeLike, allRecipes: IntermediateLike[
   // 食材本身是半成品（如月饼引用搅拌面糊 dlc13_mixedflouregg*）：
   // 按半成品自身的烹饪步骤成组；最终烹饪步骤（烤箱）作为标记组追加。
   let interBranch = false;
-  {
-    const byId = new Map<string, RecipeLike>();
-    for (const x of allRecipes) {
-      if (x.id && !byId.has(x.id)) byId.set(x.id, x);
-    }
-    for (const ing of ingredients) {
-      const sub = byId.get(ing);
-      if (sub && sub.intermediate && isCookStep(sub.cookingStep)) {
-        if (!prep.has(ing)) prep.set(ing, sub.cookingStep!);
-        interBranch = true;
-      }
+  for (const ing of ingredients) {
+    const sub = byId.get(ing);
+    if (sub && sub.intermediate && isCookStep(sub.cookingStep)) {
+      if (!prep.has(ing)) prep.set(ing, sub.cookingStep!);
+      interBranch = true;
     }
   }
 
@@ -621,4 +627,23 @@ export function normalizeCookingGroups(r: RecipeLike, groups: CookingGroup[]): C
     else out.push({ step, utensils: g.utensils, ingredients: ings, ingredientSteps: mapSteps(g.ingredientSteps) });
   }
   return out;
+}
+
+/** 清单、管理、紧凑卡片和筛选项共用同一套工序。自定义菜谱旧的后端分组
+ *  不含搅拌与分步组成，仅 Web 意面家族需要保留后端明确给出的煮面、煎鱼虾分组。 */
+export function resolveCardGroups(
+  r: RecipeLike & { cookingGroups?: CookingGroup[] },
+  allRecipes: RecipeLike[] = []
+): CookingGroup[] {
+  const isPastaFamily = r.id === "Web_Seafood_Pasta" || r.id === "Web_Fish_Pasta" || r.id === "Web_Prawn_Pasta";
+  let groups: CookingGroup[];
+  if (r.cookingGroups && (!r.isCustom || isPastaFamily)) {
+    groups = r.cookingGroups;
+  } else {
+    const norm = r.isCustom ? { ...r, intermediate: false } : r;
+    // Mixed 的组成是搅拌原料，先搅拌再按自身步骤烹饪。
+    const expand = r.compositionIds?.length && (r.isCustom ? !r.mixing : !isCookStepLike(r.cookingStep));
+    groups = expand ? deriveCompositionGroups(norm, allRecipes) : deriveCookingGroups(norm, allRecipes);
+  }
+  return mergeFinalMarkers(normalizeCookingGroups(r, groups));
 }

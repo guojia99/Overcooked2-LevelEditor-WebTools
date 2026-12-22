@@ -61,7 +61,7 @@ const tables = {
   tea: ['web_teacup_stack_clean', 'web_teacup_return', 'web_sink_teacup'],
 };
 const service = { float: 'glass', smoothie: 'glass', ice_cream: 'glass', milk_slush: 'glass',
-  milktea: 'tea', hotchocolate: 'mug', mealdeal: 'tray', fruitplatter: 'tray' };
+  milktea: 'tea', hotchocolate: 'mug', mealdeal: 'tray', fruitplatter: 'plate' };
 const equipment = {
   pot: ['Cooker', 'Pot', 'Pot'], pan: ['Cooker', 'FryPan', 'FryingPan'], steamer: ['Cooker', 'Steamer', 'Steamer'],
   fryer: ['FryingStation', 'FrierBasket', 'DeepFatFryer'], mixer: ['Mixer', 'MixerBowl', 'MixingBowl'],

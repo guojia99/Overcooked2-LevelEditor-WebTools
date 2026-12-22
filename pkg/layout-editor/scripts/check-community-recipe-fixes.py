@@ -70,7 +70,8 @@ static class LayoutEditorBurgerApi { __BUN__ __FINISHED__ }
 static class LayoutEditorLevelModeStore {
     public static ScriptableObject[] CollectAllRecipes(LevelInfoSO info) { return info.recipes; }
 }
-static class LayoutEditorCatalogApi { __LAYERS__ __MANAGED__ __USES_BATTER__ __CONTAINS_BATTER__ }
+static class LayoutEditorUnifiedHotdog { public static bool IsAssembly(Object so) { return so!=null && so.path=="Assets/commonW6/recipe_support/Web_UnifiedHotdogAssembly.asset"; } }
+static class LayoutEditorCatalogApi { __WRAP_PATH__ __LAYERS__ __MANAGED__ __USES_BATTER__ __CONTAINS_BATTER__ }
 public class AssembledDefinitionNode {
     public static AssembledDefinitionNode NullNode=new AssembledDefinitionNode();
     public virtual AssembledDefinitionNode Simpilfy() { return this; }
@@ -159,6 +160,7 @@ __BURGER_CASES__
         LayoutEditorLevelAdminApi.assets.Remove("FriedMeat");
         Check(LayoutEditorCatalogApi.BurgerLayersFromSelectedRecipe(new PseudoPrefabSORecipe{path="Assets/DLC08_MD_burger_fries.asset"})==null,"missing patty rejects partial registration");
         Check(LayoutEditorCatalogApi.IsAutoManagedBurgerOptionalItem(new CustomRecipeOptionalBurgerSO()),"burger assembly is replaced");
+        Check(!LayoutEditorCatalogApi.IsAutoManagedBurgerOptionalItem(new CustomRecipeOptionalBurgerSO{path="Assets/commonW6/recipe_support/Web_UnifiedBurritoAssembly.asset"}),"burger save keeps tortilla assembly");
         var fish = new CustomRecipeSO{type=CustomRecipeSO.RecipeType.Cooked,path="Assets/Web_Seafood_Pasta_FishNode.asset"};
         var mixed = new CustomRecipeSO{type=CustomRecipeSO.RecipeType.Mixed,path="Assets/EggFlourBatter.asset"};
         Check(!LayoutEditorCatalogApi.IsAutoManagedBurgerOptionalItem(fish),"burger save preserves zero-score pasta topping");
@@ -224,6 +226,7 @@ def main():
     assert len(meals) == 16
     cases = "\n".join("        Burger(" + json.dumps(item["id"]) + ",new[]{" + ",".join(map(json.dumps, item["compositionIds"])) + "});" for item in meals)
     source = HARNESS.replace("__BURGER_CASES__", cases)
+    source = source.replace("__WRAP_PATH__", next(line for line in catalog.splitlines() if "const string BurritoAssemblyPath" in line))
     for marker, text, name in [("__BUN__", burger, "IsBurgerBunId"), ("__FINISHED__", burger, "IsFinishedBurgerRecipe"),
                                 ("__LAYERS__", catalog, "BurgerLayersFromSelectedRecipe"),
                                 ("__MANAGED__", catalog, "IsAutoManagedBurgerOptionalItem"),

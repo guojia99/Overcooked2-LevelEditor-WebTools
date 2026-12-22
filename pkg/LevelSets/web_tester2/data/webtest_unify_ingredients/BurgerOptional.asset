@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7bb274eb901e2042b1c49a42ecec9df, type: 3}
+  m_Name: BurgerOptional
+  m_EditorClassIdentifier: 
+  type: 1
+  recipeName: BurgerOptional
+  uID: 1237853001
+  score: 0
+  platingStepSO: {fileID: 11400000, guid: 02b04fdf6fef0e944870fd5e06375ed1, type: 2}
+  modelSO: {fileID: 11400000, guid: 7361adec22fc0234db4211f08cab78c0, type: 2}
+  model: {fileID: 0}
+  iconSO: {fileID: 0}
+  icon: {fileID: 21300000, guid: aa7f81ed9e11c0ab16e57a1c0ffce001, type: 3}
+  compositionSOs:
+  - {fileID: 11400000, guid: 965ff691e25e50b0c5151ea9a97899d4, type: 2}
+  optionalSOs:
+  - {fileID: 11400000, guid: a981e8745a1cda0a67d5b89c7dc72790, type: 2}
+  - {fileID: 11400000, guid: 8f92929d152f8c5d1148ad15a002b20c, type: 2}
+  - {fileID: 11400000, guid: 346c97285c09802fc24b95dd5ed2c4ed, type: 2}
+  - {fileID: 11400000, guid: ff0a377cca6a00a45a5a5f13ac30098d, type: 2}
+  - {fileID: 11400000, guid: ff0a377cca6a00a45a5a5f13ac30098d, type: 2}
+  - {fileID: 11400000, guid: b785cb39803b3be40b7d7052d54595fd, type: 2}
+  - {fileID: 11400000, guid: b785cb39803b3be40b7d7052d54595fd, type: 2}
+  - {fileID: 11400000, guid: eb0cdf253eb41134c970b7d4f0a5451a, type: 2}
+  - {fileID: 11400000, guid: eb0cdf253eb41134c970b7d4f0a5451a, type: 2}
+  - {fileID: 11400000, guid: f6557d90a0ff03aacb75944cb9609c57, type: 2}
+  - {fileID: 11400000, guid: f6557d90a0ff03aacb75944cb9609c57, type: 2}
+  - {fileID: 11400000, guid: 171d0a1a6e4db824291c137bebe0be87, type: 2}
+  - {fileID: 11400000, guid: 171d0a1a6e4db824291c137bebe0be87, type: 2}
+  - {fileID: 11400000, guid: 48c96b50622b3e944992ec3534bc2081, type: 2}
+  - {fileID: 11400000, guid: bfe04e155ee5dc54396f4625aeaabb63, type: 2}
+  - {fileID: 11400000, guid: 83180cf71f3fb0a48baf992324ed2750, type: 2}
+  cookingStepSO: {fileID: 0}
+  cookingStepIconSO: {fileID: 0}
+  cookingStepIcon: {fileID: 0}
+  cookingProgress: 0
+  mixingIconSO: {fileID: 0}
+  mixingIcon: {fileID: 0}
+  mixingProgress: 0
+  bunSO: {fileID: 11400000, guid: 965ff691e25e50b0c5151ea9a97899d4, type: 2}
+  ingredientContainerCapacity: 16
+  ingredientModelSOs:
+  - {fileID: 11400000, guid: 73e6e64b5bd6ad37462d1edd2166e511, type: 2}
+  - {fileID: 0}
+  - {fileID: 11400000, guid: 8f31e946fdc472d4296373b4c268851d, type: 2}
+  - {fileID: 11400000, guid: 52f74891848e798a2df0080a5408a6ce, type: 2}
+  - {fileID: 11400000, guid: 52f74891848e798a2df0080a5408a6ce, type: 2}
+  - {fileID: 11400000, guid: 25108b695242ea34444328da7bd1daea, type: 2}
+  - {fileID: 11400000, guid: 25108b695242ea34444328da7bd1daea, type: 2}
+  - {fileID: 11400000, guid: 72db978f4e5c06b4db758b931057670b, type: 2}
+  - {fileID: 11400000, guid: 72db978f4e5c06b4db758b931057670b, type: 2}
+  - {fileID: 11400000, guid: a2ae5ae73c509fa64605c4e9fb4e6b33, type: 2}
+  - {fileID: 11400000, guid: a2ae5ae73c509fa64605c4e9fb4e6b33, type: 2}
+  - {fileID: 11400000, guid: 3308b577f0da163b084e03e19c1d74a8, type: 2}
+  - {fileID: 11400000, guid: 3308b577f0da163b084e03e19c1d74a8, type: 2}
+  - {fileID: 11400000, guid: 4262be7125ebd348ca3eec3c5a70ed02, type: 2}
+  - {fileID: 0}
+  - {fileID: 0}
+  ingredientModels:
+  - {fileID: 0}
+  - {fileID: 1560826516507934, guid: e2576f385cb71f34fb9429dec22157a4, type: 2}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 1544824255904376, guid: df9ef1419b80f054fa564c43769855ed, type: 2}
+  - {fileID: 100000, guid: deb860ec134072e4f91a5de0be059567, type: 3}

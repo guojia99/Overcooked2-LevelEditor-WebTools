@@ -17,7 +17,7 @@ static class LayoutEditorDependencyRepair
             var flags = BindingFlags.Static | BindingFlags.NonPublic;
             harmony.Patch(typeof(PseudoPrefabManager).GetMethod("Init"),
                 prefix: new HarmonyMethod(typeof(LayoutEditorDependencyRepair).GetMethod("InitPrefix", flags)));
-            harmony.Patch(typeof(PseudoPrefabManager).GetMethod("EnsureLoadAllAssetBundles", BindingFlags.Instance | BindingFlags.NonPublic),
+            harmony.Patch(LayoutEditorManagerCompat.EnsureBundles,
                 postfix: new HarmonyMethod(typeof(LayoutEditorDependencyRepair).GetMethod("LoadSharedBundlesPostfix", flags)));
             harmony.Patch(typeof(PseudoPrefab).GetMethod("ResetChild"),
                 prefix: new HarmonyMethod(typeof(LayoutEditorDependencyRepair).GetMethod("ResetChildPrefix", flags)));
@@ -48,41 +48,71 @@ static class LayoutEditorDependencyRepair
         }
     }
 
+    // 只允许 SafeInit 显式调用一次宿主方法，不把整个预载和 Setup 窗口当成重入许可。
+    private static PseudoPrefabManager _expectedInit;
+    internal static void RunOriginalInit(PseudoPrefabManager manager)
+    {
+        _expectedInit = manager;
+        try { manager.Init(); }
+        finally { _expectedInit = null; }
+    }
+
     private static bool InitPrefix(PseudoPrefabManager __instance)
     {
+        if (!Application.isPlaying && LayoutEditorPseudoReload.CallingOriginalInit)
+        {
+            if (_expectedInit != __instance) return false;
+            _expectedInit = null;
+            return true;
+        }
         if (__instance.stub == null) __instance.stub = __instance.GetComponent<LevelEditorStub.PseudoPrefabManagerStub>();
         if (__instance.stub != null) LayoutEditorNativeDependencies.Clean(__instance.stub.levelInfo);
-        if (Application.isPlaying || LayoutEditorPseudoReload.CallingOriginalInit)
-            return true;
+        if (Application.isPlaying) return true;
         LayoutEditorPseudoReload.SafeInit(__instance);
         return false;
     }
 
+    // EnsureBundlesLoaded 和宿主 Init 都会执行 postfix（即使宿主提前返回）。
+    private static PseudoPrefabManager _scannedManager;
+    internal static void EndInit() { _scannedManager = null; }
+
     // Runs after the native manifest is ready, before SetAssetRef, in Edit and Play.
-    private static void LoadSharedBundlesPostfix(PseudoPrefabManager __instance)
+    private static void LoadSharedBundlesPostfix(object __instance)
     {
-        if (__instance.prepareForBuilding || BuildPipeline.isBuildingPlayer
-            || !LayoutEditorAssetBundleLifetime.HasManifest(__instance)) return;
+        // The loader is also called by the world map on hosts with a shared base.
+        var manager = __instance as PseudoPrefabManager;
+        if (manager == null) return;
+        if (manager.prepareForBuilding || BuildPipeline.isBuildingPlayer
+            || !LayoutEditorAssetBundleLifetime.HasManifest(manager)) return;
+        if (LayoutEditorPseudoReload.CallingOriginalInit && _scannedManager == manager) return;
         var roots = new System.Collections.Generic.List<UnityEngine.Object>();
-        if (__instance.stub != null && __instance.stub.levelInfo != null) roots.Add(__instance.stub.levelInfo);
-        foreach (var go in Resources.FindObjectsOfTypeAll<GameObject>())
-            if (go.scene == __instance.gameObject.scene && go.transform.parent == null) roots.Add(go);
+        if (manager.stub != null && manager.stub.levelInfo != null) roots.Add(manager.stub.levelInfo);
+        var scene = manager.gameObject.scene;
+        if (scene.IsValid() && scene.isLoaded) roots.AddRange(scene.GetRootGameObjects());
+        else
+        {
+            // OnEnable can precede scene.isLoaded. Do not miss inactive dependencies.
+            foreach (var go in Resources.FindObjectsOfTypeAll<GameObject>())
+                if (go.scene == scene && go.transform.parent == null) roots.Add(go);
+        }
         var names = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
         foreach (var asset in EditorUtility.CollectDependencies(roots.ToArray()))
         {
             var so = asset as LevelEditorStub.PseudoPrefabSO;
             if (so != null && !string.IsNullOrEmpty(so.bundleName)) names.Add(so.bundleName);
         }
-        var load = typeof(PseudoPrefabManager).GetMethod("LoadAssetBundle", BindingFlags.Instance | BindingFlags.NonPublic);
+        var load = LayoutEditorManagerCompat.LoadBundle;
         foreach (var name in names)
             if (!string.IsNullOrEmpty(name) && name.StartsWith("common", StringComparison.OrdinalIgnoreCase)
                 && LayoutEditorCatalogApi.BundleFileExists(name))
-                load.Invoke(__instance, new object[] { name, false });
-        LayoutEditorAssetBundleLifetime.PreloadSummerSaladsModel(__instance);
+                load.Invoke(manager, new object[] { name, false });
+        LayoutEditorAssetBundleLifetime.PreloadSummerSaladsModel(manager);
+        if (LayoutEditorPseudoReload.CallingOriginalInit) _scannedManager = manager;
     }
 
     private static bool ResetChildPrefix(PseudoPrefab __instance)
     {
+        if (LayoutEditorManagerCompat.OtherManagerActive) return true;
         if (!LayoutEditorAssetBundleLifetime.CanResetChild(__instance))
             return false;
         return !LayoutEditorPseudoReload.TryResetCustomModelPreview(__instance);
@@ -90,17 +120,19 @@ static class LayoutEditorDependencyRepair
 
     private static bool CustomSetupPrefix(SetupCustomPrefab __instance)
     {
+        if (LayoutEditorManagerCompat.OtherManagerActive) return true;
         return LayoutEditorAssetBundleLifetime.CanSetupCustomPrefab(__instance);
     }
 
     private static bool CustomLateSetupPrefix(SetupCustomPrefab __instance)
     {
+        if (LayoutEditorManagerCompat.OtherManagerActive) return true;
         return LayoutEditorAssetBundleLifetime.CanLateSetupCustomPrefab(__instance);
     }
 
     private static Exception CustomSetupFinalizer(SetupCustomPrefab __instance, Exception __exception)
     {
-        if (__exception != null)
+        if (__exception != null && !LayoutEditorManagerCompat.OtherManagerActive)
             LayoutEditorAssetBundleLifetime.QueueFailedCustomSetup(__instance);
         return __exception; // Preserve the original error and its normal diagnostics.
     }

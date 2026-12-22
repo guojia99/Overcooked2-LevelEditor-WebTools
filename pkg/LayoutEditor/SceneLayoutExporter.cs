@@ -575,6 +575,7 @@ public static class SceneLayoutExporter
                 continue;
 
             prefabAsset = LayoutEditorLevelModeChange.ResolveStationPrefab(go, prefabAsset);
+            prefabAsset = LayoutEditorStubIO.ResolveButtonPrefab(go, prefabAsset);
             var assetPath = AssetDatabase.GetAssetPath(prefabAsset);
             var guid = AssetDatabase.AssetPathToGUID(assetPath);
             var parentPath = t.parent != null

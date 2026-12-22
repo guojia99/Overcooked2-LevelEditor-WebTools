@@ -17,7 +17,7 @@ using UnityEngine;
 ///
 /// 处理：保存布局（SceneLayoutApplier.Apply）与保存菜谱（SetLevelRecipes）后，把
 /// LevelInfo 所选菜谱中 RoastingTray 步骤菜谱的叶食材（PseudoPrefabSO）登记为场景里
-/// 所有烤盘 stub 的 allowedIngredientSOs（只增不删，幂等）：
+/// 所有烤盘 stub 的 allowedIngredientSOs（布局写回只增不删，保存菜谱覆盖）：
 ///  - 已有派生 stub（自动填充过）→ 直接追加 allowedIngredientSOs；
 ///  - 只有基础 stub（手动放置）→ 复用 LayoutEditorStubIO.ApplyStub 补挂派生
 ///    stub + 派生运行时组件（PseudoPrefabCookingUtensil.Setup 才会重建
@@ -29,122 +29,46 @@ public static class LayoutEditorRoastTrayFill
     /// <summary>把所选烤菜菜谱的叶食材合并进场景所有烤盘 stub 的 allowedIngredientSOs（只增不删）。</summary>
     public static void EnsureRoastTrayIngredients(LevelInfoSO info)
     {
-        if (info == null)
-            return;
-        var extra = CollectRoastTrayIngredients(info);
-        if (extra.Count == 0)
-            return;
-        var extraGuids = new List<string>(extra.Count);
-        foreach (var so in extra)
-        {
-            var p = AssetDatabase.GetAssetPath(so);
-            if (!string.IsNullOrEmpty(p))
-                extraGuids.Add(AssetDatabase.AssetPathToGUID(p));
-        }
-        if (extraGuids.Count == 0)
-            return;
-
-        bool sceneDirty = false;
-        foreach (var stub in Object.FindObjectsOfType<PseudoPrefabStub>())
-        {
-            if (stub == null || stub.gameObject == null || !IsRoastTray(stub)
-                || !LayoutEditorLevelModeStore.OwnsRecipeConsumer(info, stub))
-                continue;
-            var go = stub.gameObject;
-            var derived = go.GetComponent<PseudoPrefabCookingUtensilStub>();
-            if (derived == null)
-            {
-                var item = new LayoutItemDto
-                {
-                    stubKind = "CookingUtensil",
-                    cookingUtensil = new LayoutCookingUtensilStubDto
-                    {
-                        capacity = LayoutEditorStubIO.NativeUtensilCapacityForId(go.name),
-                        allowedIngredientGuids = extraGuids.ToArray(),
-                    },
-                };
-                LayoutEditorStubIO.ApplyStub(go, item);
-                sceneDirty = true;
-            }
-            else if (MergeIngredients(derived, extra))
-            {
-                sceneDirty = true;
-            }
-        }
-        if (sceneDirty)
-        {
-            foreach (var stub in Object.FindObjectsOfType<PseudoPrefabCookingUtensilStub>())
-            {
-                if (stub == null || stub.gameObject == null)
-                    continue;
-                var scene = stub.gameObject.scene;
-                if (scene.IsValid())
-                    EditorSceneManager.MarkSceneDirty(scene);
-            }
-        }
+        ApplyTrayIngredients(info, true);
     }
 
-    /// <summary>保存菜谱时覆盖同步：仅保留当前 LevelInfo 烤菜菜谱所需食材，移除无关遗留项。</summary>
+    /// <summary>保存菜谱时覆盖同步：仅保留当前 LevelInfo 烤菜菜谱所需食材。</summary>
     public static void SyncRoastTrayIngredients(LevelInfoSO info)
     {
-        if (info == null)
-            return;
-        var required = CollectRoastTrayIngredients(info);
-        ApplyTrayIngredients(required, delegate(PseudoPrefabStub stub) {
-            return IsRoastTray(stub) && LayoutEditorLevelModeStore.OwnsRecipeConsumer(info, stub);
-        });
+        ApplyTrayIngredients(info, false);
     }
 
-    private static void ApplyTrayIngredients(
-        List<PseudoPrefabSO> required,
-        System.Func<PseudoPrefabStub, bool> isTray)
+    private static void ApplyTrayIngredients(LevelInfoSO info, bool merge)
     {
-        bool sceneDirty = false;
-        foreach (var stub in Object.FindObjectsOfType<PseudoPrefabStub>())
+        if (info == null) return;
+        var required = CollectRoastTrayIngredients(info);
+        if (merge && required.Count == 0) return;
+
+        // FindObjectsOfType 会漏掉未激活的分 P 根。只遍历此关已加载场景，不能改到资源或环境物件。
+        for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
         {
-            if (stub == null || stub.gameObject == null || !isTray(stub))
-                continue;
-            var go = stub.gameObject;
-            var derived = go.GetComponent<PseudoPrefabCookingUtensilStub>();
-            if (derived == null)
+            var scene = UnityEngine.SceneManagement.SceneManager.GetSceneAt(i);
+            if (!scene.IsValid() || !scene.isLoaded) continue;
+            foreach (var root in scene.GetRootGameObjects())
+            foreach (var stub in root.GetComponentsInChildren<PseudoPrefabStub>(true))
             {
-                if (required.Count == 0)
-                    continue;
-                var extraGuids = new List<string>();
-                foreach (var so in required)
+                if (stub == null || !IsRoastTray(stub) || LayoutEditorStubIO.IsUnderManagerEnvironment(stub.transform)
+                    || !LayoutEditorLevelModeStore.OwnsRecipeConsumer(info, stub)) continue;
+                var go = stub.gameObject;
+                var tray = go.GetComponent<PseudoPrefabCookingUtensilStub>();
+                if (tray == null)
                 {
-                    var p = AssetDatabase.GetAssetPath(so);
-                    if (!string.IsNullOrEmpty(p))
-                        extraGuids.Add(AssetDatabase.AssetPathToGUID(p));
+                    if (required.Count == 0) continue;
+                    LayoutEditorStubIO.ApplyStub(go, new LayoutItemDto {
+                        stubKind = "CookingUtensil",
+                        cookingUtensil = new LayoutCookingUtensilStubDto {
+                            capacity = LayoutEditorStubIO.NativeUtensilCapacityForId(go.name)
+                        }
+                    });
+                    tray = go.GetComponent<PseudoPrefabCookingUtensilStub>();
+                    if (tray == null) continue;
                 }
-                if (extraGuids.Count == 0)
-                    continue;
-                var item = new LayoutItemDto
-                {
-                    stubKind = "CookingUtensil",
-                    cookingUtensil = new LayoutCookingUtensilStubDto
-                    {
-                        capacity = LayoutEditorStubIO.NativeUtensilCapacityForId(go.name),
-                        allowedIngredientGuids = extraGuids.ToArray(),
-                    },
-                };
-                LayoutEditorStubIO.ApplyStub(go, item);
-                sceneDirty = true;
-            }
-            else if (SetIngredients(derived, required))
-            {
-                sceneDirty = true;
-            }
-        }
-        if (sceneDirty)
-        {
-            foreach (var stub in Object.FindObjectsOfType<PseudoPrefabCookingUtensilStub>())
-            {
-                if (stub == null || stub.gameObject == null)
-                    continue;
-                var scene = stub.gameObject.scene;
-                if (scene.IsValid())
-                    EditorSceneManager.MarkSceneDirty(scene);
+                if (WriteIngredients(tray, required, merge)) EditorSceneManager.MarkSceneDirty(scene);
             }
         }
     }
@@ -160,55 +84,42 @@ public static class LayoutEditorRoastTrayFill
             so.prefabName.IndexOf("roasting_tray", System.StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
-    /// <summary>把 extra 覆盖写入 allowedIngredientSOs。返回是否发生变更。</summary>
-    private static bool SetIngredients(PseudoPrefabCookingUtensilStub stub, List<PseudoPrefabSO> required)
+    // 与 StubIO 的写回路径一致：Unity 2017 prefab 实例直接赋数组会残留旧 Array.size，
+    // 保存重开后食材变成 None。模型必须跟着食材迁移，不能按新的下标沿用旧槽位。
+    private static bool WriteIngredients(PseudoPrefabCookingUtensilStub tray, List<PseudoPrefabSO> required, bool merge)
     {
-        var next = required.ToArray();
-        var cur = stub.allowedIngredientSOs;
-        if (cur != null && cur.Length == next.Length)
+        var serialized = new SerializedObject(tray);
+        var allowed = serialized.FindProperty("allowedIngredientSOs");
+        var previous = new List<Object>();
+        var next = new List<Object>();
+        for (int i = 0; i < allowed.arraySize; i++)
         {
-            bool same = true;
-            for (int i = 0; i < cur.Length; i++)
-            {
-                if (cur[i] != next[i])
-                {
-                    same = false;
-                    break;
-                }
-            }
-            if (same)
-                return false;
+            var so = allowed.GetArrayElementAtIndex(i).objectReferenceValue;
+            previous.Add(so);
+            if (merge && so != null && !next.Contains(so)) next.Add(so);
         }
-        stub.allowedIngredientSOs = next;
-        return true;
-    }
+        foreach (var so in required)
+            if (!next.Contains(so)) next.Add(so);
 
-    /// <summary>（场景写回）把 extra 追加进 allowedIngredientSOs（去重，只增不删）。</summary>
-    private static bool MergeIngredients(PseudoPrefabCookingUtensilStub stub, List<PseudoPrefabSO> extra)
-    {
-        if (stub.allowedIngredientSOs == null)
+        var capacity = serialized.FindProperty("capacity");
+        if (next.Count > 0 && capacity.intValue <= 0)
+            capacity.intValue = LayoutEditorStubIO.NativeUtensilCapacityForId(tray.name);
+        foreach (var name in new[] { "models", "modelSOs" })
         {
-            stub.allowedIngredientSOs = extra.ToArray();
-            return true;
+            var models = serialized.FindProperty(name);
+            if (models.arraySize == 0) continue;
+            var old = new Object[models.arraySize];
+            for (int i = 0; i < old.Length; i++) old[i] = models.GetArrayElementAtIndex(i).objectReferenceValue;
+            models.arraySize = next.Count;
+            for (int i = 0; i < next.Count; i++)
+            {
+                var index = previous.IndexOf(next[i]);
+                models.GetArrayElementAtIndex(i).objectReferenceValue = index >= 0 && index < old.Length ? old[index] : null;
+            }
         }
-        var existing = new HashSet<Object>();
-        foreach (var so in stub.allowedIngredientSOs)
-            if (so != null)
-                existing.Add(so);
-        var merged = new List<ScriptableObject>(stub.allowedIngredientSOs);
-        bool changed = false;
-        foreach (var so in extra)
-        {
-            if (so == null || existing.Contains(so))
-                continue;
-            merged.Add(so);
-            existing.Add(so);
-            changed = true;
-        }
-        if (!changed)
-            return false;
-        stub.allowedIngredientSOs = merged.ToArray();
-        return true;
+        allowed.arraySize = next.Count;
+        for (int i = 0; i < next.Count; i++) allowed.GetArrayElementAtIndex(i).objectReferenceValue = next[i];
+        return serialized.ApplyModifiedProperties();
     }
 
     /// <summary>收集 LevelInfo 所选菜谱中 RoastingTray 步骤菜谱的叶食材 PseudoPrefabSO
@@ -239,7 +150,10 @@ public static class LayoutEditorRoastTrayFill
             var id = string.IsNullOrEmpty(path) ? null : System.IO.Path.GetFileNameWithoutExtension(path);
             string step;
             string[] ings;
-            if (!LayoutEditorRecipeKnowledge.TryGetOriginal(id, out step, out ings))
+            var original = r as PseudoPrefabSORecipe;
+            if (!LayoutEditorRecipeKnowledge.TryGetOriginal(id, out step, out ings) &&
+                (original == null || (!LayoutEditorRecipeKnowledge.TryGetOriginal(original.prefabName + "_SO", out step, out ings) &&
+                                      !LayoutEditorRecipeKnowledge.TryGetOriginal(original.prefabName, out step, out ings))))
                 continue;
             if (step != "RoastingTray")
                 continue;

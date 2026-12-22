@@ -32,6 +32,7 @@ def extract(source, name, parameters=''):
 HARNESS = r'''
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -69,7 +70,8 @@ class CustomRecipeSO : ScriptableObject {
     public enum RecipeType { Composite, Cooked, Mixed }
     public RecipeType type;
 }
-class CustomRecipeOptionalBurgerSO : CustomRecipeSO { public ScriptableObject bunSO; }
+class CustomRecipeOptionalBurgerSO : CustomRecipeSO { public ScriptableObject bunSO; public PseudoPrefabSO[] ingredientModelSOs; }
+class CustomRecipeOptionalPizzaSO : CustomRecipeSO { public PseudoPrefabSO doughSO; public bool cooked; }
 class CustomRecipeOptionalSandwichSO : CustomRecipeSO { public ScriptableObject toastSO; public ScriptableObject[] sauceSOs; }
 static class LayoutEditorOptionalRecipe {
     public static bool IsAssembly(CustomRecipeSO r) { return r is CustomRecipeOptionalBurgerSO; }
@@ -116,6 +118,12 @@ static class LayoutEditorPancakeFill {
 __PANCAKE__
 }
 static class LayoutEditorCatalogApi {
+    public static void SyncTomatoPastaOptional(LevelInfoSO info, IEnumerable<ScriptableObject> recipes) { SpecialOptionals.SyncTomatoPastaOptional(info, recipes); }
+    public static void SyncBurritoOptional(LevelInfoSO info, IEnumerable<ScriptableObject> recipes) { SpecialOptionals.SyncBurritoOptional(info, recipes); }
+    public static void SyncUnifiedPizzaOptionals(LevelInfoSO info, IEnumerable<ScriptableObject> recipes) { SpecialOptionals.SyncUnifiedPizzaOptionals(info, recipes); }
+    public static void SyncUnifiedSmoresOptional(LevelInfoSO info, IEnumerable<ScriptableObject> recipes) { SpecialOptionals.SyncUnifiedSmoresOptional(info, recipes); }
+    public static void SyncMealDealSides(LevelInfoSO info, IEnumerable<ScriptableObject> recipes) { SpecialOptionals.SyncMealDealSides(info, recipes); }
+    public static void SyncSushiOptionalCombo(LevelInfoSO info, IEnumerable<ScriptableObject> recipes) { SpecialOptionals.SyncSushiOptionalCombo(info, recipes); }
     public static readonly HashSet<string> Existing=new HashSet<string>();
     public static bool BundleFileExists(string name) { return Existing.Contains(name); }
 }
@@ -126,6 +134,7 @@ static class LayoutEditorNativeDependencies {
         return result.ToArray();
     }
 }
+__HOTDOG__
 static class LayoutEditorSaladSauceFactory {
     public static LevelInfoSO Passed;
     public static void SyncOptionals(LevelInfoSO info) { Passed=info; }
@@ -149,6 +158,8 @@ static class NativeDependencies {
 __NATIVE_DEPS__
 }
 static class SpecialOptionals {
+    __WRAP_PATH__
+__PIZZA_PATHS__
     public static List<ScriptableObject> Burgers;
     static string SyncBurgerOptionalsForSavedRecipes(string path,string set,List<ScriptableObject> recipes,LevelInfoSO info) {
         Burgers=recipes;return "burger note";
@@ -346,6 +357,14 @@ __CONSUMERS__
         var milkWater=new CustomRecipeSO {recipeName="Web_MilkTea_HotWater"};
         var sushiCombo=new CustomRecipeSO {recipeName="Web_Sushi_OptionalCombo"};
         AssetDatabase.Assets["Assets/commonW5/custom_recipes/milk_tea/Web_MilkTea_HotWater.asset"]=milkWater;
+        var cocoa=new CustomRecipeSO {recipeName="Web_Unified_MilkTea_HotCocoa",score=100};
+        Check(UnifiedRecipeTypeOfPath("Assets/commonW6/custom_recipes/milk_tea/"+cocoa.recipeName+".asset")=="milktea",
+            "unified tea shares the original milk tea filter");
+        var cocoaOnly=new LevelInfoSO {recipes=new ScriptableObject[]{cocoa}};
+        SpecialOptionals.SyncSpecialRecipeOptionals(cocoaOnly);
+        SpecialOptionals.SyncSpecialRecipeOptionals(cocoaOnly);
+        Check(cocoaOnly.optionalRecipeMatchListItems.Length==1 && Has(cocoaOnly.optionalRecipeMatchListItems,milkWater),
+            "unified milk tea alone registers hot water exactly once");
         AssetDatabase.Assets["Assets/commonW5/custom_recipes/sushi/Web_Sushi_OptionalCombo.asset"]=sushiCombo;
         var leaf=new PseudoPrefabSO {name="FlourSO",asset=new GameObject(),path="Assets/leaf.asset",bundleName="bundle18"};
         var authored=new PseudoPrefabSO {name="authored",asset=new GameObject()};
@@ -363,6 +382,104 @@ __CONSUMERS__
         var rice=new PseudoPrefabSO {name="SushiRiceSO",asset=new GameObject(),path="Assets/SushiRiceSO.asset"};
         var sushi=new CustomRecipeSO {recipeName="Web_Sushi_Test",score=20,compositionSOs=new ScriptableObject[]{fish,rice}};
         var steamedFish=new CustomRecipeSO {recipeName="Web_Steamed_Fish",cookingStepSO=steamer.cookingStepSO,compositionSOs=new ScriptableObject[]{fish}};
+        foreach(var filling in new[]{"Carrot","Meat","Prawns"}) {
+            var name="Steamed_"+filling+"_SO";
+            var wrapper="Assets/commonW6/recipe_support/MixedFlour"+filling+".asset";
+            var dough=new PseudoPrefabSORecipe {path=wrapper};AssetDatabase.Assets[wrapper]=dough;
+            var raw=new PseudoPrefabSO {name=filling=="Prawns"?"PrawnSO":filling+"SO"};
+            LayoutEditorRecipeKnowledge.Steps[name]="Steamer";
+            LayoutEditorRecipeKnowledge.Ingredients[name]=new[]{leaf.name,raw.name};
+            LayoutEditorRoastTrayFill.Ingredients[leaf.name]=leaf;
+            LayoutEditorRoastTrayFill.Ingredients[raw.name]=raw;
+            var menuSteam=new LevelInfoSO {recipes=new ScriptableObject[]{steamer,steamedFish,new PseudoPrefabSORecipe {name=name}}};
+            var bowl=LayoutEditorSteamerFill.MixerInputs(menuSteam);
+            var basket=LayoutEditorSteamerFill.SteamerInputs(menuSteam);
+            Check(bowl.Count==2&&bowl.Contains(leaf)&&bowl.Contains(raw),filling+" mixer gets each raw ingredient once");
+            Check(basket.Count==3&&basket.Contains(dough)&&basket.Contains(mixed)&&basket.Contains(fish),filling+" steamer gets dough and fish only");
+        }
+        var cookedTomato=new CustomRecipeSO {type=CustomRecipeSO.RecipeType.Cooked,
+            path="Assets/commonW6/custom_recipes/pasta/Web_UnifiedPrep_PanFriedTomatoes.asset"};
+        AssetDatabase.Assets[cookedTomato.path]=cookedTomato;
+        var pastaDish=new CustomRecipeSO {score=60,compositionSOs=new ScriptableObject[]{
+            new CustomRecipeSO {type=CustomRecipeSO.RecipeType.Cooked},cookedTomato}};
+        var pastaLevel=new LevelInfoSO {recipes=new ScriptableObject[]{pastaDish},optionalRecipeMatchListItems=new ScriptableObject[]{authored}};
+        SpecialOptionals.SyncSpecialRecipeOptionals(pastaLevel);
+        SpecialOptionals.SyncSpecialRecipeOptionals(pastaLevel);
+        Check(pastaLevel.optionalRecipeMatchListItems.Length==2 && Has(pastaLevel.optionalRecipeMatchListItems,cookedTomato)
+            && Has(pastaLevel.optionalRecipeMatchListItems,authored),"tomato plates separately; other cooked nodes are not registered");
+        pastaLevel.recipes=new ScriptableObject[0];
+        SpecialOptionals.SyncSpecialRecipeOptionals(pastaLevel);
+        Check(pastaLevel.optionalRecipeMatchListItems.Length==1 && Has(pastaLevel.optionalRecipeMatchListItems,authored),
+            "removing tomato pasta preserves authored options");
+        var mustard=new PseudoPrefabSO {name="dlc11_mustard"};
+        var sausage=new CustomRecipeSO {name="Web_UnifiedPrep_BoiledFrankfurter"};
+        var bunAssembly=new CustomRecipeOptionalBurgerSO {path="Assets/commonW6/recipe_support/Web_UnifiedHotdogAssembly.asset",
+            optionalSOs=new ScriptableObject[]{sausage,new CustomRecipeSO(),new PseudoPrefabSO(),mustard}};
+        AssetDatabase.Assets[bunAssembly.path]=bunAssembly;
+        var dog=new CustomRecipeSO {path="Assets/commonW6/custom_recipes/hotdog/Web_Unified_DLC08_Hotdog_Mustard.asset",
+            score=80,compositionSOs=new ScriptableObject[]{sausage,mustard}};
+        var dogLevel=new LevelInfoSO {recipes=new ScriptableObject[]{dog},optionalRecipeMatchListItems=new ScriptableObject[]{authored}};
+        SpecialOptionals.SyncSpecialRecipeOptionals(dogLevel);
+        SpecialOptionals.SyncSpecialRecipeOptionals(dogLevel);
+        var dogOpts=dogLevel.optionalRecipeMatchListItems;
+        Check(LayoutEditorUnifiedHotdog.UsesAssembly(dogLevel),"selected hotdog enables the renderer");
+        Check(dogOpts.Length==4&&Has(dogOpts,bunAssembly)&&Has(dogOpts,authored)&&Has(dogOpts,mustard)&&Has(dogOpts,sausage),"unified hotdog repeats without duplicating or erasing existing options");
+        dogLevel.recipes=new ScriptableObject[0];SpecialOptionals.SyncSpecialRecipeOptionals(dogLevel);
+        Check(!LayoutEditorUnifiedHotdog.UsesAssembly(dogLevel),"leftover sauces do not enable the hotdog renderer");
+        Check(!Has(dogLevel.optionalRecipeMatchListItems,bunAssembly)&&Has(dogLevel.optionalRecipeMatchListItems,authored),"unselecting removes the managed assembly only");
+        var skin=new PseudoPrefabSO {name="TortillaSO"};
+        var dessertAssembly=new CustomRecipeOptionalBurgerSO {path="Assets/commonW6/recipe_support/Web_UnifiedSmoresAssembly.asset",
+            bunSO=new PseudoPrefabSO(),modelSO=new PseudoPrefabSO(),
+            optionalSOs=new ScriptableObject[]{rice,skin,dog,authored},
+            ingredientModelSOs=new PseudoPrefabSO[]{new PseudoPrefabSO(),new PseudoPrefabSO(),new PseudoPrefabSO(),new PseudoPrefabSO()}};
+        AssetDatabase.Assets[dessertAssembly.path]=dessertAssembly;
+        var dessert=new CustomRecipeSO {path="Assets/commonW6/custom_recipes/smores/Web_Unified_Smores_Test.asset",score=20};
+        var friesSide=new CustomRecipeSO {recipeName="Web_UnifiedPrep_DLC08_FriedChips",type=CustomRecipeSO.RecipeType.Cooked};
+        var cheeseSide=new CustomRecipeSO {recipeName="Web_UnifiedPrep_FriedCheese_Sticks",type=CustomRecipeSO.RecipeType.Cooked};
+        var mealPatty=new CustomRecipeSO {recipeName="Web_UnifiedPrep_FriedMeat",type=CustomRecipeSO.RecipeType.Cooked};
+        var deal=new CustomRecipeSO {path="Assets/commonW6/custom_recipes/mealdeal/Web_Unified_DLC08_MD_burger_fries_cheesesticks.asset",
+            score=60,compositionSOs=new ScriptableObject[]{skin,mealPatty,friesSide,cheeseSide}};
+        var visuals=new LevelInfoSO {recipes=new ScriptableObject[]{dessert,deal},optionalRecipeMatchListItems=new ScriptableObject[]{authored}};
+        SpecialOptionals.SyncSpecialRecipeOptionals(visuals);
+        SpecialOptionals.SyncSpecialRecipeOptionals(visuals);
+        Check(visuals.optionalRecipeMatchListItems.Length==4 && Has(visuals.optionalRecipeMatchListItems,authored) &&
+            Has(visuals.optionalRecipeMatchListItems,dessertAssembly) && Has(visuals.optionalRecipeMatchListItems,friesSide) &&
+            Has(visuals.optionalRecipeMatchListItems,cheeseSide),"smores and two tray sides: preserve manual entries, no duplicate or standalone patty");
+        visuals.recipes=new ScriptableObject[]{deal};
+        SpecialOptionals.SyncSpecialRecipeOptionals(visuals);
+        Check(!Has(visuals.optionalRecipeMatchListItems,dessertAssembly) && Has(visuals.optionalRecipeMatchListItems,authored),"remove unused smores only");
+        var wrapAssembly=new CustomRecipeOptionalBurgerSO {path="Assets/commonW6/recipe_support/Web_UnifiedBurritoAssembly.asset",bunSO=skin,
+            optionalSOs=new ScriptableObject[]{rice,new PseudoPrefabSORecipe(),new CustomRecipeSO(),new CustomRecipeSO(),new CustomRecipeSO()}};
+        AssetDatabase.Assets[wrapAssembly.path]=wrapAssembly;
+        var wrap=new CustomRecipeSO {path="Assets/commonW6/custom_recipes/burrito/Web_Unified_Burrito_Meat_SO.asset",score=80};
+        var doubleWrap=new CustomRecipeSO {path="Assets/commonW5/custom_recipes/burrito/Web_Burrito_Meat_Chicken.asset",score=100};
+        var originalWrap=new PseudoPrefabSORecipe {path="Assets/common01/food/Recipes/Burrito_Meat_SO.asset"};
+        var wraps=new LevelInfoSO {recipes=new ScriptableObject[]{wrap,dog,originalWrap},optionalRecipeMatchListItems=new ScriptableObject[]{authored}};
+        SpecialOptionals.SyncSpecialRecipeOptionals(wraps);
+        SpecialOptionals.SyncSpecialRecipeOptionals(wraps);
+        Check(wraps.optionalRecipeMatchListItems.Length==5 && Has(wraps.optionalRecipeMatchListItems,wrapAssembly)
+            && Has(wraps.optionalRecipeMatchListItems,bunAssembly),"unified tortilla alongside hotdog, registered once");
+        wraps.recipes=new ScriptableObject[]{originalWrap};SpecialOptionals.SyncSpecialRecipeOptionals(wraps);
+        Check(!Has(wraps.optionalRecipeMatchListItems,wrapAssembly) && Has(wraps.optionalRecipeMatchListItems,authored),"original alone uses native tortilla and keeps authored options");
+        wraps.recipes=new ScriptableObject[]{doubleWrap};SpecialOptionals.SyncSpecialRecipeOptionals(wraps);
+        Check(Has(wraps.optionalRecipeMatchListItems,wrapAssembly) && !LayoutEditorUnifiedHotdog.UsesAssembly(wraps),"double filling alone needs tortilla without hotdog runtime");
+        var pizzaDough=new PseudoPrefabSO();
+        var pizzaDish=new CustomRecipeSO {path="Assets/commonW6/custom_recipes/pizza/Web_Unified_Pizza_Chicken_SO.asset",score=100};
+        var pizzaOld=new CustomRecipeOptionalPizzaSO {path="Assets/common01/food/CustomRecipes/Pizza/Pizza_Optional_Uncooked_SO.asset"};
+        var pizzaPair=new[]{false,true}.Select(cooked=>new CustomRecipeOptionalPizzaSO {
+            path="Assets/commonW6/recipe_support/Web_UnifiedPizza"+(cooked?"Cooked":"Uncooked")+".asset",
+            doughSO=pizzaDough,modelSO=new PseudoPrefabSO(),cooked=cooked,optionalSOs=Enumerable.Repeat<ScriptableObject>(pizzaDough,8).ToArray()
+        }).ToArray();
+        foreach(var node in pizzaPair) AssetDatabase.Assets[node.path]=node;
+        var pizzaLevel=new LevelInfoSO {recipes=new ScriptableObject[]{pizzaDish},
+            optionalRecipeMatchListItems=new ScriptableObject[]{authored,pizzaOld,pizzaPair[1]}};
+        SpecialOptionals.SyncSpecialRecipeOptionals(pizzaLevel);
+        SpecialOptionals.SyncSpecialRecipeOptionals(pizzaLevel);
+        Check(pizzaLevel.optionalRecipeMatchListItems.SequenceEqual(new ScriptableObject[]{authored,pizzaPair[0],pizzaPair[1],pizzaOld}),
+            "pizza pair wins over stale dough restrictions, repairs partial pair and preserves other options");
+        pizzaLevel.recipes=new ScriptableObject[]{new PseudoPrefabSORecipe()};
+        SpecialOptionals.SyncSpecialRecipeOptionals(pizzaLevel);
+        Check(pizzaLevel.optionalRecipeMatchListItems.SequenceEqual(new ScriptableObject[]{authored,pizzaOld}),"restore original pizza options");
         var sushiOnly=new LevelInfoSO {recipes=new ScriptableObject[]{sushi}};
         Check(LayoutEditorSteamerFill.SteamerInputs(sushiOnly).Count==0,"sushi alone never supplies steamer inputs");
         var meat=new PseudoPrefabSO {name="MeatSO",bundleName="bundle18"};
@@ -414,7 +531,7 @@ __CONSUMERS__
             Check(LayoutEditorHotPotFill.CollectHotPotNodes(level).Contains(leaf),mode+" "+p+"P hotpot input");
             Check(LayoutEditorRoastTrayFill.CollectRoastTrayIngredients(level).Contains(leaf),mode+" "+p+"P roast input");
             var steamed=LayoutEditorSteamerFill.SteamerInputs(level);
-            Check(steamed.Contains(mixed),mode+" "+p+"P steamer input");
+            Check(steamed.Contains(mixed)&&!steamed.Contains(leaf),mode+" "+p+"P steamer input");
             Check(steamed.Contains(fish)&&!steamed.Contains(rice),mode+" "+p+"P steamed fish shares sushi fish without adding rice");
             Check(LayoutEditorSteamerFill.MixerInputs(level).Contains(leaf),mode+" "+p+"P mixer input");
             Check(LayoutEditorPancakeFill.HasPlainPancake(level),mode+" "+p+"P pancake detection");
@@ -477,6 +594,7 @@ def main():
     assert setter.index('info.levelType != LevelInfoSO.LevelType.Campaign') < setter.index('Undo.RecordObject(')
     assert setter.index('info.levelType != LevelInfoSO.LevelType.Campaign') < setter.index('GUIDToAssetPath(')
     special = extract(catalog, 'SyncSpecialRecipeOptionals')
+    assert "LayoutEditorUnifiedHotdog.SyncOptionals(projection, recipes)" in special
     for call in ['CollectAllRecipes(info)', 'SyncBurgerOptionalsForSavedRecipes(', 'SyncMilkTeaIntermediate(',
                  'SyncSushiOptionalCombo(', 'SyncCustomSubRecipeOptionals(']:
         assert call in special, call
@@ -498,17 +616,19 @@ def main():
         'CollectAllRecipes', 'CollectModeReferences', 'CollectHordeEnemies', 'AddRecipes', 'PlayerConfigs', 'GetMode', 'OwnsRecipeConsumer'))
     consumers = '\n'.join([extract(admin, name) for name in ('CollectUsageRoots', 'CollectUsagePaths',
         'CollectUsagePathsDeep', 'DeleteCustomRecipeCategory')] + [
-        extract(catalog, 'SyncCookingStepsFromSelectedRecipes'), extract(catalog, 'CollectCookingSteps')])
+        extract(catalog, 'SyncCookingStepsFromSelectedRecipes'), extract(catalog, 'CollectCookingSteps'),
+        extract(catalog, 'UnifiedRecipeTypeOfPath')])
     consumer_methods = {
         '__INGREDIENTS__': (ingredients, ['AutoFillIngredientsFromSelectedRecipes', 'CollectCustomRecipeIngredients',
             'CollectOfficialRecipeIngredients', 'PreserveIncompleteIngredients', 'IsMachineOnlyIngredient']),
         '__SPECIAL__': (catalog, ['SyncSpecialRecipeOptionals', 'SyncMilkTeaIntermediate', 'SyncSushiOptionalCombo',
-            'SyncCustomSubRecipeOptionals', 'AddNestedCustomSubRecipes']),
+            'SyncCustomSubRecipeOptionals', 'SyncTomatoPastaOptional', 'SyncBurritoOptional', 'IsUnifiedPizza', 'LoadUnifiedPizza',
+            'SyncUnifiedPizzaOptionals', 'SyncUnifiedSmoresOptional', 'SyncMealDealSides', 'AddNestedCustomSubRecipes']),
         '__NATIVE_DEPS__': (custom, ['EnsureWebDependencies', 'EnsureWebDependenciesCore', 'DependencyRecipes',
             'AddDependency', 'ReadBundleNameField']),
         '__ROAST__': ((EDITOR / 'LayoutEditorRoastTrayFill.cs').read_text(), ['CollectRoastTrayIngredients']),
         '__HOTPOT__': ((EDITOR / 'LayoutEditorHotPotFill.cs').read_text(), ['CollectHotPotNodes']),
-        '__STEAMER__': ((EDITOR / 'LayoutEditorSteamerFill.cs').read_text(), ['CollectSteamerInputs', 'CollectMixerInputs', 'IsSushiNotForSteamer']),
+        '__STEAMER__': ((EDITOR / 'LayoutEditorSteamerFill.cs').read_text(), ['AddOriginalInputs', 'CollectSteamerInputs', 'CollectMixerInputs', 'IsSushiNotForSteamer']),
         '__PANCAKE__': ((EDITOR / 'LayoutEditorPancakeFill.cs').read_text(), ['HasPlainPancake']),
         '__MATCHLIST__': (matchlist, ['CollectRequiredMatchlistKeys', 'CollectFrom', 'CollectFromPseudo', 'Walk',
             'MatchlistKeyOfAsset', 'MatchlistKeyOfBundlePath']),
@@ -521,6 +641,10 @@ def main():
             '<NoWarn>0649</NoWarn></PropertyGroup></Project>')
         # name is used only for production log output.
         harness = HARNESS.replace('public string path;', 'public string path; public string name;')
+        harness = harness.replace('__WRAP_PATH__', next(line for line in catalog.splitlines() if 'const string BurritoAssemblyPath' in line))
+        harness = harness.replace('__PIZZA_PATHS__', '\n'.join(line for line in catalog.splitlines() if 'const string UnifiedPizza' in line or 'const string SmoresAssemblyPath' in line))
+        hotdog = (EDITOR / 'LayoutEditorUnifiedHotdog.cs').read_text()
+        harness = harness.replace('__HOTDOG__', hotdog[hotdog.index('internal static class'):])
         wrapper = extract(custom, 'EnsureWebDependencies',
             r'string levelSet, LevelInfoSO info, bool replaceExisting\)')
         harness = harness.replace('__STORE__', members).replace('__CONSUMERS__', consumers).replace('__DEPENDENCY_WRAPPER__', wrapper)

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Name: LevelInfo_webtest_horde1
   m_EditorClassIdentifier: 
   levelName: Web Test Horde 1
-  levelNameZH: "Web \u6D4B\u8BD5\u654C\u7FA41"
+  levelNameZH: "\u6D4B\u8BD5\u4E00 \u654C\u7FA4\u6A21\u5F0F"
   screenshot: {fileID: 21300000, guid: 243d20015dfbfab45949c0ec3b49244d, type: 3}
   sceneName: webtest_horde1
   levelType: 2
@@ -30,9 +30,10 @@ MonoBehaviour:
   includeRecipeMatchLists:
   - {fileID: 11400000, guid: cf8834259adb84c1844432624a2b0d04, type: 2}
   - {fileID: 11400000, guid: 9874893e61a28d3ba3af5f40ce9c4320, type: 2}
+  - {fileID: 11400000, guid: 330527b2960f4504ac3375961cf9c7ff, type: 2}
   allIngredients:
   - {fileID: 11400000, guid: a9e7537becb9fc29398dd293795dde0f, type: 2}
-  - {fileID: 11400000, guid: 7f8657a5292f561670c991f7783a097e, type: 2}
+  - {fileID: 11400000, guid: af1fe45a85aaf6448f00b5bdd59a7002, type: 2}
   - {fileID: 11400000, guid: 550026dedfe271ff327918c9443de8a7, type: 2}
   - {fileID: 11400000, guid: 122895ac50bba48499d9a8ad16e03582, type: 2}
   - {fileID: 11400000, guid: 03519de205ed57142ac8e4686730babf, type: 2}
@@ -82,20 +83,21 @@ MonoBehaviour:
   disableDynamicParenting: 1
   enableRespawnBounds: 0
   onDeathEffectSO: {fileID: 0}
-  config_1p: {fileID: 11400000, guid: 26283ee0068e64f4b800f97d3626836d, type: 2}
-  config_2p: {fileID: 11400000, guid: f87c251c24d7a5b4088750bea5434bc4, type: 2}
-  config_3p: {fileID: 11400000, guid: 4407ddccca7db1f449ebc7b2de8ecb46, type: 2}
-  config_4p: {fileID: 11400000, guid: 7af37b5a149f4744291ea9cd2d020391, type: 2}
+  config_1p: {fileID: 11400000, guid: f44e4c39beedf9c4aafa89dc9238442c, type: 2}
+  config_2p: {fileID: 11400000, guid: e01e4b3e91f55f6459b8f67c3168713b, type: 2}
+  config_3p: {fileID: 11400000, guid: 323a9d9b2d6c2404d9fd1c04b052023b, type: 2}
+  config_4p: {fileID: 11400000, guid: 9a2587bef32c87d4caf97273820dc24e, type: 2}
   dependencies:
   - bundle47
   - bundle297
+  - bundle428
   - bundle250
-  - bundle210
   - bundle21
   - bundle295
   - bundle32
   - bundle162
   - bundle208
+  - bundle427
   - bundle18
   - bundle46
   - bundle15

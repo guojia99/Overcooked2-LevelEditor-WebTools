@@ -1,5 +1,8 @@
-﻿import { cancelBtnHtml, primaryBtnHtml, modalBtnHtml } from "../../ui/views/button";
-import { inRecipeScope, ingredientNameForRecipe as resolveRecipeIngredientName, type RecipeScope } from "../../../../scripts/lib/recipe-scope.mjs";
+﻿import { syncMachineButtons, CONDIMENT_BUTTON, DRINK_BUTTON } from "../machineButtons";
+import { cancelBtnHtml, primaryBtnHtml, modalBtnHtml, chipBtnHtml } from "../../ui/views/button";
+import { recipeUtensilUsage, type UtensilUsageRow } from "../../../../scripts/lib/recipe-utensils.mjs";
+import { auditIngredients, type AuditRow } from "../../../../scripts/lib/ingredient-audit.mjs";
+import { inRecipeScope, ingredientNameForRecipe as resolveRecipeIngredientName, recipeIconId, type RecipeScope } from "../../../../scripts/lib/recipe-scope.mjs";
 import {
   S,
   CELL,
@@ -38,12 +41,12 @@ import {
   catalogItemById,
   ingredientEntryById,
   customRecipeIconUrl,
-  ingredientGuidById,
-  ingredientIdByGuid
+  ingredientGuidById
 } from "../catalog";
 import {
   openModal,
-  closeModal
+  closeModal,
+  ingredientIconImg
 } from "../../modals";
 import { setStatus } from "../status";
 import { showBusy, hideBusy } from "../../busy";
@@ -84,7 +87,7 @@ import {
   BUN_CORE_ID,
   groupSalads,
 } from "../../recipeGroups";
-import { rlCardHtml, rlCompactCardHtml, STEP_ICON_SRC } from "../../recipeCard";
+import { cardIngredientName, rlCardHtml, rlCompactCardHtml, STEP_ICON_SRC } from "../../recipeCard";
 import { itemInCurrentPart } from "../partLevel";
 import {
   emptyRecipePickerFilters,
@@ -153,7 +156,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
     try {
       [recipes, level] = await Promise.all([
         fetchRecipeCatalog(opts.setName ?? S.currentLevelSet),
-        fetchLevelRecipes(S.scenePath),
+        fetchLevelRecipes(S.scenePath, true),
       ]);
     } catch (e) {
       setStatus((e as Error).message, false);
@@ -448,7 +451,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
 
   const cardOpts = (r: RecipeEntry) => ({
     allRecipes: recipes,
-    ingredientName: (id: string) => ingNameOf(id, undefined, r),
+    ingredientName: (id: string) => cardIngredientName(id, r, ingredientEntryById(id)?.nameZh),
     iconSrc: (x: RecipeEntry) =>
       customRecipeIconUrl(x) ??
       (x.id && x.icon !== false
@@ -473,13 +476,13 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
     if (activeTab !== "select") return "";
     const activeFilterCount = countActivePickerFilters(pickerFilters);
     const types = collectTypesFromRecipes(orderable, RECIPE_TYPE_ORDER);
-    const steps = collectCookStepsFromRecipes(orderable);
-    const utensils = collectUtensilsFromRecipes(orderable);
+    const steps = collectCookStepsFromRecipes(orderable, recipes);
+    const utensils = collectUtensilsFromRecipes(orderable, recipes);
     const typeChips = types
       .map(({ type, count, iconRecipeId }) => {
         const active = pickerFilters.types.has(type);
         const icon = iconRecipeId
-          ? `/icons/recipes/${encodeURIComponent(iconRecipeId.replace(/^Web_Unified_/, ""))}.png`
+          ? `/icons/recipes/${encodeURIComponent(recipeIconId(iconRecipeId))}.png`
           : "";
         return `<button type="button" class="rw-filter-chip${active ? " active" : ""}" data-type="${escHtml(type)}" title="${escHtml(recipeTypeLabel(type))}">
           ${icon ? `<span class="rw-filter-chip-icon"><img src="${icon}" alt="" onerror="this.parentElement.classList.add('rw-filter-icon-missing')"></span>` : ""}
@@ -686,19 +689,80 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
   const currentRecipes = (): RecipeEntry[] =>
     [...selected].map((g) => byGuid.get(g)).filter((r): r is RecipeEntry => !!r);
 
-  const existingDispenserIngIds = (): Set<string> => {
-    const s = new Set<string>();
-    for (const it of S.items) {
-      // 分 P：缺失检测只统计当前阶段的食材箱（各 P 独立补道具）。
-      if (!itemInCurrentPart(it)) continue;
-      if (it.stubKind === "Dispenser") {
-        const id = ingredientIdByGuid(it.dispenser?.spawnerItemPrefabGuid);
-        if (!id) continue;
-        // 仅对需要转换为实体食材的节点型食材接受映射后的箱体。
-        for (const e of equivalentCrateIds(id)) s.add(e);
+  // 统计只读勾选草稿，独立于候选列表的搜索、范围和折叠状态。
+  let usageExpanded: boolean | undefined;
+  let usageItem = "";
+  const nativeMode = level?.gameMode === "Horde" || level?.gameMode === "Dynamic";
+  let wholeLevel = nativeMode;
+  const refreshUsage = () => {
+    const panel = dialogContent?.querySelector<HTMLDetailsElement>("#rw-usage");
+    if (!panel?.open) return;
+    const body = panel.querySelector<HTMLElement>(".rw-usage-body")!;
+    const report = recipeUtensilUsage({ recipes, level, selected: guidsForSave(), wholeLevel });
+    const rows = [...report.tableware, ...report.cookware, ...report.stations];
+    if (!rows.some(row => row.id === usageItem)) usageItem = "";
+    const group = (name: string, items: UtensilUsageRow[]) => !items.length ? "" : `
+      <div class="rw-usage-group"><span class="rw-filter-label">${name}</span><div class="rw-filter-chips">${items.map(row =>
+        chipBtnHtml(row.name, false, { "data-usage": row.id },
+          "rw-usage-chip", `<strong>${row.count} 道</strong>`)).join("")}</div></div>`;
+    const scopePicker = nativeMode || level?.nativeRecipeGuids?.length ? `
+      <select class="rw-collapse-all" aria-label="统计范围">
+        <option value="selected"${wholeLevel ? "" : " selected"}>当前勾选</option>
+        <option value="level"${wholeLevel ? " selected" : ""}>本关全部${nativeMode ? level?.gameMode === "Horde" ? "波次" : "阶段" : "（含原生订单）"}</option>
+      </select>` : "当前勾选";
+    body.innerHTML = `<div class="rw-usage-hint">${scopePicker}<b>共 ${report.total} 道</b>
+        ${report.total ? "每道菜在同一用具下只计一次，点击用具查看菜名。" : wholeLevel ? "本关暂无可统计的菜谱。" : "勾选菜谱后即可查看每种用具对应的菜谱数。"}</div>
+      ${group("餐具", report.tableware)}${group("锅具", report.cookware)}${group("烹饪设备", report.stations)}
+      <div class="rw-usage-dishes" aria-live="polite"></div>
+      ${report.warnings.map(w => `<div class="rw-warn">${escHtml(w)}</div>`).join("")}`;
+    body.querySelector("select")?.addEventListener("change", e => {
+      wholeLevel = (e.target as HTMLSelectElement).value === "level";
+      refreshUsage();
+    });
+    const chips = body.querySelectorAll<HTMLButtonElement>("[data-usage]");
+    const showDishes = () => {
+      const row = rows.find(r => r.id === usageItem);
+      const names = new Set<string>();
+      const duplicates = new Set<string>();
+      for (const { name } of row?.recipes ?? []) {
+        if (names.has(name)) duplicates.add(name);
+        names.add(name);
+      }
+      body.querySelector<HTMLElement>(".rw-usage-dishes")!.textContent = row
+        ? `${row.name} · ${row.count} 道　${row.recipes.map(r => duplicates.has(r.name) ? `${r.name}（${r.id}）` : r.name).join("、")}` : "";
+      for (const chip of chips) {
+        const active = chip.dataset.usage === usageItem;
+        chip.classList.toggle("active", active);
+        chip.setAttribute("aria-pressed", String(active));
+      }
+    };
+    for (const chip of chips) chip.addEventListener("click", () => {
+      usageItem = chip.dataset.usage === usageItem ? "" : chip.dataset.usage!;
+      showDishes();
+    });
+    showDishes();
+  };
+
+  const auditCurrentScene = () => {
+    if (!level) return null;
+    return auditIngredients({
+      level, selected, recipes, ingredients: S.ingredientsCache,
+      items: S.items.filter(itemInCurrentPart).map(it => ({
+        ...it, prefabId: S.catalogByGuid.get(it.prefabGuid)?.id,
+      })),
+    });
+  };
+  const suppliedIngredientSources = (report: ReturnType<typeof auditCurrentScene>) => {
+    const sources = new Map<string, string[]>();
+    for (const row of report?.supplied ?? []) {
+      for (const id of equivalentCrateIds(row.id)) {
+        const canonicalId = ingredientEntryById(id)?.id ?? id;
+        const current = sources.get(canonicalId) ?? [];
+        for (const source of row.sources) if (!current.includes(source)) current.push(source);
+        sources.set(canonicalId, current);
       }
     }
-    return s;
+    return sources;
   };
   const existingPrefabIds = (): Set<string> => {
     const s = new Set<string>();
@@ -723,7 +787,10 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
       // crateIngredientId 只把节点型食材转换为能由食材箱生成的实体食材。
       // 汉堡面包皮和披萨面团保留菜谱的原始 ingredient id。
       (r.ingredients ?? []).forEach((i) =>
-        leafIngredientIds(i).forEach((leaf) => reqIngs.add(crateIngredientId(leaf)))
+        leafIngredientIds(i).forEach((leaf) => {
+          const crateId = crateIngredientId(leaf);
+          reqIngs.add(ingredientEntryById(crateId)?.id ?? crateId);
+        })
       );
       if (r.cookingStep) steps.add(r.type === "sushi" && r.cookingStep === "Steamer" ? "Pot" : r.cookingStep);
       // 套餐等无主步骤的菜谱：加工步骤在 cookingGroups 里（FryingPan 煎肉 /
@@ -735,7 +802,10 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
       }
       if (r.platingStep) platingSteps.add(r.platingStep);
     }
-    const haveDisp = existingDispenserIngIds();
+    // Reuse the audit's complete source resolution so contents in fixed/random boxes,
+    // backpacks, food spawners, and built-in machines suppress duplicate crate filling.
+    const supplySources = suppliedIngredientSources(auditCurrentScene());
+    const haveDisp = new Set(supplySources.keys());
     const havePref = existingPrefabIds();
     // node 型匹配节点（如沙拉洋葱 dlc11onion_salad）由其整食材食材箱覆盖。
     // 防御性二次归一只兜节点型食材，面包皮和面团保持原始 id。
@@ -754,12 +824,17 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
       fromSodaMachine(i) || fromDrinkMachine(i) || fromCreamSpray(i) ||
       fromCondimentMachine(i) || fromKettle(i);
     const missingIngs = [...reqIngs].filter(
-      (i) => !fromTool(i) && !haveDisp.has(i) && !haveDisp.has(crateIngId(i))
+      (i) => {
+        const canonicalId = ingredientEntryById(crateIngId(i))?.id ?? crateIngId(i);
+        return !fromTool(i) && !haveDisp.has(i) && !haveDisp.has(canonicalId);
+      }
     );
     // 奶油喷罐：需求只含默认 DLC3 款（不自动填充 dlc09 版）；
     // 场景里已有任一款（dlc03/dlc09）即视为满足，不误报缺失。
     const sprayGuids = CREAM_SPRAY_IDS.map((id) => catalogItemById(id)?.guid).filter((g): g is string => !!g);
     const hasAnySpray = S.items.some((it) => itemInCurrentPart(it) && !!it.prefabGuid && sprayGuids.includes(it.prefabGuid));
+    // 无面粉的混合汉堡也要搅拌机；展示分组只显示了最后一道煎制工序。
+    if (computeUtensilIngredientFill(recs, recipes).has("MixerBowl")) steps.add("MixingBowl");
     const reqUt0 = computeRequiredUtensils(
       new Set([...reqIngs].filter((i) => !fromTool(i))),
       steps,
@@ -785,6 +860,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
       steps,
       platingSteps,
       missingIngs,
+      supplySources,
       reqUt,
       missingUt,
       missingIntermediateIds,
@@ -1025,7 +1101,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
           for (const i of r.ingredients ?? [])
             if (SODA_MACHINE_INGREDIENT_IDS.includes(i)) sodas.add(i);
         const machineOf = () =>
-          S.items.find((it) => prefabIdFromPath(it.prefabAssetPath ?? "") === "dlc11_drink_dispenser");
+          S.items.find((it) => itemInCurrentPart(it) && prefabIdFromPath(it.prefabAssetPath) === "dlc11_drink_dispenser");
         let machine = machineOf();
         if (!machine) {
           const def = comboById("drink_switch_icecream");
@@ -1036,7 +1112,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
           }
         }
         if (machine) {
-          const guids = [...sodas].map((id) => ingByGuid.get(id)).filter((g): g is string => !!g);
+          const guids = [...new Set([...sodas].map(ingredientGuidById).filter((g): g is string => !!g))];
           if (guids.length > 0) {
             machine.stubKind = "Dispenser";
             machine.soArray = { pseudoPrefabGuids: guids };
@@ -1044,7 +1120,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
           }
           const linked = S.switchLinks.some((l) => l.targetId === machine.instanceId);
           if (!linked) {
-            const swCat = catalogItemById("Switch");
+            const swCat = catalogItemById(DRINK_BUTTON);
             const sw = swCat
               ? addFromCatalog(swCat, (machine._wx ?? 0) + 2 * CELL, machine._wz ?? 0)
               : null;
@@ -1073,7 +1149,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
           for (const i of r.ingredients ?? [])
             if (DRINK_MACHINE_INGREDIENT_IDS.includes(i)) drinks.add(i);
         const machineOf = () =>
-          S.items.find((it) => prefabIdFromPath(it.prefabAssetPath ?? "") === "dlc08_drink_machine");
+          S.items.find((it) => itemInCurrentPart(it) && prefabIdFromPath(it.prefabAssetPath) === "dlc08_drink_machine");
         let machine = machineOf();
         if (!machine) {
           const def = comboById("drink_switch");
@@ -1084,7 +1160,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
           }
         }
         if (machine) {
-          const guids = [...drinks].map((id) => ingByGuid.get(id)).filter((g): g is string => !!g);
+          const guids = [...new Set([...drinks].map(ingredientGuidById).filter((g): g is string => !!g))];
           if (guids.length > 0) {
             machine.stubKind = "Dispenser";
             machine.soArray = { pseudoPrefabGuids: guids };
@@ -1092,7 +1168,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
           }
           const linked = S.switchLinks.some((l) => l.targetId === machine.instanceId);
           if (!linked) {
-            const swCat = catalogItemById("Switch");
+            const swCat = catalogItemById(DRINK_BUTTON);
             const sw = swCat
               ? addFromCatalog(swCat, (machine._wx ?? 0) + 2 * CELL, machine._wz ?? 0)
               : null;
@@ -1128,7 +1204,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
           }
         for (const [machinePid, sauceIds] of needByMachine) {
           const machineOf = () =>
-            S.items.find((it) => prefabIdFromPath(it.prefabAssetPath ?? "") === machinePid);
+            S.items.find((it) => itemInCurrentPart(it) && prefabIdFromPath(it.prefabAssetPath) === machinePid);
           let machine: EditorItem | null | undefined = machineOf();
           if (!machine) {
             const def = machinePid === "dlc08_condiment_dispenser" ? comboById("condiment_switch") : undefined;
@@ -1142,7 +1218,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
             }
           }
           if (machine) {
-            const guids = [...sauceIds].map((id) => ingByGuid.get(id)).filter((g): g is string => !!g);
+            const guids = [...new Set([...sauceIds].map(ingredientGuidById).filter((g): g is string => !!g))];
             if (guids.length > 0) {
               machine.stubKind = "Dispenser";
               machine.soArray = { pseudoPrefabGuids: guids };
@@ -1150,7 +1226,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
             }
             const linked = S.switchLinks.some((l) => l.targetId === machine.instanceId);
             if (!linked) {
-              const swCat = catalogItemById("Switch");
+              const swCat = catalogItemById(CONDIMENT_BUTTON);
               const sw = swCat
                 ? addFromCatalog(swCat, (machine._wx ?? 0) + 2 * CELL, machine._wz ?? 0)
                 : null;
@@ -1169,13 +1245,15 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
       }
     }
 
+    syncMachineButtons();
+
     // 锅具食材自动装填（数据驱动，镜像游戏 OrderDefinitionNode 组成）：
     // 汤类食材→汤锅、热狗肠→汤锅、洋葱→煎锅、搅拌类食材→搅拌杯、面糊食材→搅拌碗、
     // 面糊中间产物→炸篮等。按功能基础 id 匹配场景锅具（含 DLC 变体），覆盖写入 allowedIngredientSOs。
     // （与锅具管理页「按菜谱自动填充」共用 applyUtensilIngredientFill：
     //   含可移动火锅不挂 stub 的防护。）
     {
-      const vesselFill = computeUtensilIngredientFill(recs);
+      const vesselFill = computeUtensilIngredientFill(recs, recipes);
       const ingGuid = new Map(S.ingredientsCache.map((i) => [i.id, i.guid]));
       applyUtensilIngredientFill(vesselFill, ingGuid, recipeById);
     }
@@ -1193,7 +1271,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
           .filter((g): g is string => !!g);
         if (guidsToAdd.length === 0) continue;
         for (const it of S.items) {
-          if (it.prefabGuid !== itCat.guid) continue;
+          if (!itemInCurrentPart(it) || it.prefabGuid !== itCat.guid) continue;
           it.stubKind = "CookingUtensil";
           if (!it.cookingUtensil) it.cookingUtensil = {};
           it.cookingUtensil.capacity = utensilCapacityOrDefault(it);
@@ -1203,15 +1281,12 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
       }
     }
 
-    // Web 意面家族：煎锅补挂煎寿司鱼/虾中间产物节点 + 对齐锅内熟物模型
-    // （虾=炸虾饼 FriedShrimpCake 圆形煎制物、鱼=原版煎鱼 prep_fish_sliced_01 的
-    //  PseudoPrefabSO）。models/modelSOs 与 allowedIngredientSOs 按下标对齐，真机
-    //  经场景序列化引用加载；编辑器 Play 另有 PastaOriginalModels 无模型兜底替换。
+    // 海鲜、番茄意面的锅内模型按食材和熟制节点分别绑定。
     // 放在自动分配中间产物之后：追加型写入保持模型槽对齐不被打乱。
     {
       const pastaPans = applyPastaPanModels(recs, recipeById);
       if (pastaPans > 0)
-        setStatus(`已为 ${pastaPans} 个煎锅挂上煎寿司鱼/虾中间产物与锅内模型（写回后生效）`, true);
+        setStatus(`已为 ${pastaPans} 个煎锅补齐锅内模型（写回后生效）`, true);
     }
   }
 
@@ -1281,8 +1356,22 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
           ${activeTab === "select" && scope === "all" ? `<button type="button" class="rw-collapse-all" id="rw-block-dup" title="${blockDupDlc ? "同一道菜的多个 DLC 皮肤只保留首选一版（热狗保留 DLC8、热可可保留 DLC3、火锅保留 DLC10、烤菜/布丁保留 DLC7/DLC3、水果拼盘保留 DLC4）" : "显示所有 DLC 皮肤变体"}">${blockDupDlc ? "屏蔽重复DLC ✓" : "显示重复DLC"}</button>` : ""}
           ${activeTab === "select" ? '<button type="button" class="rw-collapse-all" id="rw-collapse-all">收起全部</button>' : ""}
         </div>
+        <details id="rw-usage" class="rw-usage"${(usageExpanded ?? activeTab === "selected") ? " open" : ""}>
+          <summary>用具统计 <span>餐具 · 锅具 · 烹饪设备</span></summary>
+          <div class="rw-usage-body"></div>
+        </details>
         ${filterToolbarHtml()}
         <div class="rw-list${compactCardMode && activeTab === "select" ? " compact-mode" : ""}" id="rw-list">${listHtmlFor(q)}</div>`;
+      const usage = el.querySelector<HTMLDetailsElement>("#rw-usage")!;
+      if (usage.open) {
+        usageExpanded = true;
+        refreshUsage();
+      }
+      usage.addEventListener("toggle", () => {
+        if (!usage.isConnected || usage.open === usageExpanded) return;
+        usageExpanded = usage.open;
+        if (usage.open) refreshUsage();
+      });
       wireToolbarButtons();
       wireListCards();
     } else if (activeTab === "autofill") {
@@ -1644,6 +1733,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
     });
     updateGroupCounts();
     updateSelectAllButtons();
+    refreshUsage();
     // 轻量刷新：只更新 tab 计数，不重建列表（保持滚动位置与搜索框焦点）
     const tabsEl = document.getElementById("rw-tabs");
     if (tabsEl) { tabsEl.innerHTML = tabsHtml(); wireTabs(); }
@@ -1678,18 +1768,48 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
     wireAutofill();
   };
 
+  // 检查只读当前弹窗及画布快照，不能调用补齐、序列化或重绘画布的路径。
+  const checkIngredients = () => {
+    const el = document.getElementById("rw-check-result");
+    if (!el || !level) return;
+    const report = auditCurrentScene();
+    if (!report) return;
+    const { missing, unrelated, warnings } = report;
+    const rows = (heading: string, label: string, entries: AuditRow[]) => !entries.length ? "" :
+      `<div class="rw-warn"><strong>${heading} (${entries.length})</strong>${entries.map(row =>
+        `<div>${escHtml(ingNameOf(row.id, row.name))} · ${label}：${escHtml(row.sources.join("、"))}</div>`
+      ).join("")}</div>`;
+    el.innerHTML = rows("缺少食材", "需要它的菜谱", missing) + rows("无关食材", "供给来源", unrelated)
+      + warnings.map(w => `<div class="rw-warn">${escHtml(w)}</div>`).join("");
+    if (!el.innerHTML) el.innerHTML = '<p class="modal-hint ok">食材齐全，无缺少或无关食材</p>';
+  };
+
   const autofillHtml = (): string => {
+    const check = `<div class="rw-toolbar">${modalBtnHtml("一键检查食材", "modal-btn primary", { id: "rw-check-ing" })}
+      <span class="modal-hint">只读 · ${S.partLevel?.enabled ? "当前分 P" : "本关"} · ${level?.gameMode === "Dynamic" ? "全部阶段" : level?.gameMode === "Horde" ? "全部人数及波次" : "已选菜谱及原生订单"}，含随机箱、背包和机器内置食材</span></div>
+      <div id="rw-check-result" aria-live="polite"></div>`;
     const recs = currentRecipes();
-    if (recs.length === 0) return '<p class="modal-hint">未选择菜谱，先勾选菜谱再查看食材清单与自动填充道具。</p>';
+    if (recs.length === 0) return check + '<p class="modal-hint">未选择菜谱，先勾选菜谱再查看食材清单与自动填充道具。</p>';
     const info = analysisInfo();
+    const sourceHint = (sources: string[]) => {
+      const labels = [...new Set(sources.map(source => source.replace(/（内置）/g, "")))];
+      return labels.length ? `已由${labels.slice(0, 2).join("、")}${labels.length > 2 ? "等" : ""}提供` : "已具备";
+    };
     const ingRows = [...info.reqIngs]
       .sort()
       .map((i) => {
         const ok = !info.missingIngs.includes(i);
         const checked = !ok;
+        const sources = info.supplySources.get(i) ?? [];
         const ingredientRecipe = byRecipeId.get(i);
         const iName = ingNameOf(i, ingredientRecipe?.nameZh, ingredientRecipe);
-        return `<label class="rw-row ${ok ? "" : "miss"}"><input type="checkbox" class="rw-ing-cb" value="${i}" ${checked ? "checked" : ""}/> <span>${escHtml(iName)}</span> <span class="muted">${escHtml(i)}</span></label>`;
+        const entry = ingredientEntryById(i);
+        return `<label class="rw-fill-card ${ok ? "ready" : "missing"}" title="${escHtml(sources.join("、"))}">
+          <input type="checkbox" class="rw-ing-cb" data-missing="${ok ? "false" : "true"}" value="${escHtml(i)}" ${checked ? "checked" : ""}/>
+          <span class="rw-fill-card-icon">${ingredientIconImg(entry)}</span>
+          <span class="rw-fill-card-main"><strong>${escHtml(iName)}</strong><small>${escHtml(i)}</small></span>
+          <span class="rw-fill-card-state">${ok ? escHtml(sourceHint(sources)) : "待补齐"}</span>
+        </label>`;
       })
       .join("");
     const utRows = info.reqUt
@@ -1697,40 +1817,53 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
         const ok = !info.missingUt.includes(u);
         const cat = catalogItemById(u);
         const label = utensilFilterLabel(u, cat);
-        return `<label class="rw-row ${ok ? "" : "miss"}"><input type="checkbox" class="rw-ut-cb" value="${u}" ${ok ? "" : "checked"}/> <span>${escHtml(label)}</span> <span class="muted">${escHtml(u)}</span></label>`;
+        return `<label class="rw-fill-card ${ok ? "ready" : "missing"}">
+          <input type="checkbox" class="rw-ut-cb" value="${escHtml(u)}" ${ok ? "" : "checked"}/>
+          <span class="rw-fill-card-icon"><img class="pc-img" loading="lazy" src="${escHtml(utensilIconSrc(u))}" alt="" onerror="this.onerror=null;this.src='/icons/_placeholder.png'"></span>
+          <span class="rw-fill-card-main"><strong>${escHtml(label)}</strong><small>${escHtml(u)}</small></span>
+          <span class="rw-fill-card-state">${ok ? "已在场景" : "待补齐"}</span>
+        </label>`;
       })
       .join("");
-    return `<div class="rw-analysis-modal">
+    return `<div class="rw-analysis-modal">${check}
       ${info.missingIntermediateIds.length
         ? `<div class="rw-warn">⚠ 以下菜谱缺少对应中间产物（面糊），请勿使用：${info.missingIntermediateIds.map((id) => escHtml(id)).join("、")}</div>`
         : ""}
-      <p class="modal-hint">食材清单（✓ 已有对应食材箱 · ✗ 缺失）</p>
-      <div class="rw-rows">${ingRows || '<p class="muted">无</p>'}</div>
-      ${info.missingIngs.length
-        ? `<div class="rw-toolbar">
-             <button type="button" class="rw-sel-all" id="rw-sel-all-ing">全选缺失</button>
-             <button type="button" class="rw-sel-none" id="rw-sel-none-ing">全不选</button>
-             <button type="button" class="modal-btn primary rw-fill" id="rw-fill-ing">一键补齐选中食材</button>
-           </div>
-           `
-        : `<p class="modal-hint ok">食材箱已齐全</p>`}
+      <div class="rw-autofill-modules">
+        <section class="rw-autofill-section">
+          <header class="rw-autofill-section-head"><strong>🥬 食材</strong><span>${info.reqIngs.size} 种 · ${info.missingIngs.length} 种待补齐</span></header>
+          <p class="modal-hint">背包、随机食材箱、普通食材箱、生成器和机器内置食材都会计入；已具备的食材默认不参与补箱，勾选后可额外放置。</p>
+          <div class="rw-fill-card-grid">${ingRows || '<p class="muted">无食材需求</p>'}</div>
+          ${info.reqIngs.size
+            ? `<div class="rw-toolbar">
+                 <button type="button" class="rw-sel-all" id="rw-sel-all-ing">全选待补</button>
+                 <button type="button" class="rw-sel-none" id="rw-sel-none-ing">全不选</button>
+                 <button type="button" class="modal-btn primary rw-fill" id="rw-fill-ing">补齐选中食材</button>
+               </div>`
+            : `<p class="modal-hint ok">食材由机器直接供应，无需普通食材箱</p>`}
+          ${!info.missingIngs.length && info.reqIngs.size ? '<p class="modal-hint ok">所需食材均已由场景供给</p>' : ""}
+        </section>
+        <section class="rw-autofill-section">
+          <header class="rw-autofill-section-head"><strong>🍳 锅具 / 道具</strong><span>${info.reqUt.length} 项 · ${info.missingUt.length} 项待补齐</span></header>
+          <p class="modal-hint">据菜谱烹饪方式推断，已存在的锅具和机器默认不重复放置。</p>
+          <div class="rw-fill-card-grid">${utRows || '<p class="muted">无道具需求</p>'}</div>
+          ${info.missingUt.length
+            ? `<label class="ctx-stub-row" style="display:block;margin-top:8px"><input type="checkbox" id="an-auto-intermediates" ${S.autoIntermediates ? "checked" : ""} /> 自动分配中间产物到对应锅具（面糊/煎肉排/炸物等）</label>
+               <p class="modal-hint">补齐的物体会放在画布上一排（互不堆叠），可拖动调整位置。</p>`
+            : `<p class="modal-hint ok">锅具 / 道具已齐全</p>`}
+          <div class="rw-toolbar" style="margin-top:8px">
+            <button type="button" class="modal-btn primary" id="an-fill-ut" title="放置缺失锅具/机具并装填：锅具按已选菜谱分配可处理食材（煎锅←肉、炸篮←薯条/洋葱圈/芝士条等），饮料机/汽水机/酱料机/奶油喷罐自动放置并联动；锅具已齐时仅执行装填与联动（覆盖写入食材）">${info.missingUt.length ? `自动补全道具 (${info.missingUt.length})` : "🔄 锅具装填 / 机具联动"}</button>
+          </div>
+        </section>
+      </div>
       ${info.ignoredUtIds?.length
         ? `<div class="rw-warn">⚠ 以下需求 id 不在道具目录中（资产缺失或未翻译），已忽略：${info.ignoredUtIds.map((u) => escHtml(u)).join("、")}</div>`
         : ""}
-      <p class="modal-hint" style="margin-top:12px">锅具 / 道具（据烹饪方式推断，✓ 已有 · ✗ 缺失）</p>
-      <div class="rw-rows">${utRows || '<p class="muted">无</p>'}</div>
-      ${info.missingUt.length
-        ? `<label class="ctx-stub-row" style="display:block;margin-top:6px"><input type="checkbox" id="an-auto-intermediates" ${S.autoIntermediates ? "checked" : ""} /> 自动分配中间产物到对应锅具（面糊/煎肉排/炸物等）</label>
-           <p class="modal-hint">补齐的物体会放在画布上一排（互不堆叠），可拖动调整位置。</p>`
-        : `<p class="modal-hint ok">锅具/道具已齐全</p>`}
-      <div class="rw-toolbar" style="margin-top:8px">
-        ${info.missingIngs.length ? `<button type="button" class="modal-btn primary" id="an-fill-ing">一键补齐食材 (${info.missingIngs.length})</button>` : ""}
-        <button type="button" class="modal-btn primary" id="an-fill-ut" title="放置缺失锅具/机具并装填：锅具按已选菜谱分配可处理食材（煎锅←肉、炸篮←薯条/洋葱圈/芝士条等），饮料机/汽水机/酱料机/奶油喷罐自动放置并联动；锅具已齐时仅执行装填与联动（覆盖写入食材）">${info.missingUt.length ? `自动补全道具 (${info.missingUt.length})` : "🔄 锅具装填 / 机具联动"}</button>
-      </div>
     </div>`;
   };
 
   const wireAutofill = () => {
+    document.getElementById("rw-check-ing")?.addEventListener("click", checkIngredients);
     const autoCb = document.getElementById("an-auto-intermediates") as HTMLInputElement | null;
     if (autoCb) {
       autoCb.onchange = () => {
@@ -1740,12 +1873,14 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
       };
     }
     document.getElementById("rw-sel-all-ing")?.addEventListener("click", () => {
-      document.querySelectorAll<HTMLInputElement>(".rw-ing-cb").forEach((c) => { c.checked = true; });
+      document.querySelectorAll<HTMLInputElement>(".rw-ing-cb").forEach((c) => {
+        c.checked = c.dataset.missing === "true";
+      });
     });
     document.getElementById("rw-sel-none-ing")?.addEventListener("click", () => {
       document.querySelectorAll<HTMLInputElement>(".rw-ing-cb").forEach((c) => { c.checked = false; });
     });
-    // 食材补齐：顶部（rw-fill-ing）与底部（an-fill-ing）按钮等价，只刷新自动填充内容，保持弹窗开启
+    // 食材补齐后只刷新自动填充内容，保持弹窗开启。
     const doFillIngredients = () => {
       try {
         fillMissingDispensers();
@@ -1755,7 +1890,6 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
       refreshAutofill();
     };
     document.getElementById("rw-fill-ing")?.addEventListener("click", doFillIngredients);
-    document.getElementById("an-fill-ing")?.addEventListener("click", doFillIngredients);
     document.getElementById("an-fill-ut")?.addEventListener("click", () => {
       try {
         const selectedUt = new Set<string>();
@@ -1894,7 +2028,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
       }
       replacePizzaOptionalGuids(
         guids,
-        "已生成本关自选披萨（浇头 = 原版 5 种 ∪ 所选披萨配料，含橄榄等 DLC 配料）",
+        "已按所选披萨填充生、熟配料",
         items,
       );
     } catch (e) {
@@ -1904,12 +2038,24 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
 
   const fillHotdogOptionals = () => {
     if (!presets) { setStatus("候选尚未加载完成，稍后再试", false); return; }
-    // 与旧自动填充一致：所选热狗属 dlc11 时用 dlc11 套件，否则 dlc08。
-    const isDlc11 = [...selectedIds].some((id) => /dlc11/i.test(id) && /hotdog|frankfurter/i.test(id));
-    addOptionalGuids(
-      isDlc11 ? presets.hotdogFillGuidsDlc11 : presets.hotdogFillGuidsDlc08,
-      isDlc11 ? "已加入 Hotdog（dlc11）可选部件/酱料/煮肠" : "已加入 Hotdog（dlc08）可选部件/酱料/煮肠"
-    );
+    // 统一版只需所选配方的熟制节点与酱料；面包组装项由后端随有效菜单维护。
+    const ids = [...selectedIds];
+    const unifiedDogs = recipes.filter((r) => selectedIds.has(r.id) && r.id.startsWith("Web_Unified_DLC08_Hotdog_"));
+    const guids = new Set<string>();
+    if (unifiedDogs.length) {
+      for (const dog of unifiedDogs) {
+        for (const part of dog.compositionIds ?? []) {
+          if (part === "hotdogbun") continue;
+          const guid = recipes.find((r) => r.id === part)?.guid ?? ingredientGuidById(part);
+          if (guid) guids.add(guid);
+        }
+      }
+    }
+    const native11 = ids.some((id) => /dlc11/i.test(id) && /hotdog|frankfurter/i.test(id));
+    if (native11) for (const guid of presets.hotdogFillGuidsDlc11 ?? []) guids.add(guid);
+    if (ids.some((id) => /^DLC08_Hotdog_/i.test(id)) || (!native11 && !unifiedDogs.length))
+      for (const guid of presets.hotdogFillGuidsDlc08 ?? []) guids.add(guid);
+    addOptionalGuids([...guids], unifiedDogs.length ? "已加入热狗配料，保存菜谱时同步面包组装项" : "已加入原版热狗可选部件、酱料和煮肠");
   };
 
   /** Web 意面家族：煎寿司鱼/虾中间产物注册进 optional（recipeMatchList），
@@ -2278,7 +2424,7 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
       .join("");
     return `<details class="rw-opt-intro">
         <summary>什么是 Optional 参数？</summary>
-        <p class="modal-hint">注册进关卡匹配表的额外节点：DLC 原始菜谱、Hotdog 可选部件/酱料、自选披萨部件、<b>本关汉堡夹心 BurgerOptional</b>、<b>本关自定义成品菜</b> 等。保存菜谱时汉堡条目会自动同步；其余在此手动配置后单独「写回 Optional」。</p>
+        <p class="modal-hint">注册进关卡匹配表的额外节点：DLC 原始菜谱、Hotdog 可选部件/酱料、自选披萨部件、<b>本关汉堡夹心 BurgerOptional</b>、<b>本关自定义成品菜</b> 等。保存菜谱时汉堡与统一热狗的组装条目会自动同步；其余在此手动配置后单独「写回 Optional」。</p>
       </details>
       ${selectedHasBurger() && !optionalHasAssembly()
         ? '<div class="rw-warn">⚠ 已选汉堡，但 optional 未注册组装定义——运行时无法叠层，请使用「汉堡夹心」快捷填充后写回。</div>'
@@ -2297,13 +2443,13 @@ async function openRecipesDialogInner(opts: RecipesDialogOptions = {}) {
             <span class="rw-opt-quick-icon">🍔</span>
             <span class="rw-opt-quick-text"><b>汉堡夹心</b><span class="muted small">按已选汉堡</span></span>
           </button>
-          <button type="button" class="rw-opt-quick-btn" id="rw-opt-fill-pizza" title="生成本关自选披萨浇头白名单">
+          <button type="button" class="rw-opt-quick-btn" id="rw-opt-fill-pizza" title="按已选披萨填充生熟配料，兼容统一番茄和鸡肉">
             <span class="rw-opt-quick-icon">🍕</span>
             <span class="rw-opt-quick-text"><b>自选披萨</b><span class="muted small">按已选披萨</span></span>
           </button>
           <button type="button" class="rw-opt-quick-btn" id="rw-opt-fill-hotdog" title="加入 Hotdog 可选部件/酱料/煮肠">
             <span class="rw-opt-quick-icon">🌭</span>
-            <span class="rw-opt-quick-text"><b>Hotdog</b><span class="muted small">dlc08 / dlc11</span></span>
+            <span class="rw-opt-quick-text"><b>Hotdog</b><span class="muted small">统一 / DLC08 / DLC11</span></span>
           </button>
           <button type="button" class="rw-opt-quick-btn" id="rw-opt-fill-pasta" title="加入煎寿司鱼/煎寿司虾（意面料），注册后可单独装盘上菜">
             <span class="rw-opt-quick-icon">🍝</span>

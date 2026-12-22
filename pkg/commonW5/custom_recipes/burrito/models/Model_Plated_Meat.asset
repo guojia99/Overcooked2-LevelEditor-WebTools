@@ -11,7 +11,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cff7c13895ab9e47a5e02d4619cc3b9, type: 3}
   m_Name: Model_Plated_Meat
   m_EditorClassIdentifier: 
-  prefabName: plated_meat
+  prefabName: plated_meat_02
   bundleName: bundle47
-  assetPath: assets/prefabs/plated/plated_meat_01.prefab
+  assetPath: assets/prefabs/plated/plated_meat_02.prefab
   asset: {fileID: 0}

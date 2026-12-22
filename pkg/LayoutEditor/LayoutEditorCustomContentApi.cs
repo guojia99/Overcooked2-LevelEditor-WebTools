@@ -936,8 +936,12 @@ public static class LayoutEditorCustomContentApi
         if (uidErr != null)
             return uidErr;
         // 显式指定「可加工下一形态」时校验引用可解析（前端联动创建切片食材后回填 GUID）。
-        if (!string.IsNullOrEmpty(dto.nextPrefabGuid) && LoadAsset<GameObject>(dto.nextPrefabGuid) == null)
-            return "可加工下一形态引用无效（GUID 未命中任何 prefab）。";
+        if (!string.IsNullOrEmpty(dto.nextPrefabGuid))
+        {
+            GameObject terminal;
+            var error = LayoutEditorRecipeGuard.CheckNext(null, LoadAsset<GameObject>(dto.nextPrefabGuid), out terminal, true);
+            if (error != null) return error;
+        }
 
         if (!AssetDatabase.IsValidFolder(LevelSetsRoot + "/" + setName))
             return "关卡集不存在：" + setName;
@@ -1230,6 +1234,12 @@ public static class LayoutEditorCustomContentApi
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(dto.assetPath);
         if (prefab == null)
             return "未找到 prefab：" + dto.assetPath;
+        if (!string.IsNullOrEmpty(dto.nextPrefabGuid) && !HasClearField(dto, "nextPrefabGuid"))
+        {
+            GameObject terminal;
+            var error = LayoutEditorRecipeGuard.CheckNext(prefab, LoadAsset<GameObject>(dto.nextPrefabGuid), out terminal);
+            if (error != null) return error;
+        }
         var setName = SetNameFromPath(dto.assetPath);
         if (string.IsNullOrEmpty(setName))
             return "无法从路径解析关卡集：" + dto.assetPath;

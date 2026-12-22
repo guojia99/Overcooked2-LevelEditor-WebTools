@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83fb008bcc8e793429b02c178c430815, type: 3}
+  m_Name: Web_Unified_Steamed_Meat_SO
+  m_EditorClassIdentifier:
+  type: 2
+  recipeName: Web_Unified_Steamed_Meat_SO
+  uID: 58450003
+  score: 80
+  platingStepSO: {fileID: 11400000, guid: 02b04fdf6fef0e944870fd5e06375ed1, type: 2}
+  modelSO: {fileID: 11400000, guid: 37270783b7e895fbaf0f929469af4770, type: 2}
+  model: {fileID: 0}
+  iconSO: {fileID: 11400000, guid: 98d36329f4464e0d471d6c682b8e4896, type: 2}
+  icon: {fileID: 0}
+  compositionSOs:
+  - {fileID: 11400000, guid: b2b05abc5f474e6394ff7917a7a1e238, type: 2}
+  optionalSOs: []
+  cookingStepSO: {fileID: 11400000, guid: 11e013f11fc590a4e8d316ffb104bf7a, type: 2}
+  cookingStepIconSO: {fileID: 11400000, guid: 6a94d0c5e10404a44b2241f98c02ba71, type: 2}
+  cookingStepIcon: {fileID: 0}
+  cookingProgress: 1
+  mixingIconSO: {fileID: 0}
+  mixingIcon: {fileID: 0}
+  mixingProgress: 0

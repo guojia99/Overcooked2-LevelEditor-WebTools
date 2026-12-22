@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the production Kettle coroutine with deterministic Unity object lifetimes."""
+"""Exercise the production Kettle switch lifecycle and SFX routing with Unity doubles."""
 from pathlib import Path
 import argparse
 import os
@@ -157,8 +157,29 @@ namespace UnityEngine
     public class AudioSource : Behaviour
     {
         public bool isPlaying;
-        public void Play() { isPlaying = true; }
+        public float volume = 0.8f;
+        public Audio.AudioMixerGroup outputAudioMixerGroup;
+        public Audio.AudioMixerGroup groupAtPlay;
+        public int plays;
+        public float Output { get { return volume * (outputAudioMixerGroup == null ? 1f : outputAudioMixerGroup.gain); } }
+        public void Play() { groupAtPlay = outputAudioMixerGroup; plays++; isPlaying = true; }
     }
+}
+
+namespace UnityEngine.Audio
+{
+    public class AudioMixerGroup : UnityEngine.Object { public float gain = 1f; }
+    public class AudioMixer : UnityEngine.Object
+    {
+        public AudioMixerGroup sfx = new AudioMixerGroup();
+        public AudioMixerGroup[] FindMatchingGroups(string name)
+        { return name == "SFX" && sfx != null ? new[] { sfx } : new AudioMixerGroup[0]; }
+    }
+}
+
+public class AudioManager : UnityEngine.Component
+{
+    public UnityEngine.Audio.AudioMixer m_audioMixer = new UnityEngine.Audio.AudioMixer();
 }
 
 namespace LevelEditorStub { public class PseudoPrefabSO : UnityEngine.Object { } }
@@ -179,6 +200,12 @@ namespace CustomStub
     }
     internal static class GameApi
     {
+        internal static AudioManager audioManager;
+        public static AudioManager RequestAudioManager() { return audioManager; }
+        internal static MethodInfo RequestAudioManagerMethod = typeof(GameApi).GetMethod("RequestAudioManager");
+        internal static FieldInfo AudioMixerField = typeof(AudioManager).GetField("m_audioMixer");
+        internal static T Safe<T>(Func<T> f) where T : class
+        { try { return f(); } catch (Exception) { return null; } }
         internal static Type TriggerDisableType = typeof(FakeDisable);
         internal static FieldInfo DisableScriptField = typeof(FakeDisable).GetField("m_script");
         internal static FieldInfo DisableEnableTriggerField = typeof(FakeDisable).GetField("m_enableTrigger");
@@ -229,10 +256,10 @@ public static class Program
         checks++;
         if (!condition) throw new Exception(message);
     }
-    static void Invoke(CustomStub.Kettle kettle, string method)
+    static void Invoke(CustomStub.Kettle kettle, string method, params object[] args)
     {
         typeof(CustomStub.Kettle).GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance)
-            .Invoke(kettle, null);
+            .Invoke(kettle, args);
     }
     static string State(CustomStub.Kettle kettle)
     {
@@ -256,6 +283,7 @@ public static class Program
     {
         foreach (var kettle in running) Invoke(kettle, "OnDisable");
         running.Clear();
+        CustomStub.GameApi.audioManager = null;
         CustomStub.GameApi.resets = 0;
         CustomStub.GameApi.server = true;
         CustomStub.GameApi.deferTriggers = false;
@@ -273,9 +301,10 @@ public static class Program
         disable.m_script = script;
         return disable;
     }
-    static CustomStub.Kettle Kettle(UnityEngine.GameObject root)
+    static CustomStub.Kettle Kettle(UnityEngine.GameObject root, params UnityEngine.AudioSource[] sounds)
     {
         var go = new UnityEngine.GameObject("Kettle");
+        foreach (var sound in sounds) go.AddChild(sound.gameObject);
         go.AddComponent<UnityEngine.Animator>();
         var kettle = go.AddComponent<CustomStub.Kettle>();
         kettle.m_switch = root;
@@ -287,6 +316,48 @@ public static class Program
     {
         return kettle.GetComponent<UnityEngine.Animator>().triggers.FindAll(
             delegate(string trigger) { return trigger == "StartHeating"; }).Count;
+    }
+    static void MixerRouting()
+    {
+        Reset();
+        var root = new UnityEngine.GameObject("Switch");
+        var button = Button(root, true);
+        var boil = new UnityEngine.GameObject("SFX_Boil").AddComponent<UnityEngine.AudioSource>();
+        var pour = new UnityEngine.GameObject("SFX_Pour").AddComponent<UnityEngine.AudioSource>();
+        var kettle = Kettle(root, boil, pour);
+        var manager = CustomStub.GameApi.audioManager = new AudioManager();
+        var sfx = manager.m_audioMixer.sfx;
+        button.m_script.enabled = false;
+        Frames(0.1f);
+        Check(boil.groupAtPlay == sfx && boil.Output == 0.8f, "boiling starts on the game's SFX group");
+        Invoke(kettle, "AudioTrigger", "DLC_100_Kettle_Boil");
+        Check(boil.plays == 1, "animation does not restart boiling audio");
+        sfx.gain = 0.5f;
+        Check(boil.Output == 0.4f && boil.volume == 0.8f, "live SFX gain applies once without changing source volume");
+        Frames(5.1f);
+        sfx.gain = 0f;
+        kettle.OnServerFilled();
+        Check(pour.groupAtPlay == sfx && pour.Output == 0f && boil.Output == 0f, "mute covers both sounds");
+        sfx.gain = 1f;
+        Check(pour.Output == 0.8f, "unmute restores the authored level");
+    }
+    static void MixerUnavailable()
+    {
+        Reset();
+        var root = new UnityEngine.GameObject("Switch");
+        Button(root, false);
+        var boil = new UnityEngine.GameObject("SFX_Boil").AddComponent<UnityEngine.AudioSource>();
+        var kettle = Kettle(root, boil);
+        Check(State(kettle) == "Loading" && boil.plays == 0, "missing manager never causes unmixed playback");
+        var manager = CustomStub.GameApi.audioManager = new AudioManager();
+        manager.m_audioMixer.sfx = null;
+        Invoke(kettle, "AudioTrigger", "DLC_100_Kettle_Boil");
+        Check(boil.plays == 0, "empty SFX group lookup remains silent");
+        var group = manager.m_audioMixer.sfx = new UnityEngine.Audio.AudioMixerGroup();
+        Invoke(kettle, "AudioTrigger", "DLC_100_Kettle_Boil");
+        Check(boil.groupAtPlay == group && boil.plays == 1, "animation retries when SFX becomes available");
+        Frames(5.1f);
+        Check(kettle.AllowFill, "audio setup does not interrupt heating");
     }
     static void NormalPressAndFill()
     {
@@ -547,7 +618,7 @@ public static class Program
     public static void Main()
     {
         var failures = new List<string>();
-        var cases = new Action[] { NormalPressAndFill, AlreadyPressedBinding, RebuiltBeforePress,
+        var cases = new Action[] { MixerRouting, MixerUnavailable, NormalPressAndFill, AlreadyPressedBinding, RebuiltBeforePress,
             RebuiltDuringHeating, DelayedBindingAndEnable, FillWhileSwitchAbsent,
             ReenabledAfterReplacement, SharedSwitch, SharedSwitchAsync, RebuiltClientAwaitsServerReset,
             RebuildDuringQueuedReset, RebuildAfterUnobservedReset, RebuildAfterConfirmedReset,
@@ -564,7 +635,7 @@ public static class Program
         }
         Reset();
         if (failures.Count > 0) throw new Exception(string.Join("\n", failures.ToArray()));
-        Console.WriteLine("PASS Kettle switch lifecycle, " + checks + " assertions (production C#4 source)");
+        Console.WriteLine("PASS Kettle switch lifecycle and SFX routing, " + checks + " assertions (production C#4 source)");
     }
 }
 '''

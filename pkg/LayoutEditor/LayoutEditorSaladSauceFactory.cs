@@ -152,9 +152,9 @@ public static class LayoutEditorSaladSauceFactory
     {
         foreach (AssetBundle b in AssetBundle.GetAllLoadedAssetBundles()) if (b.name == name) return;
         // Native manager resolves transitive bundle dependencies against its manifest.
-        object mgr = PseudoPrefabManager.Instance;
+        var mgr = LayoutEditorManagerCompat.Current;
         if (mgr == null) throw new InvalidOperationException("PseudoPrefabManager must be initialized");
-        typeof(PseudoPrefabManager).GetMethod("LoadAssetBundle", Flags).Invoke(mgr, new object[] { name, false });
+        LayoutEditorManagerCompat.LoadBundle.Invoke(mgr, new object[] { name, false });
     }
 
     static void MakeCarrier(string family, string sourcePath)

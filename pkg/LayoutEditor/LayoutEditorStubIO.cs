@@ -1761,6 +1761,16 @@ public static class LayoutEditorStubIO
                 return;
 
             Undo.RecordObject(sw, "Layout Editor Switch");
+            // 布局复用原场景实例；仅改文档 prefabGuid 并不会换掉实际加载的子物体。
+            // 三种按钮共用 SwitchStub，切换 SO 可保留实例、动画和其他组件的引用。
+            var requestedButton = System.IO.Path.GetFileNameWithoutExtension(item.prefabAssetPath);
+            var currentButton = sw.pseudoPrefabSO != null ? sw.pseudoPrefabSO.prefabName : null;
+            if (currentButton != requestedButton && ButtonPrefabPath(currentButton) != null && ButtonPrefabPath(requestedButton) != null)
+            {
+                var wrapper = AssetDatabase.LoadAssetAtPath<GameObject>(ButtonPrefabPath(requestedButton));
+                var source = wrapper != null ? wrapper.GetComponent<PseudoPrefabSwitchStub>() : null;
+                if (source != null && source.pseudoPrefabSO != null) sw.pseudoPrefabSO = source.pseudoPrefabSO;
+            }
             sw.startEnabled = item.switchStub.startEnabled;
             var activeSo = ResolveSwitchMaterialSO(go, item.switchStub.activeMaterialGuid,
                 "activeMaterial", LayoutEditorSwitchMaterialRepair.DefaultActiveSoPath);
@@ -1775,18 +1785,18 @@ public static class LayoutEditorStubIO
             // 直用）；真机由 EntryPoint 按 PseudoPrefabSwitchStub.startEnabled 扫描
             // 自愈（stub 组件随场景分发，无需 tag 载体）。开局即显示关闭色，
             // 不等同步期 ClientSwitchCosmeticDecisions 轮询（宿主 Setup 先设了绿）。
-            bool startOff = item.switchStub.startEnabled == false;
+            bool needsVisual = !item.switchStub.startEnabled || IsMachineButton(sw);
             var ssvType = FindCustomStubType(go, "SwitchStartVisual");
             if (ssvType != null)
             {
                 var ssv = go.GetComponent(ssvType);
-                if (startOff)
+                if (needsVisual)
                 {
                     if (ssv == null)
                     {
                         Undo.AddComponent(go, ssvType);
                         LayoutEditorLog.Log("switch start visual: " + go.name +
-                            " 初始关闭，已烘焙 SwitchStartVisual（开局关闭色 + 预禁用交互）");
+                            " 已烘焙 SwitchStartVisual（开局关闭色 / 机器输出指示）");
                     }
                 }
                 else if (ssv != null)
@@ -1794,10 +1804,10 @@ public static class LayoutEditorStubIO
                     Undo.DestroyObjectImmediate(ssv);
                 }
             }
-            else if (startOff)
+            else if (needsVisual)
             {
                 LayoutEditorLog.LogWarning("switch start visual: 找不到 CustomStub.SwitchStartVisual" +
-                    "（WebCustomStubRuntime 未编译？）——" + go.name + " 的初始关闭外观可能不生效");
+                    "（WebCustomStubRuntime 未编译？）——" + go.name + " 的开关外观可能不生效");
             }
             return;
         }
@@ -3754,6 +3764,31 @@ public static class LayoutEditorStubIO
     private static int NativeUtensilCapacity(GameObject go)
     {
         return 4;
+    }
+
+    private static string ButtonPrefabPath(string id)
+    {
+        if (id == "Switch") return "Assets/common01/prefabs/mechanisms/Switch.prefab";
+        if (id == "p_dlc08_button_condiments" || id == "p_dlc08_button_drinks")
+            return "Assets/common03/prefabs/mechanisms/" + id + ".prefab";
+        return null;
+    }
+
+    // 与写回对称：Unity 保留原 wrapper 的 prefab parent，读回时按实际按钮 SO 回显。
+    internal static GameObject ResolveButtonPrefab(GameObject go, GameObject prefab)
+    {
+        if (ButtonPrefabPath(prefab.name) == null) return prefab;
+        var sw = go.GetComponent<PseudoPrefabSwitchStub>();
+        if (sw == null || sw.pseudoPrefabSO == null || sw.pseudoPrefabSO.prefabName == prefab.name) return prefab;
+        var path = ButtonPrefabPath(sw.pseudoPrefabSO.prefabName);
+        return path == null ? prefab : AssetDatabase.LoadAssetAtPath<GameObject>(path) ?? prefab;
+    }
+
+    internal static bool IsMachineButton(PseudoPrefabSwitchStub sw)
+    {
+        if (sw == null || sw.pseudoPrefabSO == null) return false;
+        var id = sw.pseudoPrefabSO.prefabName;
+        return id == "p_dlc08_button_condiments" || id == "p_dlc08_button_drinks";
     }
 
     /// <summary>按 prefab id 查默认容量（utensil guard 等复用）。</summary>

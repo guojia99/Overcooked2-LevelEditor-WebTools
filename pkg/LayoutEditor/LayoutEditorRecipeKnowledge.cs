@@ -834,9 +834,10 @@ public static class LayoutEditorRecipeKnowledge
         Put(d, "Burger_LettuceTomato_SO", "FryingPan", "DLC02_ChoppedBun", "LettuceSO", "TomatoSO", "MeatSO");
         Put(d, "Burger_CheeseLettuce_SO", "FryingPan", "DLC02_ChoppedBun", "CheeseSO", "LettuceSO", "MeatSO");
 
-        Put(d, "Burrito_Chicken_SO", "FryingPan", "TortillaSO", "SushiRiceSO", "BurritoChickenSO");
-        Put(d, "Burrito_Meat_SO", "FryingPan", "TortillaSO", "SushiRiceSO", "BurritoMeatSO");
-        Put(d, "Burrito_Mushroom_SO", "FryingPan", "TortillaSO", "SushiRiceSO", "MushroomSO");
+        // 原版 BoiledRice 用普通米；统一 / 双馅卷饼从各自的配方读取 SushiRiceSO。
+        Put(d, "Burrito_Chicken_SO", "FryingPan", "TortillaSO", "RiceSO", "BurritoChickenSO");
+        Put(d, "Burrito_Meat_SO", "FryingPan", "TortillaSO", "RiceSO", "BurritoMeatSO");
+        Put(d, "Burrito_Mushroom_SO", "FryingPan", "TortillaSO", "RiceSO", "MushroomSO");
 
         Put(d, "Cake_Plain_SO", "FryingPan", "FlourSO", "EggSO");
         Put(d, "Cake_Honey_SO", "Mixer", "FlourSO", "EggSO", "HoneycombSO");

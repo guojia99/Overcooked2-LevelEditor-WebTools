@@ -409,6 +409,8 @@ async function loadRecipeCatalog(levelSet: string): Promise<{ recipes: RecipeEnt
     recipes = dropLevelSetCopies(recipes, "recipes.json");
   }
   for (const r of recipes) {
+    // 旧版 Unity 服务把 commonW6 的目录名直接作为分类，统一后再分组和筛选。
+    if (r.type === "milk_tea") r.type = "milktea";
     // The commonW5 bridge name map supplies Chinese but returns the asset id as English.
     if (r.id === "Web_MixedFlourEgg" && r.group === "commonw5") {
       r.nameEn = "Plain Pancake Batter";
@@ -425,8 +427,9 @@ export async function fetchCookingSteps(): Promise<CookingStepEntry[]> {
   return data.cookingSteps ?? [];
 }
 
-export async function fetchLevelRecipes(assetPath: string): Promise<LevelRecipes> {
+export async function fetchLevelRecipes(assetPath: string, readOnly = false): Promise<LevelRecipes> {
   const q = new URLSearchParams({ assetPath });
+  if (readOnly) q.set("readOnly", "true");
   const r = await fetch(`/api/level-recipes?${q}`);
   return readApiJson<LevelRecipes>(r);
 }
@@ -463,8 +466,7 @@ export async function computeBurgerOptionals(
   return { guids: data.guids ?? [], items: data.items ?? [] };
 }
 
-/** 🍕 披萨一键填充：生成/更新本关 PizzaOptional_{Uncooked,Cooked}（浇头 = 原版 5 种 ∪ 所选披萨配料，
- *  如 dlc05 橄榄），返回应注册的 optional guid（本关自选披萨生/熟 + 蘑菇节点）。 */
+/** 🍕 披萨一键填充：有统一披萨时用共享生熟表，否则生成本关生熟表；含蘑菇时附加蘑菇节点。 */
 export async function computePizzaOptionals(
   levelInfoAssetPath: string,
   recipeGuids: string[]

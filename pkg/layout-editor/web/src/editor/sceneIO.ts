@@ -1,3 +1,4 @@
+import { syncMachineButtons } from "./machineButtons";
 import {
   S,
   SaveScope
@@ -638,6 +639,7 @@ export async function saveToUnity(only: SaveScope = ""): Promise<boolean> {
       }
     }
 
+    if (!only || only === "items") syncMachineButtons();
     if (only) {
       const warnings = await saveLayout(buildDocument(only), S.freeSnapStep, false, only);
       const scopeNote =

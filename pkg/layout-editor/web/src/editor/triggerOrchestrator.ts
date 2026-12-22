@@ -1,3 +1,4 @@
+import { syncMachineButtons } from "./machineButtons";
 import { S, EditorItem } from "./state";
 import { escHtml, prefabIdFromPath } from "./coords";
 import { itemLabel } from "./labels";
@@ -91,6 +92,7 @@ function renderOrchestrator(body: HTMLElement, item: EditorItem): void {
   body.querySelector("#trig-close")?.addEventListener("click", closeTriggerOrchestrator);
 
   const rerender = () => {
+    syncMachineButtons();
     const it = S.items.find((i) => i.instanceId === currentSourceId);
     if (it) renderOrchestrator(body, it);
     draw();

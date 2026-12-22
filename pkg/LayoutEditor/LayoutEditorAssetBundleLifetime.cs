@@ -11,14 +11,10 @@ using UnityEngine;
 [InitializeOnLoad]
 internal static class LayoutEditorAssetBundleLifetime
 {
-    private static readonly FieldInfo BundleField = typeof(PseudoPrefabManager).GetField(
-        "bundleDict", BindingFlags.Instance | BindingFlags.NonPublic);
-    private static readonly FieldInfo ManifestField = typeof(PseudoPrefabManager).GetField(
-        "assetBundleManifest", BindingFlags.Instance | BindingFlags.NonPublic);
-    private static readonly MethodInfo LoadBundlesMethod = typeof(PseudoPrefabManager).GetMethod(
-        "EnsureLoadAllAssetBundles", BindingFlags.Instance | BindingFlags.NonPublic);
-    private static readonly MethodInfo LoadBundleMethod = typeof(PseudoPrefabManager).GetMethod(
-        "LoadAssetBundle", BindingFlags.Instance | BindingFlags.NonPublic);
+    private static readonly FieldInfo BundleField = LayoutEditorManagerCompat.BundleField;
+    private static readonly FieldInfo ManifestField = LayoutEditorManagerCompat.ManifestField;
+    private static readonly MethodInfo LoadBundlesMethod = LayoutEditorManagerCompat.EnsureBundles;
+    private static readonly MethodInfo LoadBundleMethod = LayoutEditorManagerCompat.LoadBundle;
     private const string SummerSaladsPath =
         "assets/downloadablecontent/dlc11/dlc_assets/models/ingredients/dlc11_summersalads_01.fbx";
     private static AssetBundle _summerSaladsBundle;
@@ -153,7 +149,7 @@ internal static class LayoutEditorAssetBundleLifetime
     {
         if (Application.isPlaying)
             return true;
-        var manager = PseudoPrefabManager.Instance;
+        var manager = LayoutEditorManagerCompat.Current;
         // A blocked repair is not a ready cache. Start can run while an import
         // or Play transition has deferred SafeInit and left the dictionary empty.
         if (!CanRepair(manager))
@@ -178,7 +174,7 @@ internal static class LayoutEditorAssetBundleLifetime
     {
         if (Application.isPlaying) return true;
         if (custom == null) return false;
-        var manager = PseudoPrefabManager.Instance;
+        var manager = LayoutEditorManagerCompat.Current;
         if (CanRepair(manager) && HasManifest(manager))
         {
             if (InvalidStateReason(manager, CustomSetupDependencies(custom, manager)) == null)
@@ -227,7 +223,7 @@ internal static class LayoutEditorAssetBundleLifetime
 
     private static void LoadPendingCustomBundles(SetupCustomPrefab custom)
     {
-        var manager = PseudoPrefabManager.Instance;
+        var manager = LayoutEditorManagerCompat.Current;
         if (!CanRepair(manager) || !HasManifest(manager) || LoadBundleMethod == null || BundleField == null) return;
         var bundles = BundleField.GetValue(manager) as Dictionary<string, AssetBundle>;
         if (bundles == null) return;
@@ -304,7 +300,7 @@ internal static class LayoutEditorAssetBundleLifetime
     private static void Recover()
     {
         double now = EditorApplication.timeSinceStartup;
-        var manager = PseudoPrefabManager.Instance;
+        var manager = LayoutEditorManagerCompat.Current;
         if (PendingCustomSetups.Count > 0 && manager != null && !CanRepair(manager))
         {
             // Import/compile/export can outlast the active retry window. Wait

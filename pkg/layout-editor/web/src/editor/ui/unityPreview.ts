@@ -2,7 +2,7 @@
  * 🎮 Unity 实时画面（画布右下角悬浮的游戏相机预览）。
  *
  * 数据来源：复用 /api/level/screenshot-capture（Unity 游戏相机离屏渲染 → JPEG base64），
- * 每次统一抓 1920×1080 —— 右下角缩略与点击放大共用同一张，放大不重抓。
+ * 每次统一抓 960×540（不影响关卡截图导出） —— 右下角缩略与点击放大共用同一张，放大不重抓。
  *
  * 触发点（事件驱动，无轮询）：
  * - loadScene 成功后延迟一拍自动抓（sceneIO 调 scheduleUnityPreviewAutoRefresh）——
@@ -23,8 +23,8 @@ import { escHtml } from "../coords";
 import type { LevelRecipes } from "../../types";
 
 /** 抓取分辨率（16:9 游戏相机；缩略/放大共用）。 */
-const CAP_WIDTH = 1920;
-const CAP_HEIGHT = 1080;
+const CAP_WIDTH = 960;
+const CAP_HEIGHT = 540;
 const CAP_QUALITY = 85;
 /** 单步请求超时（毫秒）：到点中止 → 重试/报错，避免永远转圈。 */
 const FETCH_TIMEOUT_MS = 15000;
@@ -40,6 +40,17 @@ const levelInfoCache = new Map<string, string>();
 let inFlight = false;
 let queued = false;
 let autoTimer = 0;
+let generation = 0;
+let activeFetch: AbortController | undefined;
+let displayedScene = "";
+
+function cancelPreview(): void {
+  generation++;
+  queued = false;
+  activeFetch?.abort();
+  window.clearTimeout(autoTimer);
+  autoTimer = 0;
+}
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => window.setTimeout(r, ms));
 
@@ -65,6 +76,7 @@ export function applyUnityPreviewVisibility(): void {
   const restore = restoreEl();
   if (!panel || !restore) return;
   const show = S.showUnityPreview;
+  if (!show) cancelPreview();
   panel.classList.toggle("hidden", !show || S.unityPreviewCollapsed);
   restore.classList.toggle("hidden", !show || !S.unityPreviewCollapsed);
 }
@@ -114,17 +126,20 @@ function setPanelState(mode: PanelMode, message = ""): void {
 async function fetchJson<T>(url: string, init: RequestInit): Promise<T> {
   const ctl = new AbortController();
   const timer = window.setTimeout(() => ctl.abort(), FETCH_TIMEOUT_MS);
+  activeFetch = ctl;
   let r: Response;
+  let text: string;
   try {
     r = await fetch(url, { ...init, signal: ctl.signal });
+    text = await r.text();
   } catch (e) {
     if ((e as Error).name === "AbortError")
       throw new Error("获取超时（Unity 主线程忙或未响应）");
     throw e;
   } finally {
     window.clearTimeout(timer);
+    if (activeFetch === ctl) activeFetch = undefined;
   }
-  const text = await r.text();
   if (text.trimStart().startsWith("<"))
     throw new Error("Bridge 返回异常页面，请重启 Unity 端服务");
   let data: unknown = {};
@@ -141,12 +156,12 @@ async function fetchJson<T>(url: string, init: RequestInit): Promise<T> {
 }
 
 /** 单次完整抓取：解析 LevelInfoSO 路径 → 截图 → 换图。 */
-async function captureOnce(): Promise<void> {
-  const scenePath = S.scenePath;
+async function captureOnce(scenePath: string, isCurrent: () => boolean): Promise<void> {
   let levelInfoPath = levelInfoCache.get(scenePath) ?? "";
   if (!levelInfoPath) {
-    const q = new URLSearchParams({ assetPath: scenePath });
+    const q = new URLSearchParams({ assetPath: scenePath, readOnly: "true" });
     const level = await fetchJson<LevelRecipes>(`/api/level-recipes?${q}`, { method: "GET" });
+    if (!isCurrent()) return;
     levelInfoPath = level.levelInfoAssetPath ?? "";
     if (levelInfoPath) levelInfoCache.set(scenePath, levelInfoPath);
   }
@@ -157,9 +172,11 @@ async function captureOnce(): Promise<void> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ assetPath: levelInfoPath, width: CAP_WIDTH, height: CAP_HEIGHT, quality: CAP_QUALITY }),
   });
+  if (!isCurrent()) return;
   if (!shot.base64) throw new Error("Unity 未返回画面");
   const img = imgEl();
   if (!img) return;
+  displayedScene = scenePath;
   img.src = `data:image/jpeg;base64,${shot.base64}`;
   setPanelState("image");
 }
@@ -175,14 +192,21 @@ export async function refreshUnityPreview(): Promise<void> {
     return;
   }
   inFlight = true;
+  const scenePath = S.scenePath;
+  const token = generation;
+  const isCurrent = () => S.showUnityPreview && token === generation && S.scenePath === scenePath;
+  if (displayedScene !== scenePath) imgEl()?.removeAttribute("src");
   setPanelState("loading");
   let lastErr: Error | null = null;
   try {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        await captureOnce();
+        if (!isCurrent()) return;
+        await captureOnce(scenePath, isCurrent);
         return;
       } catch (e) {
+        if (!isCurrent()) return;
+        levelInfoCache.delete(scenePath);
         lastErr = e as Error;
         console.warn(`[unity-preview] 第 ${attempt + 1} 次抓取失败：${lastErr.message}`);
         if (attempt === 0) await sleep(RETRY_DELAY_MS);
@@ -201,7 +225,7 @@ export async function refreshUnityPreview(): Promise<void> {
 /** loadScene 完成后的自动抓取入口：延后一拍再抓（见文件头「超时与重试」说明）。 */
 export function scheduleUnityPreviewAutoRefresh(delayMs = AUTO_DELAY_MS): void {
   if (!S.showUnityPreview) return;
-  if (autoTimer) window.clearTimeout(autoTimer);
+  cancelPreview();
   autoTimer = window.setTimeout(() => {
     autoTimer = 0;
     void refreshUnityPreview();

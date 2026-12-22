@@ -1,6 +1,6 @@
 all: run
 
-ZIP_NAME := OC2-Web-v0.11.2.zip
+ZIP_NAME := OC2-Web-v0.12.1.zip
 INSTALLER_ZIP := OC2-Installer.zip
 
 .PHONY: all build run installer installer-zip

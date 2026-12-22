@@ -7237,6 +7237,48 @@ body.manage-bg {
   background: var(--ui-bg-hover);
 }
 
+.rw-usage {
+  margin-bottom: 8px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-bg-elevated);
+  color: var(--ui-text);
+  font-size: 12px;
+}
+.rw-usage summary {
+  padding: 8px 12px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.rw-usage summary span, .rw-usage-hint {
+  font-weight: 400;
+  color: var(--ui-text-muted);
+}
+.rw-usage summary span { margin-left: 8px; }
+.rw-usage-body { padding: 0 12px 10px; }
+.rw-usage-hint, .rw-usage-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rw-usage-hint { flex-wrap: wrap; }
+.rw-usage-group { margin-top: 7px; }
+.rw-usage-group .rw-filter-label { flex: none; }
+.rw-usage .rw-usage-chip {
+  display: inline-flex;
+  gap: 7px;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rw-usage-dishes:not(:empty) {
+  margin-top: 8px;
+  border-top: 1px solid var(--ui-border);
+  padding-top: 6px;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+
 .rw-filters {
   position: relative;
   margin-bottom: 10px;
@@ -7652,6 +7694,146 @@ body.manage-bg {
 /* 食材清单 / 自动补全 独立弹窗 */
 .rw-analysis-modal {
   font-size: 12px;
+}
+
+.rw-autofill-modules {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.rw-autofill-section {
+  padding: 10px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: color-mix(in srgb, var(--ui-bg-panel) 88%, var(--ui-bg-hover));
+}
+
+.rw-autofill-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+  color: var(--ui-modal-group-header-text);
+  font-size: 13px;
+}
+
+.rw-autofill-section-head > span {
+  color: var(--ui-text-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.rw-fill-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+  gap: 6px;
+  margin: 7px 0;
+}
+
+.rw-fill-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 54px;
+  padding: 6px 8px;
+  border: 1px solid var(--ui-pick-card-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-pick-card-bg);
+  cursor: pointer;
+  transition: border-color 0.1s, background 0.1s;
+}
+
+.rw-fill-card:hover {
+  border-color: var(--ui-border-strong);
+  background: var(--ui-pick-card-hover-bg);
+}
+
+.rw-fill-card.missing {
+  border-color: color-mix(in srgb, #f28b82 55%, var(--ui-pick-card-border));
+  background: color-mix(in srgb, #f28b82 9%, var(--ui-pick-card-bg));
+}
+
+.rw-fill-card.ready {
+  border-color: color-mix(in srgb, #81c995 38%, var(--ui-pick-card-border));
+}
+
+.rw-fill-card > input[type="checkbox"] {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--ui-accent-action);
+}
+
+.rw-fill-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--ui-bg-panel) 72%, transparent);
+}
+
+.rw-fill-card-icon .food-icon,
+.rw-fill-card-icon .pc-img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.rw-fill-card-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rw-fill-card-main strong,
+.rw-fill-card-main small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rw-fill-card-main strong {
+  color: var(--ui-pick-card-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.rw-fill-card-main small {
+  color: var(--ui-text-muted);
+  font-size: 10px;
+}
+
+.rw-fill-card-state {
+  flex: none;
+  max-width: 100px;
+  color: var(--ui-text-muted);
+  font-size: 10px;
+  line-height: 1.3;
+  text-align: right;
+}
+
+.rw-fill-card.missing .rw-fill-card-state {
+  color: #f28b82;
+}
+
+.rw-fill-card.ready .rw-fill-card-state {
+  color: #81c995;
+}
+
+@media (max-width: 600px) {
+  .rw-fill-card-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* 缺少中间产物的菜谱警示条 */

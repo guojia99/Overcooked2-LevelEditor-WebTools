@@ -125,13 +125,28 @@ namespace LevelEditorStub {
     public class PseudoPrefabManagerStub:Component {
         public LevelInfoSO levelInfo;
         public GameObject FlowManagerGO,AudioManagerGO,BootstrapManagerGO,PlayerSwitchingManagerGO,RecipeUIGO;
-        public PseudoPrefabSO configTemplateSO,RecipeUISO,hordeModeUISO,hordeWaveNumberUISO;
+#if LEGACY
+        public PseudoPrefabSO configTemplateSO;
+#endif
+        public PseudoPrefabSO RecipeUISO,hordeModeUISO,hordeWaveNumberUISO;
     }
     public class PseudoPrefabServingStationStub:Component { }
     public class PseudoPrefabServingStationHordeStub:PseudoPrefabServingStationStub {public PseudoPrefabSO pseudoPrefabSO;}
     public class PseudoPrefabLockableStub:Component { }
 }
+public class LevelConfigBase {public LevelInfoSO info;public int players;public PseudoPrefabSO template;}
 namespace LevelEditor {
+    public static class LevelConfigSetup {
+#if LEGACY
+        public static LevelConfigBase SetupConfig(PseudoPrefabSO template,LevelInfoSO info,int players){
+            return new LevelConfigBase{template=template,info=info,players=players};
+        }
+#else
+        public static LevelConfigBase SetupConfig(LevelInfoSO info,int players){
+            return new LevelConfigBase{info=info,players=players};
+        }
+#endif
+    }
     public class PseudoPrefabManager:Component {public PseudoPrefabManagerStub stub;}
     public class PseudoPrefab:Component { }
 }
@@ -161,7 +176,10 @@ namespace GameModes.Horde {
     public class HordeTarget:Component { }
     public class HordeLockable:Component { }
 }
-public static class LayoutEditorCatalogApi {public static bool BundleFileExists(string s){return s=="available";}}
+public static class LayoutEditorCatalogApi {
+    public static string builtIn;
+    public static bool BundleFileExists(string s){return s=="available" || s==builtIn;}
+}
 public static class LayoutEditorLevelModeStore {public const int MaxPhases=64;}
 public static class LayoutEditorLevelModeChange {
     public static bool part;
@@ -210,7 +228,7 @@ static class Checks {
         var go=new GameObject(scene);manager=go.Add(new PseudoPrefabManagerStub());
         go.Add(new LevelEditor.PseudoPrefabManager{stub=manager});
         info=new LevelInfoSO{levelType=LevelInfoSO.LevelType.Dynamic,recipeListSOs=new[]{new UnityEngine.Object(),new UnityEngine.Object()},roundTimes=new[]{5,5}};
-        manager.levelInfo=info;manager.configTemplateSO=Pseudo();manager.RecipeUISO=Pseudo();
+        manager.levelInfo=info;LayoutEditorConfigCompat.SetSceneTemplate(manager,Pseudo());manager.RecipeUISO=Pseudo();
         manager.FlowManagerGO=new GameObject(scene);manager.FlowManagerGO.Add(new LevelIntroFlowroutine());
         flow=manager.FlowManagerGO.Add(new DynamicFlowController());
         manager.AudioManagerGO=new GameObject(scene);manager.AudioManagerGO.Add(new CampaignAudioManager());
@@ -226,6 +244,15 @@ static class Checks {
     static void Main(){
         LevelInfoSO info;PseudoPrefabManagerStub manager;DynamicFlowController flow;
         var scene=SceneWithManager(out info,out manager,out flow);var other=new Scene{id=2,path="other",isLoaded=true,roots=new GameObject[0]};
+        var setup=LayoutEditorConfigCompat.SetupConfig(manager,4);
+        Check(setup.info==info && setup.players==4,"SetupConfig forwards level and player count");
+#if LEGACY
+        Check(setup.template!=null && setup.template==manager.configTemplateSO,"SetupConfig receives scene template");
+#else
+        Check(!LayoutEditorConfigCompat.UsesSceneTemplate && setup.template==null,"host chooses its own template");
+        Bad(scene,info,"missing Dynamic bundle47");
+        LayoutEditorCatalogApi.builtIn="bundle47";
+#endif
         Good(scene,info,"valid base transition on sibling root");
         Bad(other,info,"wrong scene rejected");var unloaded=scene;unloaded.isLoaded=false;Bad(unloaded,info,"unloaded rejected");
         var original=flow.m_transitions;flow.m_transitions=null;Bad(scene,info,"null array");
@@ -310,6 +337,7 @@ static class Checks {
         var recipe=manager.RecipeUIGO;manager.RecipeUIGO=null;Bad(scene,info,"missing Dynamic RecipeUI");manager.RecipeUIGO=recipe;
         flow.m_teamMonitor.m_recipeBarUIController=null;Bad(scene,info,"unbound RecipeUI");flow.m_teamMonitor.m_recipeBarUIController=recipe.GetComponent<RecipeFlowGUI>();
         scene.roots[0].components.Add(null);Bad(scene,info,"non-transition scene missing script");scene.roots[0].components.RemoveAt(2);
+        LayoutEditorCatalogApi.builtIn="bundle293";
         info.levelType=LevelInfoSO.LevelType.Horde;Bad(scene,info,"Horde wrong flow type");
         manager.FlowManagerGO.components.Remove(flow);var horde=manager.FlowManagerGO.Add(new HordeFlowController());
         horde.fields.Add("m_uiPrefab",Ref(null));horde.fields.Add("m_waveNumberUIPrefab",Ref(null));
@@ -319,10 +347,15 @@ static class Checks {
         Good(scene,info,"Horde cleared runtime UI fields accepted using SO bindings");
         var uiSO=manager.hordeModeUISO;manager.hordeModeUISO=null;Bad(scene,info,"missing Horde UI SO");manager.hordeModeUISO=uiSO;
         var waveSO=manager.hordeWaveNumberUISO;manager.hordeWaveNumberUISO=null;Bad(scene,info,"missing wave UI SO");manager.hordeWaveNumberUISO=waveSO;
+#if LEGACY
         var configSO=manager.configTemplateSO;manager.configTemplateSO=null;Bad(scene,info,"missing Horde config template");manager.configTemplateSO=configSO;
         configSO.asset=new KitchenLevelConfigBase();Bad(scene,info,"wrong Horde template type");
         configSO.asset=new HordeLevelConfig();Bad(scene,info,"missing Horde flowroutine data");
         configSO.asset=new HordeLevelConfig{m_flowroutineData=new object()};Good(scene,info,"typed Horde template valid");configSO.asset=null;
+#else
+        LayoutEditorCatalogApi.builtIn="bundle47";Bad(scene,info,"missing Horde bundle293");
+        LayoutEditorCatalogApi.builtIn="bundle293";
+#endif
         horde.fields["m_waveNumberUIDelay"].floatValue=float.NaN;Bad(scene,info,"invalid Horde UI delay");horde.fields["m_waveNumberUIDelay"].floatValue=1;
         horde.fields["m_waveNumberUILocalisationTag"].stringValue="";Bad(scene,info,"empty localization");horde.fields["m_waveNumberUILocalisationTag"].stringValue="Horde.Wave";
         var directUI=new GameObject(scene);uiSO.asset=directUI;Bad(scene,info,"UI controller required");directUI.Add(new UIControllerBase());Good(scene,info,"direct Horde UI valid");
@@ -389,6 +422,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='oc2-native-mode-') as temp:
         out = Path(temp)
         (out / 'NuGet.Config').write_text('<configuration><packageSources><clear /></packageSources></configuration>')
+        (out / 'LayoutEditorConfigCompat.cs').write_bytes((EDITOR / 'LayoutEditorConfigCompat.cs').read_bytes())
         (out / 'Program.cs').write_text(HARNESS.replace('__HORDE_GUARD__', extract(change, 'ValidateHordeObjects')), encoding='utf-8')
         project = out / 'Checks.csproj'
         project.write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType>'
@@ -396,8 +430,9 @@ def main():
                            '<GenerateAssemblyInfo>false</GenerateAssemblyInfo><NuGetAudit>false</NuGetAudit>'
                            '</PropertyGroup><ItemGroup><Compile Include="' + escape(str(validator)) + '" />'
                            '</ItemGroup></Project>')
-        subprocess.run(['dotnet', 'run', '--project', str(project)], cwd=out,
-                       env=dict(os.environ, DOTNET_CLI_TELEMETRY_OPTOUT='1'), check=True, timeout=120)
+        for variant in ('LEGACY', 'BUILTIN'):
+            subprocess.run(['dotnet', 'run', '--project', str(project), '-p:DefineConstants=' + variant], cwd=out,
+                           env=dict(os.environ, DOTNET_CLI_TELEMETRY_OPTOUT='1'), check=True, timeout=120)
     print('PASS caller source-order/rollback/read-only contracts. LIMIT: no live Unity serialization, Play or rollback execution.')
 
 

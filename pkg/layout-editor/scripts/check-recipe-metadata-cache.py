@@ -304,6 +304,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="recipe-metadata-cache-") as temp:
         directory = Path(temp)
         (directory / "Program.cs").write_text(program, encoding="utf-8")
+        (directory / "LayoutEditorManagerCompat.cs").write_bytes((EDITOR / "LayoutEditorManagerCompat.cs").read_bytes())
         for framework in ("net35", "net8.0"):
             project = directory / "Checks.csproj"
             package = ('<ItemGroup><PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net35" '

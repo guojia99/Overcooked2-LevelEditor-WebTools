@@ -356,9 +356,14 @@ namespace CustomStub
         private static void RefreshFeatureFlags()
         {
             // Play has no manifest; selected recipes supply this feature's gate.
-            var saladManager = s_activeFeatures == null
+            var recipeManager = s_activeFeatures == null
                 ? UnityEngine.Object.FindObjectOfType<PseudoPrefabManagerStub>() : null;
-            SaladSauceRuntime.SetSceneActive(s_activeFeatures, saladManager == null ? null : saladManager.levelInfo);
+            var playInfo = recipeManager == null ? null : recipeManager.levelInfo;
+            SushiPrawnCombos.SetSceneActive(HasFeature("web"));
+            SaladSauceRuntime.SetSceneActive(s_activeFeatures, playInfo);
+            try { UnifiedSaladPlating.ResetForLevel(); }
+            catch (Exception e) { StubLog.LogWarn("[CustomStub] 沙拉装盘兼容未启用: " + e.Message); }
+            UnifiedHotdogVisuals.SetSceneActive(s_activeFeatures != null && HasFeature("unifiedhotdog"), playInfo);
             MixedBatterCooking.SetSceneActive(HasFeature("mixedbatter") || HasFeature("web") || HasFeature("setupcustom"));
             s_fHotPot = HasFeature("hotpot") || HasFeature("pushable");
             s_fVoidFall = HasFeature("pushable");
@@ -538,6 +543,11 @@ namespace CustomStub
                 // 探针把越界相机调用的调用方堆栈报到日志（只观察不拦截）。
                 if (StubLog.Verbose)
                     ScreenPointProbe.EnsureInstalled();
+                // Dynamically loaded DLLs do not receive Unity's startup callbacks.
+                try { SushiPrawnCombos.Install(); }
+                catch (Exception e) { StubLog.LogWarn("[CustomStub] 寿司模型补全未启用: " + e.Message); }
+                try { UnifiedMealDealTray.Install(); }
+                catch (Exception e) { StubLog.LogWarn("[CustomStub] 套餐托盘未启用: " + e.Message); }
                 InstallRuntimeModules();
                 if (Type.GetType("LevelEditorStub.SetupCustomPrefabStub, LevelEditorStub") == null)
                     StubLog.LogWarn("[CustomStub] 当前 LevelEditorStub.dll 较旧（缺 SetupCustomPrefabStub）——"
@@ -1785,6 +1795,8 @@ namespace CustomStub
         /// 4.0.0 后 loader 不再生成兼容条目，旧集同样归零（需重新导出）。</summary>
         private static void ProcessScene(Scene scene)
         {
+            PlatePartialOrderFallback.ResetForLevel();
+            SushiPrawnCombos.OnSceneChanged(scene);
             PastaOriginalModels.OnSceneChanged(scene);
             HordeOrderUIRuntime.OnSceneChanged();
             // Clear before HealScene: it activates the next scene's baked config.
@@ -2505,7 +2517,7 @@ namespace CustomStub
             }
         }
 
-        /// <summary>初始关闭开关补挂 SwitchStartVisual（开局关闭色 + 预禁用交互）。
+        /// <summary>初始关闭开关及专用机器按钮补挂 SwitchStartVisual。
         /// 真机场景里编辑器烘焙的本组件是 Missing Script 死件；权威数据 = 同物体
         /// PseudoPrefabSwitchStub.startEnabled（LevelEditorStub 随包分发，可直接
         /// 扫描）——无 tag 载体。编辑器 Play 侧烘焙组件在场则跳过。</summary>
@@ -2517,7 +2529,7 @@ namespace CustomStub
                 int healed = 0;
                 foreach (var stub in stubs)
                 {
-                    if (stub == null || stub.startEnabled) continue;
+                    if (stub == null || (stub.startEnabled && !SwitchStartVisual.IsMachineButton(stub))) continue;
                     var go = stub.gameObject;
                     if (go == null || HasStubComponentNamed(go, "SwitchStartVisual")) continue;
                     go.AddComponent<SwitchStartVisual>();
@@ -2525,7 +2537,7 @@ namespace CustomStub
                 }
                 if (healed > 0)
                     StubLog.Log("[CustomStub] 自愈 SwitchStartVisual × " + healed +
-                        "（初始关闭开关开局显示关闭色）");
+                        "（初始关闭色 / 机器输出指示）");
             }
             catch (Exception ex)
             {

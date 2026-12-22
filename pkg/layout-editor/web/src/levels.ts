@@ -76,11 +76,10 @@ import { rlCardHtml, rlSectionHtml, type RecipeWithGroups } from "./recipeCard";
 import { exportNodePng, exportScaleSelectHtml, resolveExportScale, wireExportScaleSelects } from "./domSvgExport";
 import { exportLevelShotsPng, type LevelShotExportData } from "./levelShotExport";
 import { customRecipeIconUrl, levelSetFromScenePath } from "./editor/catalog";
-import { normalizeCustomRecipeCard } from "./recipeCardCustom";
 import { screenshotPaneHtml, wireScreenshotPane } from "./editor/ui/screenshotModal";
 import { setStatus } from "./editor/status";
 import { mountWorkloadEditor } from "./editor/workloadModal";
-import { buildSummaryGroups } from "./summaryRecipes";
+import { buildSummaryGroups, buildSummaryRecipePool } from "./summaryRecipes";
 import { inRecipeScope, ingredientNameForRecipe as resolveRecipeIngredientName } from "../../scripts/lib/recipe-scope.mjs";
 import {
   ASSIGNMENT_MODES,
@@ -2759,7 +2758,7 @@ async function showHistoryDetail(
 }
 
 /** 汇总页：中文名 → 作者 → 关卡截图 → readme 说明 → 按菜系分类的菜谱卡片
- *  （自定义菜谱独立区块，按 category→subcategory 子分类）→ 菜谱分工（有配置才展示），
+ *  （没有明确菜系的自定义菜谱按 category→subcategory 分组）→ 菜谱分工（有配置才展示），
  *  支持按实际渲染大小一键导出 PNG。分组/子分类内部默认按分数升序。 */
 /** 汇总页当前视图（纯客户端状态不进 URL，与 /recipes 页双视图同款惯例；
  *  模块级保存 → readme 保存后整页重渲染仍停留在原视图）。 */
@@ -2812,18 +2811,7 @@ export async function renderLevelSummary(app: HTMLElement, setName: string, asse
   const recipeIconUrl = (r: RecipeEntry): string =>
     customRecipeIconUrl(r) ?? `/icons/recipes/${encodeURIComponent(r.id)}.png`;
 
-  const byGuid = new Map(recipes.map((r) => [r.guid, r]));
-  // 关卡集自定义菜谱：用与自定义菜谱列表一致的形式覆盖目录条目
-  // （normalizeCustomRecipeCard：cookingStep=cookingStepId、mixing=type==="Mixed"、
-  //  intermediate=false、不携带后端 cookingGroups），保证汇总卡片与列表卡片完全一致。
-  const customByGuid = new Map(customRecipes.map((c) => [c.guid, normalizeCustomRecipeCard(c) as RecipeWithGroups]));
-  for (const [g, c] of customByGuid) byGuid.set(g, c);
-  const selected = (level.recipeGuids ?? [])
-    .map((g) => byGuid.get(g))
-    // 自定义菜谱（含 Composite/Mixed，score 可能为 0 被标 intermediate）也计入汇总
-    .filter((r): r is RecipeEntry => !!r && (!r.intermediate || !!r.isCustom));
-
-  // 分组：官方按类型；自定义独立区块按 category→subcategory 子分类；组内分数升序。
+  const { selected } = buildSummaryRecipePool(level.recipeGuids ?? [], recipes, customRecipes);
   const groups = buildSummaryGroups(selected, customConfig);
   const ingredientNameForRecipe = (recipe: RecipeEntry, id: string): string =>
     resolveRecipeIngredientName(

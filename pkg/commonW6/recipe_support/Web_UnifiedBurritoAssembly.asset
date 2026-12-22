@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7bb274eb901e2042b1c49a42ecec9df, type: 3}
+  m_Name: Web_UnifiedBurritoAssembly
+  m_EditorClassIdentifier:
+  type: 1
+  recipeName: Web_UnifiedBurritoAssembly
+  uID: 58436199
+  score: 0
+  platingStepSO: {fileID: 11400000, guid: 81fb608b8aae22245882771eda387416, type: 2}
+  modelSO: {fileID: 11400000, guid: 42c2f44a0c0bb68c658abaeb6316d033, type: 2}
+  model: {fileID: 0}
+  iconSO: {fileID: 0}
+  icon: {fileID: 0}
+  compositionSOs:
+  - {fileID: 11400000, guid: eba97984fecfb8940a72e730a55ea89f, type: 2}
+  optionalSOs:
+  - {fileID: 11400000, guid: f85da9a846ba1c48c1144f522fc3bd3c, type: 2}
+  - {fileID: 11400000, guid: a771ca8e533ef73051b1bb3a76d420e1, type: 2}
+  - {fileID: 11400000, guid: 9bb17ad85d409285b1c7cb35949ff5d9, type: 2}
+  - {fileID: 11400000, guid: f857d9c8c240f9857f5eb11f68fac6d9, type: 2}
+  - {fileID: 11400000, guid: c42121b5ba26293acc46068211ef0812, type: 2}
+  cookingStepSO: {fileID: 0}
+  cookingStepIconSO: {fileID: 0}
+  cookingStepIcon: {fileID: 0}
+  cookingProgress: 0
+  mixingIconSO: {fileID: 0}
+  mixingIcon: {fileID: 0}
+  mixingProgress: 0
+  bunSO: {fileID: 11400000, guid: eba97984fecfb8940a72e730a55ea89f, type: 2}
+  ingredientContainerCapacity: 3
+  ingredientModelSOs:
+  - {fileID: 11400000, guid: 49a5479e91ba07244a9767b76269042b, type: 2}
+  - {fileID: 11400000, guid: 49a5479e91ba07244a9767b76269042b, type: 2}
+  - {fileID: 11400000, guid: 9787447e5badc634fade5bb792229fba, type: 2}
+  - {fileID: 11400000, guid: 2daa8478dff2ef547abcb47cf96156a2, type: 2}
+  - {fileID: 11400000, guid: 7fb9c14046389124c9793c42eddbb707, type: 2}
+  ingredientModels: []

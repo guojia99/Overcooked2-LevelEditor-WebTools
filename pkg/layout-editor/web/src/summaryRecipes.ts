@@ -1,13 +1,13 @@
 /** 汇总页 / 分工模式页共用的菜谱分组：
- *  - 官方菜谱：按类型分组（RECIPE_TYPE_ORDER 排序），如 汉堡 / 寿司 / 蛋糕…
- *  - 自定义菜谱：独立区块，按 category（关卡集 CustomRecipeConfig，如 "burger"）
- *    → subcategory（分类目录下的子目录）两级子分组；
+ *  - 清单菜谱：按菜系分组，原生、Web、统一版共用清单的类型和顺序；
+ *  - 没有明确菜系的自定义菜谱：按 category → subcategory 两级分组；
  *  - 每个分组 / 子分类内部默认按分数升序（未配置视为 0，同分保持关卡菜谱原顺序），
  *    分组本身的排列顺序不受分数影响。
  *
  *  分类显示名优先取桥接下发的 CustomRecipeConfig（含 commonW2 Burger大全的
  *  子分类表），配置缺失时回退 RECIPE_TYPE_ZH / id 原文。 */
-import type { CustomRecipeConfig, RecipeEntry } from "./types";
+import type { CustomRecipeConfig, CustomRecipeSummary, RecipeEntry } from "./types";
+import { normalizeCustomRecipeCard } from "./recipeCardCustom";
 import { CUSTOM_CATEGORY_ORDER, customCategoryLabel, groupRecipesByType, recipeTypeLabel } from "./recipeTypes";
 
 export interface SummarySubGroup {
@@ -25,10 +25,31 @@ export interface SummaryGroup {
 }
 
 export interface SummaryGroups {
-  /** 官方菜谱（非 isCustom），按 RECIPE_TYPE_ORDER。 */
+  /** 菜谱清单中的菜系，含 Web 和统一版，按 RECIPE_TYPE_ORDER。 */
   official: SummaryGroup[];
-  /** 自定义菜谱独立区块，按 category 配置顺序。 */
+  /** 缺少明确菜系的自定义菜谱，按 category 配置顺序。 */
   custom: SummaryGroup[];
+}
+
+/** 汇总和分工共用同一份菜谱池。卡片按自定义配方还原，菜系仍取清单中同 GUID 的条目。 */
+export function buildSummaryRecipePool(
+  recipeGuids: string[],
+  recipes: RecipeEntry[],
+  customRecipes: CustomRecipeSummary[],
+): { byGuid: Map<string, RecipeEntry>; selected: RecipeEntry[] } {
+  const byGuid = new Map(recipes.map((r) => [r.guid, r]));
+  for (const custom of customRecipes) {
+    const entry = byGuid.get(custom.guid);
+    const card = normalizeCustomRecipeCard(custom);
+    if (entry?.type) card.type = entry.type;
+    card.group ??= entry?.group;
+    byGuid.set(card.guid, card);
+  }
+  // 自定义菜谱即使因零分被标为中间产物，仍可作为关卡订单。
+  const selected = recipeGuids
+    .map((guid) => byGuid.get(guid))
+    .filter((r): r is RecipeEntry => !!r && (!r.intermediate || !!r.isCustom));
+  return { byGuid, selected };
 }
 
 /** 分组/子分类内部排序：分数升序（未配置视为 0）；Array.sort 稳定，同分保持原顺序。 */
@@ -75,7 +96,17 @@ function groupingCategory(row: { category?: string; subcategory?: string; assetP
 }
 
 export function buildSummaryGroups(selected: RecipeEntry[], customConfig: CustomRecipeConfig | null): SummaryGroups {
-  const official: SummaryGroup[] = groupRecipesByType(selected.filter((r) => !r.isCustom)).map(([type, arr]) => ({
+  const catalog: RecipeEntry[] = [];
+  const rows: CustomGroupingRow[] = [];
+  for (const r of selected) {
+    // isCustom 也用于 Web 和统一版，不能用它区分菜系。本关未识别的配方可能被目录标为 other。
+    if (r.isCustom && (!r.type || r.type === "custom" || (r.group === "levelset" && r.type === "other"))) {
+      rows.push({ recipe: r, ...groupingCategory(r) });
+    } else {
+      catalog.push(r);
+    }
+  }
+  const official: SummaryGroup[] = groupRecipesByType(catalog).map(([type, arr]) => ({
     key: type,
     label: recipeTypeLabel(type),
     recipes: [...arr].sort(byScoreAsc),
@@ -90,13 +121,6 @@ export function buildSummaryGroups(selected: RecipeEntry[], customConfig: Custom
 
   const catOrder = new Map(categories.map((c, i) => [c.id, i]));
   const fallbackCatOrder = new Map(CUSTOM_CATEGORY_ORDER.map((id, i) => [id, 1000 + i]));
-  const rows: CustomGroupingRow[] = [];
-  for (const r of selected) {
-    if (!r.isCustom) continue;
-    const grouping = groupingCategory(r);
-    rows.push({ recipe: r, category: grouping.category, subcategory: grouping.subcategory });
-  }
-
   const byCat = new Map<string, CustomGroupingRow[]>();
   for (const row of rows) {
     let list = byCat.get(row.category);

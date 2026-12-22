@@ -38,7 +38,7 @@ public static class LayoutEditorCatalogApi
         return string.IsNullOrEmpty(after) ? metaGuid : after;
     }
 
-    public static IngredientCatalogDto ScanIngredients(string levelSet = null)
+    public static IngredientCatalogDto ScanIngredients(string levelSet = null, bool readOnly = false)
     {
         var list = new List<IngredientEntryDto>();
         var roots = new List<string>
@@ -70,7 +70,7 @@ public static class LayoutEditorCatalogApi
                 if (so == null)
                     continue;
 
-                var guid = HealGuidDesync(path, asset.guid);
+                var guid = readOnly ? AssetDatabase.AssetPathToGUID(path) : HealGuidDesync(path, asset.guid);
                 var id = IngredientCatalogId(so, Path.GetFileNameWithoutExtension(path));
                 string nameZh;
                 string nameEn;
@@ -283,6 +283,13 @@ public static class LayoutEditorCatalogApi
         return "other";
     }
 
+    // commonW6 按目录分组，目录名与菜谱类型的映射须和 build-catalog.mjs 一致。
+    private static string UnifiedRecipeTypeOfPath(string assetPath)
+    {
+        var category = assetPath.Replace('\\', '/').Split('/')[3];
+        return category == "milk_tea" ? "milktea" : category;
+    }
+
     /// <summary>Burger大全二级分类 = commonW2/custom_recipes/burger/&lt;子目录&gt;/ 的目录名。
     ///  未分目录（直接放 burger/ 下）返回 ""。目录即事实，显示名见
     ///  LayoutEditorLevelAdminApi.BurgerSubcategories()。</summary>
@@ -318,7 +325,7 @@ public static class LayoutEditorCatalogApi
         return id != null && id.StartsWith("Web_SauceSalad_Optional_", StringComparison.Ordinal);
     }
 
-    public static RecipeCatalogDto ScanRecipes(string levelSet)
+    public static RecipeCatalogDto ScanRecipes(string levelSet, bool readOnly = false)
     {
         var list = new List<RecipeEntryDto>();
         var folders = new List<string>
@@ -390,7 +397,7 @@ public static class LayoutEditorCatalogApi
                 if (!(so is PseudoPrefabSORecipe) && !(so is CustomRecipeSO))
                     continue;
 
-                var guid = HealGuidDesync(path, asset.guid);
+                var guid = readOnly ? AssetDatabase.AssetPathToGUID(path) : HealGuidDesync(path, asset.guid);
                 var id = Path.GetFileNameWithoutExtension(path);
                 var custom = so as CustomRecipeSO;
                 var isCustom = custom != null;
@@ -526,7 +533,7 @@ public static class LayoutEditorCatalogApi
                     // group=="burger"；库内其余分类为 group==CommonW2Group）。非该子树一律回落
                     // 到按 id 推断的真实菜谱类型，出现在 /recipes 对应大类下（fry→炸物、pasta→意面）。
                     // 统一版沿用原分类，避免按原始 id 猜错（如套餐归入汉堡）。
-                    type = group == CommonW6Group ? path.Replace('\\', '/').Split('/')[3]
+                    type = group == CommonW6Group ? UnifiedRecipeTypeOfPath(path)
                         : (group == "burger" && IsCommonW2BurgerCategory(path)) ? "burger" : RecipeTypeOf(id),
                     subtype = (group == "burger" && IsCommonW2BurgerCategory(path)) ? BurgerSubtypeOfPath(path) : "",
                     intermediate = score <= 0 && !orderable,
@@ -581,7 +588,7 @@ public static class LayoutEditorCatalogApi
 
                 list.Add(new RecipeEntryDto
                 {
-                    guid = HealGuidDesync(path, asset.guid),
+                    guid = readOnly ? AssetDatabase.AssetPathToGUID(path) : HealGuidDesync(path, asset.guid),
                     id = id,
                     nameZh = zh,
                     nameEn = en,
@@ -615,7 +622,7 @@ public static class LayoutEditorCatalogApi
         return new RecipeCatalogDto { recipes = list.ToArray() };
     }
 
-    public static LevelRecipesDto GetLevelRecipes(string sceneAssetPath)
+    public static LevelRecipesDto GetLevelRecipes(string sceneAssetPath, bool readOnly = false)
     {
         var info = LayoutEditorLevelInfoResolver.ResolveForScene(sceneAssetPath);
         if (info == null)
@@ -645,7 +652,7 @@ public static class LayoutEditorCatalogApi
                 if (!(r is PseudoPrefabSORecipe) && !(r is CustomRecipeSO))
                 {
                     removedNonRecipe.Add(AssetDatabase.GetAssetPath(r));
-                    info.recipes[i] = null;
+                    if (!readOnly) info.recipes[i] = null;
                     continue;
                 }
                 var path = AssetDatabase.GetAssetPath(r);
@@ -656,7 +663,7 @@ public static class LayoutEditorCatalogApi
                 }
             }
         }
-        if (removedNonRecipe.Count > 0)
+        if (!readOnly && removedNonRecipe.Count > 0)
         {
             LayoutEditorLog.LogWarning("[Recipes] LevelInfo.recipes 混入非菜谱资产，已清理: "
                 + string.Join(", ", removedNonRecipe.ToArray()));
@@ -674,8 +681,13 @@ public static class LayoutEditorCatalogApi
             + ", 已选 " + guids.Count + " 道: guid=[" + string.Join(", ", guids.ToArray())
             + "] id=[" + string.Join(", ", ids.ToArray()) + "]");
 
+        var nativeGuids = new List<string>();
+        foreach (var recipe in LayoutEditorLevelModeStore.CollectAllRecipes(info, false))
+            nativeGuids.Add(AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(recipe)));
         return new LevelRecipesDto
         {
+            gameMode = LayoutEditorLevelModeStore.GetMode(info),
+            nativeRecipeGuids = nativeGuids.ToArray(),
             levelInfoAssetPath = AssetDatabase.GetAssetPath(info),
             levelName = info.levelName,
             recipeGuids = guids.ToArray(),
@@ -1177,7 +1189,7 @@ public static class LayoutEditorCatalogApi
 
     internal static bool CacheReady()
     {
-        var manager = LevelEditor.PseudoPrefabManager.Instance;
+        var manager = LayoutEditorManagerCompat.Current;
         return manager != null && !manager.prepareForBuilding
             && LayoutEditorAssetBundleLifetime.HasManifest(manager);
     }
@@ -1262,6 +1274,11 @@ public static class LayoutEditorCatalogApi
         var note = levelSet != null ? SyncBurgerOptionalsForSavedRecipes(path, levelSet, recipes, info) : null;
         SyncMilkTeaIntermediate(info, recipes);
         SyncCustomSubRecipeOptionals(info, recipes);
+        SyncTomatoPastaOptional(info, recipes);
+        SyncBurritoOptional(info, recipes);
+        SyncUnifiedPizzaOptionals(info, recipes);
+        SyncUnifiedSmoresOptional(info, recipes);
+        SyncMealDealSides(info, recipes);
         SyncSushiOptionalCombo(info, recipes);
         // Salad's legacy helper reads recipes directly. Never change the real menu
         // or its mode merely to present the aggregate to this consumer.
@@ -1270,6 +1287,7 @@ public static class LayoutEditorCatalogApi
         {
             projection.recipes = recipes.ToArray();
             LayoutEditorSaladSauceFactory.SyncOptionals(projection);
+            LayoutEditorUnifiedHotdog.SyncOptionals(projection, recipes);
             info.optionalRecipeMatchListItems = projection.optionalRecipeMatchListItems;
         }
         finally { UnityEngine.Object.DestroyImmediate(projection); }
@@ -1654,7 +1672,7 @@ public static class LayoutEditorCatalogApi
         return items;
     }
 
-    /// <summary>奶茶中间产物同步：所选含 Web_MilkTea_* 成品（score&gt;0）时，
+    /// <summary>奶茶中间产物同步：所选含 commonW5 或 commonW6 奶茶成品（score&gt;0）时，
     /// 把 Web_MilkTea_HotWater（热水，score=0）加进 optionalRecipeMatchListItems
     /// （幂等：已在 recipes/optional 中则跳过）。中间产物节点带内容物模型
     /// （Web_TeaContents_Water），杯中只热水时按其显示清水而非 Sludge。</summary>
@@ -1669,7 +1687,8 @@ public static class LayoutEditorCatalogApi
             var cr = recipes[i] as CustomRecipeSO;
             if (cr == null || string.IsNullOrEmpty(cr.recipeName))
                 continue;
-            if (!cr.recipeName.StartsWith("Web_MilkTea_", System.StringComparison.Ordinal))
+            if (!cr.recipeName.StartsWith("Web_MilkTea_", System.StringComparison.Ordinal) &&
+                !cr.recipeName.StartsWith("Web_Unified_MilkTea_", System.StringComparison.Ordinal))
                 continue;
             if (cr.recipeName == "Web_MilkTea_HotWater")
                 explicitlySelected = true;
@@ -1700,15 +1719,15 @@ public static class LayoutEditorCatalogApi
     /// 含「鱼+虾」的组合跨原版两张 OptionalSushi 通配表、无节点可匹配 →
     /// GetOrderPlatingPrefab=null → 盘上黑块；本通配让任意中间组合都落到载体，
     /// 由（运行时扩展过的）SushiCosmeticPrefabs 查找表渲染卷/成品视觉。</summary>
-    private static void SyncSushiOptionalCombo(LevelInfoSO info, System.Collections.Generic.List<ScriptableObject> recipes)
+    internal static void SyncSushiOptionalCombo(LevelInfoSO info, IEnumerable<ScriptableObject> recipes)
     {
         if (info == null || recipes == null)
             return;
         bool hasFinal = false;
         bool explicitlySelected = false;
-        for (int i = 0; i < recipes.Count; i++)
+        foreach (var item in recipes)
         {
-            var cr = recipes[i] as CustomRecipeSO;
+            var cr = item as CustomRecipeSO;
             if (cr == null || string.IsNullOrEmpty(cr.recipeName))
                 continue;
             if (!cr.recipeName.StartsWith("Web_Sushi_", System.StringComparison.Ordinal))
@@ -1734,6 +1753,168 @@ public static class LayoutEditorCatalogApi
         merged.Add(combo);
         info.optionalRecipeMatchListItems = merged.ToArray();
         LayoutEditorLog.Log("[Sushi] 已自动加入寿司组合通配到 optionalRecipeMatchListItems（鱼+虾中间组合装盘视觉）");
+    }
+
+    private const string UnifiedPizzaRawPath = "Assets/commonW6/recipe_support/Web_UnifiedPizzaUncooked.asset";
+    private const string UnifiedPizzaCookedPath = "Assets/commonW6/recipe_support/Web_UnifiedPizzaCooked.asset";
+
+    private static bool IsUnifiedPizza(CustomRecipeSO dish)
+    {
+        return dish != null && dish.score > 0 && AssetDatabase.GetAssetPath(dish).StartsWith(
+            "Assets/commonW6/custom_recipes/pizza/Web_Unified_Pizza_", StringComparison.Ordinal);
+    }
+
+    private static CustomRecipeOptionalPizzaSO LoadUnifiedPizza(bool cooked)
+    {
+        var path = cooked ? UnifiedPizzaCookedPath : UnifiedPizzaRawPath;
+        var pizza = AssetDatabase.LoadAssetAtPath<CustomRecipeOptionalPizzaSO>(path);
+        if (pizza == null || pizza.cooked != cooked || pizza.doughSO == null || pizza.modelSO == null ||
+            pizza.optionalSOs == null || pizza.optionalSOs.Length != 8 || Array.Exists(pizza.optionalSOs, x => x == null))
+            throw new InvalidOperationException("披萨组装资源缺失或不完整：" + path);
+        return pizza;
+    }
+
+    // 饼底和成品各自使用首个匹配的 Optional。旧关卡可能仍带有只认原版浇头的表，
+    // 保留这些手动项，但统一披萨在场时必须先命中带完整生、熟模型的表。
+    internal static void SyncUnifiedPizzaOptionals(LevelInfoSO info, IEnumerable<ScriptableObject> recipes)
+    {
+        if (info == null || recipes == null) return;
+        bool required = false;
+        foreach (var recipe in recipes)
+        {
+            if (!IsUnifiedPizza(recipe as CustomRecipeSO)) continue;
+            required = true;
+            break;
+        }
+        var items = new List<ScriptableObject>(info.optionalRecipeMatchListItems ?? new ScriptableObject[0]);
+        int removed = items.RemoveAll(x => x is CustomRecipeOptionalPizzaSO &&
+            (AssetDatabase.GetAssetPath(x) == UnifiedPizzaRawPath || AssetDatabase.GetAssetPath(x) == UnifiedPizzaCookedPath));
+        if (required)
+        {
+            int index = items.FindIndex(x => x is CustomRecipeOptionalPizzaSO);
+            if (index < 0) index = items.Count;
+            items.Insert(index, LoadUnifiedPizza(false));
+            items.Insert(index + 1, LoadUnifiedPizza(true));
+        }
+        if (required || removed > 0) info.optionalRecipeMatchListItems = items.ToArray();
+    }
+
+    // 夹心饼干沿用汉堡式叠层。原版表只认 DLC05 的水果和巧克力，统一食材需单独绑定。
+    // Each side is plated separately by ClientTrayCosmeticDecisions. A scored
+    // meal-deal order alone cannot supply a prefab for a single tray slot.
+    internal static void SyncMealDealSides(LevelInfoSO info, IEnumerable<ScriptableObject> recipes)
+    {
+        if (info == null || recipes == null) return;
+        var items = new List<ScriptableObject>(info.optionalRecipeMatchListItems ?? new ScriptableObject[0]);
+        bool changed = false;
+        foreach (var item in recipes)
+        {
+            var dish = item as CustomRecipeSO;
+            if (dish == null || dish.compositionSOs == null || !AssetDatabase.GetAssetPath(dish).StartsWith(
+                "Assets/commonW6/custom_recipes/mealdeal/Web_Unified_DLC08_MD_", StringComparison.Ordinal)) continue;
+            foreach (var part in dish.compositionSOs)
+            {
+                var side = part as CustomRecipeSO;
+                if (side == null || items.Contains(side)) continue;
+                if (side.recipeName != "Web_UnifiedPrep_DLC08_FriedChips" &&
+                    side.recipeName != "Web_UnifiedPrep_FriedCheese_Sticks" && side.recipeName != "Web_Unified_onionrings") continue;
+                items.Add(side);
+                changed = true;
+            }
+        }
+        if (changed) info.optionalRecipeMatchListItems = items.ToArray();
+    }
+
+    private const string SmoresAssemblyPath = "Assets/commonW6/recipe_support/Web_UnifiedSmoresAssembly.asset";
+
+    internal static void SyncUnifiedSmoresOptional(LevelInfoSO info, IEnumerable<ScriptableObject> recipes)
+    {
+        if (info == null || recipes == null) return;
+        bool required = false;
+        foreach (var recipe in recipes)
+        {
+            var dish = recipe as CustomRecipeSO;
+            if (dish != null && dish.score > 0 && AssetDatabase.GetAssetPath(dish).StartsWith(
+                "Assets/commonW6/custom_recipes/smores/Web_Unified_Smores_", StringComparison.Ordinal))
+            {
+                required = true;
+                break;
+            }
+        }
+        var items = new List<ScriptableObject>(info.optionalRecipeMatchListItems ?? new ScriptableObject[0]);
+        int removed = items.RemoveAll(x => x is CustomRecipeOptionalBurgerSO && AssetDatabase.GetAssetPath(x) == SmoresAssemblyPath);
+        if (required)
+        {
+            var assembly = AssetDatabase.LoadAssetAtPath<CustomRecipeOptionalBurgerSO>(SmoresAssemblyPath);
+            if (assembly == null || assembly.bunSO == null || assembly.modelSO == null ||
+                assembly.optionalSOs == null || assembly.optionalSOs.Length != 4 || Array.Exists(assembly.optionalSOs, x => x == null) ||
+                assembly.ingredientModelSOs == null || assembly.ingredientModelSOs.Length != 4 || Array.Exists(assembly.ingredientModelSOs, x => x == null))
+                throw new InvalidOperationException("夹心饼干组装资源缺失或不完整：" + SmoresAssemblyPath);
+            int index = items.FindIndex(x => x is CustomRecipeOptionalBurgerSO && ((CustomRecipeOptionalBurgerSO)x).bunSO == assembly.bunSO);
+            items.Insert(index < 0 ? items.Count : index, assembly);
+        }
+        if (required || removed > 0) info.optionalRecipeMatchListItems = items.ToArray();
+    }
+
+    // 原版 OptionalBurrito 只接受 Rice 煮成的 BoiledRice。统一和双馅卷饼使用
+    // SushiRice；同一个饼皮的手持、装盘和接料限制都须使用兼容两种熟饭的表。
+    private const string BurritoAssemblyPath = "Assets/commonW6/recipe_support/Web_UnifiedBurritoAssembly.asset";
+
+    internal static void SyncBurritoOptional(LevelInfoSO info, IEnumerable<ScriptableObject> recipes)
+    {
+        if (info == null || recipes == null) return;
+        bool required = false;
+        foreach (var recipe in recipes)
+        {
+            var dish = recipe as CustomRecipeSO;
+            if (dish == null || dish.score <= 0) continue;
+            string path = AssetDatabase.GetAssetPath(dish);
+            if (path.StartsWith("Assets/commonW6/custom_recipes/burrito/Web_Unified_Burrito_", StringComparison.Ordinal) ||
+                path.StartsWith("Assets/commonW5/custom_recipes/burrito/Web_Burrito_", StringComparison.Ordinal))
+            {
+                required = true;
+                break;
+            }
+        }
+        var items = new List<ScriptableObject>(info.optionalRecipeMatchListItems ?? new ScriptableObject[0]);
+        if (!required)
+        {
+            if (items.RemoveAll(x => x is CustomRecipeOptionalBurgerSO && AssetDatabase.GetAssetPath(x) == BurritoAssemblyPath) > 0)
+                info.optionalRecipeMatchListItems = items.ToArray();
+            return;
+        }
+        var assembly = AssetDatabase.LoadAssetAtPath<CustomRecipeOptionalBurgerSO>(BurritoAssemblyPath);
+        if (assembly == null || assembly.bunSO == null || assembly.optionalSOs == null ||
+            assembly.optionalSOs.Length != 5 || Array.Exists(assembly.optionalSOs, x => x == null))
+            throw new InvalidOperationException("卷饼组装资源缺失或不完整：" + BurritoAssemblyPath);
+        if (items.Contains(assembly)) return;
+        items.Add(assembly);
+        info.optionalRecipeMatchListItems = items.ToArray();
+    }
+
+    // 原版 PanFriedTomatoes 匹配 PastaTomato，不匹配统一的 DLC11 番茄。
+    // 单独装盘时只查关卡匹配表，不会向下查找成品的 compositionSOs。
+    internal static void SyncTomatoPastaOptional(LevelInfoSO info, IEnumerable<ScriptableObject> recipes)
+    {
+        if (info == null || recipes == null) return;
+        var tomato = AssetDatabase.LoadAssetAtPath<CustomRecipeSO>(
+            "Assets/commonW6/custom_recipes/pasta/Web_UnifiedPrep_PanFriedTomatoes.asset");
+        if (tomato == null) return;
+        bool required = false;
+        foreach (var item in recipes)
+        {
+            var dish = item as CustomRecipeSO;
+            if (dish != null && dish.compositionSOs != null && Array.IndexOf(dish.compositionSOs, tomato) >= 0)
+            {
+                required = true;
+                break;
+            }
+        }
+        var items = new List<ScriptableObject>(info.optionalRecipeMatchListItems ?? new ScriptableObject[0]);
+        if (items.Contains(tomato) == required) return;
+        if (required) items.Add(tomato);
+        else items.RemoveAll(x => x == tomato);
+        info.optionalRecipeMatchListItems = items.ToArray();
     }
 
     /// <summary>所选菜谱树中的 0 分自定义搅拌子菜谱（面团/面糊等）幂等注入
@@ -1783,7 +1964,8 @@ public static class LayoutEditorCatalogApi
     internal static bool IsAutoManagedBurgerOptionalItem(ScriptableObject so)
     {
         if (so is CustomRecipeOptionalBurgerSO)
-            return true;
+            return !LayoutEditorUnifiedHotdog.IsAssembly(so) && AssetDatabase.GetAssetPath(so) != BurritoAssemblyPath
+                && AssetDatabase.GetAssetPath(so) != SmoresAssemblyPath;
         var cr = so as CustomRecipeSO;
         if (cr == null || cr.score > 0)
             return false;
@@ -1883,7 +2065,7 @@ public static class LayoutEditorCatalogApi
         return dir + "/" + (cooked ? LevelPizzaOptionalCookedFileName : LevelPizzaOptionalUncookedFileName) + ".asset";
     }
 
-    /// <summary>🍕 披萨一键填充：按所选披萨生成/更新本关 PizzaOptional_{Uncooked,Cooked}
+    /// <summary>🍕 披萨一键填充：统一披萨复用兼容生熟表，其他披萨生成/更新本关 PizzaOptional_{Uncooked,Cooked}
     ///  并返回应注册的 optional guid：[本关自选披萨生, 本关自选披萨熟] +
     ///  （浇头含蘑菇时）Mushroom_For_Pizza_SO。所选无披萨 / 模板缺失返回空。</summary>
     public static BurgerOptionalComputeResultDto ComputePizzaOptionalFill(BurgerOptionalComputeRequestDto req)
@@ -1896,7 +2078,8 @@ public static class LayoutEditorCatalogApi
             };
 
         var toppings = new List<ScriptableObject>();
-        var hasPizza = CollectPizzaToppings(req.recipeGuids, toppings);
+        bool unified;
+        var hasPizza = CollectPizzaToppings(req.recipeGuids, toppings, out unified);
         if (!hasPizza)
         {
             LayoutEditorLog.LogWarning("[Optional] 披萨填充：所选菜谱中未发现披萨（组成含面坯）");
@@ -1907,31 +2090,40 @@ public static class LayoutEditorCatalogApi
             };
         }
 
-        string levelSet = null;
-        var pathParts = req.levelInfoAssetPath.Replace('\\', '/').Split('/');
-        if (pathParts.Length > 2 && pathParts[1] == "LevelSets")
-            levelSet = pathParts[2];
-        CustomRecipeConfigSO config = null;
-        if (levelSet != null)
-        {
-            var recipesDir = LayoutEditorLevelAdminApi.LevelSetsRoot + "/" + levelSet + "/custom_recipes";
-            if (LayoutEditorLevelAdminApi.AssetFolderExists(recipesDir))
-                config = AssetDatabase.LoadAssetAtPath<CustomRecipeConfigSO>(recipesDir + "/CustomRecipeConfig.asset");
-        }
-
-        var uncookedPath = LevelPizzaOptionalAssetPath(req.levelInfoAssetPath, false);
-        var cookedPath = LevelPizzaOptionalAssetPath(req.levelInfoAssetPath, true);
         CustomRecipeOptionalPizzaSO uncooked;
         CustomRecipeOptionalPizzaSO cooked;
-        var err = SyncLevelPizzaOptionalPair(uncookedPath, cookedPath, toppings, config, out uncooked, out cooked);
-        if (err != null)
+        if (unified)
         {
-            LayoutEditorLog.LogWarning("[Optional] 披萨填充：" + err);
-            return new BurgerOptionalComputeResultDto
+            // 只追加 optionalSOs 会使新增食材失去模型，运行时据此拒绝加料。
+            uncooked = LoadUnifiedPizza(false);
+            cooked = LoadUnifiedPizza(true);
+        }
+        else
+        {
+            string levelSet = null;
+            var pathParts = req.levelInfoAssetPath.Replace('\\', '/').Split('/');
+            if (pathParts.Length > 2 && pathParts[1] == "LevelSets")
+                levelSet = pathParts[2];
+            CustomRecipeConfigSO config = null;
+            if (levelSet != null)
             {
-                guids = new string[0],
-                items = new LevelOptionalItemDto[0]
-            };
+                var recipesDir = LayoutEditorLevelAdminApi.LevelSetsRoot + "/" + levelSet + "/custom_recipes";
+                if (LayoutEditorLevelAdminApi.AssetFolderExists(recipesDir))
+                    config = AssetDatabase.LoadAssetAtPath<CustomRecipeConfigSO>(recipesDir + "/CustomRecipeConfig.asset");
+            }
+
+            var uncookedPath = LevelPizzaOptionalAssetPath(req.levelInfoAssetPath, false);
+            var cookedPath = LevelPizzaOptionalAssetPath(req.levelInfoAssetPath, true);
+            var err = SyncLevelPizzaOptionalPair(uncookedPath, cookedPath, toppings, config, out uncooked, out cooked);
+            if (err != null)
+            {
+                LayoutEditorLog.LogWarning("[Optional] 披萨填充：" + err);
+                return new BurgerOptionalComputeResultDto
+                {
+                    guids = new string[0],
+                    items = new LevelOptionalItemDto[0]
+                };
+            }
         }
 
         var guids = new List<string>();
@@ -1976,8 +2168,9 @@ public static class LayoutEditorCatalogApi
     ///  组成含面坯）走 compositionSOs；DLC 原始披萨（PseudoPrefabSORecipe）走
     ///  RecipeKnowledge 组成 → LoadIngredientSo 解析（Pizza_Olives = 面+番茄+奶酪+橄榄）。
     ///  返回 false = 所选无披萨。</summary>
-    private static bool CollectPizzaToppings(string[] recipeGuids, List<ScriptableObject> toppings)
+    private static bool CollectPizzaToppings(string[] recipeGuids, List<ScriptableObject> toppings, out bool unified)
     {
+        unified = false;
         var hasPizza = false;
         if (recipeGuids == null)
             return false;
@@ -2005,6 +2198,7 @@ public static class LayoutEditorCatalogApi
                 if (!dough)
                     continue;
                 hasPizza = true;
+                if (IsUnifiedPizza(custom)) unified = true;
                 for (int j = 0; j < comps.Length; j++)
                 {
                     if (comps[j] == null || IsPizzaDoughAsset(comps[j]))
@@ -2281,6 +2475,14 @@ public static class LayoutEditorCatalogApi
 
         Undo.RecordObject(info, "Layout Editor Optional Items");
         info.optionalRecipeMatchListItems = arr.ToArray();
+        var activeRecipes = LayoutEditorLevelModeStore.CollectAllRecipes(info);
+        LayoutEditorUnifiedHotdog.SyncOptionals(info, activeRecipes);
+        SyncTomatoPastaOptional(info, activeRecipes);
+        SyncBurritoOptional(info, activeRecipes);
+        SyncUnifiedPizzaOptionals(info, activeRecipes);
+        SyncUnifiedSmoresOptional(info, activeRecipes);
+        SyncMealDealSides(info, activeRecipes);
+        SyncSushiOptionalCombo(info, activeRecipes);
         FinalizeLevelInfoWrite(info, update.levelInfoAssetPath);
 
         LayoutEditorLog.Log("[Optional] SetOptionalItems 完成: 写入 " + arr.Count + " 条 ["

@@ -26,6 +26,9 @@ using UnityEngine;
 public static class LayoutEditorCannonPatch
 {
     private static bool _armed;
+    private static Cannon[] _cannons;
+    private static Terminal[] _terminals;
+    private static double _nextScan;
     private static FieldInfo _loadedObjectField;
 
     static LayoutEditorCannonPatch()
@@ -38,11 +41,14 @@ public static class LayoutEditorCannonPatch
         if (state == PlayModeStateChange.EnteredPlayMode)
         {
             _armed = true;
+            _nextScan = 0;
             EditorApplication.update += Tick;
         }
         else if (state == PlayModeStateChange.EnteredEditMode)
         {
             _armed = false;
+            _cannons = null;
+            _terminals = null;
             EditorApplication.update -= Tick;
         }
     }
@@ -52,22 +58,33 @@ public static class LayoutEditorCannonPatch
         if (!_armed || !Application.isPlaying)
         {
             _armed = false;
+            _cannons = null;
+            _terminals = null;
             EditorApplication.update -= Tick;
             return;
         }
         // 场景里没有大炮（伪 prefab child 未生成/未使用）即停止空转；
         // 有大炮但 m_button 尚未接线时保持轮询（等开关补丁写入）。
-        var cannons = UnityEngine.Object.FindObjectsOfType<Cannon>();
+        double now = EditorApplication.timeSinceStartup;
+        if (_cannons == null || now >= _nextScan)
+        {
+            _nextScan = now + 0.5;
+            _cannons = UnityEngine.Object.FindObjectsOfType<Cannon>();
+            if (_cannons.Length > 0) _terminals = UnityEngine.Object.FindObjectsOfType<Terminal>();
+        }
+        var cannons = _cannons;
         if (cannons == null || cannons.Length == 0)
         {
             _armed = false;
+            _cannons = null;
+            _terminals = null;
             EditorApplication.update -= Tick;
             return;
         }
         for (int i = 0; i < cannons.Length; i++)
         {
             var cannon = cannons[i];
-            if (cannon == null)
+            if (cannon == null || !cannon.gameObject.activeInHierarchy)
                 continue;
             if (cannon.m_button == null)
             {
@@ -156,33 +173,15 @@ public static class LayoutEditorCannonPatch
 
     /// <summary>本炮是否被控制终端绑定为可操控目标（Terminal.m_pilotableObject
     ///  == 本炮的 PilotMovement）。绑定后瞄准权归终端玩家。
-    ///  绑定关系运行期只增不减，命中即缓存（避免每帧 FindObjectsOfType）。</summary>
-    private static readonly System.Collections.Generic.Dictionary<Cannon, bool> _terminalAimed =
-        new System.Collections.Generic.Dictionary<Cannon, bool>();
-
+    ///  仅缓存对象列表，逐帧检查实际绑定，避免接线变化后瞄准权卡住。</summary>
     private static bool IsTerminalAimed(Cannon cannon)
     {
-        bool cached;
-        if (_terminalAimed.TryGetValue(cannon, out cached))
-            return cached;
-        bool result = false;
+        if (_terminals == null || _terminals.Length == 0) return false;
         var pilotMovement = cannon.GetComponent<PilotMovement>();
-        if (pilotMovement != null)
-        {
-            var terminals = UnityEngine.Object.FindObjectsOfType<Terminal>();
-            for (int i = 0; i < terminals.Length; i++)
-            {
-                var t = terminals[i];
-                if (t != null && t.m_pilotableObject == pilotMovement)
-                {
-                    result = true;
-                    break;
-                }
-            }
-        }
-        if (result)
-            _terminalAimed[cannon] = true;
-        return result;
+        if (pilotMovement == null) return false;
+        foreach (var t in _terminals)
+            if (t != null && t.gameObject.activeInHierarchy && t.m_pilotableObject == pilotMovement) return true;
+        return false;
     }
 
     private static GameObject ReadLoadedObject(ServerCannon serverCannon)

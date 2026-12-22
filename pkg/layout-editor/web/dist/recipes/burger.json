@@ -1,7 +1,7 @@
 {
   "schemaVersion": 12,
   "group": "burger",
-  "itemCount": 114,
+  "itemCount": 115,
   "recipes": [
     {
       "guid": "f9cb0b2b7c5133b4fa94b10ac52086e5",
@@ -109,13 +109,13 @@
         "DLC08_ChoppedBun",
         "BurgerPineapple",
         "BurritoChickenSO",
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
         "BurgerPineapple",
         "FriedChicken",
-        "FriedMeat"
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 4,
       "cookingStepCount": 2,
@@ -150,7 +150,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -200,14 +200,14 @@
       "ingredients": [
         "DLC08_ChoppedBun",
         "BurgerPineapple",
-        "MeatSO",
-        "MeatSO"
+        "BurritoMeatSO",
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
         "PineappleSlice",
-        "FriedMeat",
-        "FriedMeat"
+        "PanfriedBeefChunks",
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 4,
       "cookingStepCount": 2,
@@ -232,7 +232,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -242,7 +242,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -342,13 +342,13 @@
         "DLC08_ChoppedBun",
         "BurgerPineapple",
         "CheeseSO",
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
         "BurgerPineapple",
         "CheeseSO",
-        "FriedMeat"
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 4,
       "cookingStepCount": 1,
@@ -374,7 +374,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -402,8 +402,8 @@
         "PepperoniSO",
         "BurritoChickenSO",
         "BurritoChickenSO",
-        "MeatSO",
-        "MeatSO",
+        "BurritoMeatSO",
+        "BurritoMeatSO",
         "BurgerPineapple",
         "CheeseSO"
       ],
@@ -421,8 +421,8 @@
         "FriedPepperoni",
         "FriedChicken",
         "FriedChicken",
-        "FriedMeat",
-        "FriedMeat",
+        "PanfriedBeefChunks",
+        "PanfriedBeefChunks",
         "FriedPineapple",
         "FriedCheese"
       ],
@@ -541,7 +541,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -551,7 +551,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -629,7 +629,7 @@
         "BurgerPineapple",
         "CheeseSO",
         "BurritoChickenSO",
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
@@ -637,7 +637,7 @@
         "BurgerPineapple",
         "CheeseSO",
         "FriedChicken",
-        "FriedMeat"
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 6,
       "cookingStepCount": 2,
@@ -674,7 +674,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -692,15 +692,15 @@
         "DLC08_ChoppedBun",
         "dlc11_tomato",
         "CheeseSO",
-        "MeatSO",
-        "MeatSO"
+        "BurritoMeatSO",
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
         "dlc11_tomato",
         "CheeseSO",
-        "FriedMeat",
-        "FriedMeat"
+        "PanfriedBeefChunks",
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 5,
       "cookingStepCount": 2,
@@ -726,7 +726,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -736,7 +736,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -828,8 +828,8 @@
         "dlc11_cucumber",
         "BurgerPineapple",
         "CheeseSO",
-        "MeatSO",
-        "MeatSO"
+        "BurritoMeatSO",
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
@@ -838,8 +838,8 @@
         "dlc11_cucumber",
         "BurgerPineapple",
         "CheeseSO",
-        "FriedMeat",
-        "FriedMeat"
+        "PanfriedBeefChunks",
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 8,
       "cookingStepCount": 2,
@@ -868,7 +868,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -878,7 +878,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -901,8 +901,8 @@
         "CheeseSO",
         "BurritoChickenSO",
         "BurritoChickenSO",
-        "MeatSO",
-        "MeatSO"
+        "BurritoMeatSO",
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
@@ -913,8 +913,8 @@
         "CheeseSO",
         "FriedChicken",
         "FriedChicken",
-        "FriedMeat",
-        "FriedMeat"
+        "PanfriedBeefChunks",
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 10,
       "cookingStepCount": 4,
@@ -963,7 +963,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -973,7 +973,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -1105,12 +1105,12 @@
       "ingredients": [
         "DLC08_ChoppedBun",
         "dlc11_cucumber",
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
         "dlc11_cucumber",
-        "FriedMeat"
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 3,
       "cookingStepCount": 1,
@@ -1135,7 +1135,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -1154,14 +1154,14 @@
         "dlc11_cucumber",
         "CheeseSO",
         "BurritoChickenSO",
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
         "dlc11_cucumber",
         "CheeseSO",
         "FriedChicken",
-        "FriedMeat"
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 5,
       "cookingStepCount": 2,
@@ -1197,7 +1197,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -1354,14 +1354,14 @@
         "DLC08_ChoppedBun",
         "BurgerPineapple",
         "dlc11_cucumber",
-        "MeatSO",
+        "BurritoMeatSO",
         "BurritoChickenSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
         "BurgerPineapple",
         "dlc11_cucumber",
-        "FriedMeat",
+        "PanfriedBeefChunks",
         "FriedChicken"
       ],
       "ingredientCount": 5,
@@ -1388,7 +1388,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -1415,12 +1415,12 @@
       "ingredients": [
         "DLC08_ChoppedBun",
         "BurritoChickenSO",
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
         "FriedChicken",
-        "FriedMeat"
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 3,
       "cookingStepCount": 2,
@@ -1454,7 +1454,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -1665,7 +1665,7 @@
       "cookingStep": "FryingPan",
       "platingStep": "Plate",
       "ingredients": [
-        "MeatSO",
+        "BurritoMeatSO",
         "EggSO"
       ],
       "compositionIds": [
@@ -1686,7 +1686,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO",
+            "BurritoMeatSO",
             "EggSO"
           ]
         }
@@ -1702,7 +1702,7 @@
       "cookingStep": "FryingPan",
       "platingStep": "Plate",
       "ingredients": [
-        "MeatSO",
+        "BurritoMeatSO",
         "MushroomSO"
       ],
       "compositionIds": [
@@ -1723,7 +1723,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO",
+            "BurritoMeatSO",
             "MushroomSO"
           ]
         }
@@ -1739,7 +1739,7 @@
       "cookingStep": "FryingPan",
       "platingStep": "Plate",
       "ingredients": [
-        "MeatSO",
+        "BurritoMeatSO",
         "dlc11_onion_salad"
       ],
       "compositionIds": [
@@ -1760,7 +1760,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO",
+            "BurritoMeatSO",
             "dlc11_onion_salad"
           ]
         }
@@ -2043,8 +2043,8 @@
         "PepperoniSO",
         "BurritoChickenSO",
         "BurritoChickenSO",
-        "MeatSO",
-        "MeatSO",
+        "BurritoMeatSO",
+        "BurritoMeatSO",
         "BurgerPineapple",
         "CheeseSO",
         "dlc11_tomato"
@@ -2062,8 +2062,8 @@
         "FriedPepperoni",
         "FriedChicken",
         "FriedChicken",
-        "FriedMeat",
-        "FriedMeat",
+        "PanfriedBeefChunks",
+        "PanfriedBeefChunks",
         "FriedPineapple",
         "FriedCheese",
         "PanfriedTomato"
@@ -2192,7 +2192,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -2202,7 +2202,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -2286,11 +2286,11 @@
       "cookingStep": "",
       "platingStep": "",
       "ingredients": [
-        "MeatSO",
+        "BurritoMeatSO",
         "EggSO"
       ],
       "compositionIds": [
-        "MeatSO",
+        "BurritoMeatSO",
         "EggSO"
       ],
       "ingredientCount": 2,
@@ -2306,7 +2306,7 @@
           "step": "",
           "utensils": [],
           "ingredients": [
-            "MeatSO",
+            "BurritoMeatSO",
             "EggSO"
           ]
         }
@@ -2322,11 +2322,11 @@
       "cookingStep": "",
       "platingStep": "",
       "ingredients": [
-        "MeatSO",
+        "BurritoMeatSO",
         "MushroomSO"
       ],
       "compositionIds": [
-        "MeatSO",
+        "BurritoMeatSO",
         "MushroomSO"
       ],
       "ingredientCount": 2,
@@ -2342,7 +2342,7 @@
           "step": "",
           "utensils": [],
           "ingredients": [
-            "MeatSO",
+            "BurritoMeatSO",
             "MushroomSO"
           ]
         }
@@ -2358,11 +2358,11 @@
       "cookingStep": "",
       "platingStep": "",
       "ingredients": [
-        "MeatSO",
+        "BurritoMeatSO",
         "dlc11_onion_salad"
       ],
       "compositionIds": [
-        "MeatSO",
+        "BurritoMeatSO",
         "dlc11_onion_salad"
       ],
       "ingredientCount": 2,
@@ -2378,7 +2378,7 @@
           "step": "",
           "utensils": [],
           "ingredients": [
-            "MeatSO",
+            "BurritoMeatSO",
             "dlc11_onion_salad"
           ]
         }
@@ -2394,11 +2394,11 @@
       "cookingStep": "",
       "platingStep": "",
       "ingredients": [
-        "MeatSO",
+        "BurritoMeatSO",
         "EggSO"
       ],
       "compositionIds": [
-        "MeatSO",
+        "BurritoMeatSO",
         "EggSO"
       ],
       "ingredientCount": 2,
@@ -2414,7 +2414,7 @@
           "step": "",
           "utensils": [],
           "ingredients": [
-            "MeatSO",
+            "BurritoMeatSO",
             "EggSO"
           ]
         }
@@ -2647,8 +2647,8 @@
         "PepperoniSO",
         "BurritoChickenSO",
         "BurritoChickenSO",
-        "MeatSO",
-        "MeatSO",
+        "BurritoMeatSO",
+        "BurritoMeatSO",
         "BurgerPineapple",
         "CheeseSO",
         "dlc11_tomato",
@@ -2671,8 +2671,8 @@
         "FriedPepperoni",
         "FriedChicken",
         "FriedChicken",
-        "FriedMeat",
-        "FriedMeat",
+        "PanfriedBeefChunks",
+        "PanfriedBeefChunks",
         "FriedPineapple",
         "FriedCheese",
         "PanfriedTomato",
@@ -2804,7 +2804,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -2814,7 +2814,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -2891,11 +2891,11 @@
       "cookingStep": "",
       "platingStep": "",
       "ingredients": [
-        "MeatSO",
+        "BurritoMeatSO",
         "MushroomSO"
       ],
       "compositionIds": [
-        "MeatSO",
+        "BurritoMeatSO",
         "MushroomSO"
       ],
       "ingredientCount": 2,
@@ -2911,7 +2911,7 @@
           "step": "",
           "utensils": [],
           "ingredients": [
-            "MeatSO",
+            "BurritoMeatSO",
             "MushroomSO"
           ]
         }
@@ -2927,11 +2927,11 @@
       "cookingStep": "",
       "platingStep": "",
       "ingredients": [
-        "MeatSO",
+        "BurritoMeatSO",
         "dlc11_onion_salad"
       ],
       "compositionIds": [
-        "MeatSO",
+        "BurritoMeatSO",
         "dlc11_onion_salad"
       ],
       "ingredientCount": 2,
@@ -2947,7 +2947,7 @@
           "step": "",
           "utensils": [],
           "ingredients": [
-            "MeatSO",
+            "BurritoMeatSO",
             "dlc11_onion_salad"
           ]
         }
@@ -2966,7 +2966,7 @@
         "DLC08_ChoppedBun",
         "dlc11_lettuce",
         "dlc11_tomato",
-        "MeatSO",
+        "BurritoMeatSO",
         "EggSO"
       ],
       "compositionIds": [
@@ -2999,7 +2999,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO",
+            "BurritoMeatSO",
             "EggSO"
           ]
         }
@@ -3016,11 +3016,11 @@
       "platingStep": "Plate",
       "ingredients": [
         "DLC08_ChoppedBun",
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
-        "FriedMeat"
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 2,
       "cookingStepCount": 1,
@@ -3044,7 +3044,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -3095,7 +3095,7 @@
         "DLC08_ChoppedBun",
         "dlc11_lettuce",
         "dlc11_cucumber",
-        "MeatSO",
+        "BurritoMeatSO",
         "MushroomSO"
       ],
       "compositionIds": [
@@ -3128,7 +3128,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO",
+            "BurritoMeatSO",
             "MushroomSO"
           ]
         }
@@ -3147,7 +3147,7 @@
         "DLC08_ChoppedBun",
         "dlc11_lettuce",
         "CheeseSO",
-        "MeatSO",
+        "BurritoMeatSO",
         "dlc11_onion_salad"
       ],
       "compositionIds": [
@@ -3180,7 +3180,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO",
+            "BurritoMeatSO",
             "dlc11_onion_salad"
           ]
         }
@@ -3321,7 +3321,7 @@
         "BurgerPineapple",
         "CheeseSO",
         "BurritoChickenSO",
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
@@ -3329,7 +3329,7 @@
         "BurgerPineapple",
         "CheeseSO",
         "FriedChicken",
-        "FriedMeat"
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 6,
       "cookingStepCount": 2,
@@ -3366,7 +3366,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -3386,7 +3386,7 @@
         "dlc11_tomato",
         "dlc11_cucumber",
         "BurritoChickenSO",
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
@@ -3394,7 +3394,7 @@
         "dlc11_tomato",
         "dlc11_cucumber",
         "FriedChicken",
-        "FriedMeat"
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 6,
       "cookingStepCount": 2,
@@ -3431,7 +3431,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -3507,7 +3507,7 @@
         "dlc11_tomato",
         "dlc11_cucumber",
         "CheeseSO",
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
@@ -3515,7 +3515,7 @@
         "dlc11_tomato",
         "dlc11_cucumber",
         "CheeseSO",
-        "FriedMeat"
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 6,
       "cookingStepCount": 1,
@@ -3543,7 +3543,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -3561,13 +3561,13 @@
         "DLC08_ChoppedBun",
         "dlc11_lettuce",
         "dlc11_tomato",
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
         "dlc11_lettuce",
         "dlc11_tomato",
-        "FriedMeat"
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 4,
       "cookingStepCount": 1,
@@ -3593,7 +3593,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -3674,14 +3674,14 @@
         "dlc11_lettuce",
         "dlc11_tomato",
         "CheeseSO",
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
         "dlc11_lettuce",
         "dlc11_tomato",
         "CheeseSO",
-        "FriedMeat"
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 5,
       "cookingStepCount": 1,
@@ -3708,7 +3708,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -3914,13 +3914,13 @@
         "DLC08_ChoppedBun",
         "dlc11_lettuce",
         "dlc11_cucumber",
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
         "dlc11_lettuce",
         "dlc11_cucumber",
-        "FriedMeat"
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 4,
       "cookingStepCount": 1,
@@ -3946,7 +3946,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -4027,16 +4027,16 @@
         "dlc11_lettuce",
         "dlc11_cucumber",
         "CheeseSO",
-        "MeatSO",
-        "MeatSO"
+        "BurritoMeatSO",
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
         "dlc11_lettuce",
         "dlc11_cucumber",
         "CheeseSO",
-        "FriedMeat",
-        "FriedMeat"
+        "PanfriedBeefChunks",
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 6,
       "cookingStepCount": 2,
@@ -4063,7 +4063,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -4073,7 +4073,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -4137,12 +4137,12 @@
       "ingredients": [
         "DLC08_ChoppedBun",
         "dlc11_lettuce",
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
         "dlc11_lettuce",
-        "FriedMeat"
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 3,
       "cookingStepCount": 1,
@@ -4167,7 +4167,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -4417,13 +4417,13 @@
         "DLC08_ChoppedBun",
         "dlc11_lettuce",
         "CheeseSO",
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
         "dlc11_lettuce",
         "CheeseSO",
-        "FriedMeat"
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 4,
       "cookingStepCount": 1,
@@ -4449,7 +4449,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -4683,13 +4683,13 @@
       "platingStep": "Plate",
       "ingredients": [
         "DLC08_ChoppedBun",
-        "MeatSO",
-        "MeatSO"
+        "BurritoMeatSO",
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
-        "FriedMeat",
-        "FriedMeat"
+        "PanfriedBeefChunks",
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 3,
       "cookingStepCount": 2,
@@ -4713,7 +4713,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -4723,7 +4723,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -4897,13 +4897,13 @@
         "DLC08_ChoppedBun",
         "dlc11_tomato",
         "dlc11_cucumber",
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
         "dlc11_tomato",
         "dlc11_cucumber",
-        "FriedMeat"
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 4,
       "cookingStepCount": 1,
@@ -4929,7 +4929,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -4985,7 +4985,7 @@
       "cookingStep": "FryingPan",
       "platingStep": "Plate",
       "ingredients": [
-        "MeatSO",
+        "BurritoMeatSO",
         "EggSO"
       ],
       "compositionIds": [
@@ -5006,7 +5006,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO",
+            "BurritoMeatSO",
             "EggSO"
           ]
         }
@@ -5022,7 +5022,7 @@
       "cookingStep": "FryingPan",
       "platingStep": "Plate",
       "ingredients": [
-        "MeatSO",
+        "BurritoMeatSO",
         "MushroomSO"
       ],
       "compositionIds": [
@@ -5043,7 +5043,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO",
+            "BurritoMeatSO",
             "MushroomSO"
           ]
         }
@@ -5059,7 +5059,7 @@
       "cookingStep": "FryingPan",
       "platingStep": "Plate",
       "ingredients": [
-        "MeatSO",
+        "BurritoMeatSO",
         "dlc11_onion_salad"
       ],
       "compositionIds": [
@@ -5080,7 +5080,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO",
+            "BurritoMeatSO",
             "dlc11_onion_salad"
           ]
         }
@@ -5097,15 +5097,15 @@
       "platingStep": "Plate",
       "ingredients": [
         "DLC08_ChoppedBun",
-        "MeatSO",
-        "MeatSO",
+        "BurritoMeatSO",
+        "BurritoMeatSO",
         "Bacon",
         "Sausage"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
-        "FriedMeat",
-        "FriedMeat",
+        "PanfriedBeefChunks",
+        "PanfriedBeefChunks",
         "BaconSausage"
       ],
       "ingredientCount": 5,
@@ -5130,7 +5130,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -5140,7 +5140,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -5554,12 +5554,12 @@
       "ingredients": [
         "DLC08_ChoppedBun",
         "CheeseSO",
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
         "CheeseSO",
-        "FriedMeat"
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 3,
       "cookingStepCount": 1,
@@ -5584,7 +5584,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -5662,16 +5662,16 @@
         "CheeseSO",
         "BurritoChickenSO",
         "BurritoChickenSO",
-        "MeatSO",
-        "MeatSO"
+        "BurritoMeatSO",
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
         "CheeseSO",
         "FriedChicken",
         "FriedChicken",
-        "FriedMeat",
-        "FriedMeat"
+        "PanfriedBeefChunks",
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 6,
       "cookingStepCount": 4,
@@ -5716,7 +5716,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -5726,7 +5726,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -5743,14 +5743,14 @@
       "ingredients": [
         "DLC08_ChoppedBun",
         "CheeseSO",
-        "MeatSO",
-        "MeatSO"
+        "BurritoMeatSO",
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "DLC08_ChoppedBun",
         "CheeseSO",
-        "FriedMeat",
-        "FriedMeat"
+        "PanfriedBeefChunks",
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 4,
       "cookingStepCount": 2,
@@ -5775,7 +5775,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -5785,7 +5785,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -5854,6 +5854,41 @@
           "utensils": [],
           "ingredients": [
             "DLC08_ChoppedBun"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "f6557d90a0ff03aacb75944cb9609c57",
+      "id": "PanfriedBeefChunks",
+      "nameZh": "PanfriedBeefChunks",
+      "nameEn": "Panfried Beef Chunks",
+      "assetPath": "Assets/commonW2/custom_recipes/burger/filling/PanfriedBeefChunks.asset",
+      "cookingStep": "FryingPan",
+      "platingStep": "Plate",
+      "ingredients": [
+        "BurritoMeatSO"
+      ],
+      "compositionIds": [
+        "BurritoMeatSO"
+      ],
+      "ingredientCount": 1,
+      "cookingStepCount": 1,
+      "score": 0,
+      "isCustom": true,
+      "group": "burger",
+      "type": "burger",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoMeatSO"
           ]
         }
       ],

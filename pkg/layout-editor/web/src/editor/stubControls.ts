@@ -1,3 +1,4 @@
+import { syncMachineButtons } from "./machineButtons";
 import { nativeHordeStubKind, normalizeHordeStub, normalizeUnlockCost } from "./hordeStub";
 import {
   S,
@@ -2314,6 +2315,7 @@ export function wireStubControls(item: EditorItem) {
           if (trigInput) trigInput.value = trigger;
         }
         S.switchLinks.push({ switchId: myId, targetId: tid, trigger });
+        syncMachineButtons();
         setStatus(`已添加开关联动（${trigger}，写回后生效）`);
         refreshLinks();
       });

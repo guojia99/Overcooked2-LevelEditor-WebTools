@@ -1,3 +1,4 @@
+import { syncMachineButtons, CONDIMENT_BUTTON, DRINK_BUTTON } from "./machineButtons";
 import { CELL, S } from "./state";
 import type { ComboDef, EditorItem } from "./state";
 import type { AnimGroup } from "../types";
@@ -519,7 +520,7 @@ export const COMBOS: ComboDef[] = [
     hint: "自动联动：默认饮料 饮料1+饮料2+饮料3，按下开关循环切换（switch_dlc08_drink_machine_N）",
     parts: [
       { id: "dlc08_drink_machine", dx: 0, dz: 0 },
-      { id: "Switch", dx: 2, dz: 0 },
+      { id: DRINK_BUTTON, dx: 2, dz: 0 },
     ],
     // 清单写两代 id（目录现行小写 id 在前决定循环顺序，common03 正式版 id 兜底，
     // 解析到同一 guid 时自动去重）
@@ -531,7 +532,7 @@ export const COMBOS: ComboDef[] = [
     hint: "自动联动：默认饮料 橙味汽水+沙士汽水，按下开关循环切换（switch_dlc11_drink_dispenser_N）",
     parts: [
       { id: "dlc11_drink_dispenser", dx: 0, dz: 0 },
-      { id: "Switch", dx: 2, dz: 0 },
+      { id: DRINK_BUTTON, dx: 2, dz: 0 },
     ],
     link: linkSwitch(["orangesoda", "rootbeer", "DLC11_OrangeSoda", "DLC11_RootBeer"]),
   },
@@ -541,7 +542,7 @@ export const COMBOS: ComboDef[] = [
     hint: "自动联动：默认酱料 芥末酱+番茄酱，按下开关循环切换（switch_dlc08_condiment_dispenser_N）",
     parts: [
       { id: "dlc08_condiment_dispenser", dx: 0, dz: 0 },
-      { id: "Switch", dx: 2, dz: 0 },
+      { id: CONDIMENT_BUTTON, dx: 2, dz: 0 },
     ],
     link: linkSwitch(["mustard", "ketchup", "DLC08_Mustard", "DLC08_Ketchup"]),
   },
@@ -725,6 +726,7 @@ export function addCombo(def: ComboDef, wx: number, wz: number): void {
   }
   if (placed.length === def.parts.length) {
     def.link(placed);
+    syncMachineButtons();
     setSelection(placed.map((i) => i._editorKey));
     S.dirty = true;
     draw();

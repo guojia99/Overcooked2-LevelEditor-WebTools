@@ -361,7 +361,7 @@ public static class LayoutEditorLevelModeStore
         return null;
     }
 
-    public static string Save(string levelInfoPath, LevelInfoSO info, LevelModeConfigDto dto, bool saveScene = false)
+    public static string Save(string levelInfoPath, LevelInfoSO info, LevelModeConfigDto dto, bool saveScene = false, bool mergeTrayIngredients = false)
     {
         var block = LayoutEditorSafety.PlayModeWriteBlockReason();
         if (!string.IsNullOrEmpty(block)) return block;
@@ -387,7 +387,7 @@ public static class LayoutEditorLevelModeStore
             if (!NativeMatches(levelInfoPath, info, saved))
                 SynchronizeAssets(levelInfoPath, info, saved);
             ApplySettings(info, saved);
-            SyncRecipeData(info);
+            SyncRecipeData(info, mergeTrayIngredients);
             var bakeError = LayoutEditorHordeSuperBake.BakeLoadedScene(levelInfoPath, info, saved);
             if (bakeError != null) throw new InvalidDataException(bakeError);
             EditorUtility.SetDirty(info);
@@ -708,7 +708,8 @@ public static class LayoutEditorLevelModeStore
             }
             for (int i = 0; i < infos.Count; i++)
             {
-                var error = configs[i] == null ? SyncSaved(paths[i], infos[i]) : Save(paths[i], infos[i], configs[i]);
+                var error = configs[i] == null ? SyncSaved(paths[i], infos[i], true)
+                    : Save(paths[i], infos[i], configs[i], false, true);
                 if (error != null) return paths[i] + "：" + error;
             }
             return null;
@@ -740,10 +741,10 @@ public static class LayoutEditorLevelModeStore
             found = info;
         }
         if (found == null) return "未找到场景对应的 LevelInfoSO。";
-        return SyncSaved(AssetDatabase.GetAssetPath(found), found);
+        return SyncSaved(AssetDatabase.GetAssetPath(found), found, true);
     }
 
-    public static string SyncSaved(string levelInfoPath, LevelInfoSO info)
+    public static string SyncSaved(string levelInfoPath, LevelInfoSO info, bool mergeTrayIngredients = false)
     {
         var error = ValidateLevelPath(levelInfoPath, info);
         if (error != null) return error;
@@ -754,7 +755,7 @@ public static class LayoutEditorLevelModeStore
             catch (Exception ex) { return "Campaign 菜谱快照失败：" + ex.Message; }
             using (snapshot)
             {
-                try { SyncRecipeData(info); AssetDatabase.SaveAssets(); snapshot.Commit(); return null; }
+                try { SyncRecipeData(info, mergeTrayIngredients); AssetDatabase.SaveAssets(); snapshot.Commit(); return null; }
                 catch (Exception ex)
                 {
                     var recovery = snapshot.Rollback();
@@ -762,17 +763,17 @@ public static class LayoutEditorLevelModeStore
                 }
             }
         }
-        try { return Save(levelInfoPath, info, Load(levelInfoPath, info)); }
+        try { return Save(levelInfoPath, info, Load(levelInfoPath, info), false, mergeTrayIngredients); }
         catch (Exception ex) { return "读取模式配置失败：" + ex.Message; }
     }
 
     // Collect active native menus for dependency/cooking-step consumers without changing recipes.
-    public static ScriptableObject[] CollectAllRecipes(LevelInfoSO info)
+    public static ScriptableObject[] CollectAllRecipes(LevelInfoSO info, bool includeCampaignMenu = true)
     {
         var result = new List<ScriptableObject>();
         var seen = new HashSet<ScriptableObject>();
         if (info == null) return result.ToArray();
-        if (GetMode(info) == "Campaign") AddRecipes(info.recipes, result, seen);
+        if (includeCampaignMenu && GetMode(info) == "Campaign") AddRecipes(info.recipes, result, seen);
         if (GetMode(info) == "Dynamic" && info.recipeListSOs != null)
             foreach (var list in info.recipeListSOs)
                 if (list != null) AddRecipes(list.recipes, result, seen);
@@ -1193,7 +1194,7 @@ public static class LayoutEditorLevelModeStore
         return false;
     }
 
-    public static void SyncRecipeData(LevelInfoSO info)
+    public static void SyncRecipeData(LevelInfoSO info, bool mergeTrayIngredients = false)
     {
         if (info == null) return;
         var error = ValidateLevelPath(AssetDatabase.GetAssetPath(info), info);
@@ -1204,7 +1205,9 @@ public static class LayoutEditorLevelModeStore
         LayoutEditorMatchlistMap.EnsureRequiredMatchlists(info);
         var parts = AssetDatabase.GetAssetPath(info).Split('/');
         LayoutEditorCustomIngredients.EnsureWebDependencies(parts.Length > 2 ? parts[2] : null, info, false);
-        LayoutEditorRoastTrayFill.SyncRoastTrayIngredients(info);
+        // 布局写回/导出要保留手填白名单；显式换菜单才覆盖旧菜谱的烤盘食材。
+        if (mergeTrayIngredients) LayoutEditorRoastTrayFill.EnsureRoastTrayIngredients(info);
+        else LayoutEditorRoastTrayFill.SyncRoastTrayIngredients(info);
         LayoutEditorHotPotFill.SyncHotPotIngredients(info);
         LayoutEditorSteamerFill.SyncSteamerIngredients(info);
         LayoutEditorPancakeFill.SyncLoadedScenes(info);
@@ -1350,7 +1353,7 @@ public static class LayoutEditorLevelModeStore
         return new[] { info.config_1p, info.config_2p, info.config_3p, info.config_4p };
     }
 
-    private static string GetMode(LevelInfoSO info)
+    internal static string GetMode(LevelInfoSO info)
     {
         if (info.levelType == LevelInfoSO.LevelType.Dynamic) return "Dynamic";
         if (info.levelType == LevelInfoSO.LevelType.Horde) return "Horde";

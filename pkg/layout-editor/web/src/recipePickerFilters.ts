@@ -3,23 +3,9 @@ import type { RecipeEntry } from "./types";
 import { tidyCatalogNameZh } from "./displayLabels";
 import { UTENSIL_KIND_BY_ID, STATION_CLASS_ZH, STATION_CLASS_BY_ID } from "./autoScoreKnowledge";
 import { functionalBaseId } from "./editor/recipeKnowledge";
-import {
-  STEP_UTENSILS,
-  deriveCookingGroups,
-  mergeFinalMarkers,
-  normalizeCookingGroups,
-  type CookingGroup,
-} from "./recipeGroups";
-
-export type RecipeWithGroups = RecipeEntry & { cookingGroups?: CookingGroup[] };
-
-function resolveGroups(r: RecipeWithGroups, allRecipes?: RecipeWithGroups[]): CookingGroup[] {
-  if (r.cookingGroups?.length) {
-    return mergeFinalMarkers(normalizeCookingGroups(r, r.cookingGroups));
-  }
-  const norm = { ...r, intermediate: r.isCustom ? false : r.intermediate };
-  return mergeFinalMarkers(normalizeCookingGroups(r, deriveCookingGroups(norm, allRecipes ?? [])));
-}
+import { STEP_UTENSILS, resolveCardGroups, type CookingGroup } from "./recipeGroups";
+import type { RecipeWithGroups } from "./recipeCard";
+export type { RecipeWithGroups } from "./recipeCard";
 
 /** 烹饪方式 id → 中文（与 guide/icons.ts 一致）。 */
 export const COOK_STEP_LABEL_ZH: Record<string, string> = {
@@ -126,11 +112,9 @@ export function scoreMatches(s: number | undefined, filter: ScoreFilter): boolea
   return v === filter;
 }
 
-/** 收集菜谱涉及的烹饪步骤 id。 */
-export function recipeCookSteps(r: RecipeWithGroups, allRecipes?: RecipeWithGroups[]): string[] {
+/** 按完整卡片的分组顺序收集工序，包含同框后续步骤和食材角标。 */
+function groupCookSteps(groups: CookingGroup[]): string[] {
   const out = new Set<string>();
-  if (r.cookingStep) out.add(r.cookingStep);
-  const groups = resolveGroups(r, allRecipes);
   for (const g of groups) {
     if (g.step) out.add(g.step);
     for (const e of g.extraSteps ?? []) if (e.step) out.add(e.step);
@@ -141,17 +125,22 @@ export function recipeCookSteps(r: RecipeWithGroups, allRecipes?: RecipeWithGrou
   return [...out];
 }
 
+export function recipeCookSteps(r: RecipeWithGroups, allRecipes?: RecipeWithGroups[]): string[] {
+  return groupCookSteps(resolveCardGroups(r, allRecipes));
+}
+
 /** 收集菜谱涉及的锅具 catalog id。 */
 export function recipeUtensilIds(r: RecipeWithGroups, allRecipes?: RecipeWithGroups[]): string[] {
   const out = new Set<string>();
-  const groups = resolveGroups(r, allRecipes);
+  const groups = resolveCardGroups(r, allRecipes);
   for (const g of groups) {
     for (const u of g.utensils ?? []) out.add(u);
-    if (g.step) for (const u of STEP_UTENSILS[g.step] ?? []) out.add(u);
     for (const e of g.extraSteps ?? []) {
       for (const u of e.utensils ?? []) out.add(u);
-      if (e.step) for (const u of STEP_UTENSILS[e.step] ?? []) out.add(u);
     }
+  }
+  for (const step of groupCookSteps(groups)) {
+    for (const u of STEP_UTENSILS[step] ?? []) out.add(u);
   }
   return [...out];
 }
@@ -229,10 +218,10 @@ export function collectTypesFromRecipes(
 }
 
 /** 从菜谱列表汇总可选烹饪步骤（排序稳定）。 */
-export function collectCookStepsFromRecipes(recipes: RecipeWithGroups[]): string[] {
+export function collectCookStepsFromRecipes(recipes: RecipeWithGroups[], allRecipes = recipes): string[] {
   const out = new Set<string>();
   for (const r of recipes) {
-    for (const s of recipeCookSteps(r, recipes)) out.add(s);
+    for (const s of recipeCookSteps(r, allRecipes)) out.add(s);
   }
   return [...out].sort((a, b) =>
     (COOK_STEP_LABEL_ZH[a] ?? a).localeCompare(COOK_STEP_LABEL_ZH[b] ?? b, "zh")
@@ -240,10 +229,10 @@ export function collectCookStepsFromRecipes(recipes: RecipeWithGroups[]): string
 }
 
 /** 从菜谱列表汇总可选锅具 catalog id。 */
-export function collectUtensilsFromRecipes(recipes: RecipeWithGroups[]): string[] {
+export function collectUtensilsFromRecipes(recipes: RecipeWithGroups[], allRecipes = recipes): string[] {
   const out = new Set<string>();
   for (const r of recipes) {
-    for (const u of recipeUtensilIds(r, recipes)) out.add(u);
+    for (const u of recipeUtensilIds(r, allRecipes)) out.add(u);
   }
   return [...out].sort();
 }

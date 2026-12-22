@@ -16,7 +16,7 @@ MonoBehaviour:
   uID: 58447435
   score: 60
   platingStepSO: {fileID: 11400000, guid: 81fb608b8aae22245882771eda387416, type: 2}
-  modelSO: {fileID: 11400000, guid: ca1b0493f85294a70c1f9e147a5e1540, type: 2}
+  modelSO: {fileID: 11400000, guid: a17cd44bae2b9834f89eab69cac2d4b6, type: 2}
   model: {fileID: 0}
   iconSO: {fileID: 11400000, guid: ed22a5c9e372d06427431b01a462a548, type: 2}
   icon: {fileID: 0}

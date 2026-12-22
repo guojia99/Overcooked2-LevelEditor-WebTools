@@ -9,15 +9,9 @@
 import type { RecipeEntry } from "./types";
 import { foodGroupLabel } from "./ingredientLabels";
 import { recipeTypeLabel } from "./recipeTypes";
-import {
-  deriveCompositionGroups,
-  deriveCookingGroups,
-  isCookStepLike,
-  mergeFinalMarkers,
-  normalizeCookingGroups,
-  type CookingGroup,
-} from "./recipeGroups";
+import { recipeDisplayIndex, resolveCardGroups, type CookingGroup, type RecipeLike } from "./recipeGroups";
 import { COOK_STEP_LABEL_ZH, recipeCookSteps } from "./recipePickerFilters";
+import { ingredientNameForRecipe } from "../../scripts/lib/recipe-scope.mjs";
 
 /** RecipeEntry from the bridge/static JSON plus the backend-computed cooking groups
  *  (absent in stale data — recipeGroups.deriveCookingGroups is the fallback). */
@@ -58,16 +52,25 @@ export function recipeImgHtml(r: RecipeEntry, cls = ""): string {
   return `<img class="${cls}" loading="lazy" src="${esc(src)}" alt="" onerror="this.onerror=null;this.src='/icons/_placeholder.png'">`;
 }
 
+// 这几张静态 PNG 保留了 Unity 文件名的大小写，与食材目录 ID 不同。
+const ingredientIconNames = new Map([
+  ["dlc07_coal", "DLC07_Coal"],
+  ["dlc08_cheese_sticks", "DLC08_Cheese_Sticks"],
+  ["dlc11_corn", "DLC11_Corn"],
+  ["dlc11_vanilla", "DLC11_Vanilla"],
+]);
+
 /** Ingredient chip <img> with placeholder fallback.
  *  名称走 `data-name`（CSS `::after` 即时浮动标签），不用原生 title——原生 tooltip
  *  有约 1s 延迟且不跟随悬浮动画。
  *  `title=""` 是必须的：按 HTML 规范空 title 表示「本元素无提示信息」，阻断向上
  *  继承 `.rl-card` 的 `title="<菜谱 id>"`，否则悬浮食材 1 秒后原生 tooltip 会冒出来
  *  盖住浮动标签。 */
-export function ingredientChipHtml(ingId: string, title?: string): string {
-  const src = `/icons/ingredients/${encodeURIComponent(ingId)}.png`;
+export function ingredientChipHtml(ingId: string, title?: string, badgeSteps: string[] = []): string {
+  const src = `/icons/ingredients/${encodeURIComponent(ingredientIconNames.get(ingId) ?? ingId)}.png`;
+  const badges = badgeSteps.map(s => `<span class="rl-chip-badge">${stepIconHtml(s)}</span>`).join("");
   return `<span class="rl-chip" title="" data-name="${esc(title || ingId)}">
-    <img loading="lazy" src="${esc(src)}" alt="" onerror="this.onerror=null;this.src='/icons/_placeholder.png'">
+    <img loading="lazy" src="${esc(src)}" alt="" onerror="this.onerror=null;this.src='/icons/_placeholder.png'">${badges}
   </span>`;
 }
 
@@ -81,16 +84,7 @@ export function stepIconHtml(step: string): string {
  *  食材级步骤角标（如炒饭的米 → Pot 煮锅角标）：渲染在该食材图标右下角。 */
 export function rlGroupHtml(g: CookingGroup, ingredientName?: (id: string) => string): string {
   const chips = g.ingredients
-    .map((ing) => {
-      const badgeSteps = g.ingredientSteps?.[ing] ?? [];
-      const badges = badgeSteps
-        .map((s) => `<span class="rl-chip-badge">${stepIconHtml(s)}</span>`)
-        .join("");
-      return `<span class="rl-chip" title="" data-name="${esc(ingredientName?.(ing) || ing)}">
-        <img loading="lazy" src="/icons/ingredients/${encodeURIComponent(ing)}.png" alt="" onerror="this.onerror=null;this.src='/icons/_placeholder.png'">
-        ${badges}
-      </span>`;
-    })
+    .map(ing => ingredientChipHtml(ing, ingredientName?.(ing), g.ingredientSteps?.[ing]))
     .join("");
   const hasStep = !!g.step;
   const icons = [g.step, ...(g.extraSteps ?? []).map((e) => e.step)]
@@ -124,43 +118,19 @@ export interface RlCardOptions {
   iconSrc?: (r: RecipeEntry) => string;
 }
 
-/** Compute the merged cooking groups for a card (backend data + fallback derivation).
- *  自定义菜谱（isCustom）：忽略后端 cookingGroups 与 intermediate（后端按旧 score<=0
- *  中间产物语义计算，不含 mixing/分步组成），统一走前端镜像推导（intermediate:false +
- *  mixing + 分步组成），与自定义菜谱列表 / 「组装效果（实时预览）」渲染完全一致。
- *  带 compositionIds 的自定义菜谱：先展开组成（含 Mixed 子菜谱的搅拌组），再追加自身
- *  烹饪步骤标记组（如 CheesePrawn = 面糊搅拌 + 炸制）。 */
 export function computeCardGroups(r: RecipeWithGroups, opts: RlCardOptions = {}): CookingGroup[] {
-  const norm: RecipeWithGroups = { ...r, intermediate: r.isCustom ? false : r.intermediate };
-  const compIds = r.compositionIds ?? [];
-  const all = opts.allRecipes ?? [];
-  let groups: CookingGroup[];
-  // Web 意面家族（commonW5/pasta）：后端 RecipeKnowledge 按 id 显式给出分步
-  // cookingGroups（煮意面+煎鱼/虾），自定义菜谱中仅这三位信任后端数据。
-  const isPastaFamily = r.id === "Web_Seafood_Pasta" || r.id === "Web_Fish_Pasta" || r.id === "Web_Prawn_Pasta";
-  if (r.cookingGroups && (!r.isCustom || isPastaFamily)) {
-    groups = normalizeCookingGroups(r, r.cookingGroups);
-  } else if (r.isCustom && r.mixing) {
-    // Mixed 类型自定义菜谱：先搅拌（MixingBowl）再烹饪（最终步骤标记），
-    // 即使带 compositionIds（纯叶食材）也走搅拌推导，不展开组成
-    groups = normalizeCookingGroups(r, deriveCookingGroups(norm, all));
-  } else if (r.isCustom && compIds.length > 0) {
-    // 组成子菜谱先各自成组；自身还有烹饪步骤时（两阶段，如炒饭=煮米→炒），
-    // deriveCompositionGroups 会把已烹饪子菜谱步骤作食材角标、普通食材并入主框、
-    // 全生食材组成则被自身烹饪步骤全部包裹（如 Fried2_Shrimp 鱼虾同框）
-    groups = normalizeCookingGroups(r, deriveCompositionGroups(norm, all));
-  } else if (compIds.length > 0 && !isCookStepLike(r.cookingStep)) {
-    groups = normalizeCookingGroups(r, deriveCompositionGroups(norm, all));
-  } else {
-    groups = normalizeCookingGroups(r, deriveCookingGroups(norm, all));
-  }
-  return mergeFinalMarkers(groups);
+  return resolveCardGroups(r, opts.allRecipes);
 }
 
 /** 卡片徽标/分组展示统一的自定义菜谱归一化：自定义菜谱恒 intermediate:false。
  *  （与 toRecipeCard 一致：所有自定义菜谱均可作组成/订单菜谱。） */
 export function cardIntermediate(r: RecipeWithGroups): boolean {
   return r.isCustom ? false : !!r.intermediate;
+}
+
+/** 卡片按菜谱本身决定是否使用统一食材名，不受当前选择器的筛选范围影响。 */
+export function cardIngredientName(id: string, recipe: RecipeLike = {}, fallback?: string): string {
+  return ingredientNameForRecipe(id, recipe, "all", fallback);
 }
 
 /** 食材/中间产物 id → 显示名（悬浮标签与 chip 标题共用）。
@@ -173,15 +143,8 @@ export function cardIntermediate(r: RecipeWithGroups): boolean {
  *  这里补一层**菜谱目录回退**（opts.allRecipes，5 个调用点全部有传），并对 id 做
  *  大小写不敏感兜底（后端 compositionIds 取资产文件名，与 catalog id 偶有大小写
  *  差异，如 DLC08_ChoppedBun/DLC08_ChoppedBun 这类历史分歧）。 */
-function makeIngredientNameResolver(opts: RlCardOptions): (id: string) => string {
-  const byId = new Map<string, RecipeWithGroups>();
-  const byIdLower = new Map<string, RecipeWithGroups>();
-  for (const rec of opts.allRecipes ?? []) {
-    if (!rec?.id) continue;
-    if (!byId.has(rec.id)) byId.set(rec.id, rec);
-    const lower = rec.id.toLowerCase();
-    if (!byIdLower.has(lower)) byIdLower.set(lower, rec);
-  }
+export function makeIngredientNameResolver(r: RecipeWithGroups, opts: RlCardOptions): (id: string) => string {
+  const { byId, byIdLower } = recipeDisplayIndex(r, opts.allRecipes ?? []);
   return (id: string): string => {
     const fromCatalog = opts.ingredientName?.(id);
     // 命中食材目录（返回值与 id 不同即视为命中）
@@ -196,7 +159,7 @@ function makeIngredientNameResolver(opts: RlCardOptions): (id: string) => string
 export function rlCardHtml(r: RecipeWithGroups, opts: RlCardOptions = {}): string {
   const merged = computeCardGroups(r, opts);
   const intermediate = cardIntermediate(r);
-  const nameOf = makeIngredientNameResolver(opts);
+  const nameOf = makeIngredientNameResolver(r, opts);
 
   const extras = (opts.extraBadge
     ? Array.isArray(opts.extraBadge)
@@ -263,7 +226,7 @@ function compactTagsFor(r: RecipeWithGroups, opts: RlCardOptions): string[] {
   tags.push(...extras);
   if (r.group && r.group !== "core") tags.push(foodGroupLabel(r.group));
   if (!intermediate) tags.push(`⭐${r.score ?? 0}`);
-  const steps = recipeCookSteps(r, opts.allRecipes).slice(0, 2);
+  const steps = recipeCookSteps(r, opts.allRecipes);
   for (const s of steps) tags.push(COOK_STEP_LABEL_ZH[s] ?? s);
   return tags;
 }

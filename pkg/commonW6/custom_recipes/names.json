@@ -277,6 +277,11 @@
       "en": "Burger & Cheese Sticks & Drink 3 Meal (DLC08)"
     },
     {
+      "id": "Web_Unified_DLC08_MD_burger_drink01",
+      "zh": "汉堡+饮料 1 套餐（DLC08）",
+      "en": "Burger + Drink 1 Meal Deal"
+    },
+    {
       "id": "Web_Unified_DLC08_MD_burger_fries",
       "zh": "汉堡+薯条 套餐",
       "en": "Burger & Fries Meal (DLC08)"
@@ -385,6 +390,11 @@
       "id": "Web_Unified_MilkTea_DoubleHoney",
       "zh": "双倍蜂蜜奶茶",
       "en": "Double Honey Milk Tea"
+    },
+    {
+      "id": "Web_Unified_Steamed_Meat_SO",
+      "zh": "鲜肉烧麦",
+      "en": "Meat Shumai"
     }
   ]
 }

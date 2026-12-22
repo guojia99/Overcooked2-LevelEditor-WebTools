@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
+using UnityEngine.Audio;
 
 namespace CustomStub
 {
@@ -76,6 +77,7 @@ namespace CustomStub
         private Animator m_animator;
         private AudioSource m_boil;
         private AudioSource m_pour;
+        private bool m_noMixerWarned;
         private Component m_triggerTimer;
         private Behaviour m_switchScript;
         // 原版开关按压后会被 TriggerDisableScript 禁用 Interactable（按钮变红），
@@ -247,6 +249,41 @@ namespace CustomStub
             }
         }
 
+        private static AudioMixerGroup FindSfxGroup()
+        {
+            if (GameApi.RequestAudioManagerMethod == null || GameApi.AudioMixerField == null)
+                return null;
+            var manager = GameApi.RequestAudioManagerMethod.Invoke(null, null) as Component;
+            var mixer = manager != null ? GameApi.AudioMixerField.GetValue(manager) as AudioMixer : null;
+            if (mixer == null)
+                return null;
+            var groups = mixer.FindMatchingGroups("SFX");
+            return groups != null && groups.Length > 0 ? groups[0] : null;
+        }
+
+        // OnEnable 时关卡音频管理器可能尚未就绪。首次播放时接入原版 SFX，
+        // 后续调音和静音由混音器实时处理，保留 prefab 自身的音量。
+        private void PlaySfx(AudioSource source)
+        {
+            if (source == null)
+                return;
+            if (source.outputAudioMixerGroup == null)
+            {
+                var group = GameApi.Safe<AudioMixerGroup>(FindSfxGroup);
+                if (group == null)
+                {
+                    if (!m_noMixerWarned)
+                    {
+                        m_noMixerWarned = true;
+                        StubLog.LogWarn("[Kettle] " + name + " 未找到 SFX 混音组，跳过本次音效，下次播放重试");
+                    }
+                    return;
+                }
+                source.outputAudioMixerGroup = group;
+            }
+            source.Play();
+        }
+
         /// <summary>绑定联动开关：子树扫 TriggerDisableScript（SwitchReenable 同款）。</summary>
         private void TryBindSwitch()
         {
@@ -377,8 +414,7 @@ namespace CustomStub
                 m_animator.SetTrigger("StartHeating");
             }
             SetUiState(1);
-            if (m_boil != null)
-                m_boil.Play();
+            PlaySfx(m_boil);
             StubLog.Dbg("[Kettle] " + name + " 开始烧水 " + m_heatSeconds.ToString("0.#") + "s");
         }
 
@@ -403,8 +439,8 @@ namespace CustomStub
                 m_animator.SetTrigger("Cooldown");
             }
             SetUiState(0);
-            if (playPour && m_pour != null)
-                m_pour.Play();
+            if (playPour)
+                PlaySfx(m_pour);
             StubLog.Dbg("[Kettle] " + name + " 冷却复位" + (playPour ? "（接出一杯）" : ""));
         }
 
@@ -484,7 +520,7 @@ namespace CustomStub
         private void AudioTrigger(string data)
         {
             if (data == "DLC_100_Kettle_Boil" && m_boil != null && !m_boil.isPlaying)
-                m_boil.Play();
+                PlaySfx(m_boil);
         }
     }
 }

@@ -298,9 +298,9 @@ const MODEL_WRAPPERS = {
     assetPath: "assets/prefabs/plated/plated_rice.prefab",
   },
   Model_Plated_Meat: {
-    prefabName: "plated_meat",
+    prefabName: "plated_meat_02",
     bundleName: "bundle47",
-    assetPath: "assets/prefabs/plated/plated_meat_01.prefab",
+    assetPath: "assets/prefabs/plated/plated_meat_02.prefab",
   },
   Model_Fried_Chicken: {
     prefabName: "p_dlc8_recipe_chicken_burger_01",

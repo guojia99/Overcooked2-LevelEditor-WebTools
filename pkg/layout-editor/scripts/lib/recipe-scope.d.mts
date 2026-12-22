@@ -14,6 +14,7 @@ export function ingredientNameForRecipe(
   fallback?: string,
 ): string;
 export function targetGuid(row: OriginalRecipe): string;
+export function recipeIconId(id: string): string;
 export function catalogId(id: string): string;
 export function inRecipeScope(recipe: {
   guid?: string; group?: string; assetPath?: string; intermediate?: boolean; ingredients?: string[];

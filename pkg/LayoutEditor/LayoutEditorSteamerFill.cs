@@ -104,9 +104,15 @@ public static class LayoutEditorSteamerFill
                 LayoutEditorStubIO.ApplyStub(go, item);
                 sceneDirty = true;
             }
-            else if (MergeIngredients(derived, required))
+            else
             {
-                sceneDirty = true;
+                if (MergeIngredients(derived, required)) sceneDirty = true;
+                // 旧图的空碗可能只允许一件，补白名单的同时保证能容纳面粉和馅料。
+                if (capacity > 1 && derived.capacity == 1 && required.Count > 1)
+                {
+                    derived.capacity = 2;
+                    sceneDirty = true;
+                }
             }
         }
 
@@ -126,17 +132,50 @@ public static class LayoutEditorSteamerFill
         }
     }
 
+    // 原版烧麦是面粉 + 一种馅料。通用 PseudoPrefabSO 会被锅具当作生食材，
+    // 所以终锅使用指向 bundle18 原节点的 PseudoPrefabSORecipe 引用。
+    private static void AddOriginalInputs(ScriptableObject recipe, bool mixer, List<ScriptableObject> result)
+    {
+        if (recipe == null) return;
+        string step;
+        string[] ingredients;
+        if (!LayoutEditorRecipeKnowledge.TryGetOriginal(recipe.name, out step, out ingredients)
+            || step != "Steamer" || ingredients == null) return;
+        string dough = null;
+        switch (recipe.name)
+        {
+            case "Steamed_Carrot_SO": dough = "MixedFlourCarrot"; break;
+            case "Steamed_Meat_SO": dough = "MixedFlourMeat"; break;
+            case "Steamed_Prawns_SO": dough = "MixedFlourPrawns"; break;
+        }
+        if (!mixer && dough != null)
+        {
+            var node = AssetDatabase.LoadAssetAtPath<PseudoPrefabSORecipe>(
+                "Assets/commonW6/recipe_support/" + dough + ".asset");
+            if (node != null && !result.Contains(node)) result.Add(node);
+            return;
+        }
+        if (mixer != (dough != null)) return;
+        foreach (var id in ingredients)
+        {
+            var so = LayoutEditorRoastTrayFill.LoadIngredientSo(id);
+            if (so != null && !result.Contains(so)) result.Add(so);
+        }
+    }
+
     private static List<ScriptableObject> CollectSteamerInputs(LevelInfoSO info)
     {
         var result = new List<ScriptableObject>();
         if (info == null)
             return result;
-        var seen = new HashSet<Object>();
         foreach (var recipe in LayoutEditorLevelModeStore.CollectAllRecipes(info))
         {
             var custom = recipe as CustomRecipeSO;
             if (custom == null)
+            {
+                AddOriginalInputs(recipe, false, result);
                 continue;
+            }
             if (LayoutEditorRecipeKnowledge.CustomCookingStep(custom) != "Steamer")
                 continue;
             if (custom.compositionSOs == null)
@@ -146,19 +185,8 @@ public static class LayoutEditorSteamerFill
                 if (comp == null)
                     continue;
                 if ((comp is CustomRecipeSO || comp is PseudoPrefabSO || comp is PseudoPrefabSORecipe)
-                    && seen.Add(comp))
+                    && !result.Contains(comp))
                     result.Add(comp);
-                var sub = comp as CustomRecipeSO;
-                if (sub == null || sub.compositionSOs == null)
-                    continue;
-                foreach (var subComp in sub.compositionSOs)
-                {
-                    if (subComp == null)
-                        continue;
-                    if ((subComp is CustomRecipeSO || subComp is PseudoPrefabSO || subComp is PseudoPrefabSORecipe)
-                        && seen.Add(subComp))
-                        result.Add(subComp);
-                }
             }
         }
         return result;
@@ -169,12 +197,14 @@ public static class LayoutEditorSteamerFill
         var result = new List<ScriptableObject>();
         if (info == null)
             return result;
-        var seen = new HashSet<Object>();
         foreach (var recipe in LayoutEditorLevelModeStore.CollectAllRecipes(info))
         {
             var custom = recipe as CustomRecipeSO;
             if (custom == null)
+            {
+                AddOriginalInputs(recipe, true, result);
                 continue;
+            }
             if (LayoutEditorRecipeKnowledge.CustomCookingStep(custom) != "Steamer")
                 continue;
             if (custom.compositionSOs == null)
@@ -189,7 +219,7 @@ public static class LayoutEditorSteamerFill
                 {
                     if (subComp == null || !(subComp is PseudoPrefabSO))
                         continue;
-                    if (seen.Add(subComp))
+                    if (!result.Contains(subComp))
                         result.Add(subComp);
                 }
             }

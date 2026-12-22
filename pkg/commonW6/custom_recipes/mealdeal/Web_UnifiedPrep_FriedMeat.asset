@@ -16,12 +16,12 @@ MonoBehaviour:
   uID: 58407368
   score: 0
   platingStepSO: {fileID: 11400000, guid: 81fb608b8aae22245882771eda387416, type: 2}
-  modelSO: {fileID: 11400000, guid: 904e866a60e8ba8d578527118a2d4fa4, type: 2}
+  modelSO: {fileID: 11400000, guid: db20c51c9ce2d1a5061c35528a29f5cc, type: 2}
   model: {fileID: 0}
   iconSO: {fileID: 0}
   icon: {fileID: 0}
   compositionSOs:
-  - {fileID: 11400000, guid: c14c19bf0f3fa884bb60dee315a91b18, type: 2}
+  - {fileID: 11400000, guid: 4c54ee4dbc00db742a827110f1aea22d, type: 2}
   optionalSOs: []
   cookingStepSO: {fileID: 11400000, guid: 72bee3db65786774683403e9c362cb97, type: 2}
   cookingStepIconSO: {fileID: 11400000, guid: 292a7ea66aa4d1d48a3477fe3a56675c, type: 2}

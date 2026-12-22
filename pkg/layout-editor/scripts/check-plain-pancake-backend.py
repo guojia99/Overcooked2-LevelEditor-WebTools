@@ -226,6 +226,10 @@ static class LayoutEditorOptionalRecipe
 }
 static class LayoutEditorOptionalBundlePreflight
 { public static bool NeedsDedicatedBundle(string set, string kind) { throw new Exception("Unexpected set scan"); } }
+static class LayoutEditorUnifiedHotdog
+{
+    public static void SyncOptionals(LevelInfoSO info, IEnumerable<ScriptableObject> recipes) { }
+}
 static class LayoutEditorSaladSauceFactory
 {
     public static void SyncOptionals(LevelInfoSO info) { }
@@ -246,6 +250,13 @@ static class LayoutEditorLevelModeStore
 }
 static class LayoutEditorCatalogApi
 {
+    // Recipe-specific registrations are covered by check-mode-recipe-consumers.
+    public static void SyncTomatoPastaOptional(LevelInfoSO info, System.Collections.Generic.IEnumerable<ScriptableObject> recipes) {}
+    public static void SyncBurritoOptional(LevelInfoSO info, System.Collections.Generic.IEnumerable<ScriptableObject> recipes) {}
+    public static void SyncUnifiedPizzaOptionals(LevelInfoSO info, System.Collections.Generic.IEnumerable<ScriptableObject> recipes) {}
+    public static void SyncUnifiedSmoresOptional(LevelInfoSO info, System.Collections.Generic.IEnumerable<ScriptableObject> recipes) {}
+    public static void SyncMealDealSides(LevelInfoSO info, System.Collections.Generic.IEnumerable<ScriptableObject> recipes) {}
+    public static void SyncSushiOptionalCombo(LevelInfoSO info, System.Collections.Generic.IEnumerable<ScriptableObject> recipes) {}
     public static readonly HashSet<string> Bundles = new HashSet<string>();
     public static bool BundleFileExists(string name) { return Bundles.Contains(name); }
     public static string IngredientCatalogId(PseudoPrefabSO so, string id) { return id; }
@@ -485,16 +496,19 @@ def source_contracts():
         assert text.index(first) < text.index(second), label
         print("PASS source contract: " + label, flush=True)
 
-    for name, next_call in (("ReloadPseudoAssets", '"ReloadSceneLayoutPrefabs"'),
-                            ("ReloadPseudoAssetsFull", "SafeReinit(manager)")):
-        method = extract(reload, r"    public static void " + name + r"\(")
+    for name, helper, next_call in (("ReloadPseudoAssets", "ReloadLight", '"ReloadSceneLayoutPrefabs"'),
+                                    ("ReloadPseudoAssetsFull", "ReloadFull", "SafeReinit(manager)")):
+        entry = extract(reload, r"    public static void " + name + r"\(")
+        assert helper + "(manager)" in entry
+        method = extract(reload, r"    private static void " + helper + r"\(")
         before(method, call, next_call, name + " sync precedes reload/native reinit")
     safe = extract(reload, r"    internal static void SafeInit\(")
     before(safe, call, "LayoutEditorNativeDependencies.Clean(info)", "SafeInit sync precedes native dependency cleanup")
     before(safe, "LayoutEditorNativeDependencies.Clean(info)", "LayoutEditorAssetBundleLifetime.ClearStaleState(", "SafeInit cleans dependencies before stale-state repair")
     before(safe, call, "LayoutEditorDispenserIconFix.PreloadAndSeed", "SafeInit sync precedes preload")
-    before(safe, call, "manager.Init();", "SafeInit sync precedes native Init")
+    before(safe, call, "LayoutEditorDependencyRepair.RunOriginalInit(manager);", "SafeInit sync precedes native Init")
     guard = (EDITOR / "LayoutEditorDependencyRepair.cs").read_text(encoding="utf-8-sig")
+    assert "manager.Init();" in extract(guard, r"    internal static void RunOriginalInit\(")
     assert 'typeof(PseudoPrefabManager).GetMethod("Init")' in guard
     assert "LayoutEditorPseudoReload.SafeInit(__instance)" in extract(guard, r"    private static bool InitPrefix\(")
     print("PASS source contract: edit-mode Init Harmony prefix routes OnEnable/Start to SafeInit", flush=True)

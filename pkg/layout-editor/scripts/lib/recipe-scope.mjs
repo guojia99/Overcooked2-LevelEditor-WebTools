@@ -15,6 +15,11 @@ export function ingredientNameForRecipe(id, recipe, scope, fallback) {
   return ingredientName(id, recipeScope, fallback);
 }
 const byId = new Map(originals.map(row => [row.id, row]));
+// Unified replacements reuse the original icon. New dishes have their own full-ID PNG.
+const extensionIds = new Set((inventory.unifiedExtensions ?? []).map(row => row.id));
+export function recipeIconId(id) {
+  return extensionIds.has(id) ? id : id.replace(/^Web_Unified_/, '');
+}
 const native = new Set(originals.filter(r => r.source === 'native').map(r => r.guid));
 const selected = new Map();
 export function targetGuid(row) {

@@ -29,9 +29,9 @@ static class LayoutEditorCookingUtensilGuard
 {
     private static bool _armed;
     private static double _deadline;
+    private static double _nextScan;
     private static FieldInfo _stubField;
-    private static readonly FieldInfo BundleDictionaryField = typeof(PseudoPrefabManager).GetField(
-        "bundleDict", BindingFlags.Instance | BindingFlags.NonPublic);
+    private static readonly FieldInfo BundleDictionaryField = LayoutEditorManagerCompat.BundleField;
 
     static LayoutEditorCookingUtensilGuard()
     {
@@ -72,12 +72,12 @@ static class LayoutEditorCookingUtensilGuard
 
     // Prepare/DeInit intentionally leaves the cache empty during ApplyStub. These
     // probes must never invoke the host's loading getter or rebuild scene previews.
-    private static GameObject LoadedPrefabOrNull(PseudoPrefabSO so)
+    public static GameObject LoadedPrefabOrNull(PseudoPrefabSO so)
     {
         if (so == null) return null;
         var direct = so.asset as GameObject;
         if (direct != null) return direct;
-        var manager = PseudoPrefabManager.Instance;
+        var manager = LayoutEditorManagerCompat.Current;
         if (manager == null || BundleDictionaryField == null || string.IsNullOrEmpty(so.bundleName)
             || string.IsNullOrEmpty(so.assetPath)) return null;
         var bundles = BundleDictionaryField.GetValue(manager)
@@ -137,6 +137,7 @@ static class LayoutEditorCookingUtensilGuard
     private static void Arm()
     {
         _armed = true;
+        _nextScan = 0;
         _deadline = EditorApplication.timeSinceStartup + 15.0;
         if (!_hasTick)
         {
@@ -157,6 +158,8 @@ static class LayoutEditorCookingUtensilGuard
             return;
         }
 
+        if (EditorApplication.timeSinceStartup < _nextScan) return;
+        _nextScan = EditorApplication.timeSinceStartup + 0.5;
         bool dirty = false;
         foreach (var runtime in UnityEngine.Object.FindObjectsOfType<PseudoPrefabCookingUtensil>())
         {

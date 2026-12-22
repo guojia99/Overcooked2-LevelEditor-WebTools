@@ -742,6 +742,13 @@ public static class LayoutEditorCustomIngredients
             }
         }
         LayoutEditorSaladSauceFactory.SyncOptionals(info);
+        LayoutEditorUnifiedHotdog.SyncOptionals(info, recipes);
+        LayoutEditorCatalogApi.SyncTomatoPastaOptional(info, recipes);
+        LayoutEditorCatalogApi.SyncBurritoOptional(info, recipes);
+        LayoutEditorCatalogApi.SyncUnifiedPizzaOptionals(info, recipes);
+        LayoutEditorCatalogApi.SyncUnifiedSmoresOptional(info, recipes);
+        LayoutEditorCatalogApi.SyncMealDealSides(info, recipes);
+        LayoutEditorCatalogApi.SyncSushiOptionalCombo(info, recipes);
         LayoutEditorSaladSauceFactory.AddDependencies(info, deps);
         {
             // Nested recipes, steps, plating and active Horde enemies can all

@@ -6,6 +6,7 @@ import {
   prefabIdFromPath,
   escHtml
 } from "../coords";
+import { ingredientGuidById } from "../catalog";
 import { itemLabel } from "../labels";
 import { pushHistory } from "../historyOps";
 import { draw } from "../render";
@@ -25,6 +26,7 @@ import {
 } from "../stubControls";
 import {
   computeUtensilIngredientFill,
+  steamerDoughGuid,
   functionalBaseId,
   utensilIntermediateRecipes,
   type UtensilFillEntry
@@ -55,7 +57,17 @@ export type UtensilIngredientFill = Map<string, UtensilFillEntry>;
 /** 锅具管理弹窗与额外食材选择器共用的菜谱筛选（reopen 时保留）。 */
 const utmSharedRecipeFilters = emptyUtensilRecipeFilters();
 
-// ---------- Web 意面家族（commonW5/pasta）：煎锅中间产物 + 锅内熟物模型 ----------
+// ---------- Web 意面和统一草莓松饼：按煎锅里的实际状态匹配模型 ----------
+// bundle18 FryableObjectsLookup 的两项分别指向 bundle47 的 plated_tomato_01 和
+// prep_tomato_02。原表只认 PastaTomato 和原版熟番茄，统一原料要重新绑定两项。
+const PASTA_TOMATO_NODE_ID = "Web_UnifiedPrep_PanFriedTomatoes";
+const PASTA_TOMATO_RAW_MODEL_SO_GUID = "1d8acf3272833d5418cd411fad743f2b";
+const PASTA_TOMATO_COOKED_MODEL_SO_GUID = "023f053595014f440a790e84dd9d2779";
+// DLC02_FryableObjectsLookup 用面糊与熟松饼两个不同的节点选择模型。
+const STRAWBERRY_BATTER_ID = "Web_UnifiedPrep_MixedFlourEggStrawberry";
+const STRAWBERRY_PANCAKE_ID = "Web_Unified_Cake_StrawberryPancake";
+const STRAWBERRY_BATTER_MODEL_SO_GUID = "339e2a6d96a2f514cbd55e405ee4c7c4";
+const STRAWBERRY_PANCAKE_MODEL_SO_GUID = "169e098cd759ca3428919f9877861c42";
 /** 煎寿司鱼/虾中间产物（CustomRecipeSO type=Cooked）资产 id。 */
 const PASTA_FISH_NODE_ID = "Web_Seafood_Pasta_FishNode";
 const PASTA_PRAWN_NODE_ID = "Web_Seafood_Pasta_PrawnNode";
@@ -68,7 +80,7 @@ const PASTA_PRAWN_PAN_MODEL_GUID = "949a48257d6a82246918e3af3e81524e";
  *  原版煎鱼 prep_fish_sliced_01，懒加载不直连 bundle guid）。 */
 const PASTA_FISH_PAN_MODEL_SO_GUID = "f099b5194b8af4747789845c829644e5";
 
-/** 所选菜谱是否含意面家族（组成引用煎寿司鱼/虾中间产物）。 */
+/** 仅海鲜意面家族使用煎寿司鱼/虾中间产物。 */
 export function pastaFamilySelected(recipes: RecipeEntry[]): boolean {
   return recipes.some((r) => {
     const comps = r.compositionIds ?? [];
@@ -80,7 +92,7 @@ export function pastaFamilySelected(recipes: RecipeEntry[]): boolean {
   });
 }
 
-/** 意面家族选中时：给场景煎锅（含 DLC 变体）补挂煎寿司鱼/虾中间产物，并对齐写入
+/** 按所选菜谱给场景煎锅（含 DLC 变体）补挂对应中间产物，并对齐写入
  *  锅内熟物模型（models/modelSOs 与 allowedIngredientSOs 按下标对齐——
  *  PseudoPrefabCookingUtensil.Setup 逐条取 models[i]/modelSOs[i]；空串槽位写回为
  *  null = 无专属模型，运行时回落原版/兜底）。真机经场景序列化引用加载模型。
@@ -89,14 +101,27 @@ export function applyPastaPanModels(
   recipes: RecipeEntry[],
   recipeGuid: Map<string, string>
 ): number {
-  if (!pastaFamilySelected(recipes)) return 0;
-  const fishGuid = recipeGuid.get(PASTA_FISH_NODE_ID);
-  const prawnGuid = recipeGuid.get(PASTA_PRAWN_NODE_ID);
-  if (!fishGuid && !prawnGuid) return 0;
   // [allowed guid, modelGuid, modelSoGuid]
   const additions: Array<[string, string, string]> = [];
-  if (fishGuid) additions.push([fishGuid, "", PASTA_FISH_PAN_MODEL_SO_GUID]);
-  if (prawnGuid) additions.push([prawnGuid, PASTA_PRAWN_PAN_MODEL_GUID, ""]);
+  if (pastaFamilySelected(recipes)) {
+    const fishGuid = recipeGuid.get(PASTA_FISH_NODE_ID);
+    const prawnGuid = recipeGuid.get(PASTA_PRAWN_NODE_ID);
+    if (fishGuid) additions.push([fishGuid, "", PASTA_FISH_PAN_MODEL_SO_GUID]);
+    if (prawnGuid) additions.push([prawnGuid, PASTA_PRAWN_PAN_MODEL_GUID, ""]);
+  }
+  if (recipes.some(r => r.compositionIds?.includes(PASTA_TOMATO_NODE_ID) || r.id === "Web_Unified_Pasta_TomatoOnly_SO")) {
+    const raw = S.ingredientsCache.find(i => i.id === "dlc11_tomato")?.guid;
+    const cooked = recipeGuid.get(PASTA_TOMATO_NODE_ID);
+    if (raw) additions.push([raw, "", PASTA_TOMATO_RAW_MODEL_SO_GUID]);
+    if (cooked) additions.push([cooked, "", PASTA_TOMATO_COOKED_MODEL_SO_GUID]);
+  }
+  if (recipes.some(r => r.id === STRAWBERRY_PANCAKE_ID)) {
+    const batter = recipeGuid.get(STRAWBERRY_BATTER_ID);
+    const pancake = recipeGuid.get(STRAWBERRY_PANCAKE_ID);
+    if (batter) additions.push([batter, "", STRAWBERRY_BATTER_MODEL_SO_GUID]);
+    if (pancake) additions.push([pancake, "", STRAWBERRY_PANCAKE_MODEL_SO_GUID]);
+  }
+  if (!additions.length) return 0;
   let touched = 0;
   for (const it of S.items) {
     if (!itemInCurrentPart(it)) continue;
@@ -115,7 +140,8 @@ export function applyPastaPanModels(
     for (const [g, modelGuid, soGuid] of additions) {
       const idx = allowed.indexOf(g);
       if (idx >= 0) {
-        // 已在列表：仅补空模型槽
+        // 直引和 SO 任一已有绑定时，保留关卡作者指定的模型。
+        if (models[idx] || soGuids[idx]) continue;
         if (modelGuid && !models[idx]) { models[idx] = modelGuid; changed = true; }
         if (soGuid && !soGuids[idx]) { soGuids[idx] = soGuid; changed = true; }
         continue;
@@ -167,11 +193,8 @@ function realignUtensilModels(
  *  可移动火锅（pushable）只写食材配置、不挂 CookingUtensil stub（挂 stub 会触发
  *  宿主 Setup NRE，载体组装在 LayoutRuntimePushablePot）。
  *
- *  ⚠ `clear` 条目 = **强制清空**（不是「跳过」）：烧麦/核心松饼这类「搅拌后整锅下
- *  终锅」的菜谱，终锅必须保持空列表 —— PseudoPrefabCookingUtensil.Setup 只在
- *  allowedIngredientSOs 非空时才整表替换原版 lookup，而原版 SteamerPrefabLookup /
- *  FryableObjectsLookup 本就同时含面团与生食材。存量关卡里被旧版 autofill 写进蒸笼
- *  的生胡萝卜也靠这条洗掉。
+ *  clear 表示缺少可靠中间节点，强制清空并保留原生 lookup。已识别的原版烧麦
+ *  使用强类型面团引用，与自定义蒸菜共存，不能使用同名通用食材引用。
  *  容量一律取 fill 算出的「单份用量」（蒸笼 1 / 搅拌碗 2~4 / 汤锅 3），与原版一致。 */
 export function applyUtensilIngredientFill(
   fill: UtensilIngredientFill,
@@ -193,11 +216,11 @@ export function applyUtensilIngredientFill(
     const add: string[] = [];
     if (!f.clear) {
       for (const iid of f.ings) {
-        const g = ingGuid.get(iid);
+        const g = ingGuid.get(iid) ?? ingredientGuidById(iid);
         if (g) add.push(g);
       }
       for (const iid of f.intermediates) {
-        const g = recipeGuid.get(iid);
+        const g = (vesselOfItem(it) === "Steamer" && steamerDoughGuid(iid)) || recipeGuid.get(iid);
         if (g) add.push(g);
       }
       // guid 全部解析失败（目录缺项）时不动既有配置
@@ -410,7 +433,7 @@ async function showUtensilManagerModal(opts?: UtensilManagerModalOpts) {
         return;
       }
 
-      const fill = computeUtensilIngredientFill(recs);
+      const fill = computeUtensilIngredientFill(recs, recipes);
       if (!fill.size) {
         setStatus("所选菜谱无需锅具装填（沙拉/拼盘等组装类）", false);
         return;
@@ -420,7 +443,7 @@ async function showUtensilManagerModal(opts?: UtensilManagerModalOpts) {
 
       pushHistory();
       const touched = applyUtensilIngredientFill(fill, ingGuid, recipeGuid);
-      // Web 意面家族：煎锅补挂煎寿司鱼/虾中间产物 + 锅内熟物模型（炸虾饼/原版煎鱼）
+      // 海鲜、番茄意面的锅内模型按白名单下标补齐。
       const pastaPans = applyPastaPanModels(recs, recipeGuid);
       draw();
       const vesselZh = (v: string) => {
@@ -435,7 +458,7 @@ async function showUtensilManagerModal(opts?: UtensilManagerModalOpts) {
       });
       setStatus(
         touched
-          ? `已按${source}的 ${recs.length} 道菜谱填充 ${touched} 个锅具（${parts.join("、")}${pastaPans > 0 ? `；${pastaPans} 个煎锅已挂煎寿司鱼/虾中间产物与锅内模型` : ""}；写回后生效）`
+          ? `已按${source}的 ${recs.length} 道菜谱填充 ${touched} 个锅具（${parts.join("、")}${pastaPans > 0 ? `；${pastaPans} 个煎锅已补齐锅内模型` : ""}；写回后生效）`
           : `场景中没有匹配的锅具（需要：${parts.join("、")}）——可先用菜谱弹窗「自动补全道具」放置缺失锅具`,
         touched > 0
       );

@@ -41,12 +41,11 @@ import {
   scopeTitle,
   setDeveloperModeEnabled,
 } from "./devMode";
-import { BUN_CORE_ID, BUN_DLC2_ID, BUN_DLC8_ID } from "./recipeGroups";
+import { BUN_CORE_ID, BUN_DLC2_ID, BUN_DLC8_ID, recipeDisplayIndex } from "./recipeGroups";
 import { foodGroupLabel, visibleIngredients, visibleRecipes } from "./ingredientLabels";
-import { inRecipeScope, ingredientNameForRecipe as resolveRecipeIngredientName } from "../../scripts/lib/recipe-scope.mjs";
 import { customCategoryLabel, recipeTypeLabel, RECIPE_TYPE_ORDER } from "./recipeTypes";
 import { closeModal, openModal } from "./modals";
-import { rlCardHtml, type RecipeWithGroups } from "./recipeCard";
+import { cardIngredientName, rlCardHtml, type RecipeWithGroups } from "./recipeCard";
 import { normalizeCustomRecipeCard } from "./recipeCardCustom";
 import { fmt4, fmtCm, footprintOf, u2cm } from "./modelUnits";
 import { sanitizeUploadFileName } from "./fbxTextureRename";
@@ -94,15 +93,6 @@ function toSetScope(setName: string): RecipeAdminScope {
 
 function toLibraryScope(libraryId: SharedLibraryId): RecipeAdminScope {
   return { kind: "library", libraryId };
-}
-
-function adminIngredientName(
-  id: string,
-  fallback?: string,
-  recipe?: { guid?: string; group?: string; assetPath?: string; intermediate?: boolean; ingredients?: string[] },
-): string {
-  const recipeScope = recipe && inRecipeScope(recipe, "unified") ? "unified" : "all";
-  return resolveRecipeIngredientName(id, recipe ?? {}, recipeScope, fallback);
 }
 
 function syncScopePath(scope: RecipeAdminScope, recipeId?: string): void {
@@ -339,7 +329,7 @@ async function renderRecipeList(app: HTMLElement, scope: RecipeAdminScope): Prom
         ingLoadFailed = true;
         return [] as IngredientEntry[];
       }),
-      isLibrary ? Promise.resolve([] as RecipeEntry[]) : api.fetchRecipeCatalog(setName).catch(() => [] as RecipeEntry[]),
+      api.fetchRecipeCatalog(setName).catch(() => [] as RecipeEntry[]),
     ]);
     catalog = catalogFetched;
     for (const i of ings) ingredientNames.set(i.id, i.nameZh);
@@ -352,7 +342,7 @@ async function renderRecipeList(app: HTMLElement, scope: RecipeAdminScope): Prom
     id: string,
     recipe?: { guid?: string; group?: string; assetPath?: string; intermediate?: boolean; ingredients?: string[] },
   ): string =>
-    adminIngredientName(id, ingredientNames.get(id), recipe);
+    cardIngredientName(id, recipe, ingredientNames.get(id));
   /** 列表展示用：关卡集模式排除 commonW2/W3；库模式显示该库全部菜谱。 */
   function getDisplayRecipes(): CustomRecipeSummary[] {
     if (isLibrary) return recipes;
@@ -1283,8 +1273,6 @@ function buildCompositionContext(
   const subItems: SubItem[] = [];
   const seen = new Set<string>();
   const recipeIdSet = new Set<string>();
-  const allRecipeLikes: RecipeWithGroups[] = [];
-  const likesSeen = new Set<string>();
 
   const addSummary = (r: CustomRecipeSummary): void => {
     if (isSharedCompendiumRecipe(r)) {
@@ -1330,28 +1318,18 @@ function buildCompositionContext(
     });
   };
 
-  const addLike = (r: RecipeWithGroups): void => {
-    if (!r.id || likesSeen.has(r.id)) return;
-    likesSeen.add(r.id);
-    allRecipeLikes.push(r);
-  };
+  for (const r of levelsetRecipes) addSummary(r);
+  for (const c of visibleRecipes(catalog)) addCatalog(c);
 
-  for (const r of levelsetRecipes) {
-    addSummary(r);
-    if (!excludeAssetPath || r.assetPath !== excludeAssetPath) {
-      addLike(normalizeCustomRecipeCard(r) as RecipeWithGroups);
-    }
-  }
-
-  for (const c of visibleRecipes(catalog)) {
-    addCatalog(c);
-    if (!excludeAssetPath || c.assetPath !== excludeAssetPath) {
-      addLike(
-        c.isCustom
-          ? ({ ...c, isCustom: true, intermediate: false } as RecipeWithGroups)
-          : (c as RecipeWithGroups)
-      );
-    }
+  // 选择器的可见范围和 ID 去重不能裁掉卡片展开所需的中间产物。
+  // 同一资产用当前管理页的摘要，不同资产的同名定义交给共享显示索引解析。
+  const allRecipeLikes = levelsetRecipes
+    .filter(r => !excludeAssetPath || r.assetPath !== excludeAssetPath)
+    .map(normalizeCustomRecipeCard);
+  const summaryPaths = new Set(allRecipeLikes.map(r => r.assetPath));
+  for (const c of catalog) {
+    if (excludeAssetPath && c.assetPath === excludeAssetPath) continue;
+    if (!summaryPaths.has(c.assetPath)) allRecipeLikes.push(c);
   }
 
   subItems.sort(
@@ -1497,7 +1475,7 @@ export async function renderRecipeForm(
   const ingById = new Map<string, IngredientEntry>();
   for (const i of ingredients) ingById.set(i.id, i);
   const ingredientNameOf = (id: string): string =>
-    adminIngredientName(id, ingById.get(id)?.nameZh, recipe);
+    cardIngredientName(id, recipe, ingById.get(id)?.nameZh);
 
   const ingLoadFailed = ingredients.length === 0;
 
@@ -1905,18 +1883,13 @@ export async function renderRecipeForm(
     });
   }
 
-  function expandLeaf(ids: string[]): string[] {
-    const out: string[] = [];
-    for (const id of ids) {
-      const s = subById.get(id);
-      if (s && (s.ingredients ?? []).length > 0) out.push(...s.ingredients);
-      else out.push(id);
-    }
-    return out;
-  }
-
   // 本地已选图标（未保存即可在组装预览中看到）
   let iconPreviewUrl: string | null = null;
+  const previewScope: Pick<RecipeWithGroups, "assetPath" | "group"> = {
+    assetPath: recipe?.assetPath ?? "",
+    group: isLibrary ? recipe?.group : "levelset",
+  };
+  const { byId: previewById } = recipeDisplayIndex(previewScope, allRecipeLikes);
 
   function renderPreview(): void {
     const el = document.getElementById("cr-preview");
@@ -1933,19 +1906,23 @@ export async function renderRecipeForm(
         : (document.getElementById("cr-cook-step") as HTMLSelectElement)?.value ?? "";
     const compIds = expandSelection();
     const preview: RecipeWithGroups = {
+      ...previewScope,
       guid: "",
       id: rname || "preview",
       nameZh: zh || rname || "未命名菜谱",
       nameEn: en || undefined,
-      assetPath: "",
       isCustom: true,
       mixing: typeVal === "Mixed",
-      group: "levelset",
       score: scoreVal,
       intermediate: false,
-      ingredients: expandLeaf(compIds),
+      ingredients: compIds.flatMap(id => {
+        const sub = previewById.get(id);
+        return sub?.ingredients?.length ? sub.ingredients : [id];
+      }),
       compositionIds: compIds,
       cookingStep: cookStep || undefined,
+      platingStep: (document.getElementById("cr-plate-step") as HTMLSelectElement)?.value,
+      category: (document.getElementById("cr-type-cat") as HTMLSelectElement)?.value,
       type: "custom",
     };
     el.innerHTML = rlCardHtml(preview, {
@@ -2490,7 +2467,9 @@ export async function renderRecipeForm(
   document.getElementById("cr-zh")?.addEventListener("input", renderPreview);
   document.getElementById("cr-en")?.addEventListener("input", renderPreview);
   document.getElementById("cr-rec-name")?.addEventListener("input", renderPreview);
-  document.getElementById("cr-cook-step")?.addEventListener("change", renderPreview);
+  for (const id of ["cr-cook-step", "cr-plate-step", "cr-type-cat"]) {
+    document.getElementById(id)?.addEventListener("change", renderPreview);
+  }
   // 上传图标后立即在组装预览中显示
   document.getElementById("cr-icon-upload")?.addEventListener("change", (e) => {
     if (iconPreviewUrl) {

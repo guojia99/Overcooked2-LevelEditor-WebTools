@@ -1,3 +1,4 @@
+import { syncMachineButtons } from "./machineButtons";
 /**
  * 随机触发器（RandomTrigger）编辑：右侧「触发源」Tab 底部节点列表 + 编辑弹窗。
  *
@@ -105,6 +106,7 @@ export function wireRandomTriggerSection(): void {
           if (e.targetRef === "rt:" + id) e.targetRef = "";
         }
       }
+      syncMachineButtons();
       setStatus(`已删除随机触发器「${rtNodeLabel(link)}」（可 Ctrl+Z 撤回；写回后生效）`);
       renderRightPanel();
       draw();
@@ -495,6 +497,7 @@ export function openRandomTriggerEditor(link: RandomTriggerLink | null): void {
     const idx = S.randomTriggers.findIndex((l) => l.id === draft.id);
     if (idx >= 0) S.randomTriggers[idx] = link;
     else S.randomTriggers.push(link);
+    syncMachineButtons();
     closeModal();
     // 权重全 0 与后端/运行时同语义（视为等权），仅提示不阻断。
     if (draft.entries.every((e) => e.weight <= 0))

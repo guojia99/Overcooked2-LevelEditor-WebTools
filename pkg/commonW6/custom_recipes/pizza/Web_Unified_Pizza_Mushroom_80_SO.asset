@@ -23,7 +23,7 @@ MonoBehaviour:
   cookingStepIconSO: {fileID: 11400000, guid: 6a9631c411d5a694296cb9f20c5f2308, type: 2}
   cookingStepIcon: {fileID: 0}
   platingStepSO: {fileID: 11400000, guid: 02b04fdf6fef0e944870fd5e06375ed1, type: 2}
-  modelSO: {fileID: 11400000, guid: fbd107281a4092b4f9f24f7bce2f75de, type: 2}
+  modelSO: {fileID: 11400000, guid: 1096ee376fab70f07a25c79d1d4112af, type: 2}
   model: {fileID: 0}
   iconSO: {fileID: 0}
   icon: {fileID: 21300000, guid: e1e931a59aab1164191c28c6f3193bc7, type: 3}

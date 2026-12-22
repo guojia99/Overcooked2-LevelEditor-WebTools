@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { createRequire } = require('node:module');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '../..');
 const ts = require(path.join(root, 'layout-editor/web/node_modules/typescript'));
@@ -10,14 +11,14 @@ const read = p => fs.readFileSync(path.join(root, p), 'utf8');
 const transpile = s => ts.transpileModule(s, {
   compilerOptions: {target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS},
 }).outputText;
-const frontend = {exports: {}};
+const frontend = {exports: {}, require: createRequire(path.join(root, 'layout-editor/web/src/recipeGroups.ts'))};
 vm.runInNewContext(transpile(read('layout-editor/web/src/recipeGroups.ts')), frontend);
 const buildFile = path.join(__dirname, 'build-catalog.mjs');
 let source = fs.readFileSync(buildFile, 'utf8').replace(/^\uFEFF?#![^\n]*\n/, '').replace(/^import .*;\r?\n/gm, '');
 source = source.replace('path.dirname(fileURLToPath(import.meta.url))', JSON.stringify(path.dirname(buildFile))).replace(/main\(\);\s*$/, '');
 const warnings = [];
 const buildContext = {
-  fs, path, console: {log: console.log, warn: s => warnings.push(s)},
+  fs, path, process: {argv: []}, console: {log: console.log, warn: s => warnings.push(s)},
 };
 const build = vm.runInNewContext(source + `
   ({deriveSaladSubgroups, scanRecipes, loadKnowledge, buildGuidIndex,
@@ -101,7 +102,9 @@ const list = {querySelectorAll: selector => {
   if (selector === '.rw-group-select-all') return [groupBtn];
   return checkboxes;
 }};
-const dialog = {selected, selectedIds, byGuid, document: {getElementById: id => id === 'rw-list' ? list : null}};
+const usageCounts = [];
+const dialog = {selected, selectedIds, byGuid, refreshUsage: () => usageCounts.push(selectedIds.size),
+  document: {getElementById: id => id === 'rw-list' ? list : null}};
 vm.runInNewContext(transpile(Object.entries(closures).map(([name, value]) => `const ${name} = ${value};`).join(';') + ';wireListCards(); updateGroupCounts();'), dialog);
 assert.equal(count.textContent, '1');
 assert.equal(groupBtn.textContent, '全选');
@@ -132,6 +135,7 @@ assert.equal(selectedIds.size, 2);
 assert.equal(count.textContent, '2');
 assert.equal(groupBtn.textContent, '取消全选');
 assert.ok(checkboxes.every(cb => cb.checked && cb.classes.has('selected')));
+assert.deepEqual(usageCounts, [0, 1, 2, 0, 2], 'Usage refreshes once per single or bulk change');
 console.log('PASS: production dialog closures synchronize duplicate cards, clear duplicate GUIDs, count unique ids and bulk-select groups');
 
 const dictionary = build.loadDictionary();

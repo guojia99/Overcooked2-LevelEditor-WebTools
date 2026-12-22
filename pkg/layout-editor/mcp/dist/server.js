@@ -1,3 +1,5 @@
+import { recipeUtensilUsage } from "../../scripts/lib/recipe-utensils.mjs";
+import { auditIngredients } from "../../scripts/lib/ingredient-audit.mjs";
 import { randomUUID } from "node:crypto";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -48,8 +50,18 @@ const toolDefinitions = [
         inputSchema: { type: "object", properties: {}, additionalProperties: false },
     },
     {
+        name: "oc2_get_recipe_utensil_usage",
+        description: "只读统计本关已保存有效菜单中每种餐具、锅具和烹饪设备分别用于多少道菜，返回菜谱清单。按菜谱 ID 去重，不是场景摆放数量。必填场景 assetPath 和 levelSet。",
+        inputSchema: { type: "object", properties: { assetPath: { type: "string", minLength: 1 }, levelSet: { type: "string", minLength: 1 } }, required: ["assetPath", "levelSet"], additionalProperties: false },
+    },
+    {
+        name: "oc2_check_recipe_ingredients",
+        description: "只读检查 Unity 当前场景有效菜单与食材供给，返回 missing、unrelated 和 warnings。assetPath 用场景路径；分 P 默认 base，指定 partId 可检查其他阶段。不补齐或写回。",
+        inputSchema: { type: "object", properties: { assetPath: { type: "string", minLength: 1 }, levelSet: { type: "string", minLength: 1 }, partId: { type: "string", minLength: 1 } }, required: ["assetPath", "levelSet"], additionalProperties: false },
+    },
+    {
         name: "oc2_get_level_recipe_context",
-        description: "读取关卡原始平面菜谱和完整菜谱目录。levelRecipes.recipeGuids/recipeIds 仅是原始 LevelInfoSO.recipes（Horde/Dynamic 可空或保留休眠 Campaign 菜单），不代表当前模式有效菜单。设备需求须另读 oc2_get_level_mode_config：Horde 合并全部四人数所有 waves，Dynamic 合并全部 phases；Campaign 另读 oc2_get_level_detail 的 configs[0..3].scriptedRecipes，与原始平面菜单取并集，镜像当前后端 CollectAllRecipes 的保守需求口径，不在此推断逐人数覆盖。需求并集只读去重，不得传回平面菜单保存；原生序列/波次的顺序和重复仍须保留。目录排除 Web_SauceSalad_Optional_ 内部锚点，保留 optional 登记；目录保留原有和 commonW6 新菜谱，Web 的统一、原生等范围只过滤展示。保存用实际 GUID，保留范围外已选项。saladSubgroups 的 non_dlc11_official 独占剧情食材沙拉及其酱扩展，其余按互斥酱料组和可交叉的 official 来源组，按菜谱 id 去重计数。只读，无菜谱写工具；现有 HTTP/Web 保存原版 Cake_Plain_SO 时安全追加煎锅 Web_MixedFlourEgg，混选输入未核验则保留空表原生 lookup。完整混选用前端显式自动填充；另用 oc2_get_scene_layout 读回 cookingUtensil.allowedIngredientGuids，场景仍需写回落盘。后端合并目录扫描及请求内名称读取；MCP 每次直接读取，不使用 Web 的 30 秒目录缓存。HTTP/Web 保存菜单及按已选汉堡填充 Optional 支持 DLC08 牛肉/鸡肉汉堡套餐，BurgerOptional 登记面包和熟肉饼，首次生成时补建关卡集 CustomRecipeConfig，保留已有的非汉堡 Optional；GET levelRecipes.optionalItems 可读回。",
+        description: "读取关卡原始平面菜谱和完整菜谱目录。levelRecipes.recipeGuids/recipeIds 仅是原始 LevelInfoSO.recipes（Horde/Dynamic 可空或保留休眠 Campaign 菜单），不代表当前模式有效菜单。设备需求须另读 oc2_get_level_mode_config：Horde 合并全部四人数所有 waves，Dynamic 合并全部 phases；Campaign 另读 oc2_get_level_detail 的 configs[0..3].scriptedRecipes，与原始平面菜单取并集，镜像当前后端 CollectAllRecipes 的保守需求口径，不在此推断逐人数覆盖。需求并集只读去重，不得传回平面菜单保存；原生序列/波次的顺序和重复仍须保留。目录排除 Web_SauceSalad_Optional_ 内部锚点，保留 optional 登记；目录保留原有和 commonW6 新菜谱，Web 的统一、原生等范围只过滤展示。保存用实际 GUID，保留范围外已选项。saladSubgroups 的 non_dlc11_official 独占剧情食材沙拉及其酱扩展，其余按互斥酱料组和可交叉的 official 来源组，按菜谱 id 去重计数。只读，无菜谱写工具；统一牛肉使用切块的 BurritoMeatSO，汉堡、卷饼共用煎锅原料。统一和双馅卷饼使用煮熟的 SushiRiceSO，原版卷饼使用煮熟的 RiceSO。保存或导出按有效菜单自动登记 Web_UnifiedBurritoAssembly，兼容两种熟饭，读回 levelRecipes.optionalItems 核对。统一披萨用切好的 DLC11 番茄和 BurritoChickenSO 生鸡肉；保存或导出自动登记 Web_UnifiedPizzaUncooked 和 Web_UnifiedPizzaCooked，保留原版配料。统一番茄意面自动登记熟番茄供单独装盘，Web 一键填充按生熟状态绑定煎锅模型。统一草莓松饼沿用原版成品模型，Web 一键填充按面糊、熟松饼分配煎锅模型。统一夹心饼干保存和导出会登记 Web_UnifiedSmoresAssembly，删除最后一款后撤下。Web 保存统一热狗自动登记 Web_UnifiedHotdogAssembly，导出按 unifiedhotdog 特征启用手持和装盘原版整模（含单酱、双酱和洋葱），蒸菜按原料进搅拌碗、整份面团或鱼进蒸笼，分别读回 optionalItems 与场景锅具核对。现有 HTTP/Web 保存原版 Cake_Plain_SO 时安全追加煎锅 Web_MixedFlourEgg，混选输入未核验则保留空表原生 lookup。完整混选用前端显式自动填充；另用 oc2_get_scene_layout 读回 cookingUtensil.allowedIngredientGuids，场景仍需写回落盘。后端合并目录扫描及请求内名称读取；MCP 每次直接读取，不使用 Web 的 30 秒目录缓存。HTTP/Web 保存菜单及按已选汉堡填充 Optional 支持 DLC08 牛肉/鸡肉汉堡套餐，BurgerOptional 登记面包和熟肉饼，首次生成时补建关卡集 CustomRecipeConfig，保留已有的非汉堡 Optional；GET levelRecipes.optionalItems 可读回。",
         inputSchema: { type: "object", properties: { assetPath: { type: "string", minLength: 1 }, levelSet: { type: "string" } }, required: ["assetPath"], additionalProperties: false },
     },
     {
@@ -313,6 +325,37 @@ async function handle(name, input) {
     }
     if (name === "oc2_get_grid")
         return result(name, await bridge.get("/api/grid"), "read", "read", 2000);
+    if (name === "oc2_get_recipe_utensil_usage" || name === "oc2_check_recipe_ingredients") {
+        const assetPath = stringArg(input, "assetPath");
+        const levelSet = stringArg(input, "levelSet");
+        if (!assetPath.startsWith(`Assets/LevelSets/${levelSet}/scenes/`))
+            throw new Error("场景路径与 levelSet 不匹配");
+        const set = encodeURIComponent(levelSet);
+        const path = encodeURIComponent(assetPath);
+        const menu = Promise.all([
+            bridge.get(`/api/level-recipes?assetPath=${path}&readOnly=true`, 45000),
+            bridge.get(`/api/recipes?levelSet=${set}&readOnly=true`, 45000),
+        ]);
+        if (name === "oc2_get_recipe_utensil_usage") {
+            const [level, catalog] = await menu;
+            const usage = recipeUtensilUsage({ level, recipes: catalog.recipes, wholeLevel: true });
+            return result(name, usage, "compute", "read", 15000, { sceneAssetPath: assetPath });
+        }
+        const [[level, catalog], foods, doc] = await Promise.all([
+            menu,
+            bridge.get(`/api/catalog/ingredients?levelSet=${set}&readOnly=true`, 45000),
+            bridge.get(`/api/scene/layout?assetPath=${path}&readOnly=true`, 45000),
+        ]);
+        if (doc.sceneAssetPath !== assetPath)
+            throw new Error("Unity 当前场景与目标关卡不匹配");
+        const partId = doc.partLevel?.enabled ? input.partId ?? "base" : "";
+        if (partId && partId !== "base" && !doc.partLevel?.parts?.some(p => p.id === partId)) {
+            throw new Error(`找不到分 P：${partId}`);
+        }
+        const items = doc.items.filter(it => !partId || (it.partId || "base") === partId);
+        const audit = auditIngredients({ level, recipes: catalog.recipes, ingredients: foods.ingredients, items });
+        return result(name, { partId, ...audit }, "compute", "read", 15000, { sceneAssetPath: assetPath });
+    }
     if (name === "oc2_get_level_recipe_context") {
         const assetPath = stringArg(input, "assetPath");
         const levelSet = typeof input.levelSet === "string" ? input.levelSet : "";

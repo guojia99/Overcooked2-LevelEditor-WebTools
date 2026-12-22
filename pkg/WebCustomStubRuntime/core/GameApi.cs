@@ -771,6 +771,19 @@ namespace CustomStub
         {
             return GameLoopingAudioTagType != null ? Enum.Parse(GameLoopingAudioTagType, "DLC_04_Embers") : null;
         });
+
+        // 自带音源走原版 AudioSourceMixerAssignment 的取法。只缓存反射信息，不跨场景持有混音器。
+        public static readonly Type AudioManagerType = Find("AudioManager");
+        public static readonly MethodInfo RequestAudioManagerMethod = Safe(delegate
+        {
+            if (GameUtilsType == null || AudioManagerType == null)
+                return null;
+            var request = GameUtilsType.GetMethod("RequestManager", BindingFlags.Public | BindingFlags.Static,
+                null, Type.EmptyTypes, null);
+            return request != null ? request.MakeGenericMethod(AudioManagerType) : null;
+        });
+        public static readonly FieldInfo AudioMixerField = Field(AudioManagerType, "m_audioMixer");
+
         /// <summary>GameUtils.InstantiateUIController(GameObject, string)（热水器进度条用）。</summary>
         public static readonly MethodInfo InstantiateUIControllerMethod = Safe(delegate
         {

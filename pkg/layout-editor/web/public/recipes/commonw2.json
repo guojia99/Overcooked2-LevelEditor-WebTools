@@ -201,11 +201,11 @@
       "platingStep": "Plate",
       "ingredients": [
         "PastaSO",
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "Pasta_Boiled",
-        "FriedMeat"
+        "PanfriedBeefChunks"
       ],
       "ingredientCount": 2,
       "cookingStepCount": 2,
@@ -232,7 +232,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],

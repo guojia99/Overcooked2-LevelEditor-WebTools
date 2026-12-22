@@ -717,9 +717,8 @@
 
 .rw-list .rl-card-compact .rl-compact-tags {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 4px;
-  overflow: hidden;
 }
 
 .rw-list .rl-card-compact .rl-compact-tag {

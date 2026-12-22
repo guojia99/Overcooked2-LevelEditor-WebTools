@@ -25,7 +25,7 @@ import { openModal, closeModal, closeAllModals } from "../modals";
 import { cancelBtnHtml, modalBtnHtml } from "../ui/views/button";
 import { fetchRecipeCatalog, fetchLevelRecipes, saveLevelRecipes } from "../api";
 import { computeUtensilIngredientFill, utensilIntermediateRecipes } from "./recipeKnowledge";
-import { applyUtensilIngredientFill } from "./ui/utensilManager";
+import { applyUtensilIngredientFill, applyPastaPanModels } from "./ui/utensilManager";
 
 const FLOOR_W = 30;
 const FLOOR_D = 16;
@@ -330,6 +330,7 @@ export async function runTestLayout(): Promise<void> {
       const ingGuid = new Map(S.ingredientsCache.map((i) => [i.id, i.guid]));
       const recipeGuid = new Map(recipes.map((r) => [r.id, r.guid]));
       const touched = applyUtensilIngredientFill(fill, ingGuid, recipeGuid);
+      applyPastaPanModels(orderable, recipeGuid);
       utensilNote = `锅具装填 ${touched} 个`;
     }
   } catch (e) {

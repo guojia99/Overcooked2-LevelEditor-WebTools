@@ -3021,23 +3021,24 @@ public static class LayoutEditorLevelAdminApi
 
         if (string.IsNullOrEmpty(assetPath))
             return "缺少关卡资源路径。";
-        if (AssetDatabase.LoadAssetAtPath<LevelInfoSO>(assetPath) == null)
-            return "未找到 LevelInfoSO：" + assetPath;
-
+        var info = AssetDatabase.LoadAssetAtPath<LevelInfoSO>(assetPath);
+        if (info == null) return "未找到 LevelInfoSO：" + assetPath;
+        var scene = EditorSceneManager.GetActiveScene();
+        if (!scene.IsValid() || !scene.isLoaded || EditorApplication.isCompiling || EditorApplication.isUpdating)
+            return "Unity 正在切换场景或导入资源，请稍后刷新。";
+        // 不调用会回退到全项目搜索的 resolver；排队期间切关不能截到另一关的画面。
+        var roots = scene.GetRootGameObjects();
+        bool matches = false;
         var cam = Camera.main;
-        if (cam == null)
+        if (cam != null && cam.gameObject.scene != scene) cam = null;
+        foreach (var root in roots)
         {
-            var scene = EditorSceneManager.GetActiveScene();
-            if (scene.IsValid())
-            {
-                foreach (var rootGo in scene.GetRootGameObjects())
-                {
-                    cam = rootGo.GetComponentInChildren<Camera>();
-                    if (cam != null)
-                        break;
-                }
-            }
+            var manager = root.GetComponentInChildren<PseudoPrefabManagerStub>(true);
+            if (manager != null && manager.levelInfo == info) matches = true;
+            if (cam == null) cam = root.GetComponentInChildren<Camera>();
+            if (matches && cam != null) break;
         }
+        if (!matches) return "当前场景与请求截图的关卡不一致，请先打开目标关卡。";
         if (cam == null)
             return "当前场景中未找到游戏相机，请先打开目标关卡场景。";
 
@@ -3056,8 +3057,8 @@ public static class LayoutEditorLevelAdminApi
 
             RenderTexture.active = rt;
             image = new Texture2D(width, height, TextureFormat.RGB24, false);
-            image.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-            image.Apply();
+            // JPEG 读取 CPU 像素，不需要再上传一遍纹理。
+            image.ReadPixels(new Rect(0, 0, width, height), 0, 0, false);
             var bytes = image.EncodeToJPG(quality);
             if (bytes == null || bytes.Length == 0)
                 return "Unity 游戏相机没有返回有效画面。";
@@ -5167,6 +5168,10 @@ public static class LayoutEditorLevelAdminApi
         if (isSandwich && string.IsNullOrEmpty(dto.toastGuid))
             return "Sandwich 必须选择 toast 底层食材（PseudoPrefabSO）。";
 
+        var graphError = LayoutEditorRecipeGuard.CheckRecipe(null, isSandwich ? null : resolvedComps,
+            isSandwich ? LoadSoArray(dto.fillingGuids) : null, isSandwich ? LoadSoArray(dto.sauceGuids) : null);
+        if (graphError != null) return graphError;
+
         var categoryDir = recipesDir + "/" + category;
         if (!AssetFolderExists(categoryDir))
         {
@@ -5296,6 +5301,14 @@ public static class LayoutEditorLevelAdminApi
             && (resolvedComps == null || resolvedComps.Length != 1 || !(resolvedComps[0] is PseudoPrefabSO)))
             return "Ingredient / Item 类型必须且只能选择一个食材/道具 PseudoPrefabSO 作为组成项。";
 
+        var sandwichSo = so as CustomRecipeOptionalSandwichSO;
+        var graphError = sandwichSo == null
+            ? LayoutEditorRecipeGuard.CheckRecipe(so, dto.compositionIds == null ? so.compositionSOs : resolvedComps,
+                so.optionalSOs, null)
+            : LayoutEditorRecipeGuard.CheckRecipe(so, null, LoadSoArray(dto.fillingGuids) ?? so.optionalSOs,
+                LoadSoArray(dto.sauceGuids) ?? sandwichSo.sauceSOs);
+        if (graphError != null) return graphError;
+
         Undo.RecordObject(so, "Edit Custom Recipe");
         so.score = dto.score;
 
@@ -5367,7 +5380,6 @@ public static class LayoutEditorLevelAdminApi
             so.modelSO = null;
         }
 
-        var sandwichSo = so as CustomRecipeOptionalSandwichSO;
         if (sandwichSo != null)
             ApplySandwichFields(sandwichSo, dto);
 

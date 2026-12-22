@@ -3676,8 +3676,13 @@ public static class LayoutEditorSafety
             .Select(root => root.GetComponent<PseudoPrefabManager>())
             .FirstOrDefault(comp => comp != null);
 
+        if (manager == null && LayoutEditorManagerCompat.OtherManagerActive)
+        {
+            LastError = "当前场景不是关卡，请先打开关卡场景再写回。";
+            return false;
+        }
         if (manager == null)
-            manager = PseudoPrefabManager.Instance;
+            manager = LayoutEditorManagerCompat.Current;
 
         if (manager != null && !manager.prepareForBuilding)
         {

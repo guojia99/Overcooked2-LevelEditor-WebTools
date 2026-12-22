@@ -327,7 +327,7 @@ public static class DiagCommonW5Audit
 
     private static void TryLoadSoMaterial(string label, PseudoPrefabSO so)
     {
-        if (so == null || PseudoPrefabManager.Instance == null)
+        if (so == null || LayoutEditorManagerCompat.Current == null)
             return;
         try
         {
@@ -448,11 +448,11 @@ public static class DiagCommonW5Audit
             if (n == "bundle88") has88 = true;
         }
         sb.AppendLine("bundle38=" + has38 + " bundle88=" + has88);
-        sb.AppendLine("PseudoPrefabManager=" + (PseudoPrefabManager.Instance != null));
-        if (PseudoPrefabManager.Instance != null && PseudoPrefabManager.Instance.stub != null
-            && PseudoPrefabManager.Instance.stub.levelInfo != null)
+        var manager = LayoutEditorManagerCompat.Current;
+        sb.AppendLine("PseudoPrefabManager=" + (manager != null));
+        if (manager != null && manager.stub != null && manager.stub.levelInfo != null)
         {
-            string[] deps = PseudoPrefabManager.Instance.stub.levelInfo.dependencies;
+            string[] deps = manager.stub.levelInfo.dependencies;
             sb.AppendLine("levelInfo.dependencies=" + (deps == null ? "<null>" : string.Join(",", deps)));
         }
     }

@@ -213,7 +213,7 @@ public static class LayoutEditorLevelModeChange
             Undo.DestroyObjectImmediate(oldFlow);
             if (oldFlow != null || GetFlow(manager, scene) != next)
                 throw new InvalidDataException("旧 FlowController 未能移除，可能仍被 RequireComponent 依赖。");
-            manager.configTemplateSO = template.config;
+            LayoutEditorConfigCompat.SetSceneTemplate(manager, template.config);
             manager.RecipeUISO = template.recipe;
             manager.hordeModeUISO = template.hordeUI;
             manager.hordeWaveNumberUISO = template.waveUI;
@@ -686,7 +686,8 @@ public static class LayoutEditorLevelModeChange
         result.root = prefab; result.flow = flows[0];
         result.info = AssetDatabase.LoadAssetAtPath<LevelInfoSO>(LayoutEditorLevelTemplate.InfoPath(mode));
         if (result.info == null || result.info.levelType.ToString() != mode) throw new InvalidDataException("模板 LevelInfo 模式不匹配。");
-        result.config = ReadPseudo(data, "configTemplateSO", true);
+        if (LayoutEditorConfigCompat.UsesSceneTemplate)
+            result.config = ReadPseudo(data, "configTemplateSO", true);
         result.recipe = ReadPseudo(data, "RecipeUISO", true);
         result.hordeUI = ReadPseudo(data, "hordeModeUISO", mode == "Horde");
         result.waveUI = ReadPseudo(data, "hordeWaveNumberUISO", mode == "Horde");
@@ -814,6 +815,7 @@ public static class LayoutEditorLevelModeChange
 
     private static void ValidateBundles(Template template)
     {
+        LayoutEditorConfigCompat.ValidateBuiltInBundle(template.info);
         foreach (var asset in new[] { template.config, template.recipe, template.hordeUI, template.waveUI })
             if (asset != null && asset.asset == null && (string.IsNullOrEmpty(asset.bundleName)
                 || !LayoutEditorCatalogApi.BundleFileExists(asset.bundleName)))
@@ -823,6 +825,8 @@ public static class LayoutEditorLevelModeChange
     private static void MergeModeDependencies(Template template, LevelInfoSO info)
     {
         var deps = new List<string>(info.dependencies ?? new string[0]);
+        var builtIn = LayoutEditorConfigCompat.BuiltInBundle(template.info);
+        if (builtIn != null && !deps.Contains(builtIn)) deps.Add(builtIn);
         foreach (var asset in new[] { template.config, template.recipe, template.hordeUI, template.waveUI })
             if (asset != null && !string.IsNullOrEmpty(asset.bundleName)
                 && LayoutEditorCatalogApi.BundleFileExists(asset.bundleName) && !deps.Contains(asset.bundleName))
@@ -959,7 +963,9 @@ public static class LayoutEditorLevelModeChange
         foreach (var pair in cameras)
             if (pair.Key == null || pair.Key.transform.localToWorldMatrix != pair.Value)
                 throw new InvalidDataException("迁移意外修改了相机。");
-        if (manager.configTemplateSO == null || flow.m_gameConfig == null) throw new InvalidDataException("模式模板或 GameConfig 丢失。");
+        if (flow.m_gameConfig == null || (LayoutEditorConfigCompat.UsesSceneTemplate
+            && LayoutEditorConfigCompat.GetSceneTemplate(manager) == null))
+            throw new InvalidDataException("模式模板或 GameConfig 丢失。");
         var campaign = flow as CampaignFlowController;
         if (campaign != null && (manager.RecipeUIGO == null || campaign.m_teamMonitor == null
             || campaign.m_teamMonitor.m_recipeBarUIController != manager.RecipeUIGO.GetComponent<RecipeFlowGUI>()))

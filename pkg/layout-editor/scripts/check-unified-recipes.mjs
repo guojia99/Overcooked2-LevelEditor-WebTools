@@ -1,8 +1,8 @@
 /** Run against the static catalog or a saved /api/recipes response (--catalog=path). */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { build, levels, offlineContext } from './gen-unified-recipe-levels.mjs';
-import { canonical, catalogId, inRecipeScope, labels, originals, targetGuid } from './lib/recipe-scope.mjs';
+import { canonical, catalogId, inRecipeScope, labels, originals, recipeIconId, targetGuid } from './lib/recipe-scope.mjs';
 
 const read = path => readFileSync(path, 'utf8').replace(/^\uFEFF/, '');
 const root = new URL('../../', import.meta.url);
@@ -18,6 +18,7 @@ const unified = recipes.filter(r => inRecipeScope(r, 'unified'));
 const stable = new Set(Object.values(canonical));
 const signature = r => [r.type, ...r.ingredients.map(id => canonical[id]).sort()].join('|');
 const expected = originals.filter(r => !r.mergedInto);
+const extensions = load('layout-editor/scripts/data/recipe-inventory.json').unifiedExtensions;
 assert.equal(originals.length, 410);
 assert.equal(byId.size, originals.length);
 assert.equal(new Set(originals.map(r => r.guid)).size, originals.length);
@@ -33,14 +34,24 @@ for (const row of originals) {
 }
 assert.equal(canonical.RiceSO, 'SushiRiceSO');
 assert.equal(canonical.dlc08_chicken, 'BurritoChickenSO');
+// The native tortilla accepts fried beef chunks, not the more common burger patty.
+assert.equal(canonical.MeatSO, 'BurritoMeatSO');
+assert.equal(labels.BurritoMeatSO, '牛肉（切块）');
 for (const [id, chosen] of Object.entries(canonical)) {
-  if (chosen === 'SushiRiceSO' || chosen === 'BurritoChickenSO') continue;
+  if (chosen === 'SushiRiceSO' || chosen === 'BurritoChickenSO' || chosen === 'BurritoMeatSO') continue;
   assert(votes.get(chosen) >= votes.get(id), `${id} is used by more common recipes than ${chosen}`);
 }
 assert.equal(expected.length, 348);
 assert.equal(new Set(expected.map(signature)).size, expected.length, 'Duplicate dish after substitution');
 assert.equal(recipes.filter(r => inRecipeScope(r, 'native')).length, 136);
-assert.equal(unified.length, expected.length);
+assert.equal(unified.length, expected.length + extensions.length);
+assert.equal(unified.filter(r => r.type === 'milktea').length, 7);
+for (const row of extensions) {
+  const dish = byGuid.get(row.guid);
+  assert(dish && inRecipeScope(dish, 'unified'), row.id);
+  assert.equal(dish.id, row.id);
+  assert.equal(dish.type, row.type, row.id);
+}
 assert.deepEqual(new Set(unified.flatMap(r => r.ingredients.map(catalogId))), stable);
 for (const r of unified) {
   const leaves = new Set(r.ingredients.map(catalogId));
@@ -85,11 +96,12 @@ for (const original of originals) {
 }
 const w6 = recipes.filter(r => r.group === 'commonw6');
 const names = new Set(load('Assets/commonW6/custom_recipes/names.json').names.map(n => n.id));
-assert.equal(w6.filter(r => r.intermediate).length, 22);
-assert.equal(w6.filter(r => !r.intermediate).length, 74);
+assert.equal(w6.filter(r => r.intermediate).length, 23);
+assert.equal(w6.filter(r => !r.intermediate).length, 76 + extensions.length);
 assert.deepEqual(new Set(w6.filter(r => !r.intermediate).map(r => r.guid)),
-  new Set(originals.map(r => r.unifiedGuid).filter(Boolean)));
+  new Set([...originals.map(r => r.unifiedGuid).filter(Boolean), ...extensions.map(r => r.guid)]));
 for (const r of w6) {
+  if (!r.intermediate) assert(existsSync(new URL(`layout-editor/web/public/icons/recipes/${recipeIconId(r.id)}.png`, root)), r.id);
   assert((r.intermediate || names.has(r.id)) && r.assetPath.startsWith('Assets/commonW6/custom_recipes/'), r.id);
   assert.equal(read(new URL(r.assetPath + '.meta', root)).match(/^guid: (\w+)/m)?.[1], r.guid, r.id);
   assert.equal(Boolean(r.mixing), /^  type: 3$/m.test(read(new URL(r.assetPath, root))), r.id);

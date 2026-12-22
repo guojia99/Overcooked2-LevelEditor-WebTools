@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 EDITOR = ROOT / "Assets/Editor/LayoutEditor"
 TEMP_PARENT = Path("/var/folders/p8/b3ryxj6s1bd4wgsspxzhfnw40000gn/T/opencode")
 SOURCES = ("LayoutEditorAssetBundleLifetime.cs", "LayoutEditorDependencyRepair.cs",
-           "LayoutEditorPseudoReload.cs")
+           "LayoutEditorManagerCompat.cs", "LayoutEditorPseudoReload.cs")
 
 
 def require(condition, message):
@@ -95,6 +95,12 @@ def source_contracts(sources):
     contract("LayoutEditorPseudoReload.SafeInit(__instance)" in init
              and "LayoutEditorPseudoReload.CallingOriginalInit" in init,
              "native Init prefix routes restoration through SafeInit with recursion escape")
+    before("InitializingField.SetValue(manager, true)", "LayoutEditorDispenserIconFix.PreloadAndSeed(",
+           "prevent missing asset loads during preload from re-entering DeInit and Init")
+    contract(safe.count("LayoutEditorDependencyRepair.RunOriginalInit(manager)") == 2
+             and "manager.Init(" not in safe and "LayoutEditorDependencyRepair.EndInit()" in safe
+             and "InitializingField.SetValue(manager, false)" in safe,
+             "initial attempt and one seeded retry use the guarded host call and restore state")
     custom = code_only(method(guard_source, "CustomSetupPrefix"))
     contract("LayoutEditorAssetBundleLifetime.CanSetupCustomPrefab(__instance)" in custom,
              "derived Setup prefix uses the deferred custom lifetime guard")
@@ -171,7 +177,12 @@ namespace UnityEngine
         public T GetComponent<T>() where T : class { return Attached as T; }
     }
     public class Transform { public Transform parent; }
-    public class GameObject : Object { public int scene; public Transform transform = new Transform(); }
+    public class Scene {
+        public bool isLoaded;
+        public bool IsValid() { return true; }
+        public GameObject[] GetRootGameObjects() { return new GameObject[0]; }
+    }
+    public class GameObject : Object { public Scene scene = new Scene(); public Transform transform = new Transform(); }
     public static class Resources
     { public static T[] FindObjectsOfTypeAll<T>() where T : Object { return new T[0]; } }
     public class Material : Object { }
@@ -236,7 +247,10 @@ namespace UnityEditor
     }
     public static class BuildPipeline { public static bool isBuildingPlayer; }
     public static class EditorUtility
-    { public static UnityEngine.Object[] CollectDependencies(UnityEngine.Object[] roots) { return roots; } }
+    {
+        public static int Scans;
+        public static UnityEngine.Object[] CollectDependencies(UnityEngine.Object[] roots) { Scans++; return roots; }
+    }
 }
 namespace HarmonyLib
 {
@@ -277,12 +291,11 @@ namespace LevelEditorStub
 }
 namespace LevelEditor
 {
-    public class PseudoPrefabManager : Component
+    public class PseudoPrefabManagerBase : Component
     {
         private Dictionary<string, AssetBundle> bundleDict = new Dictionary<string, AssetBundle>();
         private AssetBundleManifest assetBundleManifest;
-        public static PseudoPrefabManager Instance;
-        public PseudoPrefabManagerStub stub;
+        public static PseudoPrefabManagerBase Instance;
         public bool prepareForBuilding;
         public Dictionary<string, Material> editedMaterials = new Dictionary<string, Material>();
         public int Loads;
@@ -301,7 +314,15 @@ namespace LevelEditor
         }
         public static UnityEngine.Object LoadAsset(PseudoPrefabSO so)
         { return so.asset != null ? so.asset : Instance.Cache[so.bundleName]; }
-        public void Init() { throw new Exception("Native Init is not simulated"); }
+    }
+    public class PseudoPrefabManager : PseudoPrefabManagerBase
+    {
+        public PseudoPrefabManagerStub stub;
+        public Action InitBody;
+        public void Init() {
+            if (InitBody == null) throw new Exception("Native Init is not simulated");
+            InitBody();
+        }
     }
     public class PseudoPrefab : Component
     {
@@ -426,10 +447,10 @@ static class Checks
     static void Boot()
     { RuntimeHelpers.RunClassConstructor(typeof(LayoutEditorAssetBundleLifetime).TypeHandle); }
     const string SaladModel = "assets/downloadablecontent/dlc11/dlc_assets/models/ingredients/dlc11_summersalads_01.fbx";
-    static void AfterNativeLoad(PseudoPrefabManager manager)
+    static void AfterNativeLoad(PseudoPrefabManagerBase manager)
     {
         RuntimeHelpers.RunClassConstructor(typeof(LayoutEditorDependencyRepair).TypeHandle);
-        HarmonyLib.Harmony.Postfixes["PseudoPrefabManager.EnsureLoadAllAssetBundles"].Invoke(null, new object[] { manager });
+        HarmonyLib.Harmony.Postfixes["PseudoPrefabManagerBase.EnsureLoadAllAssetBundles"].Invoke(null, new object[] { manager });
     }
     static bool ResetPrefix(PseudoPrefab pseudo)
     {
@@ -1298,14 +1319,48 @@ static class Checks
             EditorApplication.Mode(PlayModeStateChange.EnteredEditMode); EditorApplication.Tick(0.6);
             Check(LayoutEditorPseudoReload.Inits == 2, "recovering flag was not released"); Completed();
         });
-        Cases.Add("Init prefix preserves play and original-Init escape paths", delegate {
+        Cases.Add("shared host leaves non-level manager and previews alone", delegate {
+            var map = new PseudoPrefabManagerBase();
+            map.Cache.Add("map", new AssetBundle());
+            PseudoPrefabManagerBase.Instance = map;
+            Check(LayoutEditorManagerCompat.Current == null && LayoutEditorManagerCompat.OtherManagerActive, "non-level singleton");
+            AfterNativeLoad(map);
+            Check(EditorUtility.Scans == 0, "non-level scene scanned");
+            Check(ResetPrefix(Pseudo("map")), "non-level ResetChild blocked");
+            var custom = Utensil("map");
+            Check(RunCustomSetup(custom) && RunCustomLateSetup(custom), "non-level setup blocked");
+            NoInit();
+        });
+        Cases.Add("preload and host Init share a dependency scan only during the same refresh", delegate {
+            var m = Manager(true);
+            m.gameObject.scene.isLoaded = true;
+            LayoutEditorPseudoReload.CallingOriginalInit = true;
+            AfterNativeLoad(m); AfterNativeLoad(m);
+            Check(EditorUtility.Scans == 1, "preload and original Init scanned dependencies twice");
+            LayoutEditorDependencyRepair.EndInit();
+            AfterNativeLoad(m);
+            Check(EditorUtility.Scans == 2, "dependency scan lost on next refresh");
+            LayoutEditorDependencyRepair.EndInit();
+            LayoutEditorPseudoReload.CallingOriginalInit = false;
+        });
+        Cases.Add("Init prefix allows play and exactly one explicit host Init per attempt", delegate {
             var m = Manager(false);
             RuntimeHelpers.RunClassConstructor(typeof(LayoutEditorDependencyRepair).TypeHandle);
             var prefix = HarmonyLib.Harmony.Prefixes["PseudoPrefabManager.Init"];
             Application.isPlaying = true;
             Check((bool)prefix.Invoke(null, new object[] { m }), "play Init intercepted"); NoInit();
             Application.isPlaying = false; LayoutEditorPseudoReload.CallingOriginalInit = true;
-            Check((bool)prefix.Invoke(null, new object[] { m }), "original Init recursion escape lost"); NoInit();
+            Check(!(bool)prefix.Invoke(null, new object[] { m }), "preload allowed nested Init");
+            int entered = 0;
+            m.InitBody = delegate {
+                Check((bool)prefix.Invoke(null, new object[] { m }), "explicit original Init suppressed");
+                entered++;
+                Check(!(bool)prefix.Invoke(null, new object[] { m }), "recursive Init allowed during Setup");
+            };
+            LayoutEditorDependencyRepair.RunOriginalInit(m);
+            LayoutEditorDependencyRepair.RunOriginalInit(m);
+            Check(entered == 2, "explicit retry suppressed");
+            Check(!(bool)prefix.Invoke(null, new object[] { m }), "original Init permission leaked"); NoInit();
             LayoutEditorPseudoReload.CallingOriginalInit = false;
             Check(!(bool)prefix.Invoke(null, new object[] { m }), "edit Init not intercepted");
             Check(LayoutEditorPseudoReload.Inits == 1, "edit Init not routed through SafeInit");
@@ -1359,7 +1414,7 @@ def main():
             '<NuGetAudit>false</NuGetAudit><RestoreIgnoreFailedSources>false</RestoreIgnoreFailedSources>'
             '</PropertyGroup></Project>', encoding="utf-8")
         (directory / "Program.cs").write_text(DOUBLES + TESTS, encoding="utf-8")
-        for name in SOURCES[:2]:
+        for name in SOURCES[:-1]:
             (directory / name).write_bytes(snapshots[name])
         env = dict(os.environ, DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1",
                    DOTNET_NOLOGO="1", DOTNET_CLI_HOME=str(directory / "sdk-home"),

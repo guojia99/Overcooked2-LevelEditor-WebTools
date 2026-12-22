@@ -448,10 +448,10 @@
       "cookingStep": "FryingPan",
       "platingStep": "Plate",
       "ingredients": [
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "compositionIds": [
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "ingredientCount": 1,
       "cookingStepCount": 1,
@@ -468,7 +468,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -553,7 +553,7 @@
       "ingredients": [
         "TortillaSO",
         "SushiRiceSO",
-        "MeatSO",
+        "BurritoMeatSO",
         "BurritoChickenSO"
       ],
       "compositionIds": [
@@ -594,7 +594,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {

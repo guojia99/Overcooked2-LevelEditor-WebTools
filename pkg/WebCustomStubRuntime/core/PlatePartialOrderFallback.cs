@@ -33,6 +33,33 @@ namespace CustomStub
         private static MethodInfo s_simplify;           // Simpilfy()（宿主拼写如此）
         private static FieldInfo s_nullNode;            // AssembledDefinitionNode.NullNode
 
+        // 同一个关卡的装盘预判每帧都会进来。只缓存配方侧的不可变节点，
+        // 不缓存玩家输入和判定结果（加工状态、数量、盘子随时可能改变）。
+        private struct Candidate
+        {
+            internal object Order;
+            internal Array Parts;
+        }
+        private static Array s_orders;
+        private static Candidate[] s_candidates;
+
+        internal static void ResetForLevel()
+        {
+            s_orders = null;
+            s_candidates = null;
+        }
+
+        private static Array RecipeParts(int index, object order)
+        {
+            if (!ReferenceEquals(s_candidates[index].Order, order))
+            {
+                object root = s_odnConvert.Invoke(order, null);
+                Array parts = root != null && root.GetType() == s_compositeType ? AssemblyParts(root) : null;
+                s_candidates[index] = new Candidate { Order = order, Parts = parts };
+            }
+            return s_candidates[index].Parts;
+        }
+
         private static void WarnOnce(string key, string msg)
         {
             if (s_warned.Add(key))
@@ -182,6 +209,12 @@ namespace CustomStub
                 Array orders = s_getAllOrderNodes.Invoke(null, null) as Array;
                 if (orders == null)
                     return false;
+                if (!ReferenceEquals(orders, s_orders))
+                {
+                    s_candidates = new Candidate[orders.Length];
+                    s_orders = orders;
+                }
+                object[] args = new object[] { null, subSet };
                 for (int i = 0; i < orders.Length; i++)
                 {
                     object order = orders.GetValue(i);
@@ -193,13 +226,10 @@ namespace CustomStub
                         continue;
                     if (!ReferenceEquals(s_odnPlatingStep.GetValue(order), platingStep))
                         continue;
-                    object recipeRoot = s_odnConvert.Invoke(order, null);
-                    if (recipeRoot == null || recipeRoot.GetType() != s_compositeType)
-                        continue;
-                    Array superSet = AssemblyParts(recipeRoot);
-                    if (superSet != null && superSet.Length > subSet.Length
-                        && (bool)s_compContains.Invoke(null, new object[] { superSet, subSet }))
-                        return true;
+                    Array superSet = RecipeParts(i, order);
+                    if (superSet == null || superSet.Length <= subSet.Length) continue;
+                    args[0] = superSet;
+                    if ((bool)s_compContains.Invoke(null, args)) return true;
                 }
                 return false;
             }

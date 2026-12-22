@@ -27,7 +27,7 @@ namespace UnityEngine {
  public class Component : Object { public GameObject gameObject; }
  public class GameObject : Object {
   public Scene scene = new Scene(); public Component[] components = new Component[0];
-  public T[] GetComponents<T>() where T : Component { return (T[])(object)components; }
+  public Component GetComponent(Type type) { return Array.Find(components, c => type.IsInstanceOfType(c)); }
  }
  public class Scene { public string path; }
 }
@@ -68,7 +68,7 @@ public class Cooked : Processed { }
 public class Mixed : Processed { }
 public class OrderDefinitionNode {
  public UnityEngine.Object m_platingPrefab=new UnityEngine.Object(); public object m_platingStep; public AssembledDefinitionNode root;
- public AssembledDefinitionNode Convert(){return root;}
+ public int conversions; public AssembledDefinitionNode Convert(){conversions++;return root;}
 }
 public static class GameUtils {
  public static OrderDefinitionNode[] Orders;
@@ -79,7 +79,13 @@ public class Source : Component,IOrderDefinition {
  public AssembledDefinitionNode node;
  public AssembledDefinitionNode GetOrderComposition(){return node;}
 }
-public class Adapter { public AssembledDefinitionNode[] contents; public AssembledDefinitionNode[] GetContents(){return contents;} }
+public interface IIngredientContents { int GetContentsCount(); AssembledDefinitionNode[] GetContents(); }
+public class Adapter : IIngredientContents {
+ public AssembledDefinitionNode[] contents; public int copies;
+ public int GetContentsCount(){return contents.Length;}
+ public AssembledDefinitionNode[] GetContents(){copies++;return contents;}
+}
+public class LegacyAdapter { public AssembledDefinitionNode[] GetContents(){return new AssembledDefinitionNode[2];} }
 public class Plate : Component {
  public object m_platingStep;
  public AssembledDefinitionNode GetOrderComposition(AssembledDefinitionNode[] c) {
@@ -87,10 +93,16 @@ public class Plate : Component {
  }
 }
 namespace CustomStub {
- static class GameApi { public static Type Find(string s){return typeof(GameApi).Assembly.GetType(s);} }
+ static class GameApi {
+  public static readonly Type IIngredientContentsType=typeof(IIngredientContents);
+  public static Type Find(string s){return typeof(GameApi).Assembly.GetType(s);}
+ }
  static class StubLog { public static void LogWarn(string s){Console.WriteLine(s);} public static void Dbg(string s){} }
  static partial class HarmonyPatches {
   static void WarnOnce(string key,string message){throw new Exception(message);}
+  internal static int Snapshot(object adapter) {
+   int count; CanPlaceOnPlateFallbackPrefix(adapter,out count);return count;
+  }
   internal static bool Run(Plate plate,GameObject source,Adapter adapter,int count,bool result) {
    CanPlaceOnPlateFallbackPostfix(plate,source,adapter,count,ref result);return result;
   }
@@ -107,6 +119,23 @@ class Program {
   return CustomStub.PlatePartialOrderFallback.CanStillFormOrder(input.Simpilfy(),step,input);
  }
  static int Main(){
+  var probe=new Adapter{contents=new[]{T}};
+  for(int i=0;i<120;i++)if(CustomStub.HarmonyPatches.Snapshot(probe)!=1)throw new Exception("incorrect snapshot");
+  Expect("120 probes without array copies",true,probe.copies==0);
+  Expect("legacy adapter without count API",true,CustomStub.HarmonyPatches.Snapshot(new LegacyAdapter())==2);
+  Expect("interface adapter after legacy adapter",true,CustomStub.HarmonyPatches.Snapshot(probe)==1&&probe.copies==0);
+  var order=new OrderDefinitionNode{root=C(T,T),m_platingStep=step};
+  GameUtils.Orders=new[]{order};
+  for(int i=0;i<120;i++) Expect("repeated proximity probe",false,CustomStub.PlatePartialOrderFallback.CanStillFormOrder(L,step,L));
+  Expect("changed input",true,CustomStub.PlatePartialOrderFallback.CanStillFormOrder(T,step,T));
+  Expect("one conversion per recipe",true,order.conversions==1);
+  GameUtils.Orders[0]=new OrderDefinitionNode{root=C(T,L),m_platingStep=step};
+  Expect("in-place replacement",true,CustomStub.PlatePartialOrderFallback.CanStillFormOrder(L,step,L));
+  GameUtils.Orders=new[]{order};
+  Expect("new recipe array",false,CustomStub.PlatePartialOrderFallback.CanStillFormOrder(L,step,L));
+  order.root=C(L,L);CustomStub.PlatePartialOrderFallback.ResetForLevel();
+  Expect("scene reset",true,CustomStub.PlatePartialOrderFallback.CanStillFormOrder(L,step,L));
+  Expect("reset rebuilds recipe",true,order.conversions==3);
   foreach(string state in new[]{"raw","done","burnt"}) {
    var soup=new Cooked{state=state,m_composition=new[]{T,T,T}};
    Expect("ingredient cannot form processed soup "+state,false,Judge(T,soup));
@@ -176,9 +205,10 @@ def main():
     args = parser.parse_args()
     source = (RUNTIME / 'HarmonyPatches.cs').read_text()
     members = [extract(source, r'private static (?:System\.Reflection\.(?:MethodInfo|FieldInfo)|System\.Type) ' + name + r'\s*;', field=True)
-               for name in ('s_plateGetContents', 's_plateGetContentsType', 's_plateGetComposition', 's_plateStepField', 's_plateSourceDefinitionType')]
+               for name in ('s_plateGetContents', 's_plateGetContentsCount', 's_plateGetContentsType', 's_plateGetComposition', 's_plateStepField',
+                            's_plateSourceDefinitionType', 's_plateSourceComposition')]
     members += [extract(source, r'private static (?:int|void) ' + name + r'\(')
-                for name in ('SnapshotContentsCount', 'CanPlaceOnPlateFallbackPostfix')]
+                for name in ('SnapshotContentsCount', 'CanPlaceOnPlateFallbackPrefix', 'CanPlaceOnPlateFallbackPostfix')]
     with tempfile.TemporaryDirectory(prefix='oc2-plate-') as tmp:
         folder = Path(tmp)
         (folder / 'Harness.cs').write_text(HARNESS)
@@ -191,7 +221,9 @@ def main():
             build_folder = folder / 'runtime'
             build_folder.mkdir()
             project = build_folder / 'Runtime.csproj'
-            refs = list(Path('/Applications/Unity/Hub/Editor/2017.4.8f1/Unity.app/Contents/Managed/UnityEngine').glob('*.dll'))
+            unity = Path('/Applications/Unity/Hub/Editor/2017.4.8f1/Unity.app/Contents')
+            refs = list((unity / 'Managed/UnityEngine').glob('*.dll'))
+            refs.append(unity / 'UnityExtensions/Unity/GUISystem/UnityEngine.UI.dll')
             refs += [ROOT / 'layout-editor/offline-check/bin' / name for name in ('Assembly-CSharp.dll', 'LevelEditorStub.dll')]
             refs += [ROOT / 'Assets/Plugins/0Harmony.dll']
             assert len(refs) > 10 and all(p.is_file() for p in refs), 'Unity/offline-check reference DLLs required'

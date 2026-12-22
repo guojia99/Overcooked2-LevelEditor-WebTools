@@ -1,0 +1,13 @@
+﻿{
+    "schemaVersion": 1,
+    "partLevel": {
+        "enabled": false,
+        "parts": [],
+        "transitions": [],
+        "defaultTransitionPreset": ""
+    },
+    "itemPaths": [],
+    "itemParts": [],
+    "floorPaths": [],
+    "floorParts": []
+}

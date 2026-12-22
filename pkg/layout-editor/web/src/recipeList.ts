@@ -8,13 +8,15 @@ import type { IngredientEntry } from "./types";
 import { navHtml, wireNav } from "./nav";
 import { groupRecipesByType, recipeTypeLabel, burgerSubtypeLabel, burgerSubtypeOrder } from "./recipeTypes";
 import { foodGroupLabel } from "./ingredientLabels";
-import { inRecipeScope, ingredientName as resolveIngredientName, ingredientNameForRecipe as resolveRecipeIngredientName, originals, targetGuid, labels, canonical, type RecipeScope } from "../../scripts/lib/recipe-scope.mjs";
+import { inRecipeScope, ingredientName as resolveIngredientName, originals, targetGuid, labels, canonical, type RecipeScope } from "../../scripts/lib/recipe-scope.mjs";
 import { customRecipeIconUrl } from "./editor/catalog";
 import { groupSalads } from "./recipeGroups";
 import {
   rlCardHtml,
   rlSectionHtml,
   computeCardGroups,
+  cardIngredientName,
+  makeIngredientNameResolver,
   type RecipeWithGroups,
 } from "./recipeCard";
 import { createOffscreenStage, exportNodePng, exportScaleSelectHtml, resolveExportScale, wireExportScaleSelects } from "./domSvgExport";
@@ -261,8 +263,7 @@ function ingredientName(id: string): string {
 }
 
 function recipeIngredientName(recipe: RecipeWithGroups, id: string): string {
-  const recipeScope = inRecipeScope(recipe, "unified") ? "unified" : scope;
-  return resolveRecipeIngredientName(id, recipe, recipeScope, ingredientById.get(id)?.nameZh);
+  return cardIngredientName(id, recipe, ingredientById.get(id)?.nameZh);
 }
 
 function card(r: RecipeWithGroups): string {
@@ -669,16 +670,13 @@ function stepZh(step: string | undefined): string {
 
 /** 菜谱详情弹窗：完整参数 + 卡片预览 + 下载卡片图片按钮。 */
 function openRecipeDetail(r: RecipeWithGroups): void {
-  const nameOfIngredient = (id: string): string => recipeIngredientName(r, id);
-  const groups = computeCardGroups(r, {
+  const nameOfIngredient = makeIngredientNameResolver(r, {
     allRecipes: recipes,
-    ingredientName: nameOfIngredient,
+    ingredientName: (id) => recipeIngredientName(r, id),
   });
+  const groups = computeCardGroups(r, { allRecipes: recipes });
   const ingNames = (r.ingredients ?? []).map(nameOfIngredient);
-  const compNames = (r.compositionIds ?? []).map((id) => {
-    const rec = recipes.find((x) => x.id === id);
-    return rec?.nameZh ?? nameOfIngredient(id);
-  });
+  const compNames = (r.compositionIds ?? []).map(nameOfIngredient);
   const groupsText = groups
     .map((g) => {
       const ings = g.ingredients

@@ -1255,27 +1255,32 @@ namespace CustomStub
         // __state 快照内容数：内容数变化 = 走过了 TransferToContainer。
 
         private static System.Reflection.MethodInfo s_plateGetContents;
+        private static System.Reflection.MethodInfo s_plateGetContentsCount;
         private static System.Type s_plateGetContentsType;
         private static System.Reflection.MethodInfo s_plateGetComposition;
         private static System.Reflection.FieldInfo s_plateStepField;
         private static System.Type s_plateSourceDefinitionType;
+        private static System.Reflection.MethodInfo s_plateSourceComposition;
 
-        /// <summary>IIngredientContents.GetContents() 反射取数，失败 -1。</summary>
+        /// <summary>客户端和服务端适配器共用接口。仅需数量时避免 GetContents() 的 ToArray。</summary>
         private static int SnapshotContentsCount(object adapter)
         {
             if (adapter == null)
                 return -1;
-            var t = adapter.GetType();
-            if (s_plateGetContents == null || s_plateGetContentsType != t)
+            if (s_plateGetContents == null || !s_plateGetContentsType.IsInstanceOfType(adapter))
             {
-                s_plateGetContents = t.GetMethod("GetContents",
-                    System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+                var t = GameApi.IIngredientContentsType;
+                if (t == null || !t.IsInstanceOfType(adapter)) t = adapter.GetType();
+                s_plateGetContents = t.GetMethod("GetContents", System.Type.EmptyTypes);
+                s_plateGetContentsCount = t.GetMethod("GetContentsCount", System.Type.EmptyTypes);
                 s_plateGetContentsType = t;
                 if (s_plateGetContents == null)
                     WarnOnce("plateGetContents", "[CustomStub.Harmony] IIngredientContents.GetContents 反射缺失，半成品回落不可用");
             }
             if (s_plateGetContents == null)
                 return -1;
+            if (s_plateGetContentsCount != null && s_plateGetContentsCount.ReturnType == typeof(int))
+                return (int)s_plateGetContentsCount.Invoke(adapter, null);
             var arr = s_plateGetContents.Invoke(adapter, null) as System.Array;
             return arr != null ? arr.Length : -1;
         }
@@ -1311,16 +1316,17 @@ namespace CustomStub
                     return;
                 if (_gameObject == null) return;
                 if (s_plateSourceDefinitionType == null)
-                    s_plateSourceDefinitionType = GameApi.Find("IOrderDefinition");
-                if (s_plateSourceDefinitionType == null) return;
-                // The adapter was simplified by the dry run; the source is unchanged.
-                object sourceNode = null;
-                foreach (var source in _gameObject.GetComponents<Component>())
                 {
-                    if (source == null || !s_plateSourceDefinitionType.IsInstanceOfType(source)) continue;
-                    sourceNode = s_plateSourceDefinitionType.GetMethod("GetOrderComposition").Invoke(source, null);
-                    break;
+                    s_plateSourceDefinitionType = GameApi.Find("IOrderDefinition");
+                    if (s_plateSourceDefinitionType != null)
+                        s_plateSourceComposition = s_plateSourceDefinitionType.GetMethod("GetOrderComposition");
                 }
+                if (s_plateSourceComposition == null) return;
+                // Read the unchanged source, not the simplified dry-run adapter. Avoid
+                // allocating a component array for every proximity check.
+                var source = _gameObject.GetComponent(s_plateSourceDefinitionType);
+                if (source == null) return;
+                object sourceNode = s_plateSourceComposition.Invoke(source, null);
                 if (sourceNode == null) return;
                 if (s_plateGetComposition == null)
                     s_plateGetComposition = comp.GetType().GetMethod("GetOrderComposition",

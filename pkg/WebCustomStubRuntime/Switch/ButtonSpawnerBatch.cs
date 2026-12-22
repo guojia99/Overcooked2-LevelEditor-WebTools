@@ -223,26 +223,21 @@ namespace CustomStub
             }
 
             // ---- 绑定阶段三（仅服务端）：等握手 → ServerTriggerAttachedSpawn
-            waited = 0f;
-            slowPoll = false;
+            float bindStart = Time.realtimeSinceStartup;
             while (!m_serverBound)
             {
                 if (GameApi.IsSynchronisationActive())
                     TryBindServerSpawn();
                 if (m_serverBound)
                     break;
-                waited += 0.25f;
-                if (waited > 20f && !slowPoll)
+                waited = Time.realtimeSinceStartup - bindStart;
+                if (waited >= 60f)
                 {
-                    slowPoll = true;
-                    if (waited > 60f)
-                    {
-                        StubLog.LogWarn("[ButtonSpawnerBatch] " + name +
-                            " 等 ServerTriggerAttachedSpawn 60s 未就绪（非生成器场景？），协程退出");
-                        yield break;
-                    }
+                    StubLog.LogWarn("[ButtonSpawnerBatch] " + name +
+                        " 等 ServerTriggerAttachedSpawn 60s 未就绪（非生成器场景？），协程退出");
+                    yield break;
                 }
-                yield return new WaitForSeconds(slowPoll ? 1f : 0.25f);
+                yield return new WaitForSecondsRealtime(waited >= 20f ? 1f : 0.25f);
             }
 
             StubLog.Log("[ButtonSpawnerBatch] " + name + " 启动：" + m_members.Count +

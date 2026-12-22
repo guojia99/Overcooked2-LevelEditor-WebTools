@@ -164,8 +164,13 @@ namespace UnityEngine {
     public class Material : Object { }
     public class ScriptableObject : Object { }
     public class Transform { public Transform parent; }
+    public class Scene {
+        public bool isLoaded;
+        public bool IsValid() { return true; }
+        public GameObject[] GetRootGameObjects() { throw new Exception("scene still loading"); }
+    }
     public class GameObject : Object {
-        public int scene;
+        public Scene scene;
         public Transform transform = new Transform();
     }
     public static class Resources {
@@ -203,17 +208,21 @@ namespace UnityEditor {
     }
 }
 namespace LevelEditor {
-    public class PseudoPrefabManager {
+    public class PseudoPrefabManagerBase {
+        public static PseudoPrefabManagerBase Instance;
         public bool prepareForBuilding;
-        public GameObject gameObject = new GameObject { scene = 1 };
-        public LevelEditorStub.PseudoPrefabManagerStub stub;
+        public GameObject gameObject = new GameObject { scene = new Scene() };
         public readonly List<string> loaded = new List<string>();
         private void LoadAssetBundle(string name, bool native) {
             if (native) throw new Exception("shared bundle must use false load flag");
             loaded.Add(name);
         }
     }
+    public class PseudoPrefabManager : PseudoPrefabManagerBase {
+        public LevelEditorStub.PseudoPrefabManagerStub stub;
+    }
 }
+static class LayoutEditorPseudoReload { public static bool CallingOriginalInit; }
 static class LayoutEditorAssetBundleLifetime {
     public static bool manifest = true;
     public static int preloads;
@@ -229,6 +238,7 @@ static class LayoutEditorCatalogApi {
     }
 }
 class SharedBundleChecks {
+    static PseudoPrefabManager _scannedManager;
     // A plain asset's similarly named field is not PseudoPrefabSO metadata.
     class PlainAsset : ScriptableObject { public string bundleName = "common_plain"; }
     static void Assert(bool value, string label) { if (!value) throw new Exception(label); }
@@ -246,14 +256,16 @@ class SharedBundleChecks {
         var manager = new PseudoPrefabManager {
             stub = new LevelEditorStub.PseudoPrefabManagerStub { levelInfo = info }
         };
+        LoadSharedBundlesPostfix(new PseudoPrefabManagerBase());
+        Assert(EditorUtility.collections == 0 && Resources.scans == 0, "non-level manager ignored");
         var root = manager.gameObject;
-        var otherRoot = new GameObject { scene = 1 };
+        var otherRoot = new GameObject { scene = root.scene };
         Resources.objects = new[] { root, otherRoot,
-            new GameObject { scene = 1, transform = new Transform { parent = root.transform } },
-            new GameObject { scene = 2 } };
+            new GameObject { scene = root.scene, transform = new Transform { parent = root.transform } },
+            new GameObject { scene = new Scene() } };
         var shared = So("commonW1");
         EditorUtility.dependencies = new UnityEngine.Object[] {
-            new Material(), new GameObject { scene = 1 }, new ScriptableObject(), new PlainAsset(),
+            new Material(), new GameObject { scene = root.scene }, new ScriptableObject(), new PlainAsset(),
             null, shared, shared, So("commonW1"), So("common01"), So("COMMONW2"),
             So("common_missing"), So(null), So(""), So("bundle47"), So("custom"),
             So("set/custom_content"), So("set/custom_recipes"), So("set/runtime")
@@ -303,7 +315,7 @@ class SharedBundleChecks {
 
 
 def check_shared_bundles_postfix(source):
-    declaration = r'    private static void LoadSharedBundlesPostfix\(PseudoPrefabManager __instance\)'
+    declaration = r'    private static void LoadSharedBundlesPostfix\(object __instance\)'
     matches = list(re.finditer(declaration, source))
     assert len(matches) == 1, 'Expected one production LoadSharedBundlesPostfix declaration'
     start = source.index('{', matches[0].end())
@@ -321,6 +333,7 @@ def check_shared_bundles_postfix(source):
         raise AssertionError('Unbalanced production LoadSharedBundlesPostfix declaration')
     with tempfile.TemporaryDirectory(prefix='oc2-shared-bundles-') as temp:
         out = Path(temp)
+        (out / 'LayoutEditorManagerCompat.cs').write_bytes((EDITOR / 'LayoutEditorManagerCompat.cs').read_bytes())
         (out / 'Harness.cs').write_text(SHARED_BUNDLES_HARNESS + postfix + '\n}\n')
         (out / 'Checks.csproj').write_text(
             '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType>'
@@ -335,6 +348,7 @@ def check_shared_bundles_postfix(source):
 def main():
     with tempfile.TemporaryDirectory(prefix='oc2-native-deps-') as temp:
         out = Path(temp)
+        (out / 'LayoutEditorManagerCompat.cs').write_bytes((EDITOR / 'LayoutEditorManagerCompat.cs').read_bytes())
         (out / 'Harness.cs').write_text(HARNESS)
         version = subprocess.check_output(['dotnet', '--version'], text=True).strip().split('.')[0]
         (out / 'Checks.csproj').write_text(
@@ -358,7 +372,7 @@ def main():
     preview = (EDITOR / 'LayoutEditorPseudoReload.cs').read_text()
     assert 'deps.Add(customBundle)' not in preview
     repair = (EDITOR / 'LayoutEditorDependencyRepair.cs').read_text()
-    assert 'LoadSharedBundlesPostfix' in repair and 'load.Invoke(__instance' in repair
+    assert 'LoadSharedBundlesPostfix' in repair and 'load.Invoke(manager' in repair
     assert '.dependencies =' not in repair
     guard = (EDITOR / 'LayoutEditorNativeDependencies.cs').read_text()
     assert 'OnWillSaveAssets' in guard and 'AssetDatabase.LoadAssetAtPath<LevelInfoSO>(path)' in guard

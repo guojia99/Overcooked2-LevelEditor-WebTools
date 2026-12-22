@@ -1,3 +1,4 @@
+import { syncMachineButtons } from "./machineButtons";
 import { S } from "./state";
 import { escHtml } from "./coords";
 import {
@@ -102,6 +103,7 @@ function wireList(host: HTMLElement, options: SwitchLinkListOptions): void {
       pushHistory();
       S.switchLinks = S.switchLinks.filter((l) => !(l.switchId === switchId && l.targetId === tid));
       cleanOrphanedButtonEvents();
+      syncMachineButtons();
       setStatus("已移除开关联动（写回后生效）");
       mountSwitchLinkList(host, options);
       onChange?.();

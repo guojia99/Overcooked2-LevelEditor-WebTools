@@ -40,7 +40,7 @@ const APPLY = process.argv.includes("--apply");
 
 const SCRIPT_CUSTOM_RECIPE = "83fb008bcc8e793429b02c178c430815"; // CustomRecipeSO
 const GUID_PLATING = "02b04fdf6fef0e944870fd5e06375ed1"; // common01 PlatingSteps/Plate
-const GUID_MODEL = "b65af1b8a1e4f2a4d82417a5981a1fbb"; // common01 CompositeBurgerSO
+const GUID_MODEL = "7361adec22fc0234db4211f08cab78c0"; // 与 commonW2 OptionalBurger 共用同一模型引用，装盘才会套用夹心表
 const GUID_BUN = "965ff691e25e50b0c5151ea9a97899d4"; // common03 dlc08_choppedbun（compositionSOs[0]）
 
 /** 7 种经典夹心：key → { zh, en, guid }。层序 = 数组顺序（L→T→Cu→P→Ch→Ck→M）。 */

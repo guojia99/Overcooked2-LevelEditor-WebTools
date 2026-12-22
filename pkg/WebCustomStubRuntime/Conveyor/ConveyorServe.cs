@@ -627,46 +627,39 @@ namespace CustomStub
         private static IEnumerator ConsumeNextFrame(MonoBehaviour station, GameObject item)
         {
             yield return null;
-            if (item == null)
+            if (station == null || item == null)
                 yield break;
 
             try
             {
                 var attachType = GameApi.Find("ServerAttachStation");
-                if (attachType == null)
-                    yield break;
-                var attach = GameApi.GetComponent(station.gameObject, attachType);
+                var attach = attachType == null ? null : GameApi.GetComponent(station.gameObject, attachType);
                 if (attach == null)
                     yield break;
 
-                var take = attach.GetType().GetMethod("TakeItem", BindingFlags.Instance | BindingFlags.Public);
-                if (take == null)
+                // 延迟一帧期间可能被拿走或换成别的物品；取下之前就要核对。
+                var inspect = FindMethodUp(attach.GetType(), "InspectItem", 0);
+                var take = FindMethodUp(attach.GetType(), "TakeItem", 0);
+                if (inspect == null || take == null || (inspect.Invoke(attach, null) as GameObject) != item)
                     yield break;
 
-                var taken = take.Invoke(attach, null) as GameObject;
-                // 玩家可能已把物品拿走，或上菜台已空；此时不要再消耗任何东西。
-                if (taken == null)
-                    yield break;
-                item = taken;
-
-                var netType = GameApi.Find("NetworkUtils");
-                if (netType != null)
+                // 走原生落水分流：锅、灭火器等由 IRespawnBehaviour 重生，普通食材
+                // 才由 NetworkUtils 销毁。解析失败时保留台上的物品，不直接销毁/隐藏。
+                var manager = GameApi.Find("ServerPlayerRespawnManager");
+                var respawn = manager == null ? null : manager.GetMethod("KillOrRespawn",
+                    BindingFlags.Static | BindingFlags.Public);
+                if (respawn == null)
                 {
-                    var destroy = netType.GetMethod("DestroyObject", BindingFlags.Static | BindingFlags.Public);
-                    if (destroy != null)
-                    {
-                        destroy.Invoke(null, new object[] { item });
-                        yield break;
-                    }
+                    StubLog.LogWarn("[ConveyorServe] 找不到原生 KillOrRespawn，保留无效上菜物品");
+                    yield break;
                 }
+                if ((take.Invoke(attach, null) as GameObject) == item)
+                    respawn.Invoke(null, new object[] { item, null });
             }
             catch (Exception ex)
             {
-                StubLog.LogWarn("[ConveyorServe] 消耗无效上菜物品失败: " + ex.Message);
+                StubLog.LogWarn("[ConveyorServe] 处理无效上菜物品失败: " + ex.Message);
             }
-
-            if (item != null)
-                item.SetActive(false);
         }
 
         private static FieldInfo GetFieldUp(Type type, string name)

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 12,
   "group": "commonw6",
-  "itemCount": 99,
+  "itemCount": 102,
   "recipes": [
     {
       "guid": "2fcf699c5db201761e338d1aea3baf98",
@@ -418,6 +418,50 @@
       "icon": false
     },
     {
+      "guid": "c123d0beaea8e912f15ceec7ddb5be68",
+      "id": "Web_Unified_MilkTea_HoneyHotCocoa",
+      "nameZh": "蜂蜜热可可奶茶",
+      "nameEn": "Honey Hot Cocoa Milk Tea",
+      "assetPath": "Assets/commonW6/custom_recipes/milk_tea/Web_Unified_MilkTea_HoneyHotCocoa.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "HotWaterSO",
+        "ChocolateSO",
+        "dlc11_milk",
+        "HoneycombSO",
+        "TeaSO"
+      ],
+      "compositionIds": [
+        "HotWaterSO",
+        "ChocolateSO",
+        "dlc11_milk",
+        "HoneycombSO",
+        "TeaSO"
+      ],
+      "ingredientCount": 5,
+      "cookingStepCount": 0,
+      "score": 140,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "milktea",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "HotWaterSO",
+            "ChocolateSO",
+            "dlc11_milk",
+            "HoneycombSO",
+            "TeaSO"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
       "guid": "c958f1a58c54cced89a36daea3d274f1",
       "id": "Web_Unified_Pizza_Olives",
       "nameZh": "橄榄披萨",
@@ -470,7 +514,7 @@
       "platingStep": "Plate",
       "ingredients": [
         "DLC08_ChoppedBun",
-        "MeatSO",
+        "BurritoMeatSO",
         "PotatoSO"
       ],
       "compositionIds": [
@@ -500,7 +544,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -526,7 +570,7 @@
       "platingStep": "Plate",
       "ingredients": [
         "DLC08_ChoppedBun",
-        "MeatSO",
+        "BurritoMeatSO",
         "PotatoSO",
         "drink02"
       ],
@@ -559,7 +603,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -585,7 +629,7 @@
       "platingStep": "Plate",
       "ingredients": [
         "DLC08_ChoppedBun",
-        "MeatSO",
+        "BurritoMeatSO",
         "PotatoSO",
         "CheeseSO"
       ],
@@ -617,7 +661,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -644,6 +688,53 @@
       "icon": false
     },
     {
+      "guid": "76be0da2f0a13c691b8511bd29fd2295",
+      "id": "Web_Unified_DLC08_MD_burger_drink01",
+      "nameZh": "汉堡+饮料 1 套餐（DLC08）",
+      "nameEn": "Burger + Drink 1 Meal Deal",
+      "assetPath": "Assets/commonW6/custom_recipes/mealdeal/Web_Unified_DLC08_MD_burger_drink01.asset",
+      "cookingStep": "",
+      "platingStep": "Plate",
+      "ingredients": [
+        "DLC08_ChoppedBun",
+        "BurritoMeatSO",
+        "drink01"
+      ],
+      "compositionIds": [
+        "DLC08_ChoppedBun",
+        "Web_UnifiedPrep_FriedMeat",
+        "drink01"
+      ],
+      "ingredientCount": 3,
+      "cookingStepCount": 1,
+      "score": 60,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "mealdeal",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "DLC08_ChoppedBun",
+            "drink01"
+          ]
+        },
+        {
+          "step": "FryingPan",
+          "utensils": [
+            "Cooker",
+            "FryPan"
+          ],
+          "ingredients": [
+            "BurritoMeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
       "guid": "85c65ee7b2b743e6a73a1801306f0984",
       "id": "Web_Unified_DLC08_MD_burger_onionrings",
       "nameZh": "汉堡+炸洋葱圈 套餐",
@@ -653,7 +744,7 @@
       "platingStep": "Plate",
       "ingredients": [
         "DLC08_ChoppedBun",
-        "MeatSO",
+        "BurritoMeatSO",
         "dlc11_onion_salad"
       ],
       "compositionIds": [
@@ -683,7 +774,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -709,7 +800,7 @@
       "platingStep": "Plate",
       "ingredients": [
         "DLC08_ChoppedBun",
-        "MeatSO",
+        "BurritoMeatSO",
         "dlc11_onion_salad",
         "drink01"
       ],
@@ -742,7 +833,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -768,7 +859,7 @@
       "platingStep": "Plate",
       "ingredients": [
         "DLC08_ChoppedBun",
-        "MeatSO",
+        "BurritoMeatSO",
         "dlc11_onion_salad",
         "CheeseSO"
       ],
@@ -800,7 +891,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -836,7 +927,7 @@
       "platingStep": "Plate",
       "ingredients": [
         "DLC08_ChoppedBun",
-        "MeatSO",
+        "BurritoMeatSO",
         "CheeseSO",
         "drink03"
       ],
@@ -869,7 +960,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         },
         {
@@ -1551,12 +1642,12 @@
       "platingStep": "Plate",
       "ingredients": [
         "BurritoChickenSO",
-        "MeatSO",
+        "BurritoMeatSO",
         "dlc11_tomato"
       ],
       "compositionIds": [
         "BurritoChickenSO",
-        "MeatSO",
+        "BurritoMeatSO",
         "dlc11_tomato"
       ],
       "ingredientCount": 3,
@@ -1575,7 +1666,7 @@
           ],
           "ingredients": [
             "BurritoChickenSO",
-            "MeatSO",
+            "BurritoMeatSO",
             "dlc11_tomato"
           ]
         }
@@ -1723,13 +1814,13 @@
       "cookingStep": "RoastingTray",
       "platingStep": "Plate",
       "ingredients": [
-        "MeatSO",
+        "BurritoMeatSO",
         "PotatoSO",
         "CarrotSO",
         "broccoli"
       ],
       "compositionIds": [
-        "MeatSO",
+        "BurritoMeatSO",
         "PotatoSO",
         "CarrotSO",
         "broccoli"
@@ -1749,7 +1840,7 @@
             "utensil_roasting_tray"
           ],
           "ingredients": [
-            "MeatSO",
+            "BurritoMeatSO",
             "PotatoSO",
             "CarrotSO",
             "broccoli"
@@ -1767,12 +1858,12 @@
       "cookingStep": "RoastingTray",
       "platingStep": "Plate",
       "ingredients": [
-        "MeatSO",
+        "BurritoMeatSO",
         "PotatoSO",
         "CarrotSO"
       ],
       "compositionIds": [
-        "MeatSO",
+        "BurritoMeatSO",
         "PotatoSO",
         "CarrotSO"
       ],
@@ -1791,7 +1882,7 @@
             "utensil_roasting_tray"
           ],
           "ingredients": [
-            "MeatSO",
+            "BurritoMeatSO",
             "PotatoSO",
             "CarrotSO"
           ]
@@ -2428,6 +2519,47 @@
       "icon": false
     },
     {
+      "guid": "91435401d427ede7bd9a22bc5025ee00",
+      "id": "Web_Unified_MilkTea_HotCocoa",
+      "nameZh": "热可可奶茶",
+      "nameEn": "Hot Cocoa Milk Tea",
+      "assetPath": "Assets/commonW6/custom_recipes/milk_tea/Web_Unified_MilkTea_HotCocoa.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "HotWaterSO",
+        "ChocolateSO",
+        "dlc11_milk",
+        "TeaSO"
+      ],
+      "compositionIds": [
+        "HotWaterSO",
+        "ChocolateSO",
+        "dlc11_milk",
+        "TeaSO"
+      ],
+      "ingredientCount": 4,
+      "cookingStepCount": 0,
+      "score": 100,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "milktea",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "HotWaterSO",
+            "ChocolateSO",
+            "dlc11_milk",
+            "TeaSO"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
       "guid": "e8789c6a5922abe4938e1c0aee8c0200",
       "id": "Web_Unified_Kebob_MeatMushroomPineapple",
       "nameZh": "肉蘑菇菠萝烤串",
@@ -2436,12 +2568,12 @@
       "cookingStep": "KebabSkewer",
       "platingStep": "Plate",
       "ingredients": [
-        "MeatSO",
+        "BurritoMeatSO",
         "MushroomSO",
         "BurgerPineapple"
       ],
       "compositionIds": [
-        "MeatSO",
+        "BurritoMeatSO",
         "MushroomSO",
         "BurgerPineapple"
       ],
@@ -2460,7 +2592,7 @@
             "Skewer"
           ],
           "ingredients": [
-            "MeatSO",
+            "BurritoMeatSO",
             "MushroomSO",
             "BurgerPineapple"
           ]
@@ -2478,12 +2610,12 @@
       "platingStep": "Plate",
       "ingredients": [
         "noodles",
-        "MeatSO",
+        "BurritoMeatSO",
         "bokchoy"
       ],
       "compositionIds": [
         "noodles",
-        "MeatSO",
+        "BurritoMeatSO",
         "bokchoy"
       ],
       "ingredientCount": 3,
@@ -2502,7 +2634,7 @@
           ],
           "ingredients": [
             "noodles",
-            "MeatSO",
+            "BurritoMeatSO",
             "bokchoy"
           ]
         }
@@ -2520,7 +2652,7 @@
       "ingredients": [
         "TortillaSO",
         "SushiRiceSO",
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "compositionIds": [
         "TortillaSO",
@@ -2559,7 +2691,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -2620,13 +2752,13 @@
       "platingStep": "Plate",
       "ingredients": [
         "noodles",
-        "MeatSO",
+        "BurritoMeatSO",
         "PrawnSO",
         "bokchoy"
       ],
       "compositionIds": [
         "noodles",
-        "MeatSO",
+        "BurritoMeatSO",
         "PrawnSO",
         "bokchoy"
       ],
@@ -2646,7 +2778,7 @@
           ],
           "ingredients": [
             "noodles",
-            "MeatSO",
+            "BurritoMeatSO",
             "PrawnSO",
             "bokchoy"
           ]
@@ -2832,6 +2964,50 @@
       "icon": false
     },
     {
+      "guid": "f03794eaf3227e9ad7cd3d435ba0abdf",
+      "id": "Web_Unified_MilkTea_DoubleHoney",
+      "nameZh": "双倍蜂蜜奶茶",
+      "nameEn": "Double Honey Milk Tea",
+      "assetPath": "Assets/commonW6/custom_recipes/milk_tea/Web_Unified_MilkTea_DoubleHoney.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "HotWaterSO",
+        "dlc11_milk",
+        "HoneycombSO",
+        "HoneycombSO",
+        "TeaSO"
+      ],
+      "compositionIds": [
+        "HotWaterSO",
+        "dlc11_milk",
+        "HoneycombSO",
+        "HoneycombSO",
+        "TeaSO"
+      ],
+      "ingredientCount": 5,
+      "cookingStepCount": 0,
+      "score": 140,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "milktea",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "HotWaterSO",
+            "dlc11_milk",
+            "HoneycombSO",
+            "HoneycombSO",
+            "TeaSO"
+          ]
+        }
+      ],
+      "icon": true
+    },
+    {
       "guid": "50579c60213627a3f724d6c3b4df1e8c",
       "id": "Web_Unified_DLC04_Hotpot_doublemeat",
       "nameZh": "双肉片火锅",
@@ -2841,14 +3017,14 @@
       "platingStep": "Plate",
       "ingredients": [
         "noodles",
-        "MeatSO",
-        "MeatSO",
+        "BurritoMeatSO",
+        "BurritoMeatSO",
         "bokchoy"
       ],
       "compositionIds": [
         "noodles",
-        "MeatSO",
-        "MeatSO",
+        "BurritoMeatSO",
+        "BurritoMeatSO",
         "bokchoy"
       ],
       "ingredientCount": 4,
@@ -2867,8 +3043,8 @@
           ],
           "ingredients": [
             "noodles",
-            "MeatSO",
-            "MeatSO",
+            "BurritoMeatSO",
+            "BurritoMeatSO",
             "bokchoy"
           ]
         }
@@ -3003,6 +3179,51 @@
             "PrawnSO",
             "bokchoy"
           ]
+        }
+      ],
+      "icon": false
+    },
+    {
+      "guid": "28623eaeaa5b317c39eb399e6ed42c21",
+      "id": "Web_Unified_Steamed_Meat_SO",
+      "nameZh": "鲜肉烧麦",
+      "nameEn": "Meat Shumai",
+      "assetPath": "Assets/commonW6/custom_recipes/steamed/Web_Unified_Steamed_Meat_SO.asset",
+      "cookingStep": "Steamer",
+      "platingStep": "Plate",
+      "ingredients": [
+        "FlourSO",
+        "BurritoMeatSO"
+      ],
+      "compositionIds": [
+        "Web_UnifiedPrep_MixedFlourMeat"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 1,
+      "score": 80,
+      "isCustom": true,
+      "group": "commonw6",
+      "type": "steamed",
+      "intermediate": false,
+      "cookingGroups": [
+        {
+          "step": "MixingBowl",
+          "utensils": [
+            "Mixer",
+            "MixerBowl"
+          ],
+          "ingredients": [
+            "FlourSO",
+            "BurritoMeatSO"
+          ]
+        },
+        {
+          "step": "Steamer",
+          "utensils": [
+            "Cooker",
+            "Steamer"
+          ],
+          "ingredients": []
         }
       ],
       "icon": false
@@ -3890,10 +4111,10 @@
       "cookingStep": "FryingPan",
       "platingStep": "Plate",
       "ingredients": [
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "compositionIds": [
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "ingredientCount": 1,
       "cookingStepCount": 1,
@@ -3910,7 +4131,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -4100,10 +4321,10 @@
       "cookingStep": "FryingPan",
       "platingStep": "Plate",
       "ingredients": [
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "compositionIds": [
-        "MeatSO"
+        "BurritoMeatSO"
       ],
       "ingredientCount": 1,
       "cookingStepCount": 1,
@@ -4120,7 +4341,7 @@
             "FryPan"
           ],
           "ingredients": [
-            "MeatSO"
+            "BurritoMeatSO"
           ]
         }
       ],
@@ -4278,6 +4499,42 @@
       "icon": false
     },
     {
+      "guid": "b2b05abc5f474e6394ff7917a7a1e238",
+      "id": "Web_UnifiedPrep_MixedFlourMeat",
+      "nameZh": "Web_UnifiedPrep_MixedFlourMeat",
+      "nameEn": "Web_Unified Prep_Mixed Flour Meat",
+      "assetPath": "Assets/commonW6/custom_recipes/steamed/Web_UnifiedPrep_MixedFlourMeat.asset",
+      "cookingStep": "",
+      "platingStep": "",
+      "ingredients": [
+        "FlourSO",
+        "BurritoMeatSO"
+      ],
+      "compositionIds": [
+        "FlourSO",
+        "BurritoMeatSO"
+      ],
+      "ingredientCount": 2,
+      "cookingStepCount": 0,
+      "score": 0,
+      "isCustom": true,
+      "mixing": true,
+      "group": "commonw6",
+      "type": "steamed",
+      "intermediate": true,
+      "cookingGroups": [
+        {
+          "step": "",
+          "utensils": [],
+          "ingredients": [
+            "FlourSO",
+            "BurritoMeatSO"
+          ]
+        }
+      ],
+      "icon": false
+    },
+    {
       "guid": "12c5c6e94294c4b6e1833623559a5f18",
       "id": "Web_UnifiedPrep_PanFriedTomatoes",
       "nameZh": "Web_UnifiedPrep_PanFriedTomatoes",
@@ -4346,135 +4603,6 @@
         }
       ],
       "icon": false
-    },
-    {
-      "guid": "91435401d427ede7bd9a22bc5025ee00",
-      "id": "Web_Unified_MilkTea_HotCocoa",
-      "nameZh": "热可可奶茶",
-      "nameEn": "Hot Cocoa Milk Tea",
-      "assetPath": "Assets/commonW6/custom_recipes/milk_tea/Web_Unified_MilkTea_HotCocoa.asset",
-      "cookingStep": "",
-      "platingStep": "",
-      "ingredients": [
-        "TeaSO",
-        "ChocolateSO",
-        "dlc11_milk",
-        "HotWaterSO"
-      ],
-      "compositionIds": [
-        "TeaSO",
-        "ChocolateSO",
-        "dlc11_milk",
-        "HotWaterSO"
-      ],
-      "ingredientCount": 4,
-      "cookingStepCount": 0,
-      "score": 100,
-      "isCustom": true,
-      "group": "commonw6",
-      "type": "milktea",
-      "intermediate": false,
-      "cookingGroups": [
-        {
-          "step": "",
-          "utensils": [],
-          "ingredients": [
-            "TeaSO",
-            "ChocolateSO",
-            "dlc11_milk",
-            "HotWaterSO"
-          ]
-        }
-      ],
-      "icon": true
-    },
-    {
-      "guid": "c123d0beaea8e912f15ceec7ddb5be68",
-      "id": "Web_Unified_MilkTea_HoneyHotCocoa",
-      "nameZh": "蜂蜜热可可奶茶",
-      "nameEn": "Honey Hot Cocoa Milk Tea",
-      "assetPath": "Assets/commonW6/custom_recipes/milk_tea/Web_Unified_MilkTea_HoneyHotCocoa.asset",
-      "cookingStep": "",
-      "platingStep": "",
-      "ingredients": [
-        "TeaSO",
-        "ChocolateSO",
-        "dlc11_milk",
-        "HoneycombSO",
-        "HotWaterSO"
-      ],
-      "compositionIds": [
-        "TeaSO",
-        "ChocolateSO",
-        "dlc11_milk",
-        "HoneycombSO",
-        "HotWaterSO"
-      ],
-      "ingredientCount": 5,
-      "cookingStepCount": 0,
-      "score": 140,
-      "isCustom": true,
-      "group": "commonw6",
-      "type": "milktea",
-      "intermediate": false,
-      "cookingGroups": [
-        {
-          "step": "",
-          "utensils": [],
-          "ingredients": [
-            "TeaSO",
-            "ChocolateSO",
-            "dlc11_milk",
-            "HoneycombSO",
-            "HotWaterSO"
-          ]
-        }
-      ],
-      "icon": true
-    },
-    {
-      "guid": "f03794eaf3227e9ad7cd3d435ba0abdf",
-      "id": "Web_Unified_MilkTea_DoubleHoney",
-      "nameZh": "双倍蜂蜜奶茶",
-      "nameEn": "Double Honey Milk Tea",
-      "assetPath": "Assets/commonW6/custom_recipes/milk_tea/Web_Unified_MilkTea_DoubleHoney.asset",
-      "cookingStep": "",
-      "platingStep": "",
-      "ingredients": [
-        "TeaSO",
-        "dlc11_milk",
-        "HoneycombSO",
-        "HoneycombSO",
-        "HotWaterSO"
-      ],
-      "compositionIds": [
-        "TeaSO",
-        "dlc11_milk",
-        "HoneycombSO",
-        "HoneycombSO",
-        "HotWaterSO"
-      ],
-      "ingredientCount": 5,
-      "cookingStepCount": 0,
-      "score": 140,
-      "isCustom": true,
-      "group": "commonw6",
-      "type": "milktea",
-      "intermediate": false,
-      "cookingGroups": [
-        {
-          "step": "",
-          "utensils": [],
-          "ingredients": [
-            "TeaSO",
-            "dlc11_milk",
-            "HoneycombSO",
-            "HoneycombSO",
-            "HotWaterSO"
-          ]
-        }
-      ],
-      "icon": true
     }
   ]
 }

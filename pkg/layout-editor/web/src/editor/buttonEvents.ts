@@ -1,3 +1,4 @@
+import { syncMachineButtons } from "./machineButtons";
 import {
   S,
   EditorItem
@@ -184,6 +185,7 @@ export function renderButtonEventSection(host: HTMLElement, item: EditorItem): v
           l.groups.splice(gi, 1);
           if (l.groups.length === 0) S.buttonEvents = S.buttonEvents.filter((x) => x !== l);
         }
+        syncMachineButtons();
         setStatus("已移除事件（写回后生效）");
         refresh();
       });
@@ -216,6 +218,7 @@ export function renderButtonEventSection(host: HTMLElement, item: EditorItem): v
         pushHistory();
         l.groups.splice(gi, 1);
         if (l.groups.length === 0) S.buttonEvents = S.buttonEvents.filter((x) => x !== l);
+        syncMachineButtons();
         setStatus("已删除事件组（写回后生效）");
         refresh();
       });
@@ -232,6 +235,7 @@ export function renderButtonEventSection(host: HTMLElement, item: EditorItem): v
         if (!l || !g || !target) return;
         pushHistory();
         g.events.push({ targetId: tid, trigger: defaultEventTrigger(myId, target) });
+        syncMachineButtons();
         setStatus(`已向事件组 ${gi + 1} 添加事件 → ${itemLabel(target)}（写回后生效）`);
         refresh();
       });

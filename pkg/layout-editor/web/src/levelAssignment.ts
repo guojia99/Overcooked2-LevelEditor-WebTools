@@ -25,9 +25,8 @@ import type {
 import { navHtml, wireNav } from "./nav";
 import { assignmentPath, manageLevelSummaryPath, navigateTo, parseRoute } from "./route";
 import { customRecipeIconUrl } from "./editor/catalog";
-import { normalizeCustomRecipeCard } from "./recipeCardCustom";
 import { rlCardHtml, type RecipeWithGroups } from "./recipeCard";
-import { buildSummaryGroups } from "./summaryRecipes";
+import { buildSummaryGroups, buildSummaryRecipePool } from "./summaryRecipes";
 import { setStatus } from "./editor/status";
 import { createOffscreenStage, exportNodePng, exportScaleSelectHtml, resolveExportScale, wireExportScaleSelects } from "./domSvgExport";
 import { inRecipeScope, ingredientNameForRecipe as resolveRecipeIngredientName } from "../../scripts/lib/recipe-scope.mjs";
@@ -111,7 +110,7 @@ function esc(s: unknown): string {
 export interface AssignmentCardSource {
   /** guid → 菜谱清单同款完整卡片 HTML（rlCardHtml）；未知 guid 由调用方给占位。 */
   card: (guid: string) => string;
-  /** guid → 分组标签（官方类型名 / 自定义「category › subcategory」；与汇总页分组同源）。 */
+  /** guid → 分组标签（清单菜系名 / 自定义「category › subcategory」；与汇总页分组同源）。 */
   groupOf: (guid: string) => string;
   /** 分组标签全序（汇总页分组顺序）；玩家内部子分组按此排序，未列出的按首现垫后。 */
   groupOrder: string[];
@@ -362,12 +361,7 @@ export async function renderLevelAssignment(
     return;
   }
 
-  // 本关菜谱池（与汇总页同口径：含全部自定义菜谱，中间产物只留自定义）
-  const byGuid = new Map<string, RecipeEntry>(recipes.map((r) => [r.guid, r]));
-  for (const c of customRecipes) byGuid.set(c.guid, normalizeCustomRecipeCard(c) as RecipeEntry);
-  const selected = (level.recipeGuids ?? [])
-    .map((g) => byGuid.get(g))
-    .filter((r): r is RecipeEntry => !!r && (!r.intermediate || !!r.isCustom));
+  const { byGuid, selected } = buildSummaryRecipePool(level.recipeGuids ?? [], recipes, customRecipes);
   const groups = buildSummaryGroups(selected, customConfig);
   const poolGroups: Array<{ label: string; recipes: RecipeEntry[] }> = [
     ...groups.official.map((g) => ({ label: g.label, recipes: g.recipes })),

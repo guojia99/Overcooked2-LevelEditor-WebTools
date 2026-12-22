@@ -122,14 +122,18 @@ public static class LayoutStubDllBuilder
     [MenuItem("Layout Editor/CustomStub（关卡代码分发）/切换构建准备模式 (Toggle Prepare For Building)", false, 0)]
     public static void TogglePrepareForBuilding()
     {
-        LevelEditor.PseudoPrefabManager.Instance.prepareForBuilding =
-            !LevelEditor.PseudoPrefabManager.Instance.prepareForBuilding;
-        if (LevelEditor.PseudoPrefabManager.Instance.prepareForBuilding)
-            LevelEditor.PseudoPrefabManager.Instance.DeInit();
+        var manager = LayoutEditorManagerCompat.Current;
+        if (manager == null)
+        {
+            Debug.LogWarning("请先打开关卡场景再切换构建准备模式。");
+            return;
+        }
+        manager.prepareForBuilding = !manager.prepareForBuilding;
+        if (manager.prepareForBuilding)
+            manager.DeInit();
         else
-            LevelEditor.PseudoPrefabManager.Instance.Init();
-        Debug.Log("[LayoutEditor/CustomStub] prepareForBuilding = "
-            + LevelEditor.PseudoPrefabManager.Instance.prepareForBuilding);
+            manager.Init();
+        Debug.Log("[LayoutEditor/CustomStub] prepareForBuilding = " + manager.prepareForBuilding);
     }
 
     [MenuItem("Layout Editor/CustomStub（关卡代码分发）/构建 AssetBundles（含 Runtime 打包）(Build w/ Staging)", false, 11)]

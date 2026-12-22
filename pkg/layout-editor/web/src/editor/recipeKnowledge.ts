@@ -1,4 +1,6 @@
 ﻿import { S } from "./state";
+import { STEP_UTENSILS, recipeNeedsMug, recipeNeedsKettle, recipeNeedsTray, recipeNeedsGlass } from "../../../scripts/lib/recipe-utensils.mjs";
+export { STEP_UTENSILS, recipeNeedsMug, recipeNeedsKettle, recipeNeedsTray, recipeNeedsGlass };
 import { VARIANT_TO_BASE } from "./itemVariants";
 import type { RecipeEntry } from "../types";
 import { crateIngredientId, FLOUR_INGREDIENTS, EGG_INGREDIENTS, isCookStepLike } from "../recipeGroups";
@@ -6,6 +8,31 @@ import { CHOP_INGREDIENT_PATTERN, CHOP_WHOLE_IDS } from "../autoScoreKnowledge";
 import { fetchRecipeCatalog } from "../api";
 import { fetchLevelRecipeUsage } from "../levelRecipeUsage";
 import { ingredientCategoryOf, visibleRecipes } from "../ingredientLabels";
+
+import {
+  CREAM_SPRAY_IDS,
+  CREAM_INGREDIENT_IDS,
+  SODA_MACHINE_IDS,
+  SODA_MACHINE_INGREDIENT_IDS,
+  DRINK_MACHINE_IDS,
+  DRINK_MACHINE_INGREDIENT_IDS,
+  CONDIMENT_MACHINE_IDS,
+  CONDIMENT_MACHINE_INGREDIENT_IDS,
+  dispenserIngredientIds,
+  condimentMachineForIngredient
+} from "../../../scripts/lib/ingredient-audit.mjs";
+export {
+  CREAM_SPRAY_IDS,
+  CREAM_INGREDIENT_IDS,
+  SODA_MACHINE_IDS,
+  SODA_MACHINE_INGREDIENT_IDS,
+  DRINK_MACHINE_IDS,
+  DRINK_MACHINE_INGREDIENT_IDS,
+  CONDIMENT_MACHINE_IDS,
+  CONDIMENT_MACHINE_INGREDIENT_IDS,
+  dispenserIngredientIds,
+  condimentMachineForIngredient
+};
 
 /** 可作为锅具 allowedIngredientSOs 的中间产物节点（score≤0，非 optional 组装定义）。 */
 export function isUtensilIntermediateRecipe(r: RecipeEntry): boolean {
@@ -45,25 +72,6 @@ export function recipeCategoryOf(r: RecipeEntry): string {
   }
   return "other";
 }
-
-export const STEP_UTENSILS: Record<string, string[]> = {
-  Pot: ["Cooker", "Pot"],
-  FryingPan: ["Cooker", "FryPan"],
-  DeepFatFryer: ["FryingStation", "FrierBasket"],
-  OvenTray: ["Oven"],
-  Steamer: ["Cooker", "Steamer"],
-  Mixer: ["Mixer", "MixerBowl", "Oven"],
-  Blender: ["Blender", "BlenderCup"],
-  GriddlePan: ["Campfire", "GriddlePan"],
-  KebabSkewer: ["Barbeque", "Skewer"],
-  ToastingFork: ["Campfire", "ToastingFork"],
-  MixingBowl: ["Mixer", "MixerBowl"],
-  HotPot: ["web_cooking_region_floorburner", "web_utensil_large_pot_01"],
-  RoastingTray: ["Oven", "utensil_roasting_tray"],
-  // 蛋糕模具没有独立道具：游戏里面糊就是在搅拌碗里搅拌后连碗进烤箱
-  // （utensil_cake_tin_01 从未进素材库，此前会报「不在道具目录中」幽灵 id 警告）
-  OvenCakeTin: ["Oven", "MixerBowl"],
-};
 
 export const CHOPPABLE_INGREDIENTS = new Set([
   "LettuceSO",
@@ -125,31 +133,15 @@ export const TRAY_CLEANUP: { dirty: string; sink: string; ret: string }[] = [
   { dirty: "dlc08_dirtytraystack", sink: "dlc08_workstation_01_tray_sink_circus", ret: "dlc08_workstation_tray_return" },
 ];
 
-/** 奶油喷罐道具 id（仅识别用：场景里任一款在场都算已有喷罐）。 */
-export const CREAM_SPRAY_IDS = ["utensil_ingredient_spray_01", "dlc09_utensil_ingredient_spray"];
 /** 自动填充默认放置的奶油喷罐：DLC3 版（dlc09 版不自动填充，且其 m_OrderPrefab
  *  原版数据即损坏——由 LayoutEditorIngredientSprayPatch 在 Play 期补齐的是 dlc03 版路径）。 */
 export const CREAM_SPRAY_DEFAULT_ID = "utensil_ingredient_spray_01";
-/** 奶油喷罐可喷出的发泡奶油食材 id（含 common03 正式版新 id DLC03_WhippedCream）。 */
-export const CREAM_INGREDIENT_IDS = ["whippedcream", "dlc09_whippedcream", "DLC03_WhippedCream"];
-
 /** 识别需要奶油喷罐的菜谱：仅按「食材含发泡奶油」判定。
  *  冰淇淋汽水/冰淇淋的奶+冰+口味走搅拌机（Blender），不需要喷罐。 */
 export function recipeNeedsCreamSpray(r: RecipeEntry): boolean {
   const ings = r.ingredients ?? [];
   return ings.some((i) => CREAM_INGREDIENT_IDS.includes(i));
 }
-
-/** 汽水机（DLC11 饮料机）道具 id：冰淇淋汽水的汽水从这里取（放置形态 + 开关联动循环切换）。 */
-export const SODA_MACHINE_IDS = ["dlc11_drink_dispenser"];
-/** 汽水机可输出的汽水食材 id（node 型，无实体 prefab，不能进食材箱）。
- *  含 common03 正式版新 id（DLC11_OrangeSoda/DLC11_RootBeer）。 */
-export const SODA_MACHINE_INGREDIENT_IDS = ["orangesoda", "rootbeer", "DLC11_OrangeSoda", "DLC11_RootBeer"];
-
-/** 饮料机（DLC8）道具 id：套餐的饮料从这里取（放置形态 + 开关联动循环切换）。 */
-export const DRINK_MACHINE_IDS = ["dlc08_drink_machine"];
-/** 饮料机可输出的饮料食材 id（含 common03 正式版新 id DLC08_Drink01/02/03）。 */
-export const DRINK_MACHINE_INGREDIENT_IDS = ["drink01", "drink02", "drink03", "DLC08_Drink01", "DLC08_Drink02", "DLC08_Drink03"];
 
 /** 识别需要汽水机的菜谱：食材含汽水（橙味汽水/沙士汽水）。
  *  汽水是 node 型食材，运行时只能由汽水机产出 —— 不建食材箱。 */
@@ -162,70 +154,14 @@ export function recipeNeedsDrinkMachine(r: RecipeEntry): boolean {
   return (r.ingredients ?? []).some((i) => DRINK_MACHINE_INGREDIENT_IDS.includes(i));
 }
 
-/** 酱料机道具 id：dlc08 马戏团酱料机 + dlc11 夏季换皮（各自只出本 dlc 酱料）。 */
-export const CONDIMENT_MACHINE_IDS = ["dlc08_condiment_dispenser", "dlc11_condiment_dispenser"];
-/** 酱料食材 id（node 型，只能由酱料机产出）：dlc08 番茄酱/芥末酱 + dlc11 换皮
- *  （含 common03 正式版新 id DLC08_Ketchup/DLC08_Mustard）。 */
-export const CONDIMENT_MACHINE_INGREDIENT_IDS = ["ketchup", "mustard", "DLC08_Ketchup", "DLC08_Mustard", "dlc11_ketchup", "dlc11_mustard"];
-/** 酱料食材 → 所属酱料机 prefab id（dlc11 换皮酱料只认 dlc11 机器，其余归 dlc08）。 */
-export function condimentMachineForIngredient(id: string): string | null {
-  if (id === "dlc11_ketchup" || id === "dlc11_mustard") return "dlc11_condiment_dispenser";
-  if (CONDIMENT_MACHINE_INGREDIENT_IDS.includes(id)) return "dlc08_condiment_dispenser";
-  return null;
-}
 /** 识别需要酱料机的菜谱：食材含酱料（热狗的番茄酱/芥末酱等，node 型，只能酱料机产出）。 */
 export function recipeNeedsCondimentMachine(r: RecipeEntry): boolean {
   return (r.ingredients ?? []).some((i) => CONDIMENT_MACHINE_INGREDIENT_IDS.includes(i));
 }
 
-/** 特殊分配器（饮料机 / 汽水饮料机 / 两代酱料机）prefab id → 可输出食材 id 清单。
- *  非特殊分配器返回 null（普通食材箱 = 全食材可选）。
- *
- *  ⚠ 这是**唯一**一份分配器白名单（SSOT）：直接复用上面三组「新旧双 id」清单。
- *  历史教训（2026-09-15 修）：stubControls 曾另存一份只写 common03 正式版 id 的
- *  白名单（DLC08_Drink01/DLC08_Ketchup/DLC11_OrangeSoda…），而 2026-09-10 起后端
- *  LayoutEditorCatalogApi.IngredientCatalogId 改为取小写 prefabName（→ drink01 /
- *  ketchup / orangesoda），白名单与目录 id 全部错开，交集为空 —— 酱料机/饮料机/
- *  汽水机的选择弹窗变成空列表，组合也配不上默认输出。新增分配器一律在此登记。 */
-export function dispenserIngredientIds(prefabId: string): string[] | null {
-  if (!prefabId) return null;
-  if (DRINK_MACHINE_IDS.includes(prefabId)) return DRINK_MACHINE_INGREDIENT_IDS;
-  if (SODA_MACHINE_IDS.includes(prefabId)) return SODA_MACHINE_INGREDIENT_IDS;
-  if (CONDIMENT_MACHINE_IDS.includes(prefabId)) {
-    // dlc11 换皮酱料只认 dlc11 机器，其余归 dlc08
-    return CONDIMENT_MACHINE_INGREDIENT_IDS.filter((id) => condimentMachineForIngredient(id) === prefabId);
-  }
-  return null;
-}
-
 /** 全部特殊分配器 prefab id（自检 / 遍历用）。 */
 export function allDispenserPrefabIds(): string[] {
   return [...DRINK_MACHINE_IDS, ...SODA_MACHINE_IDS, ...CONDIMENT_MACHINE_IDS];
-}
-
-export function recipeNeedsMug(r: RecipeEntry): boolean {
-  // 官方热可可按类型；自定义菜谱按所选装盘容器（装盘容器下拉含马克杯）
-  return (r.type ?? "") === "hotchocolate" || (r.platingStep ?? "") === "Mug";
-}
-
-/** 奶茶类（热水器烧水；热水由 HotWaterSO 节点产出，不是食材箱）。 */
-export function recipeNeedsKettle(r: RecipeEntry): boolean {
-  const type = (r.type ?? "").toLowerCase();
-  if (type === "milktea" || type === "milk_tea") return true;
-  if ((r.id ?? "").startsWith("Web_MilkTea_")) return true;
-  return (r.ingredients ?? []).includes("HotWaterSO");
-}
-
-/** 拼盘/套餐类（餐盘组装装盘）：水果拼盘 + 马戏团套餐。成品放餐盘（tray）
- *  而非普通盘子——普通水槽洗不了餐盘，需要洗餐盘水槽 + 餐盘回收台。 */
-export function recipeNeedsTray(r: RecipeEntry): boolean {
-  const t = r.type ?? "";
-  return t === "fruitplatter" || t === "mealdeal";
-}
-
-export function recipeNeedsGlass(r: RecipeEntry): boolean {
-  const t = r.type ?? "";
-  return t === "float" || t === "icecream" || t === "smoothie";
 }
 
 /** 每族「重复 DLC 换皮」默认屏蔽的来源组：只保留族内首选 DLC 一版，避免菜单里出现
@@ -372,6 +308,18 @@ export function isMixIntermediate(inter: RecipeEntry): boolean {
   return step === "Mixer" || step === "MixingBowl" || !!inter.mixing;
 }
 
+// 通用 Recipes_Patch 同名条目不是菜谱节点，不能交给锅具解析为食材。
+// 与 LayoutEditorSteamerFill 共用指向原版 bundle18 的强类型引用，不放进成品菜单。
+const STEAMER_DOUGH: Record<string, { id: string; guid: string }> = {
+  Steamed_Carrot_SO: { id: "MixedFlourCarrot", guid: "33ea48781c8a75c50d5721c72e704182" },
+  Steamed_Meat_SO: { id: "MixedFlourMeat", guid: "d75624ff26370e21f0b7f105e2afc4c9" },
+  Steamed_Prawns_SO: { id: "MixedFlourPrawns", guid: "5d2e795978ac9e0db9e9eafeb513498b" },
+};
+
+export function steamerDoughGuid(id: string): string | undefined {
+  return Object.values(STEAMER_DOUGH).find((dough) => dough.id === id)?.guid;
+}
+
 const PLAIN_PANCAKE_BATTER_ID = "Web_MixedFlourEgg";
 
 export function findBatterIntermediateForRecipe(r: RecipeEntry): RecipeEntry | undefined {
@@ -389,13 +337,17 @@ export function findBatterIntermediateForRecipe(r: RecipeEntry): RecipeEntry | u
     const plain = interById.get(PLAIN_PANCAKE_BATTER_ID);
     if (plain && isMixIntermediate(plain)) return plain;
   }
+  // 隐式面糊必须与本菜的配方完全一致；子集匹配会吞掉胡萝卜、蜂蜜等配料。
+  const expected = [...(r.ingredients ?? [])].sort();
   let best: RecipeEntry | undefined;
   for (const inter of S.intermediatesCache) {
     if (inter.id === PLAIN_PANCAKE_BATTER_ID) continue;
     if (!isMixIntermediate(inter)) continue;
     const ings = inter.ingredients ?? [];
-    if (ings.length === 0 || !ings.every((i) => leafs.has(i))) continue;
-    if (!best || ings.length > (best.ingredients ?? []).length) best = inter;
+    if (!ings.length || ings.length !== expected.length ||
+        ![...ings].sort().every((id, i) => id === expected[i])) continue;
+    // 同配方可能同时有原版和统一版节点。显式引用优先；隐式沿用所属菜单的节点。
+    if (!best || (!!best.isCustom !== !!r.isCustom && !!inter.isCustom === !!r.isCustom)) best = inter;
   }
   return best;
 }
@@ -404,6 +356,13 @@ export function recipeLacksIntermediate(r: RecipeEntry): boolean {
   // Mixed 类型自定义菜谱：叶食材直接进搅拌碗，无需单独面糊中间产物
   if (r.mixing) return false;
   if (!isFlourBranchRecipe(r)) return false;
+  // 只有整份面糊需转移到另一口锅时才需要单独的中间节点。
+  // 原版蛋糕连碗烤；组合汉堡的面粉来自独立馅料，整道成品没有对应面糊。
+  const groups = r.cookingGroups ?? [];
+  if (groups.some((g) => g.step === "OvenTray" || g.step === "OvenCakeTin") &&
+      groups.some((g) => g.step === "Mixer" || g.step === "MixingBowl")) return false;
+  if (!r.cookingStep && (r.compositionIds?.length ?? 0) > 1 &&
+      groups.some((g) => !!g.step && !!g.ingredients?.length)) return false;
   const interById = new Map(S.intermediatesCache.map((x) => [x.id, x]));
   for (const i of r.ingredients ?? []) {
     const sub = interById.get(i);
@@ -436,7 +395,7 @@ export interface UtensilFillEntry {
 }
 
 export function computeUtensilIngredientFill(
-  recipes: RecipeEntry[]
+  recipes: RecipeEntry[], catalog: RecipeEntry[] = recipes
 ): Map<string, UtensilFillEntry> {
   // 数据驱动（与游戏 OrderDefinitionNode / FryableObjectsLookup 一致，bundle 实测）：
   //  - 汤类：全部叶食材直接进汤锅（OnionCarrotPotatoSoup comp=3 食材节点, step=Pot）；
@@ -451,7 +410,7 @@ export function computeUtensilIngredientFill(
   //    单阶段子菜谱（套餐煎肉排）仍在前置锅放生食材（MeatSO）。
   //  - Mixed 型中间产物的终锅优先取其自身 cookingStep（无自身步骤才回退菜谱步骤，
   //    官方面糊 + donut 语义不变）。
-  //  - **搅拌后整锅下终锅、且编辑器没有对应面糊中间产物的菜谱（烧麦/核心松饼）**：
+  //  - 原版烧麦有强类型面团引用；仅在确实缺少可用面糊节点时才用空表回退：
   //    搅拌碗 ← 全部叶食材；终锅（蒸笼/煎锅）标记为 clear = **清空**。理由（bundle 实测）：
   //      · SteamerPrefabLookup = [uncookedfish, MixedFlourCarrot, MixedFlourPrawns,
   //        MixedFlourMeat]，FryableObjectsLookup = [meat, mixedflouregg,
@@ -504,60 +463,49 @@ export function computeUtensilIngredientFill(
     return vessel && !WORKSTATION_UTENSILS.has(vessel) ? vessel : "";
   };
 
+  // 有些馅料本身也可以单独计分上菜（如炸鱼饼），因此不在半成品目录里。
+  // 只沿显式组成查完整目录，不把这些成品当作可直接放进锅里的食材。
+  const composed = new Map(catalog.filter((x) => x.isCustom && x.compositionIds?.length).map((x) => [x.id, x]));
+  const mixed = (ids: string[]) => ids.map((id) => interById.get(id))
+    .filter((x): x is RecipeEntry => !!x && isMixSub(x));
+  const addMix = (b: RecipeEntry, vessel: string) => {
+    const leafs = b.ingredients ?? [];
+    for (const ing of leafs) addIng("MixerBowl", ing);
+    bump("MixerBowl", leafs.length);
+    if (vessel && vessel !== "MixerBowl") addInter(vessel, b.id);
+  };
+  const groupKey = (step: string, ids: string[]) => JSON.stringify([step, [...ids].sort()]);
+
   for (const r of recipes) {
     if (!r || r.intermediate) continue;
+    const nestedGroups = new Set<string>();
     const cookedLeafMap = cookedCompositionLeafMap(r, interById, isMixSub);
     const parentVessel = finalVesselOf(r);
     // 组成里的 Cooked 型子菜谱：在其自身前置锅填叶生食材（汤锅←生米、煎锅←生肉排）。
     // 中间产物节点由终锅 cookingGroups 分支写入（炒饭煎锅←煮米节点）。放在 mix 分支之前。
     for (const cid of r.compositionIds ?? []) {
-      const sub = interById.get(cid);
+      const sub = composed.get(cid) ?? interById.get(cid);
       if (!sub || isMixSub(sub)) continue;
       const vessel = subVesselOf(sub);
       if (!vessel) continue;
+      const doughs = mixed(sub.compositionIds ?? []);
+      if (doughs.length) {
+        for (const dough of doughs) addMix(dough, vessel);
+        // 展示分组会把面糊展开成生料；只跳过同工序、同份数的那组，保留别的馅料。
+        nestedGroups.add(groupKey(sub.cookingStep ?? "", sub.ingredients ?? []));
+        continue;
+      }
+      if (!interById.has(cid)) continue;
       const leafs = sub.ingredients ?? [];
       for (const leaf of leafs) addIng(vessel, leaf);
       bump(vessel, Math.max(1, leafs.length));
     }
-    // 食材直接引用混合中间产物（月饼型：食材即面糊半成品）
-    const refMix = (r.ingredients ?? [])
-      .map((i) => interById.get(i))
-      .filter((x): x is RecipeEntry => !!x && isMixSub(x));
-    if (refMix.length > 0) {
-      for (const b of refMix) {
-        const leafs = b.ingredients ?? [];
-        for (const ing of leafs) addIng("MixerBowl", ing);
-        bump("MixerBowl", Math.max(1, leafs.length));
-        const vessel = subVesselOf(b) || finalVesselOf(r);
-        if (vessel) {
-          addInter(vessel, b.id);
-          if (vessel !== "Steamer" && b.id !== PLAIN_PANCAKE_BATTER_ID)
-            for (const ing of leafs) addIng(vessel, ing);
-          bump(vessel, 1);
-        }
-      }
-      continue;
-    }
-    // 组成引用搅拌中间产物（如 mooncake_meat → Mixed_FlourEggMeat）
-    const mixComps = (r.compositionIds ?? [])
-      .map((cid) => interById.get(cid))
-      .filter((x): x is RecipeEntry => !!x && isMixSub(x));
-    if (mixComps.length > 0) {
-      for (const b of mixComps) {
-        const leafs = b.ingredients ?? [];
-        for (const ing of leafs) addIng("MixerBowl", ing);
-        bump("MixerBowl", Math.max(1, leafs.length));
-        // 混合型（浆类）节点进终锅，但其叶食材必须先搅拌——只填节点不双填；
-        // 终锅优先取中间产物自身步骤（肉排浆/虾浆自带 FryingPan/DeepFatFryer），
-        // 无自身步骤才回退菜谱步骤（官方面糊 + donut 语义不变）。
-        const vessel = subVesselOf(b) || finalVesselOf(r);
-        if (vessel) {
-          addInter(vessel, b.id);
-          if (vessel !== "Steamer" && b.id !== PLAIN_PANCAKE_BATTER_ID)
-            for (const ing of leafs) addIng(vessel, ing);
-          bump(vessel, 1);
-        }
-      }
+    // 显式组成优先，兼容旧目录直接把中间产物列作食材。搅拌碗只接收原料；
+    // 另有终锅时转入整份面糊。烤箱蛋糕直接使用搅拌碗，没有第二个容器。
+    const refs = mixed(r.compositionIds ?? []);
+    const mixes = refs.length ? refs : mixed(r.ingredients ?? []);
+    if (mixes.length) {
+      for (const b of mixes) addMix(b, subVesselOf(b) || parentVessel);
       continue;
     }
     // 果汁（Mixed + Glass / smoothie）：叶食材进搅拌杯，与官方 Smoothie_* 一致
@@ -573,7 +521,7 @@ export function computeUtensilIngredientFill(
       for (const ing of leafs) addIng("MixerBowl", ing);
       bump("MixerBowl", Math.max(1, leafs.length));
       const vessel = finalVesselOf(r);
-      if (vessel) {
+      if (vessel && vessel !== "MixerBowl") {
         addInter(vessel, r.id);
         bump(vessel, 1);
       }
@@ -587,7 +535,7 @@ export function computeUtensilIngredientFill(
         for (const ing of leafs) addIng("MixerBowl", ing);
         bump("MixerBowl", Math.max(1, leafs.length));
         const vessel = subVesselOf(batter) || finalVesselOf(r);
-        if (vessel) {
+        if (vessel && vessel !== "MixerBowl") {
           addInter(vessel, batter.id);
           bump(vessel, 1);
         }
@@ -598,12 +546,21 @@ export function computeUtensilIngredientFill(
     // 直接加热类：按 cookingGroups 的步骤分组把叶食材放进对应容器；
     // 组成员是混合中间产物时——混合容器（搅拌碗）加其叶食材、加热容器加中间产物节点。
     // 容量按**单个分组**的件数取最大（炸物/汉堡的分锅组各自 1 件，汤锅一组 3 件）。
-    for (const g of r.cookingGroups ?? []) {
+    // 部分旧目录/自定义烤菜只有主步骤或空展示组，烤盘仍需登记实际叶食材。
+    const groups = r.cookingGroups ?? [];
+    if (r.cookingStep === "RoastingTray" && !groups.some((g) => g.step === "RoastingTray" && g.ingredients?.length)) {
+      const leaves = (r.ingredients ?? []).flatMap(leafIngredientIds);
+      for (const id of leaves) addIng(STEP_CONTAINER.RoastingTray, id);
+      if (leaves.length) bump(STEP_CONTAINER.RoastingTray, leaves.length);
+    }
+    for (const g of groups) {
+      if (g.step === "RoastingTray" && !g.ingredients?.length) continue;
       // 只修正寿司菜谱的历史 Steamer 分组，蒸鱼与寿司可共用同一个鱼 ID。
       const sushiSteamer = r.type === "sushi" && g.step === "Steamer";
       const container = STEP_CONTAINER[sushiSteamer ? "Pot" : g.step];
       if (!container) continue;
       let gIngs = g.ingredients ?? [];
+      if (nestedGroups.size && nestedGroups.has(groupKey(g.step, gIngs))) continue;
       if (sushiSteamer) {
         gIngs = gIngs.filter((ing) => ing === "SushiRiceSO" || ing === "RiceSO");
         if (gIngs.length === 0) continue;
@@ -621,8 +578,14 @@ export function computeUtensilIngredientFill(
             continue;
           }
         }
+        // 混选蒸鱼和烧麦时，清空会丢掉统一鱼或虾饺。把原版面团同样写入白名单。
+        const dough = !r.isCustom && container === "Steamer" ? STEAMER_DOUGH[r.id] : undefined;
+        if (dough) {
+          addInter(container, dough.id);
+          continue;
+        }
         // 空标记组（搅拌后整锅下终锅）：把终锅标记为清空，让运行时保留原版 lookup
-        // （蒸笼认得三种烧麦面团 + 鱼、煎锅认得松饼面糊 + 肉/虾/鱼）。
+        // （例如缺少松饼面糊的旧目录）。
         entry(container).clear = true;
         bump(container, 1);
         continue;
@@ -692,7 +655,7 @@ export function computeIntermediatesForUtensils(recipes: RecipeEntry[]): Map<str
     for (const ing of batter) add("MixerBowl", ing);
     const uts = STEP_UTENSILS[r.cookingStep ?? ""] ?? [];
     const vessel = uts[uts.length - 1];
-    if (vessel && !WORKSTATION_UTENSILS.has(vessel)) {
+    if (vessel && vessel !== "MixerBowl" && !WORKSTATION_UTENSILS.has(vessel)) {
       add(vessel, inter.id);
     }
   }
@@ -742,7 +705,7 @@ export function computeRequiredUtensils(ingredientIds: Set<string>, steps: Set<s
     }
   }
   if (needTray) {
-    // 拼盘/套餐：干净餐盘堆 + 洗餐盘水槽 + 餐盘回收台（普通盘子/水槽洗不了餐盘）
+    // 套餐：干净餐盘堆 + 洗餐盘水槽 + 餐盘回收台（普通盘子/水槽洗不了餐盘）
     set.add("dlc08_cleantraystack");
     for (const c of TRAY_CLEANUP) {
       set.add(c.sink);

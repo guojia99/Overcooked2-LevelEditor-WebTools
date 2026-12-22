@@ -44,7 +44,9 @@ public static class LayoutEditorNativeModeValidation
             RequireManagerComponent<CampaignAudioManager>(manager.AudioManagerGO, scene, "AudioManagerGO");
             RequireManagerComponent<KitchenBootstrapManager>(manager.BootstrapManagerGO, scene, "BootstrapManagerGO");
             RequireManagerComponent<PlayerSwitchingManager>(manager.PlayerSwitchingManagerGO, scene, "PlayerSwitchingManagerGO");
-            ValidatePseudo(manager.configTemplateSO, "configTemplateSO");
+            var configTemplate = LayoutEditorConfigCompat.GetSceneTemplate(manager);
+            if (LayoutEditorConfigCompat.UsesSceneTemplate) ValidatePseudo(configTemplate, "configTemplateSO");
+            else LayoutEditorConfigCompat.ValidateBuiltInBundle(info);
             foreach (var player in new[] { info.config_1p, info.config_2p, info.config_3p, info.config_4p })
                 if (player == null) throw new InvalidDataException("缺少原生 1P–4P 人数配置。");
             if (info.levelType == LevelInfoSO.LevelType.Dynamic)
@@ -59,7 +61,7 @@ public static class LayoutEditorNativeModeValidation
                     || flow.m_teamMonitor.m_recipeBarUIController != ui)
                     throw new InvalidDataException("Dynamic TeamMonitor/RecipeFlowGUI 绑定无效。");
                 ValidatePseudo(manager.RecipeUISO, "RecipeUISO");
-                if (manager.configTemplateSO.asset != null && !(manager.configTemplateSO.asset is KitchenLevelConfigBase))
+                if (configTemplate != null && configTemplate.asset != null && !(configTemplate.asset is KitchenLevelConfigBase))
                     throw new InvalidDataException("Dynamic configTemplateSO 必须是 KitchenLevelConfigBase 模板。");
             }
             else if (info.levelType == LevelInfoSO.LevelType.Horde)
@@ -82,7 +84,7 @@ public static class LayoutEditorNativeModeValidation
                 ValidatePseudo(manager.hordeWaveNumberUISO, "hordeWaveNumberUISO");
                 ValidateHordeUI(manager.hordeModeUISO.asset, false);
                 ValidateHordeUI(manager.hordeWaveNumberUISO.asset, true);
-                var template = manager.configTemplateSO.asset;
+                var template = configTemplate != null ? configTemplate.asset : null;
                 if (template != null && (!(template is HordeLevelConfig) || ((HordeLevelConfig)template).m_flowroutineData == null))
                     throw new InvalidDataException("Horde configTemplateSO 类型或 m_flowroutineData 无效。");
             }

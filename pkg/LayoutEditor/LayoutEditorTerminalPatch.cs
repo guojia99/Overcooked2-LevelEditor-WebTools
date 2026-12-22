@@ -28,6 +28,8 @@ using UnityEngine;
 public static class LayoutEditorTerminalPatch
 {
     private static bool _armed;
+    private static double _nextScan, _deadline;
+    private static int _attempt;
 
     static LayoutEditorTerminalPatch()
     {
@@ -39,6 +41,9 @@ public static class LayoutEditorTerminalPatch
         if (state == PlayModeStateChange.EnteredPlayMode)
         {
             _armed = true;
+            _attempt = 0;
+            _nextScan = 0;
+            _deadline = EditorApplication.timeSinceStartup + 30.0;
             EditorApplication.update += Tick;
         }
         else if (state == PlayModeStateChange.EnteredEditMode)
@@ -50,12 +55,15 @@ public static class LayoutEditorTerminalPatch
 
     private static void Tick()
     {
-        if (!_armed || !Application.isPlaying)
+        double now = EditorApplication.timeSinceStartup;
+        if (!_armed || !Application.isPlaying || now >= _deadline)
         {
             _armed = false;
             EditorApplication.update -= Tick;
             return;
         }
+        if (now < _nextScan) return;
+        if (++_attempt > 3) _nextScan = now + 0.25;
         var terminals = UnityEngine.Object.FindObjectsOfType<Terminal>();
         if (terminals == null || terminals.Length == 0)
         {

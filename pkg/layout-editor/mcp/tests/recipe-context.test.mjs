@@ -8,13 +8,13 @@ test("recipe context preserves raw empty and dormant flat menus without mode agg
   const scenePath = "Assets/LevelSets/test/scenes/one.unity";
   const infoPath = "Assets/LevelSets/test/data/one/LevelInfo_one.asset";
   const a = "a".repeat(32), b = "b".repeat(32);
-  const catalog = { recipes: [{ guid: a, id: "ActiveModeRecipe" }, { guid: b, id: "DormantFlatRecipe" }] };
+  const catalog = { recipes: [{ guid: a, id: "ActiveModeRecipe", cookingStep: "GriddlePan" }, { guid: b, id: "DormantFlatRecipe" }] };
   const orderSequence = { exists: false, json: "" };
   const requests = [];
   let raw;
   const server = createServer((req, res) => {
     const url = new URL(req.url, "http://127.0.0.1");
-    requests.push([req.method, url.pathname]);
+    requests.push([req.method, url.pathname, url.searchParams.get("readOnly")]);
     res.setHeader("Content-Type", "application/json");
     if (req.method !== "GET") {
       res.statusCode = 405;
@@ -57,4 +57,13 @@ test("recipe context preserves raw empty and dormant flat menus without mode agg
   }
   assert.equal(requests.length, 9);
   assert(requests.every(([method, path]) => method === "GET" && ["/api/level-recipes", "/api/recipes", "/api/level/order-sequence"].includes(path)));
+
+  await t.test("utensil usage reads only the effective mode menu and catalog", async () => {
+    raw = { gameMode: "Horde", recipeGuids: [b], nativeRecipeGuids: [a, a] };
+    const response = await client.callTool({ name: "oc2_get_recipe_utensil_usage", arguments: { assetPath: scenePath, levelSet: "test" } });
+    const { total, cookware } = response.structuredContent.data;
+    assert.equal(total, 1);
+    assert.deepEqual(cookware, [{ id: "GriddlePan", name: "煎盘", count: 1, recipes: [{ id: "ActiveModeRecipe", name: "ActiveModeRecipe" }] }]);
+    assert.deepEqual(requests.slice(9).sort(), [["GET", "/api/level-recipes", "true"], ["GET", "/api/recipes", "true"]]);
+  });
 });

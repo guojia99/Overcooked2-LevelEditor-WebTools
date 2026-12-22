@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { createRequire } = require('node:module');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '../..');
@@ -31,7 +32,8 @@ const names = JSON.parse(read('Assets/commonW5/custom_recipes/names.json')).name
 assert.deepEqual(names, [{id, zh: '原味松饼面糊', en: 'Plain Pancake Batter'}]);
 
 const loadTs = (file, requireModule = name => { throw new Error('Unexpected import: ' + name); }, globals = {}) => {
-  const context = {exports: {}, require: requireModule, structuredClone, ...globals};
+  const fromSource = createRequire(path.join(root, file));
+  const context = {exports: {}, require: name => name.includes('/scripts/lib/') ? fromSource(name) : requireModule(name), structuredClone, ...globals};
   const js = ts.transpileModule(read(file), {
     compilerOptions: {target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS},
   }).outputText;
@@ -85,8 +87,9 @@ const staticGroups = Object.fromEntries(Object.entries(staticIndex.groupFiles).m
   return [file, data];
 }));
 const staticBatterGroup = staticGroups[staticIndex.groupFiles.commonw5];
-assert.equal(staticBatterGroup.itemCount, 1, 'Plain pancake fallback adds exactly one node');
-assert.deepEqual(staticBatterGroup.recipes, [batter], 'Checked-in fallback must match production scanner');
+// commonW5 also contains milk tea and other dishes; check only the requested node.
+assert.deepEqual(staticBatterGroup.recipes.filter(r => r.id === id), [{icon: false, ...batter}],
+  'Checked-in batter must match production scanner exactly once');
 assert.equal(staticIndex.itemCount, Object.values(staticGroups).reduce((sum, group) => sum + group.itemCount, 0),
   'Static index count must include every group');
 assert.equal(Object.values(staticGroups).flatMap(group => group.recipes).filter(r => r.id === id).length, 1,
@@ -188,6 +191,7 @@ S.intermediatesCache = fullCache;
 const manager = loadTs('layout-editor/web/src/editor/ui/utensilManager.ts', name => {
   if (name === '../state') return {S};
   if (name === '../recipeKnowledge') return rk;
+  if (name === '../catalog') return {ingredientGuidById: id => ingGuids.get(id)};
   if (name === '../coords') return {prefabIdFromPath: p => path.basename(p ?? '', '.prefab')};
   if (name === '../partLevel') return {itemInCurrentPart: it => !it.otherPart};
   if (name === '../stubControls') return {stubKindOf: it => it.stubKind};
@@ -198,7 +202,7 @@ S.items = ['FryPan', 'dlc05_utensil_frying_pan', 'MixerBowl', 'Pot'].map(name =>
   prefabAssetPath: name + '.prefab', stubKind: 'CookingUtensil', cookingUtensil: {allowedIngredientGuids: ['stale'], capacity: 9},
 }));
 S.items.push({...S.items[0], otherPart: true, cookingUtensil: {allowedIngredientGuids: ['other-part'], capacity: 9}});
-const ingGuids = new Map(['FlourSO', 'EggSO', 'PancakeStrawberry', 'Blueberry', 'MeatSO'].map(i => [i, 'ing-' + i]));
+const ingGuids = new Map(['FlourSO', 'EggSO', 'PancakeStrawberry', 'Blueberry', 'MeatSO', 'ChocolateSO', 'HoneycombSO', 'CarrotSO'].map(i => [i, 'ing-' + i]));
 const recipeGuids = new Map(recipes.map(r => [r.id, r.guid]));
 const apply = selection => manager.applyUtensilIngredientFill(rk.computeUtensilIngredientFill(selection), ingGuids, recipeGuids);
 assert.equal(apply([plain]), 3);
@@ -240,7 +244,7 @@ async function checkNames() {
     assert.ok(namedBatter, 'Dynamic and actual offline catalogs must contain plain pancake batter');
     assert.equal(namedBatter.nameZh, '原味松饼面糊');
     assert.equal(namedBatter.nameEn, 'Plain Pancake Batter');
-    if (!dynamic) assert.deepEqual(plainJson(namedBatter), batter);
+    if (!dynamic) assert.deepEqual(plainJson(namedBatter), {icon: false, ...batter});
     if (dynamic) assert.equal(result[1].nameEn, 'Unchanged');
   }
 }

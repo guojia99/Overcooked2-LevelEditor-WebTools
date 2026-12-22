@@ -69,6 +69,7 @@ async function dialog(opts = {}, overrides = {}) {
     emptyRecipePickerFilters: () => ({}),
     utensilIntermediateRecipes: r => r,
     visibleRecipes: r => r,
+    inRecipeScope: () => true,
     ingredientEntryById: () => null,
     customRecipeIconUrl: () => null,
     escHtml: value => String(value),

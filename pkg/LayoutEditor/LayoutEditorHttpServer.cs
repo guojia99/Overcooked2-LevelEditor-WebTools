@@ -24,6 +24,13 @@ public class LayoutEditorHttpServer
     private static int _activeMcpReads;
     private readonly Queue<Action> _mainThreadQueue = new Queue<Action>();
     private readonly object _queueLock = new object();
+    private const int MaxQueueLength = 128;
+    private const int MaxActionsPerUpdate = 4;
+    private const int MainBudgetMs = 8;
+    private const int CaptureTimeoutMs = 12000;
+    private bool _pumping;
+    private bool _captureQueued;
+    private int _captureIO;
 
     public bool IsRunning
     {
@@ -164,18 +171,28 @@ public class LayoutEditorHttpServer
             Debug.LogWarning("Layout editor server stop: " + ex.Message);
         }
 
-        _listener = null;
+        lock (_queueLock)
+        {
+            _listener = null;
+            _mainThreadQueue.Clear();
+            _captureQueued = false;
+        }
         EditorApplication.update -= PumpMainThread;
     }
 
     private void ListenLoop()
     {
-        while (_running)
+        var listener = _listener;
+        while (_running && listener == _listener)
         {
             try
             {
-                var context = _listener.GetContext();
-                var captured = context;
+                var captured = listener.GetContext();
+                if (captured.Request.Url.AbsolutePath == "/api/level/screenshot-capture" && captured.Request.HttpMethod == "POST")
+                {
+                    BeginCapture(listener, captured);
+                    continue;
+                }
                 if (captured.Request.Url.AbsolutePath == "/api/mcp" && captured.Request.HttpMethod == "POST")
                 {
                     if (Interlocked.Increment(ref _activeMcpReads) > 8)
@@ -213,7 +230,8 @@ public class LayoutEditorHttpServer
                             {
                                 // The normal RPC handler owns parse/invalid-request responses.
                             }
-                            EnqueueMain(delegate { HandleRequest(captured, body); });
+                            if (!EnqueueMain(listener, delegate { HandleRequest(captured, body); }, false))
+                                WriteBusy(captured.Response);
                         }
                         catch (ThreadAbortException) { throw; }
                         catch (Exception ex) { WriteListenerJson(captured.Response, 400, "{\"error\":" + JsonString(ex.Message) + "}"); }
@@ -227,7 +245,8 @@ public class LayoutEditorHttpServer
                     continue;
                 if (TryServeWebAssetsFastPath(captured))
                     continue;
-                EnqueueMain(delegate { HandleRequest(captured); });
+                if (!EnqueueMain(listener, delegate { HandleRequest(captured); }, false))
+                    WriteBusy(captured.Response);
             }
             catch (HttpListenerException)
             {
@@ -251,36 +270,117 @@ public class LayoutEditorHttpServer
         }
     }
 
-    private void EnqueueMain(Action action)
+    private bool EnqueueMain(HttpListener owner, Action action, bool capture)
     {
         lock (_queueLock)
         {
+            if (!_running || owner != _listener || _mainThreadQueue.Count >= MaxQueueLength || (capture && _captureQueued))
+                return false;
+            if (capture) _captureQueued = true;
             _mainThreadQueue.Enqueue(action);
+            return true;
         }
+    }
+
+    private static void WriteBusy(HttpListenerResponse response)
+    {
+        WriteListenerJson(response, 503, "{\"error\":\"Unity 请求队列繁忙，请稍后重试。\"}");
     }
 
     private void PumpMainThread()
     {
-        while (true)
+        // 只处理本帧开始时的有限快照。单次操作不能中断，但不会一直追赶新请求，
+        // 也不允许 AssetDatabase/场景切换引起的嵌套 update 重入请求处理。
+        if (_pumping) return;
+        int remaining;
+        lock (_queueLock) remaining = Math.Min(_mainThreadQueue.Count, MaxActionsPerUpdate);
+        if (remaining == 0) return;
+        _pumping = true;
+        try
         {
-            Action action = null;
-            lock (_queueLock)
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            while (remaining-- > 0)
             {
-                if (_mainThreadQueue.Count == 0)
-                    break;
-                action = _mainThreadQueue.Dequeue();
-            }
-
-            try
-            {
-                if (action != null)
-                    action();
-            }
-            catch (Exception ex)
-            {
-                Debug.LogException(ex);
+                Action action;
+                lock (_queueLock)
+                {
+                    if (_mainThreadQueue.Count == 0) break;
+                    action = _mainThreadQueue.Dequeue();
+                }
+                try { action(); }
+                catch (Exception ex) { Debug.LogException(ex); }
+                if (clock.ElapsedMilliseconds >= MainBudgetMs) break;
             }
         }
+        finally { _pumping = false; }
+    }
+
+    // Mono 的 HttpListener 流不一定支持 ReadTimeout/WriteTimeout。只对截图网络读写
+    // 设截止时间，不在等待主线程时关连接，也不改变导出、MCP 的超时策略。
+    private static Timer CaptureIoTimeout(HttpListenerResponse response)
+    {
+        return new Timer(delegate { try { response.Abort(); } catch (Exception) { } },
+            null, CaptureTimeoutMs, Timeout.Infinite);
+    }
+
+    // 慢连接不能在编辑器线程上读请求体或写大图。最多排一帧，过期则不再 Render。
+    private void BeginCapture(HttpListener owner, HttpListenerContext context)
+    {
+        if (Interlocked.Increment(ref _captureIO) > 4)
+        {
+            Interlocked.Decrement(ref _captureIO);
+            WriteBusy(context.Response);
+            return;
+        }
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        ThreadPool.QueueUserWorkItem(delegate {
+            try
+            {
+                string body;
+                using (CaptureIoTimeout(context.Response)) body = ReadBody(context.Request, 8192);
+                if (!EnqueueMain(owner, delegate { CaptureOnMain(context, body, clock); }, true))
+                    WriteBusy(context.Response);
+            }
+            catch (ThreadAbortException) { throw; }
+            catch (Exception ex) { WriteListenerJson(context.Response, 400, "{\"error\":" + JsonString(ex.Message) + "}"); }
+            finally { Interlocked.Decrement(ref _captureIO); }
+        });
+    }
+
+    private void CaptureOnMain(HttpListenerContext context, string body, System.Diagnostics.Stopwatch clock)
+    {
+        int status = 400;
+        string json;
+        try
+        {
+            if (clock.ElapsedMilliseconds >= CaptureTimeoutMs)
+            {
+                status = 504;
+                json = "{\"error\":\"预览已超时，请刷新。\"}";
+            }
+            else
+            {
+                var dto = JsonUtility.FromJson<ScreenshotCaptureDto>(body);
+                string base64 = "";
+                int width = 0, height = 0;
+                var err = dto == null ? "缺少参数。" : LayoutEditorLevelAdminApi.CaptureScreenshot(
+                    dto.assetPath, dto.width, dto.height, dto.quality, out base64, out width, out height);
+                if (string.IsNullOrEmpty(err))
+                {
+                    json = LayoutEditorJson.ToJson(new ScreenshotCaptureResultDto {
+                        base64 = base64, width = width, height = height });
+                    status = 200;
+                }
+                else json = LayoutEditorJson.ToJson(new ApiErrorDto { error = err });
+            }
+        }
+        catch (Exception ex) { json = "{\"error\":" + JsonString(ex.Message) + "}"; }
+        finally { lock (_queueLock) _captureQueued = false; }
+        Interlocked.Increment(ref _captureIO);
+        ThreadPool.QueueUserWorkItem(delegate {
+            try { using (CaptureIoTimeout(context.Response)) WriteListenerJson(context.Response, status, json); }
+            finally { Interlocked.Decrement(ref _captureIO); }
+        });
     }
 
     /// <summary>导出任务的状态查询与 zip 下载在监听线程直答（不进主线程队列）。
@@ -347,6 +447,7 @@ public class LayoutEditorHttpServer
     {
         try
         {
+            response.Headers["Access-Control-Allow-Origin"] = "*";
             var bytes = Encoding.UTF8.GetBytes(json ?? "");
             response.StatusCode = status;
             response.ContentType = "application/json; charset=utf-8";
@@ -495,6 +596,19 @@ public class LayoutEditorHttpServer
         try
         {
             var path = request.Url.AbsolutePath;
+            bool readOnly = request.QueryString["readOnly"] == "true";
+            if (readOnly && request.HttpMethod == "GET" && (path == "/api/level-recipes" || path == "/api/scene/layout"))
+            {
+                // 检查不能切场景或读取另一关的 manager，当前关不匹配时让调用方重新确认。
+                var requested = (request.QueryString["assetPath"] ?? "").Replace('\\', '/');
+                if (string.IsNullOrEmpty(requested) || requested != EditorSceneManager.GetActiveScene().path)
+                {
+                    WriteJson(response, 409, LayoutEditorJson.ToJson(new ApiErrorDto {
+                        error = "只读检查要求目标关卡是 Unity 当前场景，请先打开该关卡。"
+                    }));
+                    return;
+                }
+            }
             if (path == "/api/mcp/manifest" && request.HttpMethod == "GET")
             {
                 WriteJson(response, 200, LayoutEditorMcpApi.ManifestJson());
@@ -564,7 +678,7 @@ public class LayoutEditorHttpServer
             if (path == "/api/catalog/ingredients" && request.HttpMethod == "GET")
             {
                 var levelSet = request.QueryString["levelSet"] ?? string.Empty;
-                WriteJson(response, 200, LayoutEditorJson.ToJson(LayoutEditorCatalogApi.ScanIngredients(levelSet)));
+                WriteJson(response, 200, LayoutEditorJson.ToJson(LayoutEditorCatalogApi.ScanIngredients(levelSet, readOnly)));
                 return;
             }
 
@@ -637,16 +751,16 @@ public class LayoutEditorHttpServer
             if (path == "/api/recipes" && request.HttpMethod == "GET")
             {
                 var levelSet = request.QueryString["levelSet"] ?? string.Empty;
-                WriteJson(response, 200, LayoutEditorJson.ToJson(LayoutEditorCatalogApi.ScanRecipes(levelSet)));
+                WriteJson(response, 200, LayoutEditorJson.ToJson(LayoutEditorCatalogApi.ScanRecipes(levelSet, readOnly)));
                 return;
             }
 
             if (path == "/api/level-recipes" && request.HttpMethod == "GET")
             {
                 var assetPath = request.QueryString["assetPath"];
-                if (!string.IsNullOrEmpty(assetPath))
+                if (!readOnly && !string.IsNullOrEmpty(assetPath))
                     OpenSceneIfNeeded(assetPath);
-                WriteJson(response, 200, LayoutEditorJson.ToJson(LayoutEditorCatalogApi.GetLevelRecipes(assetPath)));
+                WriteJson(response, 200, LayoutEditorJson.ToJson(LayoutEditorCatalogApi.GetLevelRecipes(assetPath, readOnly)));
                 return;
             }
 
@@ -742,7 +856,7 @@ public class LayoutEditorHttpServer
             if (path == "/api/scene/layout" && request.HttpMethod == "GET")
             {
                 var assetPath = request.QueryString["assetPath"];
-                if (!string.IsNullOrEmpty(assetPath))
+                if (!readOnly && !string.IsNullOrEmpty(assetPath))
                     OpenSceneIfNeeded(assetPath);
 
                 var doc = SceneLayoutExporter.ExportActiveScene();
@@ -1369,32 +1483,6 @@ public class LayoutEditorHttpServer
                     LayoutEditorWriteBackHistory.CommitNow();
                     WriteJson(response, 200, LayoutEditorJson.ToJson(new ScreenshotUploadResultDto { texturePath = texturePath }));
                 }
-                return;
-            }
-
-            if (path == "/api/level/screenshot-capture" && request.HttpMethod == "POST")
-            {
-                var body = ReadBody(request);
-                var dto = JsonUtility.FromJson<ScreenshotCaptureDto>(body);
-                string base64 = "";
-                int width = 0;
-                int height = 0;
-                var err = "";
-                if (dto == null)
-                    err = "缺少参数。";
-                else
-                    err = LayoutEditorLevelAdminApi.CaptureScreenshot(
-                        dto.assetPath, dto.width, dto.height, dto.quality,
-                        out base64, out width, out height);
-                if (!string.IsNullOrEmpty(err))
-                    WriteJson(response, 400, LayoutEditorJson.ToJson(new ApiErrorDto { error = err }));
-                else
-                    WriteJson(response, 200, LayoutEditorJson.ToJson(new ScreenshotCaptureResultDto
-                    {
-                        base64 = base64,
-                        width = width,
-                        height = height
-                    }));
                 return;
             }
 

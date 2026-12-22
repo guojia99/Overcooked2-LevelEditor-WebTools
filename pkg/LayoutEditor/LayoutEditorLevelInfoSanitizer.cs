@@ -43,7 +43,7 @@ public static class LayoutEditorLevelInfoSanitizer
         try
         {
             // 预览创建、材质修复都会触发层级变化。此处只处理当前关卡，避免逐次扫描整个工程。
-            var manager = LevelEditor.PseudoPrefabManager.Instance;
+            var manager = LayoutEditorManagerCompat.Current;
             if (manager == null || manager.stub == null || manager.stub.levelInfo == null)
                 return;
             var info = manager.stub.levelInfo;
@@ -165,7 +165,7 @@ public static class LayoutEditorLevelInfoSanitizer
     /// 补载兜底，这里保证导出/真机运行时依赖清单同样完整。返回是否有改动。</summary>
     public static bool SyncOpenSceneDependencies()
     {
-        var manager = LevelEditor.PseudoPrefabManager.Instance;
+        var manager = LayoutEditorManagerCompat.Current;
         if (manager == null || manager.stub == null)
             return false;
         var info = manager.stub.levelInfo;

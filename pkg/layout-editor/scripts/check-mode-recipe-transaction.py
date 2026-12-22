@@ -257,7 +257,7 @@ static class LayoutEditorLevelModeStore {
     static void ApplySettings(LevelInfoSO info,LevelModeConfigDto dto) { info.dependencies=new[]{"bundle47"}; }
     static string GetMode(LevelInfoSO info) { return "Campaign"; }
     public static LevelModeConfigDto Load(string path,LevelInfoSO info) { return new LevelModeConfigDto(); }
-    static void SyncRecipeData(LevelInfoSO info) {
+    static void SyncRecipeData(LevelInfoSO info, bool mergeTrayIngredients = false) {
         if(IconTarget!=null)foreach(var item in info.recipes) {
             var recipe=item as CustomRecipeSO;if(recipe!=null&&recipe.icon==null)recipe.icon=IconTarget;
         }
@@ -569,7 +569,7 @@ def main():
     methods = '\n'.join(extract(burger, name) for name in ('LevelBurgerOptionalAssetPath',
         'FindOrCreateLevelBurgerOptional', 'AssignLevelBurgerOptionalUid',
         'SyncLevelBurgerOptionalFromBurgers', 'SyncLevelBurgerOptionalFromLayers'))
-    assert 'SyncRecipeData(info)' in extract(store, 'SyncSaved')
+    assert 'SyncRecipeData(info, mergeTrayIngredients)' in extract(store, 'SyncSaved')
     assert 'configs.Add(null)' in extract(store, 'SyncSavedForExport')
     for file, variable in [('SceneLayoutApplier.cs', 'steamerLevelInfo'), ('LayoutEditorSetExporter.cs', 'modeInfo')]:
         source = (EDITOR / file).read_text()

@@ -225,14 +225,75 @@ public static class LayoutEditorPseudoReload
                 "Prepare For Building 未能保持开启：" + scenePath);
     }
 
+    private static bool _reloading;
+    private static PseudoPrefabManager _pendingReload;
+    private static double _reloadDeadline;
+
+    // 写回先 Prepare/DeInit 再保存；导出恢复入口甚至早于 ExportBuildInProgress 清零。
+    // 仅可在安全窗口恢复当前 manager，不能在导入、Play 或导出中先卸载再等 Init。
+    private static bool BeginReload(PseudoPrefabManager manager)
+    {
+        return !_reloading && !CallingOriginalInit && ReadyToReload(manager);
+    }
+
+    private static bool ReadyToReload(PseudoPrefabManager manager)
+    {
+        if (manager == null || manager != LayoutEditorManagerCompat.Current || Application.isPlaying
+            || EditorApplication.isPlayingOrWillChangePlaymode) return false;
+        if (ExportBuildInProgress || BuildPipeline.isBuildingPlayer || EditorApplication.isUpdating
+            || EditorApplication.isCompiling)
+        {
+            if (_pendingReload != manager)
+            {
+                _pendingReload = manager;
+                _reloadDeadline = EditorApplication.timeSinceStartup + 30.0;
+                EditorApplication.update -= RetryReload;
+                EditorApplication.update += RetryReload;
+            }
+            return false;
+        }
+        return true;
+    }
+
+    private static void CancelPendingReload()
+    {
+        EditorApplication.update -= RetryReload;
+        _pendingReload = null;
+    }
+
+    private static void RetryReload()
+    {
+        if (_pendingReload == null || _pendingReload != LayoutEditorManagerCompat.Current
+            || Application.isPlaying || EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            CancelPendingReload();
+            return;
+        }
+        if (EditorApplication.timeSinceStartup >= _reloadDeadline)
+        {
+            CancelPendingReload();
+            LayoutEditorLog.LogWarning("[pseudo-reload] 等待预览恢复超过 30 秒，请在编译或导出完成后手动刷新预览。");
+            return;
+        }
+        ReloadPseudoAssetsFull();
+    }
+
     /// <summary>Refresh scene placeholders after layout write-back (avoids full recipe SetupConfig).</summary>
     public static void ReloadPseudoAssets()
     {
-        var manager = PseudoPrefabManager.Instance;
-        if (manager == null)
-            return;
+        var manager = LayoutEditorManagerCompat.Current;
+        if (!BeginReload(manager)) return;
+        _reloading = true;
+        try { ReloadLight(manager); }
+        finally { _reloading = false; }
+    }
 
+    private static void ReloadLight(PseudoPrefabManager manager)
+    {
+        if (manager.prepareForBuilding) { ReloadFull(manager); return; }
         EnsureCustomBundleDependency(manager);
+        if (!ReadyToReload(manager)) return;
+        CancelPendingReload();
         var pancakeManager = manager.GetComponent<PseudoPrefabManagerStub>();
         LayoutEditorPancakeFill.SyncForScene(manager.gameObject.scene,
             pancakeManager != null ? pancakeManager.levelInfo : null);
@@ -279,11 +340,17 @@ public static class LayoutEditorPseudoReload
     /// <summary>Full Tools → Reload Pseudo Assets (bootstrap + recipes + scene).</summary>
     public static void ReloadPseudoAssetsFull()
     {
-        var manager = PseudoPrefabManager.Instance;
-        if (manager == null)
-            return;
+        var manager = LayoutEditorManagerCompat.Current;
+        if (!BeginReload(manager)) return;
+        _reloading = true;
+        try { ReloadFull(manager); }
+        finally { _reloading = false; }
+    }
 
+    private static void ReloadFull(PseudoPrefabManager manager)
+    {
         EnsureCustomBundleDependency(manager);
+        if (!ReadyToReload(manager)) return;
         var pancakeManager = manager.GetComponent<PseudoPrefabManagerStub>();
         LayoutEditorPancakeFill.SyncForScene(manager.gameObject.scene,
             pancakeManager != null ? pancakeManager.levelInfo : null);
@@ -292,14 +359,14 @@ public static class LayoutEditorPseudoReload
         // 外观材质 SO 先校验：非 .mat 的 SO 会让宿主导入重入并在 Setup 中销毁 child。
         LayoutEditorSwitchMaterialRepair.SanitizeAllInScene();
         LayoutEditorLog.Log("[dispenser-icon] ReloadPseudoAssetsFull: begin（写回主路径）");
-        SafeReinit(manager);
+        bool completed = SafeReinit(manager);
+        if (!CanRepairChildren(manager)) return;
         // 茶杯完整 prefab 误挂 PseudoPrefabCleanPlateStack 会 NRE，换成 seeder；
         // 包装堆被误挂 seeder 时在这里拆掉并补回派生运行时。须在逐对象 ResetChild 之前。
         LayoutEditorStubIO.RepairFullCleanPlateStackRuntimes();
-        // 宿主 ResetAllPseudoPrefabs 一旦某个伪 prefab 抛异常，后续对象会被跳过
-        // （典型：核心 Switch child 保留旧 bundle 材质 → Scene 视图洋红）。这里
-        // 再做一遍逐对象 try/catch 重建，保证写回后所有 child 都拿到新 bundle 资产。
-        RepairPseudoPrefabChildren();
+        // 原版 Init 已包含 ResetAllPseudoPrefabs + LateSetup。正常路径只补漏；
+        // 抛错中断时仍逐个重建，避免保留旧 bundle 的材质和只执行一半的 Setup。
+        RepairPseudoPrefabChildren(!completed);
         // 压力开关 m_buttonBit 失效兜底（host Setup 首行 MissingReference）。
         RepairBrokenPressureSwitchChildren();
         var previews = UnityEngine.Object.FindObjectsOfType<PseudoPrefab>();
@@ -309,7 +376,7 @@ public static class LayoutEditorPseudoReload
             if (previews[i].childGameObject == null)
             {
                 missingChildren++;
-                LayoutEditorLog.LogWarning("[pseudo-reload] Missing child: " + previews[i].name);
+                if (missingChildren <= 5) LayoutEditorLog.LogWarning("[pseudo-reload] Missing child: " + previews[i].name);
             }
         }
         LayoutEditorLog.Log("[pseudo-reload] Preview children: total=" + previews.Length
@@ -319,11 +386,6 @@ public static class LayoutEditorPseudoReload
         LayoutEditorPushablePotPreview.Arm();
     }
 
-    /// <summary>
-    /// 逐个重建场景内 PseudoPrefab child。宿主 ResetAllPseudoPrefabs 无 try/catch，
-    /// 一个对象失败会中断后续对象；本方法隔离失败，专门保证 bundle 材质伪 prefab
-    /// （Switch / 压力开关 / 其他 common01 包装件）在 ReInit 后不残留已卸载材质。
-    /// </summary>
     /// <summary>压力开关 child 的 m_buttonBit 在 bundle 重载时可能变成已销毁引用
     /// （Setup 首行 MissingReferenceException）。把引用重新指到新 child 的 Pad
     /// MeshRenderer 并补跑 Setup；无问题返回 false。host 文件只读，自愈落编辑器侧。</summary>
@@ -419,8 +481,21 @@ public static class LayoutEditorPseudoReload
         return repaired;
     }
 
+    private static bool CanRepairChildren(PseudoPrefabManager manager)
+    {
+        return !CallingOriginalInit && LayoutEditorAssetBundleLifetime.CanRepair(manager)
+            && LayoutEditorAssetBundleLifetime.HasManifest(manager);
+    }
+
+    /// <summary>只补缺失的 child，避免在宿主 Init 成功后整场重建第二次。</summary>
     public static int RepairPseudoPrefabChildren()
     {
+        return RepairPseudoPrefabChildren(false);
+    }
+
+    private static int RepairPseudoPrefabChildren(bool force)
+    {
+        if (!CanRepairChildren(LayoutEditorManagerCompat.Current)) return 0;
         // 先提升半损派生 stub，否则逐对象 ResetChild 仍会初始化基类空 Setup。
         LayoutEditorStubIO.PromoteAllDerivedStubsInScene();
         PseudoPrefab[] all = UnityEngine.Object.FindObjectsOfType<PseudoPrefab>();
@@ -429,12 +504,13 @@ public static class LayoutEditorPseudoReload
         for (int i = 0; i < all.Length; i++)
         {
             PseudoPrefab pseudo = all[i];
-            if (pseudo == null)
-                continue;
+            if (pseudo == null || (!force && pseudo.childGameObject != null)) continue;
+            var oldChild = pseudo.childGameObject;
             try
             {
                 pseudo.ResetChild();
-                rebuilt++;
+                if (pseudo.childGameObject != null && pseudo.childGameObject != oldChild) rebuilt++;
+                else failed++;
             }
             catch (Exception ex)
             {
@@ -451,7 +527,7 @@ public static class LayoutEditorPseudoReload
                 else
                 {
                     failed++;
-                    LayoutEditorLog.LogWarning("[pseudo-repair] ResetChild failed: "
+                    if (failed <= 5) LayoutEditorLog.LogWarning("[pseudo-repair] ResetChild failed: "
                         + pseudo.name + " — " + ex);
                 }
             }
@@ -465,7 +541,7 @@ public static class LayoutEditorPseudoReload
 
     private static GameObject GetSelfReferencingCustomPreview(PseudoPrefab pseudo)
     {
-        var manager = PseudoPrefabManager.Instance;
+        var manager = LayoutEditorManagerCompat.Current;
         var info = manager != null && manager.stub != null ? manager.stub.levelInfo : null;
         if (info == null)
             return null;
@@ -520,6 +596,7 @@ public static class LayoutEditorPseudoReload
     /// </summary>
     public static int RepairMissingPseudoMaterials()
     {
+        if (!CanRepairChildren(LayoutEditorManagerCompat.Current)) return 0;
         PseudoPrefab[] all = UnityEngine.Object.FindObjectsOfType<PseudoPrefab>();
         int rebuilt = 0;
         int failed = 0;
@@ -532,13 +609,15 @@ public static class LayoutEditorPseudoReload
                 continue;
             try
             {
+                var oldChild = pseudo.childGameObject;
                 pseudo.ResetChild();
-                rebuilt++;
+                if (pseudo.childGameObject != null && pseudo.childGameObject != oldChild) rebuilt++;
+                else failed++;
             }
             catch (Exception ex)
             {
                 failed++;
-                LayoutEditorLog.LogWarning("[pseudo-repair] material ResetChild failed: "
+                if (failed <= 5) LayoutEditorLog.LogWarning("[pseudo-repair] material ResetChild failed: "
                     + pseudo.name + " — " + ex.Message);
             }
         }
@@ -610,7 +689,7 @@ public static class LayoutEditorPseudoReload
     [MenuItem("Layout Editor/诊断/重建伪 prefab child（修复洋红开关）")]
     public static void RepairPseudoPrefabChildrenMenu()
     {
-        int rebuilt = RepairPseudoPrefabChildren();
+        int rebuilt = RepairPseudoPrefabChildren(true);
         Debug.Log("[pseudo-repair] 手动重建完成: " + rebuilt);
     }
 
@@ -632,29 +711,34 @@ public static class LayoutEditorPseudoReload
         }
     }
 
+    private static bool _initCompleted;
+    private static readonly FieldInfo InitializingField = LayoutEditorManagerCompat.InitializingField;
+
     /// <summary>DeInit + Init，带 try/catch：宿主原版 PseudoPrefabManager 对缺失 bundle
     ///  会抛 KeyNotFoundException，插件侧不能因此中断（缺失的应已被依赖写入守卫过滤，
     ///  这里仅作最后防线）。DeInit 会卸载全部 bundle（种子随缓存资产一并销毁），故
     ///  Init 前先预载依赖 bundle 注入 manager 并补种子（见 LayoutEditorDispenserIconFix）；
     ///  Init 仍失败时补种子重试一次（自愈守卫兜底 Play/开场景路径）。</summary>
-    private static void SafeReinit(PseudoPrefabManager manager)
+    private static bool SafeReinit(PseudoPrefabManager manager)
     {
-        LayoutEditorLog.Log("[dispenser-icon] SafeReinit: DeInit begin");
+        // 依赖同步可能触发导入。普通 QueueRecovery 不会解除写盘标志，必须重试恢复入口。
+        if (!ReadyToReload(manager)) return false;
+        CancelPendingReload();
+        bool prepared = manager.prepareForBuilding;
+        manager.prepareForBuilding = false;
         try
         {
-            // 旧关卡的 LevelInfoSO 可能缺音频数组字段，宿主 Init 遍历时会是 null。
             if (manager.stub != null)
                 LayoutEditorLevelInfoSanitizer.Sanitize(manager.stub.levelInfo);
-            manager.DeInit();
-            manager.prepareForBuilding = false;
-            LayoutEditorLog.Log("[dispenser-icon] SafeReinit: DeInit ok（bundle 全部卸载，种子随之销毁）");
+            if (!prepared || LayoutEditorAssetBundleLifetime.HasManifest(manager)) manager.DeInit();
         }
         catch (Exception ex)
         {
             LayoutEditorLog.LogWarning("[dispenser-icon] PseudoPrefabManager de-init failed: " + ex);
         }
-        manager.prepareForBuilding = false;
+        _initCompleted = false;
         SafeInit(manager);
+        return _initCompleted;
     }
 
     internal static bool CallingOriginalInit;
@@ -666,19 +750,21 @@ public static class LayoutEditorPseudoReload
             LayoutEditorAssetBundleLifetime.QueueRecovery();
             return;
         }
-        if (manager.stub == null)
-            manager.stub = manager.GetComponent<PseudoPrefabManagerStub>();
-        var info = manager.stub != null ? manager.stub.levelInfo : null;
-        // Sync and clean before native Init/preload.
-        LayoutEditorPancakeFill.SyncForScene(manager.gameObject.scene, info);
-        LayoutEditorNativeDependencies.Clean(info);
-        bool previousCallingOriginal = CallingOriginalInit;
+        if (CallingOriginalInit) return;
+        CallingOriginalInit = true;
         try
         {
-            CallingOriginalInit = true;
+            // 原版 LoadAsset 在找不到素材时会主动 DeInit + Init。预载及图集查询也属
+            // 本次初始化，不能因单个缺图在循环中反复卸载/重建整个场景。
+            if (InitializingField != null) InitializingField.SetValue(manager, true);
+            if (manager.stub == null)
+                manager.stub = manager.GetComponent<PseudoPrefabManagerStub>();
+            var info = manager.stub != null ? manager.stub.levelInfo : null;
+            LayoutEditorPancakeFill.SyncForScene(manager.gameObject.scene, info);
+            LayoutEditorNativeDependencies.Clean(info);
             LayoutEditorAssetBundleLifetime.ClearStaleState(manager, info != null ? info.dependencies : null);
             // PreloadAndSeed also traverses dependencies; filter before it as well as Init.
-            var bundleField = manager.GetType().GetField("bundleDict", BindingFlags.Instance | BindingFlags.NonPublic);
+            var bundleField = LayoutEditorManagerCompat.BundleField;
             var bundles = bundleField != null
                 ? bundleField.GetValue(manager) as Dictionary<string, AssetBundle> : null;
             if (bundles != null)
@@ -704,31 +790,36 @@ public static class LayoutEditorPseudoReload
             // including scenes where the dispenser preloader has nothing to do.
             LayoutEditorAssetBundleLifetime.EnsureBundlesLoaded(manager);
             HealSpecialDispenserRuntimesInScene();
-            // Local cloned nodes can retain atlas references from bundles unloaded by DeInit.
+            // 按缺失节点名分组，一个 bundle 在一次 Init 中最多扫描一次。
+            var missing = new Dictionary<string, List<IngredientOrderNode>>();
             foreach (var dispenser in UnityEngine.Object.FindObjectsOfType<PseudoPrefabDispenserStub>())
             {
-                if (dispenser.spawnerItemPrefabSO == null)
-                    continue;
+                if (dispenser.spawnerItemPrefabSO == null) continue;
                 var node = RecipeHelper.GetIngredientOrderNode(dispenser.spawnerItemPrefabSO);
-                if (node == null || node.m_crateLid == null || node.m_crateLid.m_atlasTexture != null)
-                    continue;
+                if (node == null || node.m_crateLid == null || node.m_crateLid.m_atlasTexture != null) continue;
+                List<IngredientOrderNode> nodes;
+                if (!missing.TryGetValue(node.name, out nodes)) missing[node.name] = nodes = new List<IngredientOrderNode>();
+                if (!nodes.Contains(node)) nodes.Add(node);
+            }
+            if (missing.Count > 0)
+            {
                 foreach (var bundle in AssetBundle.GetAllLoadedAssetBundles())
                 {
+                    if (bundle == null) continue;
                     foreach (var original in bundle.LoadAllAssets<IngredientOrderNode>())
                     {
-                        if (original.name == node.name && original.m_crateLid != null
-                            && original.m_crateLid.m_atlasTexture != null)
-                        {
-                            node.m_crateLid = original.m_crateLid.DeepClone();
-                            LayoutEditorLog.Log("[pseudo-reload] Restored ingredient atlas: " + node.name);
-                            break;
-                        }
+                        List<IngredientOrderNode> nodes;
+                        if (original == null || !missing.TryGetValue(original.name, out nodes)
+                            || original.m_crateLid == null || original.m_crateLid.m_atlasTexture == null) continue;
+                        foreach (var node in nodes) node.m_crateLid = original.m_crateLid.DeepClone();
+                        missing.Remove(original.name);
+                        if (missing.Count == 0) break;
                     }
-                    if (node.m_crateLid.m_atlasTexture != null)
-                        break;
+                    if (missing.Count == 0) break;
                 }
             }
-            manager.Init();
+            LayoutEditorDependencyRepair.RunOriginalInit(manager);
+            _initCompleted = true;
             var previews = UnityEngine.Object.FindObjectsOfType<PseudoPrefab>();
             int present = previews.Count(p => p.childGameObject != null);
             Debug.Log("[preview-init] " + manager.gameObject.scene.path + " children: total="
@@ -744,7 +835,8 @@ public static class LayoutEditorPseudoReload
             {
                 try
                 {
-                    manager.Init();
+                    LayoutEditorDependencyRepair.RunOriginalInit(manager);
+                    _initCompleted = true;
                     LayoutEditorLog.Log("[dispenser-icon] PseudoPrefabManager re-init (seeded) ok");
                 }
                 catch (Exception ex2)
@@ -759,7 +851,9 @@ public static class LayoutEditorPseudoReload
         }
         finally
         {
-            CallingOriginalInit = previousCallingOriginal;
+            LayoutEditorDependencyRepair.EndInit();
+            CallingOriginalInit = false;
+            if (InitializingField != null && manager != null) InitializingField.SetValue(manager, false);
         }
         LayoutEditorDispenserIconFix.SyncSeededIcons();
         LayoutEditorLog.Log("[dispenser-icon] SafeReinit: end");
@@ -804,11 +898,13 @@ static class LayoutEditorPseudoMaterialRepairHook
     static LayoutEditorPseudoMaterialRepairHook()
     {
         EditorSceneManager.sceneOpened += OnSceneOpened;
+        EditorApplication.delayCall -= OnDelay;
         EditorApplication.delayCall += OnDelay;
     }
 
     static void OnSceneOpened(Scene scene, OpenSceneMode mode)
     {
+        EditorApplication.delayCall -= OnDelay;
         EditorApplication.delayCall += OnDelay;
     }
 

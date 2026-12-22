@@ -184,12 +184,16 @@ namespace LevelEditorStub
     class DestroyComponentOfChildStub { }
     class PseudoPrefabSwitchStub { public bool startEnabled; }
 }
-class LevelInfoSO { internal bool UsesMixedBatter; }
+class LevelInfoSO { internal bool UsesMixedBatter, UsesHotdog; }
 static class LayoutEditorLevelInfoResolver
 {
     internal static LevelInfoSO Active;
     public static LevelInfoSO ResolveForScene(string path) { return Active; }
 }
+static class LayoutEditorStubIO
+{ public static bool IsMachineButton(PseudoPrefabSwitchStub sw) { return false; } }
+static class LayoutEditorUnifiedHotdog
+{ public static bool UsesAssembly(LevelInfoSO info) { return info != null && info.UsesHotdog; } }
 static class LayoutEditorSaladSauceFactory
 { public static bool UsesSauces(LevelInfoSO info) { return false; } }
 static class LayoutEditorCatalogApi
@@ -519,6 +523,8 @@ class ExportContracts
             "mixed batter menu adds the feature for a scene using native equipment");
         LayoutEditorLevelInfoResolver.Active.UsesMixedBatter = false;
         Check(CollectActiveSceneStubFeatures().Count == 0, "menu without mixed batter adds no feature");
+        LayoutEditorLevelInfoResolver.Active.UsesHotdog = true;
+        Check(Join(CollectActiveSceneStubFeatures()) == "unifiedhotdog", "unified bun alone needs its cosmetic runtime");
         LayoutEditorLevelInfoResolver.Active = null;
         GameObject.Roots["Design/PartSlots"] = new GameObject();
         Check(CollectActiveSceneStubFeatures().Count == 0, "empty PartSlots stays dormant");

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Reflection;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
@@ -15,15 +14,12 @@ using LevelEditorStub;
 /// - 基础食材箱（bundle47 dispenser_crate_01）盖子网格 m_sk_crate_01 是 SkinnedMeshRenderer；
 /// - 木纹·中秋外观（DispenserWood13SO → bundle449 dlc13_dispenser_crate_camping_new）
 ///   的盖子 m_sk_crate_01_Image 是普通 MeshRenderer，且真实 prefab 根上没有任何渲染器。
-/// 宿主 PseudoPrefabDispenser.Setup 的图标逻辑是：
-///   盖子子物体 GetComponent&lt;SkinnedMeshRenderer&gt;() → 为空再查【根】GetComponent&lt;MeshRenderer&gt;()
-/// 木纹·中秋两者皆空 → MissingComponentException 直接打断 PseudoPrefabManager.Init()，
-/// 写回后其余道具全部停在半初始化状态（连带 ClientOvenCosmeticDecisions OnDestroy 的
-/// Animator 噪音）。游戏运行时（ClientItemCrateCosmeticDecisions）两种渲染器都会查，无此问题。
+/// 旧版 PseudoPrefabDispenser.Setup 只查盖子的 SkinnedMeshRenderer 和根的 MeshRenderer，
+/// 两者皆空会打断 PseudoPrefabManager.Init()。对这类箱子，在预载时给根补 MeshRenderer，
+/// 初始材质来自盖子。旧版宿主把图标写到根，当前宿主直接写到盖子的 Renderer。
 ///
-/// 对策：在宿主 Init 使用真实 prefab 之前，给这类 prefab 的根补一个 MeshRenderer
-/// （材质复制自盖子渲染器），宿主图标逻辑照常走通并把图标材质写到根渲染器上；
-/// Init 之后再把这个图标材质数组同步回真正的盖子渲染器（编辑器内同样显示食材图标）。
+/// Init 后只有根的图标材质已被替换、盖子还用初始材质时，才把该槽同步到盖子。
+/// 无条件回写根材质会把当前宿主刚画好的不同食材全部换成默认番茄。
 /// 种子写在 bundle 已加载的缓存资产上：同一次会话内每次 Instantiate 都生效；
 /// 场景里保存的实例虽带种子渲染器，游戏运行时 Init 会 ClearChild 后从原始 bundle
 /// 重建（且游戏侧图标代码本就正确），不会泄漏到成品。
@@ -38,19 +34,6 @@ public static class LayoutEditorDispenserIconFix
     ///  ReloadPseudoAssets / 自愈守卫等全部初始化路径都汇聚于此）。解耦：无订阅者
     /// 行为不变——CustomStubAutoBake 订阅它来同步随机食材箱的问号箱盖。</summary>
     public static Action AfterRandomCrateSync;
-
-    private static FieldInfo _bundleDictField;
-
-    private static FieldInfo BundleDictField
-    {
-        get
-        {
-            if (_bundleDictField == null)
-                _bundleDictField = typeof(PseudoPrefabManager).GetField("bundleDict",
-                    BindingFlags.Instance | BindingFlags.NonPublic);
-            return _bundleDictField;
-        }
-    }
 
     /// <summary>DeInit 之后、Init 之前调用：场景有食材箱时预载依赖 bundle 并注入
     ///  manager 的 bundleDict（宿主 EnsureLoadAllAssetBundles 命中缓存即不再重复加载），
@@ -76,7 +59,7 @@ public static class LayoutEditorDispenserIconFix
             LayoutEditorLog.LogWarning(Tag + "PreloadAndSeed: levelInfo/dependencies 为空，无法预载");
             return false;
         }
-        var field = BundleDictField;
+        var field = LayoutEditorManagerCompat.BundleField;
         if (field == null)
         {
             LayoutEditorLog.LogWarning(Tag + "PreloadAndSeed: 反射拿不到 PseudoPrefabManager.bundleDict 字段");
@@ -172,37 +155,18 @@ public static class LayoutEditorDispenserIconFix
     ///  （自愈守卫的重触发判据；幂等，补过即返回 false）。</summary>
     public static bool PrefabNeedsSeedViaManager(PseudoPrefabSO so)
     {
-        if (so == null)
-            return false;
-        var direct = so.asset as GameObject;
-        if (direct != null)
-        {
-            string directReason;
-            return NeedsSeed(direct, out directReason);
-        }
-        AssetBundle bundle;
-        try
-        {
-            bundle = PseudoPrefabManager.GetAssetBundle(so.bundleName);
-        }
-        catch
-        {
-            return false; // bundle 未加载：无法判定
-        }
-        if (bundle == null)
-            return false;
-        var prefab = bundle.LoadAsset<GameObject>(so.assetPath);
         string reason;
-        return NeedsSeed(prefab, out reason);
+        return NeedsSeed(LayoutEditorCookingUtensilGuard.LoadedPrefabOrNull(so), out reason);
     }
 
-    /// <summary>Init 完成后调用：把宿主写到（种子）根渲染器上的图标材质数组同步回
-    ///  真正的盖子渲染器，编辑器内也能看到食材图标。幂等。</summary>
+    /// <summary>仅补画旧宿主写在根上的图标，保留当前宿主和自定义箱已画好的盖子。</summary>
     public static void SyncSeededIcons()
     {
         var dispensers = UnityEngine.Object.FindObjectsOfType<PseudoPrefabDispenser>();
         if (dispensers == null)
             return;
+        // 同款箱只查一次已加载的源 prefab。缓存仅限本次同步，不能跨关持有材质。
+        var seeds = new Dictionary<PseudoPrefabSO, Material[]>();
         int synced = 0, seededSeen = 0;
         for (int i = 0; i < dispensers.Length; i++)
         {
@@ -219,7 +183,7 @@ public static class LayoutEditorDispenserIconFix
                 }
                 // 种子根渲染器：有 MeshRenderer 且根上无 MeshFilter（原生根渲染器都带 filter）
                 var root = child.GetComponent<MeshRenderer>();
-                if (root == null || child.GetComponent<MeshFilter>() != null)
+                if (root == null || child.GetComponent<MeshFilter>() != null || child.GetComponent<Backpack>() != null)
                     continue;
                 seededSeen++;
                 var cosmetic = child.GetComponent<ItemCrateCosmeticDecisions>();
@@ -240,10 +204,32 @@ public static class LayoutEditorDispenserIconFix
                     LayoutEditorLog.LogWarning(Tag + "Sync: " + child.name + " 盖子 " + cosmetic.m_crateLidMeshName + " 无 MeshRenderer");
                     continue;
                 }
-                lidRenderer.sharedMaterials = root.sharedMaterials;
+                var slot = cosmetic.m_materialNumber;
+                var rootMaterials = root.sharedMaterials;
+                var lidMaterials = lidRenderer.sharedMaterials;
+                if (slot < 0 || rootMaterials == null || slot >= rootMaterials.Length || rootMaterials[slot] == null
+                    || lidMaterials == null || slot >= lidMaterials.Length || lidMaterials[slot] == rootMaterials[slot])
+                    continue;
+
+                var stub = d.GetComponent<PseudoPrefabDispenserStub>();
+                var so = stub != null ? stub.pseudoPrefabSO : null;
+                if (so == null) continue;
+                Material[] original;
+                if (!seeds.TryGetValue(so, out original))
+                {
+                    // 宿主 LoadAsset 在缺资源时会重入 Init。这里只读当前 manager 已加载的 bundle。
+                    var prefab = LayoutEditorCookingUtensilGuard.LoadedPrefabOrNull(so);
+                    var seed = prefab != null ? prefab.GetComponent<MeshRenderer>() : null;
+                    original = seed != null ? seed.sharedMaterials : null;
+                    seeds.Add(so, original);
+                }
+                // Setup 用 new Material 替换目标槽。不同食材可能共用一张图集，不能只比较贴图。
+                if (original == null || slot >= original.Length || original[slot] == null
+                    || rootMaterials[slot] == original[slot] || lidMaterials[slot] != original[slot])
+                    continue;
+                lidMaterials[slot] = rootMaterials[slot];
+                lidRenderer.sharedMaterials = lidMaterials;
                 synced++;
-                LayoutEditorLog.Log(Tag + "Sync: " + child.name + " 图标材质已同步到盖子 " +
-                    cosmetic.m_crateLidMeshName + "（materials=" + (root.sharedMaterials != null ? root.sharedMaterials.Length : 0) + "）");
             }
             catch (Exception ex)
             {
@@ -251,7 +237,7 @@ public static class LayoutEditorDispenserIconFix
             }
         }
         if (seededSeen > 0)
-            LayoutEditorLog.Log(Tag + "Sync 完成: 种子箱 " + seededSeen + " 个，同步成功 " + synced + " 个");
+            LayoutEditorLog.Log(Tag + "Sync 完成: 种子箱 " + seededSeen + " 个，从根补画 " + synced + " 个");
         if (AfterRandomCrateSync != null)
         {
             try
@@ -272,26 +258,7 @@ public static class LayoutEditorDispenserIconFix
             LayoutEditorLog.Log(Tag + "Seed: stub 的 pseudoPrefabSO 为空（跳过）");
             return false;
         }
-        var prefab = so.asset as GameObject;
-        if (prefab == null)
-        {
-            AssetBundle bundle;
-            try
-            {
-                bundle = PseudoPrefabManager.GetAssetBundle(so.bundleName);
-            }
-            catch
-            {
-                LayoutEditorLog.Log(Tag + "Seed: " + so.name + " 的 bundle 未加载（" + so.bundleName + "），本次不补种子");
-                return false; // bundle 未加载
-            }
-            if (bundle == null)
-            {
-                LayoutEditorLog.Log(Tag + "Seed: " + so.name + " 的 bundle 为 null（" + so.bundleName + "）");
-                return false;
-            }
-            prefab = bundle.LoadAsset<GameObject>(so.assetPath);
-        }
+        var prefab = LayoutEditorCookingUtensilGuard.LoadedPrefabOrNull(so);
         string reason;
         if (!NeedsSeed(prefab, out reason))
         {
@@ -348,10 +315,10 @@ public static class LayoutEditorDispenserIconFix
             return false;
         }
         var materials = lidRenderer.sharedMaterials;
-        if (materials == null || cosmetic.m_materialNumber >= materials.Length)
+        if (materials == null || cosmetic.m_materialNumber < 0 || cosmetic.m_materialNumber >= materials.Length
+            || materials[cosmetic.m_materialNumber] == null)
         {
-            reason = "盖子材质数组无效（" + (materials != null ? materials.Length.ToString() : "null") +
-                " ≤ m_materialNumber=" + cosmetic.m_materialNumber + "）";
+            reason = "盖子图标材质无效（m_materialNumber=" + cosmetic.m_materialNumber + "）";
             return false;
         }
         reason = "新结构（盖子为普通 MeshRenderer 且根无渲染器）";
@@ -462,7 +429,7 @@ static class LayoutEditorDispenserIconHeal
         }
         try
         {
-            var manager = PseudoPrefabManager.Instance;
+            var manager = LayoutEditorManagerCompat.Current;
             if (manager == null)
                 return;
             if (!AnyStubNeedsSeed())

@@ -41,7 +41,11 @@ using LevelEditorStub;
 namespace UnityEngine {
     public class Object { public string name; }
     public class ScriptableObject : Object { }
-    public class GameObject : Object { }
+    public class GameObject : Object {
+        public WorkableItem work;
+        public T GetComponent<T>() where T : class { return work as T; }
+    }
+    public class WorkableItem { public GameObject m_nextPrefab; }
     public struct Vector3 { public float x,y,z; public Vector3(float a,float b,float c) { x=a;y=b;z=c; } }
     public class SerializeField : Attribute { }
     public class HeaderAttribute : Attribute { public HeaderAttribute(string value) { } }
@@ -90,6 +94,7 @@ namespace UnityEditor {
     public static class Undo { public static void RecordObject(object o,string label) { Effects.Writes++; } }
     public static class EditorUtility { public static void SetDirty(object o) { Effects.Writes++; } }
 }
+public static class LayoutEditorRecipeGuiRepair { public static void FillMissingIcons(CustomRecipeSO so) { Effects.Writes++; } }
 public static class LayoutEditorLog { public static void Log(string value) { } }
 public static class LayoutEditorLevelAdminApi {
     public const string LevelSetsRoot = "Assets/LevelSets";
@@ -97,7 +102,10 @@ public static class LayoutEditorLevelAdminApi {
     public static string CustomRecipeNamesPath(string set,string path) { return path; }
     public static void UpdateCustomRecipeName(string path,string id,string zh,string en) { Effects.Writes++; }
     public static string ResolveCompositionIds(string[] ids,out ScriptableObject[] result) {
-        Effects.Resolves++;result=new ScriptableObject[0];return ids!=null&&ids.Length>0?"unresolved":null;
+        Effects.Resolves++;result=LoadSoArray(ids);return ids!=null&&Array.IndexOf(result,null)>=0?"unresolved":null;
+    }
+    public static ScriptableObject[] LoadSoArray(string[] ids) {
+        return ids==null?null:Array.ConvertAll(ids, delegate(string id){return AssetDatabase.LoadAssetAtPath<ScriptableObject>(id);});
     }
     public static PseudoPrefabSO FindPseudoPrefabById(string id) { return new PseudoPrefabSO(); }
     public static PseudoPrefabSO FindPlatingContainerById(string id) { return new PseudoPrefabSO(); }
@@ -176,6 +184,41 @@ public static class Program {
             }
         }
         var normal=Seed(new CustomRecipeSO());AssetDatabase.Assets.Add(root+"normal.asset",normal);
+        var via=Seed(new CustomRecipeSO());AssetDatabase.Assets.Add(root+"via.asset",via);
+        via.optionalSOs=new ScriptableObject[]{normal};
+        Effects.Writes=0;
+        foreach(var id in new[]{"normal.asset","via.asset"}) {
+            var err=LayoutEditorLevelAdminApi.UpdateCustomRecipe(new CustomRecipeEditDto {
+                assetPath=root+"normal.asset",type="Composite",compositionIds=new[]{root+id} });
+            Check(err!=null&&err.Contains("循环")&&Effects.Writes==0,"cyclic edit rejected before Undo");
+        }
+        var sw=Seed(new CustomRecipeOptionalSandwichSO());AssetDatabase.Assets.Add(root+"sw.asset",sw);
+        var sauceErr=LayoutEditorLevelAdminApi.UpdateCustomRecipe(new CustomRecipeEditDto {
+            assetPath=root+"sw.asset",type="Composite",sauceGuids=new[]{root+"sw.asset"} });
+        Check(sauceErr!=null&&sauceErr.Contains("循环")&&Effects.Writes==0,"sandwich sauce loop rejected");
+        Check(LayoutEditorRecipeGuard.CheckRecipe(null,new ScriptableObject[]{via,via},null,null)==null,"legal repeated subtree");
+        var chain=new CustomRecipeSO();
+        for(int i=0;i<62;i++)chain=new CustomRecipeSO{compositionSOs=new ScriptableObject[]{chain}};
+        Check(LayoutEditorRecipeGuard.CheckRecipe(null,new ScriptableObject[]{chain},null,null)==null,"64 recipe layers including new root");
+        chain=new CustomRecipeSO{compositionSOs=new ScriptableObject[]{chain}};
+        Check(LayoutEditorRecipeGuard.CheckRecipe(null,new ScriptableObject[]{chain},null,null)!=null,"65 recipe layers rejected before create");
+        Check(LayoutEditorRecipeGuard.CheckRecipe(normal,new ScriptableObject[]{chain},null,null)!=null,"65 recipe layers rejected before edit");
+        var tree=new CustomRecipeSO();
+        for(int i=0;i<14;i++)tree=new CustomRecipeSO{compositionSOs=new ScriptableObject[]{tree,tree}};
+        Check(LayoutEditorRecipeGuard.CheckRecipe(null,new ScriptableObject[]{tree},null,null)!=null,"expansion bounded");
+        var a=new GameObject();var b=new GameObject();GameObject end;
+        a.work=new WorkableItem{m_nextPrefab=b};
+        Check(LayoutEditorRecipeGuard.CheckNext(null,a,out end)==null&&end==b,"finite processing chain");
+        Check(LayoutEditorRecipeGuard.CheckNext(b,a,out end)!=null,"proposed loop");
+        b.work=new WorkableItem{m_nextPrefab=a};
+        Check(LayoutEditorRecipeGuard.CheckNext(null,a,out end)!=null,"existing loop");
+        b.work.m_nextPrefab=null;
+        Check(LayoutEditorRecipeGuard.CheckNext(null,a,out end)!=null,"broken processing chain");
+        var steps=new GameObject();
+        for(int i=0;i<64;i++)steps=new GameObject{work=new WorkableItem{m_nextPrefab=steps}};
+        Check(LayoutEditorRecipeGuard.CheckNext(null,steps,out end)==null,"64 processing steps");
+        Check(LayoutEditorRecipeGuard.CheckNext(null,steps,out end,true)!=null,"new step exceeds processing limit");
+        Check(LayoutEditorRecipeGuard.CheckNext(a,steps,out end)!=null,"edited step exceeds processing limit");
         var burger=(CustomRecipeOptionalBurgerSO)Seed(new CustomRecipeOptionalBurgerSO());
         burger.bunSO=(PseudoPrefabSO)AssetDatabase.Assets["old/DLC08_ChoppedBun.asset"];
         AssetDatabase.Assets.Add(root+"burger.asset",burger);
@@ -216,6 +259,8 @@ def main():
     with tempfile.TemporaryDirectory(prefix='optional-edit-guard-') as temp:
         out = Path(temp)
         (out / 'Program.cs').write_text(HARNESS.replace('__UPDATE__', update).replace('__BUN__', '\n'.join(parts)).replace('__DTO__', dto))
+        guard = extract((EDITOR / 'LayoutEditorRecipeGuard.cs').read_text(), r'internal static class LayoutEditorRecipeGuard\b')
+        (out / 'Guard.cs').write_text('using System.Collections.Generic; using LevelEditorStub; using UnityEngine;\n' + guard)
         (out / 'Optional.cs').write_text((EDITOR / 'LayoutEditorOptionalRecipe.cs').read_text())
         (out / 'Platter.cs').write_text((ROOT / 'Assets/Scripts/LevelEditorStub/CustomRecipeOptionalPlatterSO.cs').read_text())
         (out / 'Checks.csproj').write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup>'

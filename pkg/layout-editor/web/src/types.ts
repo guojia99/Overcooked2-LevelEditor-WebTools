@@ -1381,6 +1381,9 @@ export interface BundleAnalysis {
 }
 
 export interface LevelRecipes {
+  gameMode?: LevelGameMode;
+  /** 原生订单、阶段或波次的需求并集，不含可编辑的 Campaign 普通菜单。 */
+  nativeRecipeGuids?: string[];
   levelInfoAssetPath: string;
   levelName: string;
   recipeGuids: string[];
